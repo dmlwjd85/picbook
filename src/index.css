@@ -319,3 +319,135 @@ html.play-immersive .play-canvas-shell {
   z-index: 2;
   background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
 }
+
+/* 속담 6컷은 그림 전체를 보여 주고, 문장과 입력은 그림 아래에 둔다. */
+html.play-immersive .play-shell[data-proverbs] .play-immersive-main {
+  max-height: none;
+  overflow-y: auto;
+  flex: 1;
+}
+
+html.play-immersive .play-shell[data-proverbs] .play-canvas-shell {
+  flex: 1;
+  max-height: none;
+}
+
+html.play-immersive .play-shell[data-proverbs] .play-stage-stacked {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 18rem;
+  aspect-ratio: auto;
+  background: #0c0a09;
+}
+
+.proverb-art {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: min(66vw, 45rem);
+  width: 100%;
+  margin: auto;
+}
+
+.proverb-art > div {
+  background: #0c0a09;
+}
+
+@media (max-width: 639px) {
+  .play-shell[data-proverbs] header > div {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.25rem;
+  }
+
+  .play-shell[data-proverbs] header > div > div:first-child {
+    display: contents;
+  }
+
+  .play-shell[data-proverbs] header a {
+    justify-self: start;
+  }
+
+  .play-shell[data-proverbs] header > div > div:first-child > div {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .play-shell[data-proverbs] header p {
+    white-space: nowrap;
+  }
+
+  .play-shell[data-proverbs] header > div > div:last-child {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+.play-shell[data-proverbs] .play-target-sentence--stage {
+  flex-shrink: 0;
+  padding: 0.65rem 0.25rem 0.3rem;
+}
+
+.play-shell[data-proverbs] .play-target-sentence--stage .inline-flex {
+  justify-content: center;
+  padding-block: 0.4rem;
+}
+
+.play-shell[data-proverbs] .play-target-sentence--stage p {
+  font-size: clamp(1rem, 4.8vw, 1.5rem);
+}
+
+.play-shell[data-proverbs] .play-target-sentence--stage .text-white\/40 {
+  color: #d6d3d1;
+}
+
+.play-shell[data-proverbs] .play-target-sentence--stage .text-amber-100 {
+  color: #fbbf24;
+}
+
+.play-shell[data-proverbs] .play-typing-overlay,
+.play-shell[data-proverbs] .play-epilogue-bar {
+  position: relative;
+  padding-top: 0.25rem;
+  flex-shrink: 0;
+  max-height: none;
+}
+
+.play-shell[data-proverbs] .play-typing-field-immersive {
+  min-height: 2.8rem;
+  height: 2.8rem;
+  padding: 0.35rem 0.5rem;
+  background: #292524;
+  border-radius: 0.65rem;
+  line-height: 2rem;
+  font-size: clamp(1rem, 4.6vw, 1.35rem);
+  white-space: pre;
+}
+
+.play-shell[data-proverbs] .play-typing-field-immersive::placeholder {
+  color: #bcb7b5;
+}
+
+html.play-immersive .play-shell[data-proverbs] header h1 {
+  color: #fafaf9;
+}
+
+html.play-immersive .play-shell[data-proverbs] header :is(p, span.text-stone-600, span.text-stone-700) {
+  color: #d6d3d1;
+}
+
+html.play-immersive .play-shell[data-proverbs] header button {
+  color: #422006;
+}
+
+html.play-immersive .play-shell[data-proverbs] header a.bg-orange-600 {
+  color: white;
+}

@@ -2,6 +2,7 @@ import { useTypingInput } from '../hooks/useTypingInput'
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { OverlayTypingPanel } from '../components/OverlayTypingPanel'
+import { PlayTargetSentence } from '../components/PlayTargetSentence'
 import { TypingInline } from '../components/TypingInline'
 import { TypingPanel } from '../components/TypingPanel'
 import { UserLogoutButton } from '../components/UserLogoutButton'
@@ -424,7 +425,8 @@ export default function PlayPage() {
 
   const minimalTyping = pack?.typingStyle === 'minimal'
   const isStacked = pack?.typingStyle === 'stacked'
-  const centerImages = Boolean(isStacked && (useChunkMode || bookId === 'elementary-proverbs'))
+  const isProverb = isStacked && bookId === 'elementary-proverbs'
+  const centerImages = Boolean(isStacked && (useChunkMode || isProverb))
 
   if (loading || !pack || !sentence) {
     return (
@@ -450,6 +452,7 @@ export default function PlayPage() {
 
   return (
     <div
+      data-proverbs={isProverb || undefined}
       className="play-shell flex h-[100dvh] flex-col overflow-hidden bg-stone-100 lg:min-h-full lg:h-auto lg:overflow-visible"
       {...swipeHandlers}
     >
@@ -618,24 +621,29 @@ export default function PlayPage() {
                 centerImages ? 'bg-white' : 'bg-stone-900'
               }`}
             >
-              <VisualStage
-                layers={layers}
-                karaoke={karaokeProps}
-                vocabGlosses={activeVocab}
-                centerImages={centerImages}
-                compact
-                large
-                holdBackdrop
-                {...stageFx}
-              />
-              <SentenceNavPrevOverlay
-                canPrev={safeSentenceIndex > 0}
-                onPrev={goPrevSentence}
-              />
-              <SentenceNavNextOverlay
-                canNext={safeSentenceIndex < pack.sentences.length - 1}
-                onNext={goNextSentence}
-              />
+              <div className={isProverb ? 'proverb-art' : 'contents'}>
+                <VisualStage
+                  layers={layers}
+                  karaoke={isProverb ? null : karaokeProps}
+                  vocabGlosses={activeVocab}
+                  centerImages={centerImages}
+                  compact
+                  large
+                  holdBackdrop
+                  {...stageFx}
+                />
+                <SentenceNavPrevOverlay
+                  canPrev={safeSentenceIndex > 0}
+                  onPrev={goPrevSentence}
+                />
+                <SentenceNavNextOverlay
+                  canNext={safeSentenceIndex < pack.sentences.length - 1}
+                  onNext={goNextSentence}
+                />
+              </div>
+              {isProverb && karaokeProps ? (
+                <PlayTargetSentence {...karaokeProps} variant="stage" />
+              ) : null}
               {epilogueShown ? (
                 <div
                   className="play-epilogue-bar absolute inset-x-0 bottom-0 z-[82] flex max-h-[46%] flex-col gap-3 bg-gradient-to-t from-black/95 via-black/88 to-transparent px-3 pb-3 pt-12 sm:gap-4 sm:px-4"

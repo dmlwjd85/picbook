@@ -1,7 +1,11 @@
-const proverbDir = `${import.meta.env.BASE_URL}demo/proverbs/proverbs-`
+const proverbDir = `${import.meta.env.BASE_URL}demo/proverbs/`
 
-/** 저장한 장면 키와 편집 경로는 PNG로 유지하고, 화면에 표시할 때만 배포용 WebP를 쓴다. */
+/** 편집·저장 키는 그대로 두고, 기본 속담의 번호가 붙은 여섯 장만 새 삽화로 연결한다. */
 export function playImageUrl(url: string, production = import.meta.env.PROD): string {
-  if (!production || !url.startsWith(proverbDir)) return url
-  return url.replace(/\.png(?=[?#]|$)/, '.webp')
+  if (!url.startsWith(proverbDir + 'proverbs-')) return url
+  const file = url.slice(proverbDir.length)
+  if (/^proverbs-[a-z0-9-]+-0[1-6]\.png([?#]|$)/.test(file)) {
+    return proverbDir + 'v44/' + file.replace('.png', '.webp')
+  }
+  return production ? url.replace(/\.png(?=[?#]|$)/, '.webp') : url
 }

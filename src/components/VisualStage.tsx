@@ -319,19 +319,13 @@ export function VisualStage({
               : 'center center'
         const faceZoom = !centerImages && fill && !hasPlate && (l.scale ?? 1) > 1.02
         const isChunk = isChunkLayerId(l.id)
-        const chunkFullBleed =
-          isChunk && !hasPlate && (l.width ?? 0) >= 96 && (fill || (l.height ?? 0) >= 96)
         const proverbFill = centerImages && fill && !hasPlate && !isChunk
-        /** 속담 3:2 패널은 cover로 스테이지 가득 채움 */
-        const imgFit = l.imageFit === 'cover'
-          ? 'object-cover'
-          : isChunk
+        /** 속담은 키보드 높이에 따라 달라지는 영역 안에 한 컷을 모두 표시한다. */
+        const imgFit = proverbFill
+          ? 'absolute inset-0 object-contain'
+          : isChunk && l.imageFit !== 'cover'
             ? 'object-contain'
-            : proverbFill
-            ? 'object-cover'
-            : chunkFullBleed
-              ? 'object-cover'
-              : 'object-cover'
+            : 'object-cover'
         const layoutMotion = hasPlate ? 'transition-[left,width] duration-[480ms] ease-out' : ''
         const chunkFade = isChunkLayerId(l.id) ? ' layer-fade-in' : ''
         const layerChrome =

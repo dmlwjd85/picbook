@@ -28,16 +28,24 @@ describe('초등 필수 속담', () => {
     const first = collectPlayImageUrls(pack, pack.id, 0)
     expect(first).toHaveLength(12)
     expect(first.every((url) => /kind-words|drizzle/.test(url))).toBe(true)
-    expect(collectPlayImageUrls(pack, pack.id, 8).some((url) => url.includes('tadpole-flash'))).toBe(true)
+    expect(collectPlayImageUrls(pack, pack.id, 8)).toHaveLength(12)
     expect(collectPlayImageUrls(pack, pack.id, 29)).toHaveLength(6)
     const trial = { ...pack, sentences: pack.sentences.slice(0, 2) }
     expect(collectPlayImageUrls(trial, pack.id, 1)).toHaveLength(6)
   })
 
-  it('배포용 속담 경로만 바꾸고 외부 그림 및 편집 원본 경로는 유지한다', () => {
+  it('기본 180컷이 개발·배포 화면에서 같은 새 삽화로 연결된다', () => {
+    const all = new Set(pack.sentences.flatMap((_, i) => collectPlayImageUrls(pack, pack.id, i)))
+    expect(all.size).toBe(180)
+    expect([...all].every((url) => url.includes('/proverbs/v44/') && url.endsWith('.webp'))).toBe(true)
+  })
+
+  it('이전 편집 경로만 새 삽화로 변환하고 외부 업로드 경로는 유지한다', () => {
     const path = import.meta.env.BASE_URL + 'demo/proverbs/proverbs-cat-bell-01.png?v=1'
-    expect(playImageUrl(path, true)).toBe(path.replace('.png', '.webp'))
-    expect(playImageUrl(path, false)).toBe(path)
+    const next = import.meta.env.BASE_URL + 'demo/proverbs/v44/proverbs-cat-bell-01.webp?v=1'
+    expect(playImageUrl(path, true)).toBe(next)
+    expect(playImageUrl(path, false)).toBe(next)
+    expect(playImageUrl(next, true)).toBe(next)
     const remote = 'https://example.org' + path
     expect(playImageUrl(remote, true)).toBe(remote)
   })

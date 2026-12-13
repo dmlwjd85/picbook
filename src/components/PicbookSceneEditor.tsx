@@ -1,3 +1,4 @@
+import { playImageUrl } from '../lib/playImageUrl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getEditableCatalogItems } from '../data/picbookCatalog'
 import { NewPicbookPanel } from './NewPicbookPanel'
@@ -613,7 +614,7 @@ export function PicbookSceneEditor() {
                     }}
                     className="overflow-hidden rounded-lg border border-slate-200 hover:ring-2 hover:ring-indigo-300"
                   >
-                    <img src={url} alt="" className="aspect-[3/2] w-full object-contain bg-stone-900" />
+                    <img src={playImageUrl(url)} alt="" className="aspect-[3/2] w-full object-contain bg-stone-900" />
                     <span className="block bg-slate-50 py-0.5 text-center text-[9px]">{i + 1}컷</span>
                   </button>
                 ))}
