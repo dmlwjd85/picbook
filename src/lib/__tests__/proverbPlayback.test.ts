@@ -24,6 +24,17 @@ describe('초등 필수 속담', () => {
     }
   })
 
+  it('입력 중 모든 기본 속담 장면의 크기와 중심이 고정된다', () => {
+    for (const sentence of pack.sentences) {
+      for (let i = 0; i <= sentence.text.length; i++) {
+        const [layer] = computeLayerSnapshot(sentence, i)
+        expect(layer, sentence.text).toMatchObject({
+          x: 0, y: 0, width: 100, fillHeight: true, scale: 1, panX: 0, panY: 0,
+        })
+      }
+    }
+  })
+
   it('현재 문장과 다음 문장만 준비하며 임의 이동과 마지막 문장도 처리한다', () => {
     const first = collectPlayImageUrls(pack, pack.id, 0)
     expect(first).toHaveLength(12)

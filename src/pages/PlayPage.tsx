@@ -443,8 +443,8 @@ export default function PlayPage() {
   const closingCaption =
     isStacked && epilogueShown ? sentence.closingLine?.trim() || null : null
   const showMobileEpilogueFullscreen =
-    isStacked && epilogueShown && Boolean(closingCaption)
-  const karaokeProps = !epilogueShown
+    isStacked && !isProverb && epilogueShown && Boolean(closingCaption)
+  const karaokeProps = isProverb || !epilogueShown
     ? { target, draft: typingDraft, committed: typed }
     : null
 
@@ -484,7 +484,7 @@ export default function PlayPage() {
               <p className="text-[11px] text-stone-500 sm:text-xs">
                 {profileName ?? '읽는 중'} · {safeSentenceIndex + 1}/{pack.sentences.length}
                 <span className="ml-1.5 font-mono text-stone-600 lg:hidden">{progressPct}%</span>
-                {typingStats.keystrokes > 0 ? (
+                {!isProverb && typingStats.keystrokes > 0 ? (
                   <span className="ml-1.5 hidden font-mono text-emerald-700 sm:inline">
                     {typingStats.cpm}타/분
                     {typingStats.accuracySubmitted ? ` · 정확도 ${typingStats.accuracy}%` : null}
@@ -516,7 +516,7 @@ export default function PlayPage() {
             <div className="hidden text-right text-xs text-stone-500 md:block">
               <span className="font-mono text-stone-700">{progressPct}%</span>
               <span className="ml-1">입력</span>
-              {typingStats.keystrokes > 0 ? (
+              {!isProverb && typingStats.keystrokes > 0 ? (
                 <p className="mt-0.5 font-mono text-[10px] text-emerald-700">
                   {typingStats.cpm}타/분
                   {typingStats.accuracySubmitted ? ` · 정확도 ${typingStats.accuracy}%` : null}
@@ -644,7 +644,7 @@ export default function PlayPage() {
               {isProverb && karaokeProps ? (
                 <PlayTargetSentence {...karaokeProps} variant="stage" />
               ) : null}
-              {epilogueShown ? (
+              {epilogueShown && !isProverb ? (
                 <div
                   className="play-epilogue-bar absolute inset-x-0 bottom-0 z-[82] flex max-h-[46%] flex-col gap-3 bg-gradient-to-t from-black/95 via-black/88 to-transparent px-3 pb-3 pt-12 sm:gap-4 sm:px-4"
                   style={{
@@ -660,7 +660,7 @@ export default function PlayPage() {
                     <PlayActions
                       complete={complete}
                       lastSentence={lastSentence}
-                exit={exit}
+                      exit={exit}
                       progressPct={progressPct}
                       onNext={goNextSentence}
                       epilogueShown
@@ -677,21 +677,26 @@ export default function PlayPage() {
                   }}
                 >
                   <TypingStatsBar stats={typingStats} variant="dark" className="mb-1.5" />
-                  <TypingInline
-                    key={sentence.id}
-                    target={target}
-                    composing={composing}
-                    field={field}
-                    disabled={epilogueShown}
-                    karaokeOnly
-                    immersive
-                    focusToken={focusToken}
-                  />
-                  <div className="mt-0.5 flex justify-center">
+                  {epilogueShown ? (
+                    <p className="proverb-lesson" role="status">
+                      {closingCaption}
+                    </p>
+                  ) : (
+                    <TypingInline
+                      key={sentence.id}
+                      target={target}
+                      composing={composing}
+                      field={field}
+                      karaokeOnly
+                      immersive
+                      focusToken={focusToken}
+                    />
+                  )}
+                  <div className="play-typing-actions mt-0.5 flex justify-center">
                     <PlayActions
                       complete={complete}
                       lastSentence={lastSentence}
-                exit={exit}
+                      exit={exit}
                       progressPct={progressPct}
                       onNext={goNextSentence}
                       onShowEpilogue={() => {
