@@ -1,3 +1,4 @@
+import { playImageUrl } from '../lib/playImageUrl'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PanelSentenceEditor } from '../components/admin/PanelSentenceEditor'
@@ -596,7 +597,7 @@ export default function AdminEditorPage() {
                               {r.panel.images.map((url, i) => (
                                 <img
                                   key={`${url}-${i}`}
-                                  src={url}
+                                  src={playImageUrl(url)}
                                   alt=""
                                   loading="lazy"
                                   className="h-14 w-[5.25rem] shrink-0 rounded-md bg-slate-200 object-cover"

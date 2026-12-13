@@ -2,7 +2,8 @@
  * 배포 전 속담 이미지 파일 존재·3:2 비율 검증 (삼권분립 samgwon 컷과 동일)
  * 사용: node scripts/verify-proverbs-pack.mjs
  */
-import { existsSync } from 'fs'
+import { existsSync, readFileSync } from 'fs'
+import { createHash } from 'node:crypto'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
@@ -52,9 +53,20 @@ const PREFIXES = [
 let failed = false
 
 async function verify() {
+  const hashes = new Set()
   for (const prefix of PREFIXES) {
     for (let i = 1; i <= 6; i += 1) {
       const name = `${prefix}-${String(i).padStart(2, '0')}.png`
+      const panel = join(publicDir, 'v44', name.replace(/\.png$/, '.webp'))
+      const bytes = readFileSync(panel)
+      const image = sharp(bytes, { failOn: 'warning' })
+      const { format, width, height } = await image.metadata()
+      if (format !== 'webp' || width < 600 || width * 2 !== height * 3) {
+        throw new Error(`잘못된 속담 삽화: ${panel} (${format} ${width}×${height})`)
+      }
+      const hash = createHash('sha256').update(await image.raw().toBuffer()).digest('hex')
+      if (hashes.has(hash)) throw new Error(`중복된 속담 삽화: ${panel}`)
+      hashes.add(hash)
       const filePath = join(publicDir, name)
       if (!existsSync(filePath)) {
         console.error(`FAIL: missing ${name}`)
@@ -84,7 +96,7 @@ async function verify() {
   }
 
   if (failed) process.exit(1)
-  console.log('OK: all proverb panel images present (3:2 ratio)')
+  console.log(`속담 원본 및 새 삽화 ${hashes.size}장 검사 통과 (3:2, 디코딩, 중복 확인)`)
 }
 
 await verify()

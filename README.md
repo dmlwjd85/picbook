@@ -20,7 +20,7 @@ npm run test:rules        # Firestore 규칙 테스트
 ```
 
 - `prebuild`는 `scripts/sync-editor-workspace.mjs`, `scripts/fix-proverb-panels-3x2.mjs`, `scripts/verify-proverbs-pack.mjs`, `scripts/verify-picbooks.mjs`를 자동 실행합니다. 팩 검증에 실패하면 빌드가 멈춥니다.
-- `postbuild`에서 속담 PNG 원본을 읽어 `dist/demo/proverbs/`에 표시용 WebP(너비 최대 1200px)와 이전 경로용 PNG(최대 480px)를 만듭니다. `public/` 원본은 그대로 두며, 개발 서버에서는 PNG를 사용합니다. 배포할 때는 `npm run build`로 이미지 변환까지 실행하세요.
+- 속담 30편의 새 삽화는 `public/demo/proverbs/v44/`에 3:2 WebP로 저장합니다. 검수 화면과 재생 화면에서 같은 그림을 사용합니다. `npm run verify:proverbs`로 파일 누락, 비율, 디코딩 오류와 중복을 검사합니다. 기존 PNG 원본과 편집 키는 유지하고, `npm run build`가 구버전 주소용 호환본도 만듭니다.
 - **웹앱 배포**: `main`에 푸시하면 `.github/workflows/deploy-pages.yml`이 빌드 후 GitHub Pages로 배포합니다. `vite.config.ts`의 `base`는 `/picbook/`입니다.
 - Firebase 프로젝트 준비와 관리자 지정은 `docs/FIREBASE_SETUP.md`, 새 책 대량 제작은 `docs/CONTENT_PIPELINE.md`, 시각 사전은 `docs/VISUAL_DICTIONARY.md`를 참고하세요.
 

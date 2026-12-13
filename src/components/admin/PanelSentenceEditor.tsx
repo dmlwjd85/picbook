@@ -1,3 +1,4 @@
+import { playImageUrl } from '../../lib/playImageUrl'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useUndoableState } from '../../hooks/useUndoableState'
 import {
@@ -307,7 +308,7 @@ export function PanelSentenceEditor({ bookId, heading, initial, onSave, onSaveAn
                     }`}
                   >
                     <div className="relative aspect-[3/2] bg-slate-200">
-                      <img src={url} alt={`그림 ${i + 1}`} className="absolute inset-0 h-full w-full object-cover" />
+                      <img src={playImageUrl(url)} alt={`그림 ${i + 1}`} className="absolute inset-0 h-full w-full object-cover" />
                       <span
                         className={`absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-xs font-bold ${PANEL_COLORS[i]}`}
                       >
@@ -493,7 +494,7 @@ export function PanelSentenceEditor({ bookId, heading, initial, onSave, onSaveAn
             <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-900">
               <div className="aspect-[3/2]">
                 {images[active] ? (
-                  <img src={images[active]} alt="" className="h-full w-full object-cover" />
+                  <img src={playImageUrl(images[active])} alt="" className="h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full items-center justify-center text-sm text-slate-400">그림 없음</div>
                 )}
