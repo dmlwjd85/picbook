@@ -29,8 +29,13 @@
     <script>
       // GitHub Pages 404.html 리다이렉트 후 원래 경로 복원
       ;(function (l) {
-        if (l.search[1] === '/') {
-          var decoded = l.search
+        // 404.html의 ?p=/경로&q=쿼리와 기존 ?/경로 링크를 모두 지원한다.
+        var search = l.search
+        if (search.indexOf('?p=/') === 0) {
+          search = '?' + search.slice(3).replace('&q=', '&')
+        }
+        if (search[1] === '/') {
+          var decoded = search
             .slice(1)
             .split('&')
             .map(function (s) {
