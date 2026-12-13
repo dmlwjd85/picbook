@@ -6,7 +6,7 @@ import { useCustomPicbookStore } from '../state/customPicbookStore'
  */
 export const PACK_CONTENT_VERSIONS: Record<string, string> = {
   'demo-separation-three-powers': '21',
-  'elementary-proverbs': '42',
+  'elementary-proverbs': '43',
   'tortoise-and-hare': '5',
 }
 

@@ -1,3 +1,4 @@
+import { playImageUrl } from '../lib/playImageUrl'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { isChunkLayerId } from '../lib/mergePlayLayers'
 import { clampPlayImageZIndex, PLAY_STAGE_TEXT_Z } from '../lib/playStageZ'
@@ -41,37 +42,29 @@ function LayerPicture({
       setCrossfading(false)
       return
     }
-    let cancelled = false
     const img = new Image()
     const beginCrossfade = () => {
-      if (cancelled || imageUrl === activeUrl) return
-      const prev = activeUrl
+      setFadeOutUrl(activeUrl)
       setActiveUrl(imageUrl)
-      setFadeOutUrl(prev)
       setCrossfading(false)
-      requestAnimationFrame(() => {
-        if (cancelled) return
-        setCrossfading(true)
-        window.setTimeout(() => {
-          if (!cancelled) {
-            setFadeOutUrl(null)
-            setCrossfading(false)
-          }
-        }, TRANSITION_MS + 40)
-      })
     }
     img.onload = beginCrossfade
-    img.onerror = beginCrossfade
     img.src = imageUrl
-    if (img.complete) beginCrossfade()
     return () => {
-      cancelled = true
+      img.onload = null
     }
   }, [imageUrl, activeUrl, sceneTransition])
 
+  // 새 그림을 표시한 뒤 별도로 전환한다. 빠르게 입력해도 이전 컷이 무대 위에 남지 않는다.
   useEffect(() => {
-    if (imageUrl !== activeUrl && !fadeOutUrl) setActiveUrl(imageUrl)
-  }, [imageUrl, activeUrl, fadeOutUrl])
+    if (!fadeOutUrl) return
+    const frame = requestAnimationFrame(() => setCrossfading(true))
+    const timer = window.setTimeout(() => setFadeOutUrl(null), TRANSITION_MS + 40)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+    }
+  }, [fadeOutUrl, activeUrl])
 
   const wrapCls = isAbsolute ? 'absolute inset-0' : 'relative w-full'
   const instant = sceneTransition === 'none'
@@ -79,7 +72,7 @@ function LayerPicture({
   const slideRight = sceneTransition === 'slide-right'
   const useBlur = sceneTransition === 'crossfade'
 
-  const enterSlide = crossfading
+  const enterSlide = !fadeOutUrl || crossfading
     ? slideLeft
       ? 'translate-x-0'
       : slideRight
@@ -285,7 +278,7 @@ export function VisualStage({
   const showKaraoke = Boolean(karaoke && !overlayCaption)
   const holdUrlRef = useRef<string | null>(null)
   const topVisibleUrl = visibleLayers[visibleLayers.length - 1]?.imageUrl ?? null
-  if (topVisibleUrl) holdUrlRef.current = topVisibleUrl
+  if (topVisibleUrl) holdUrlRef.current = playImageUrl(topVisibleUrl)
   const splitPanels =
     visibleLayers.filter((l) => l.fillHeight && (l.width ?? 100) < 99).length >= 2
   /** 레이어가 보일 때 백드롭을 깔면 삼분할·속담에서 이미지가 이중으로 겹침 */
@@ -317,7 +310,7 @@ export function VisualStage({
         const anchors = l.anchorLabels
         const panX = l.panX ?? 0
         const panY = l.panY ?? 0
-        const imageUrl = l.imageUrl!
+        const imageUrl = playImageUrl(l.imageUrl!)
         const transformOrigin =
           l.stampOverlay === 'red-x' || (fill && !hasPlate && l.scale > 1.05)
             ? 'center 22%'

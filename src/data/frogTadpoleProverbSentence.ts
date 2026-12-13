@@ -106,7 +106,7 @@ export function createFrogTadpoleProverbSentence(): SentenceBlock {
 
 
 
-  const needles = ['개구리', '올챙이', '적', '생각', '한다'] as const
+  const needles = ['적', '생각', '못', '한다'] as const
 
 
 
@@ -186,13 +186,13 @@ export function createFrogTadpoleProverbSentence(): SentenceBlock {
 
       },
 
-      ...needles.slice(2).map((needle, i) => ({
+      ...needles.map((needle, i) => ({
 
         id: createId(),
 
         charIndex: idxAfter(FROG_TADPOLE_TEXT, needle),
 
-        effects: showMain(images[i + 3]),
+        effects: showMain(images[i + 2]),
 
       })),
 

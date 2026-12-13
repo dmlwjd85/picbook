@@ -1,3 +1,4 @@
+import { useTypingInput } from '../hooks/useTypingInput'
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { OverlayTypingPanel } from '../components/OverlayTypingPanel'
@@ -25,7 +26,6 @@ import { useTimelinePlayback } from '../hooks/useTimelinePlayback'
 import { useChunkVisualLayers } from '../hooks/useChunkVisualLayers'
 import { mergePlayLayers, separationChunkHidesTimeline, separationUsesChunkLayers } from '../lib/mergePlayLayers'
 import { usePlaybackTyping } from '../hooks/usePlaybackTyping'
-import { playbackTypedPrefix } from '../lib/typingMatch'
 import { bookUsesChunkVisuals } from '../lib/storyVisualDictionary'
 import { useTimelineFrameAudio } from '../hooks/useTimelineFrameAudio'
 import { usePicbookTimelineStore } from '../state/picbookTimelineStore'
@@ -140,8 +140,6 @@ export default function PlayPage() {
 
   const [pack, setPack] = useState<ReadingPack | null>(null)
   const [sentenceIndex, setSentenceIndex] = useState(0)
-  const [typed, setTyped] = useState('')
-  const [typingDraft, setTypingDraft] = useState('')
   const [epilogueShown, setEpilogueShown] = useState(false)
   const [focusToken, setFocusToken] = useState(0)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -219,7 +217,6 @@ export default function PlayPage() {
         startTransition(() => {
           setPack(loaded)
           setSentenceIndex(0)
-          setTyped('')
           setLoading(false)
         })
       } catch (e) {
@@ -256,17 +253,17 @@ export default function PlayPage() {
       : 0
 
   const sentence = pack?.sentences[safeSentenceIndex]
+  const target = sentence?.text ?? ''
+  const { typed, draft: typingDraft, composing, complete, field, resetInput } = useTypingInput(target)
 
   useEffect(() => {
-    setTyped('')
-    setTypingDraft('')
+    resetInput()
     setEpilogueShown(false)
     recordedSentenceRef.current = null
     setFocusToken((t) => t + 1)
     lastPlayLayersRef.current = []
-  }, [safeSentenceIndex, sentence?.id])
+  }, [safeSentenceIndex, sentence?.id, resetInput])
 
-  const target = sentence?.text ?? ''
   const { visualTyped, visualTypedLen } = usePlaybackTyping(target, typed, typingDraft)
 
   const { layers: timelineLayers, stageFx } = useTimelinePlayback(bookId, sentence, visualTypedLen)
@@ -303,17 +300,14 @@ export default function PlayPage() {
     bookId && sentence ? s.byBook[bookId]?.[sentence.id] : undefined,
   )
   useTimelineFrameAudio(playTimeline ?? null, visualTypedLen, Boolean(sentence && !epilogueShown))
-  const playbackRaw = typingDraft.length >= typed.length ? typingDraft : typed
-  const complete =
-    target.length > 0 &&
-    (typed === target || playbackTypedPrefix(playbackRaw, target) === target)
   const lastSentence = pack ? safeSentenceIndex >= pack.sentences.length - 1 : true
-  const progressPct = target.length > 0 ? Math.round((typed.length / target.length) * 100) : 0
+  const progressPct = complete ? 100 : Math.min(99, Math.round((typed.length / (target.length || 1)) * 100))
   const typingStatsResult = useTypingStats({
     target,
     draft: typingDraft,
+    composing,
     typed,
-    resetKey: sentence?.id,
+    resetKey: sentence ? `${sentence.id}:${focusToken}` : undefined,
     active: !epilogueShown && target.length > 0,
   })
   const { submitSentence: submitTypingStats, peekResult: peekTypingResult, ...typingStats } = typingStatsResult
@@ -321,13 +315,12 @@ export default function PlayPage() {
   const sentenceLabels = useMemo(() => pack?.sentences.map((s) => s.text) ?? [], [pack?.sentences])
 
   const resetTypingForNavigation = useCallback(() => {
-    setTyped('')
-    setTypingDraft('')
+    resetInput()
     setEpilogueShown(false)
     recordedSentenceRef.current = null
     lastPlayLayersRef.current = []
     setFocusToken((t) => t + 1)
-  }, [])
+  }, [resetInput])
 
   const goToSentence = useCallback(
     (index: number) => {
@@ -362,10 +355,10 @@ export default function PlayPage() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const submitKey = e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'
-      if (!submitKey || e.repeat) return
+      if (!submitKey || e.repeat || e.isComposing) return
       if (!complete) return
       e.preventDefault()
-      submitTypingStats(playbackRaw)
+      submitTypingStats(typingDraft)
 
       const stacked = pack?.typingStyle === 'stacked'
       if (stacked) {
@@ -382,14 +375,14 @@ export default function PlayPage() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [complete, lastSentence, goNextSentence, epilogueShown, pack?.typingStyle, submitTypingStats, playbackRaw])
+  }, [complete, lastSentence, goNextSentence, epilogueShown, pack?.typingStyle, submitTypingStats, typingDraft])
 
   // 문장을 끝까지 맞게 쓴 순간 기록한다(키보드·터치 어느 쪽으로 넘어가든 한 번만). 체험은 기록하지 않는다.
   useEffect(() => {
     if (!complete || trial || !pack || !bookId || !sentence) return
     if (recordedSentenceRef.current === sentence.id) return
     recordedSentenceRef.current = sentence.id
-    const result = peekTypingResult(playbackRaw)
+    const result = peekTypingResult(typingDraft)
     addRecord({
       bookId,
       bookTitle: pack.title,
@@ -398,7 +391,7 @@ export default function PlayPage() {
       accuracy: result.accuracy,
       chars: target.length,
     })
-  }, [complete, trial, pack, bookId, sentence, target, playbackRaw, peekTypingResult, addRecord])
+  }, [complete, trial, pack, bookId, sentence, target, typingDraft, peekTypingResult, addRecord])
 
   const playImmersive =
     pack?.typingStyle === 'stacked' || pack?.typingStyle === 'minimal'
@@ -415,8 +408,8 @@ export default function PlayPage() {
 
   useEffect(() => {
     if (!pack || !bookId) return
-    void preloadPlayImages(pack, bookId)
-  }, [pack, bookId])
+    return preloadPlayImages(pack, bookId, safeSentenceIndex)
+  }, [pack, bookId, safeSentenceIndex])
 
   if (loadError) {
     return (
@@ -679,9 +672,8 @@ export default function PlayPage() {
                   <TypingInline
                     key={sentence.id}
                     target={target}
-                    typed={typed}
-                    onTypedChange={setTyped}
-                    onDraftChange={setTypingDraft}
+                    composing={composing}
+                    field={field}
                     disabled={epilogueShown}
                     karaokeOnly
                     immersive
@@ -694,7 +686,10 @@ export default function PlayPage() {
                 exit={exit}
                       progressPct={progressPct}
                       onNext={goNextSentence}
-                      onShowEpilogue={() => setEpilogueShown(true)}
+                      onShowEpilogue={() => {
+                        submitTypingStats(typingDraft)
+                        setEpilogueShown(true)
+                      }}
                       epilogueShown={epilogueShown}
                       minimal
                       onDarkStage
@@ -743,8 +738,7 @@ export default function PlayPage() {
             <OverlayTypingPanel
               target={target}
               typed={typed}
-              onTypedChange={setTyped}
-              onDraftChange={setTypingDraft}
+              field={field}
               minimal={minimalTyping}
               typingStats={typingStats}
             />
@@ -774,8 +768,7 @@ export default function PlayPage() {
               <TypingPanel
                 target={target}
                 typed={typed}
-                onTypedChange={setTyped}
-                onDraftChange={setTypingDraft}
+                field={field}
                 minimal={minimalTyping}
                 typingStats={typingStats}
               />

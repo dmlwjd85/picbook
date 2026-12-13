@@ -1,39 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createWhaleShrimpProverbSentence } from '../data/whaleShrimpProverbSentence'
+import { extractPanelUrlsFromSentence } from '../lib/extractPanelUrls'
+import { playImageUrl } from '../lib/playImageUrl'
 
-const base = import.meta.env.BASE_URL
-
-const DEMO_FRAMES = [
-  `${base}demo/proverbs/proverbs-kind-words-01.png`,
-  `${base}demo/proverbs/proverbs-whale-shrimp-02.png`,
-  `${base}demo/proverbs/proverbs-cat-bell-03.png`,
-  `${base}demo/proverbs/proverbs-crow-fly-belly-04.png`,
-] as const
-
-const DEMO_TEXT = '고래 싸움에 새우 등 터진다.'
+const demo = createWhaleShrimpProverbSentence()
+const DEMO_FRAMES = extractPanelUrlsFromSentence(demo).map((url) => playImageUrl(url))
+const DEMO_TEXT = demo.text
 
 /** 로그인·랜딩 — 타자하면 그림이 완성되는 느낌의 짧은 데모 */
 export function TypingDemoShowcase({ className = '' }: { className?: string }) {
   const [typedLen, setTypedLen] = useState(0)
   useEffect(() => {
-    const tick = window.setInterval(() => {
-      setTypedLen((n) => {
-        if (n >= DEMO_TEXT.length) {
-          window.setTimeout(() => setTypedLen(0), 900)
-          return n
-        }
-        return n + 1
-      })
-    }, 220)
-    return () => window.clearInterval(tick)
-  }, [])
+    const done = typedLen === DEMO_TEXT.length
+    const tick = window.setTimeout(() => setTypedLen(done ? 0 : typedLen + 1), done ? 900 : 220)
+    return () => window.clearTimeout(tick)
+  }, [typedLen])
 
-  const imageIndex = useMemo(
-    () =>
-      typedLen === 0
-        ? 0
-        : Math.min(DEMO_FRAMES.length - 1, Math.ceil((typedLen / DEMO_TEXT.length) * DEMO_FRAMES.length) - 1),
-    [typedLen],
-  )
+  const imageIndex = demo.cues.filter((cue) => cue.charIndex <= typedLen).length - 1
 
   return (
     <div
