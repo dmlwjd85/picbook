@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { draftHasBlockingTypo, playbackTypedPrefix, syncTypingFromRaw } from '../lib/typingMatch'
+import { useEffect, useRef } from 'react'
+import { playbackTypedPrefix } from '../lib/typingMatch'
+import type { TypingField } from '../hooks/useTypingInput'
 
 type Props = {
   target: string
-  typed: string
-  onTypedChange: (next: string) => void
-  onDraftChange?: (draft: string) => void
+  composing: boolean
+  field: TypingField
   disabled?: boolean
   className?: string
   /** 문장은 그림 하단 자막만 — 입력창만 표시 */
@@ -19,59 +19,25 @@ type Props = {
 /** 따라 쓰기 입력 — karaokeOnly면 연출 하단 자막과 함께 사용 */
 export function TypingInline({
   target,
-  typed,
-  onTypedChange,
-  onDraftChange,
+  composing,
+  field,
   disabled,
   className = '',
   karaokeOnly = false,
   immersive = false,
   focusToken = 0,
 }: Props) {
-  const [draft, setDraft] = useState(typed)
-  const composingRef = useRef(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-
-  const hasTypo = useMemo(() => draftHasBlockingTypo(draft, target), [draft, target])
-
-  /** typed 동기화 — 조합 꼬리(고ㄹ)를 typed가 따라잡기 전에 지우지 않음 */
-  useEffect(() => {
-    if (composingRef.current) return
-    setDraft((prev) => {
-      if (prev.length > typed.length && playbackTypedPrefix(prev, target).length > typed.length) {
-        return prev
-      }
-      if (typed.length >= prev.length) return typed
-      if (playbackTypedPrefix(prev, target) === typed) return typed
-      return prev
-    })
-  }, [typed, target])
-
-  useEffect(() => {
-    onDraftChange?.(draft)
-  }, [draft, onDraftChange])
+  const draft = field.value
+  const hasTypo = composing
+    ? playbackTypedPrefix(draft, target).length < draft.length
+    : !target.startsWith(draft)
 
   useEffect(() => {
     if (disabled) return
     const t = window.setTimeout(() => inputRef.current?.focus(), 50)
     return () => window.clearTimeout(t)
   }, [focusToken, disabled, target])
-
-  const commit = (raw: string) => {
-    if (disabled || composingRef.current) return
-    syncTypingFromRaw(raw, target, typed, onTypedChange)
-  }
-
-  const flushCommit = (el: HTMLTextAreaElement) => {
-    const apply = () => commit(el.value)
-    apply()
-    requestAnimationFrame(apply)
-  }
-
-  const setDraftAndNotify = (raw: string) => {
-    setDraft(raw)
-    onDraftChange?.(raw)
-  }
 
   if (karaokeOnly) {
     const wrapCls = immersive
@@ -87,7 +53,7 @@ export function TypingInline({
           ref={inputRef}
           rows={immersive ? 2 : 1}
           disabled={disabled}
-          value={draft}
+          {...field}
           spellCheck={false}
           autoComplete="off"
           autoCorrect="off"
@@ -97,26 +63,6 @@ export function TypingInline({
           placeholder={immersive ? '여기에 따라 써 보세요' : '따라 써보세요.'}
           aria-label="따라 쓰기"
           className={fieldCls}
-          onCompositionStart={() => {
-            composingRef.current = true
-          }}
-          onCompositionUpdate={() => {
-            composingRef.current = true
-          }}
-          onCompositionEnd={(e) => {
-            composingRef.current = false
-            const raw = e.currentTarget.value
-            setDraftAndNotify(raw)
-            flushCommit(e.currentTarget)
-          }}
-          onChange={(e) => {
-            const raw = e.target.value
-            setDraftAndNotify(raw)
-            const isComposing =
-              composingRef.current ||
-              (e.nativeEvent as InputEvent).isComposing === true
-            if (!isComposing) commit(raw)
-          }}
         />
       </div>
     )
@@ -160,7 +106,7 @@ export function TypingInline({
           ref={inputRef}
           rows={2}
           disabled={disabled}
-          value={draft}
+          {...field}
           spellCheck={false}
           autoComplete="off"
           autoCorrect="off"
@@ -169,26 +115,6 @@ export function TypingInline({
           lang="ko"
           aria-label="따라 쓰기"
           className="absolute inset-0 z-[1] h-full w-full resize-none border-0 bg-transparent text-transparent caret-amber-700 focus:outline-none focus:ring-0 disabled:opacity-50"
-          onCompositionStart={() => {
-            composingRef.current = true
-          }}
-          onCompositionUpdate={() => {
-            composingRef.current = true
-          }}
-          onCompositionEnd={(e) => {
-            composingRef.current = false
-            const raw = e.currentTarget.value
-            setDraftAndNotify(raw)
-            flushCommit(e.currentTarget)
-          }}
-          onChange={(e) => {
-            const raw = e.target.value
-            setDraftAndNotify(raw)
-            const isComposing =
-              composingRef.current ||
-              (e.nativeEvent as InputEvent).isComposing === true
-            if (!isComposing) commit(raw)
-          }}
         />
       </div>
 

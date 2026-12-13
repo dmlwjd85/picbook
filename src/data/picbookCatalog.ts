@@ -1,3 +1,4 @@
+import { playImageUrl } from '../lib/playImageUrl'
 import { createElementaryProverbsPack } from './elementaryProverbsPack'
 import { createSeparationThreePowersDemoPack } from './separationThreePowersDemoPack'
 import { createTortoiseHarePack } from './tortoiseHarePack'
@@ -68,7 +69,7 @@ export const PICBOOK_CATALOG: PicbookCatalogItem[] = [
     blurb:
       '속담 문장을 따라 쓰면 6컷 만화가 순서대로 바뀝니다. 30편 — 그림의 떡·금강산도 식후경·누워서 떡 먹기 등.',
     author: 'PicBook',
-    coverImage: `${base}demo/proverbs/proverbs-cover.png`,
+    coverImage: playImageUrl(`${base}demo/proverbs/proverbs-cover.png`),
     category: 'proverb',
     magazineTone: 'from-emerald-600 via-teal-500 to-sky-600',
     productKey: normalizeProductKey('PICBOOK-PROVERBS-2026'),

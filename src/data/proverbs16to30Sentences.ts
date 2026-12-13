@@ -29,8 +29,8 @@ export function createEarringNoseProverbSentence() {
       PROVERBS_IMAGES.earringNose05,
       PROVERBS_IMAGES.earringNose06,
     ],
-    ['걸면', '귀걸이', '코에', '코걸이', '이'],
-    undefined,
+    ['걸면', '귀걸이', '코에', '걸면', '코걸이'],
+    [0, 0, 0, EARRING_NOSE_TEXT.indexOf('코에') + 2, 0],
     '같은 사실도 자기에게 유리하게만 해석하기 쉬워요.',
   )
 }
@@ -46,7 +46,7 @@ export function createRiceCakePictureProverbSentence() {
       PROVERBS_IMAGES.riceCakePicture05,
       PROVERBS_IMAGES.riceCakePicture06,
     ],
-    ['그', '림', '의', '떡', '그림'],
+    ['그', '림', '의', ' ', '떡'],
     undefined,
     '그림으로만 보면 먹을 수 없어요. 갖고 싶어도 손에 안 잡혀요.',
   )
@@ -63,7 +63,7 @@ export function createDiamondFoodProverbSentence() {
       PROVERBS_IMAGES.diamondFood05,
       PROVERBS_IMAGES.diamondFood06,
     ],
-    ['금강산', '도', '식후', '경', '식후경'],
+    ['금강산', '도', '식', '후', '경'],
     undefined,
     '아무리 좋은 구경도 배가 부른 뒤에야 즐거워요.',
     [glossAt(DIAMOND_FOOD_TEXT, '식후경', { term: '식후경', definition: '밥 먹고 나서 보는 경치' })],
@@ -112,8 +112,8 @@ export function createCrowFlyBellyProverbSentence() {
       PROVERBS_IMAGES.crowFlyBelly02,
       PROVERBS_IMAGES.crowFlyBelly03,
       PROVERBS_IMAGES.crowFlyBelly04,
-      PROVERBS_IMAGES.crowFlyBelly04,
-      PROVERBS_IMAGES.crowFlyBelly04,
+      PROVERBS_IMAGES.crowFlyBelly05,
+      PROVERBS_IMAGES.crowFlyBelly06,
     ],
     ['까마귀', '날자', '배', '떨어진다', '다'],
     undefined,
@@ -138,7 +138,7 @@ export function createPheasantChickenProverbSentence() {
       PROVERBS_IMAGES.pheasantChicken05,
       PROVERBS_IMAGES.pheasantChicken06,
     ],
-    ['꿩', '대', '신', '닭', '대신'],
+    ['꿩', '대', '신', ' 닭', '닭'],
     undefined,
     '딱 맞는 게 없을 땐 비슷한 것으로 대신해요.',
   )
@@ -224,7 +224,7 @@ export function createNoseThreeFeetProverbSentence() {
       PROVERBS_IMAGES.noseThreeFeet05,
       PROVERBS_IMAGES.noseThreeFeet06,
     ],
-    ['내', '코가', '석', '자', '석'],
+    ['내', '코', '가', '석', '자'],
     undefined,
     '내 일도 버거울 때는 남 일까지 돌보기 어려워요.',
   )

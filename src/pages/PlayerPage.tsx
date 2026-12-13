@@ -1,3 +1,4 @@
+import { useTypingInput } from '../hooks/useTypingInput'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { createSamplePack } from '../data/samplePack'
@@ -16,18 +17,16 @@ import { VisualStage } from '../components/VisualStage'
 export default function PlayerPage() {
   const [pack, setPack] = useState<ReadingPack | null>(null)
   const [sentenceIndex, setSentenceIndex] = useState(0)
-  const [typed, setTyped] = useState('')
-  const [typingDraft, setTypingDraft] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
 
   const sentence = pack?.sentences[sentenceIndex]
   const target = sentence?.text ?? ''
+  const { typed, draft: typingDraft, complete, field, resetInput } = useTypingInput(target)
   const { visualTypedLen } = usePlaybackTyping(target, typed, typingDraft)
 
   useEffect(() => {
-    setTyped('')
-    setTypingDraft('')
-  }, [sentenceIndex, sentence?.id])
+    resetInput()
+  }, [sentenceIndex, sentence?.id, resetInput])
 
   const layers = useMemo(() => {
     if (!sentence) return []
@@ -69,7 +68,6 @@ export default function PlayerPage() {
     }
     return slide
   }, [pack?.id, sentence, visualTypedLen])
-  const complete = target.length > 0 && typed === target
   const lastSentence = pack ? sentenceIndex >= pack.sentences.length - 1 : true
 
   return (
@@ -145,8 +143,7 @@ export default function PlayerPage() {
               <TypingPanel
                 target={target}
                 typed={typed}
-                onTypedChange={setTyped}
-                onDraftChange={setTypingDraft}
+                field={field}
               />
               <div className="mt-4 flex flex-wrap gap-2">
                 {complete ? (

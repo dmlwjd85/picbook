@@ -1,13 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
 import { TypingStatsBar } from './TypingStatsBar'
-import { playbackTypedPrefix, syncTypingFromRaw } from '../lib/typingMatch'
+import type { TypingField } from '../hooks/useTypingInput'
 import type { TypingStatsSnapshot } from '../lib/typingStats'
 
 type Props = {
   target: string
   typed: string
-  onTypedChange: (next: string) => void
-  onDraftChange?: (draft: string) => void
+  field: TypingField
   disabled?: boolean
   /** 짧은 한글만 — 흐릿한 안내 문장 숨김 */
   minimal?: boolean
@@ -23,42 +21,11 @@ const TEXT =
 export function OverlayTypingPanel({
   target,
   typed,
-  onTypedChange,
-  onDraftChange,
+  field,
   disabled,
   minimal = false,
   typingStats = null,
 }: Props) {
-  const [draft, setDraft] = useState(typed)
-  const composingRef = useRef(false)
-  useEffect(() => {
-    if (composingRef.current) return
-    setDraft((prev) => {
-      if (prev.length > typed.length && playbackTypedPrefix(prev, target).length > typed.length) {
-        return prev
-      }
-      if (typed.length >= prev.length) return typed
-      if (playbackTypedPrefix(prev, target) === typed) return typed
-      return prev
-    })
-  }, [typed, target])
-
-  const setDraftAndNotify = (raw: string) => {
-    setDraft(raw)
-    onDraftChange?.(raw)
-  }
-
-  const commitRaw = (raw: string) => {
-    if (disabled || composingRef.current) return
-    syncTypingFromRaw(raw, target, typed, onTypedChange)
-  }
-
-  const flushCommit = (el: HTMLTextAreaElement) => {
-    const apply = () => commitRaw(el.value)
-    apply()
-    requestAnimationFrame(apply)
-  }
-
   return (
     <div className="flex flex-col gap-2">
       {typingStats ? <TypingStatsBar stats={typingStats} variant="light" /> : null}
@@ -70,7 +37,7 @@ export function OverlayTypingPanel({
         <textarea
           rows={minimal ? 2 : 4}
           disabled={disabled}
-          value={draft}
+          {...field}
           spellCheck={false}
           autoComplete="off"
           autoCorrect="off"
@@ -81,32 +48,12 @@ export function OverlayTypingPanel({
           className={`relative z-[1] w-full resize-none border-0 bg-transparent ${TEXT} text-stone-900 caret-amber-700 focus:outline-none focus:ring-0 disabled:opacity-50 ${
             minimal ? 'min-h-[4.5rem] text-center text-2xl font-bold tracking-wide' : 'min-h-[7.5rem]'
           }`}
-          onCompositionStart={() => {
-            composingRef.current = true
-          }}
-          onCompositionUpdate={() => {
-            composingRef.current = true
-          }}
-          onCompositionEnd={(e) => {
-            composingRef.current = false
-            const raw = e.currentTarget.value
-            setDraftAndNotify(raw)
-            flushCommit(e.currentTarget)
-          }}
-          onChange={(e) => {
-            const raw = e.target.value
-            setDraftAndNotify(raw)
-            const isComposing =
-              composingRef.current ||
-              (e.nativeEvent as InputEvent).isComposing === true
-            if (!isComposing) commitRaw(raw)
-          }}
         />
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-2 px-0.5 text-xs text-stone-500">
         {minimal ? (
-          typed === target && target.length > 0 ? (
+          field.value === target && target.length > 0 ? (
             <span className="font-medium text-emerald-600">다음 장면 →</span>
           ) : typed.length > 0 ? (
             <span className="font-medium text-amber-700">「{target[typed.length] ?? ''}」</span>
@@ -118,7 +65,7 @@ export function OverlayTypingPanel({
             <span>
               {typed.length} / {target.length} 글자
             </span>
-            {typed.length > 0 && typed !== target.slice(0, typed.length) ? (
+            {field.value !== typed ? (
               <span className="font-medium text-amber-700">다음 「{target[typed.length] ?? ''}」</span>
             ) : typed.length > 0 ? (
               <span className="font-medium text-emerald-600">일치</span>

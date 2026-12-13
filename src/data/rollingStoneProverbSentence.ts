@@ -15,7 +15,7 @@ export function createRollingStoneProverbSentence() {
       PROVERBS_IMAGES.rollingStone06,
     ],
     ['돌이', '박힌', '돌', '뺀', '다'],
-    undefined,
+    [0, 0, ROLLING_STONE_TEXT.indexOf('박힌') + 2, 0, 0],
     '새로 온 사람이 먼저 있던 자리를 빼앗을 수 있어요.',
   )
 }

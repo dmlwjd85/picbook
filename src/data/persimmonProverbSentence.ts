@@ -16,7 +16,7 @@ export function createPersimmonProverbSentence() {
       PROVERBS_IMAGES.persimmon06,
     ],
     ['밑에서', '감', '떨어지', '기를', '바란다'],
-    undefined,
+    [0, PERSIMMON_TEXT.indexOf('밑에서') + 3, 0, 0, 0],
     '아무것도 안 하면서 좋은 일만 기대할 순 없어요.',
     [
       glossAt(PERSIMMON_TEXT, '감나무', { term: '감나무', definition: '감 열매가 열리는 나무' }),

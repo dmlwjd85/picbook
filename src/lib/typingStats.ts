@@ -1,4 +1,4 @@
-import { playbackTypedPrefix } from './typingMatch'
+import { longestMatchingPrefix } from './typingMatch'
 
 export type TypingStatsAccumulator = {
   startedAt: number | null
@@ -30,40 +30,34 @@ export function createTypingStatsAccumulator(): TypingStatsAccumulator {
   }
 }
 
-/** 연출·typed와 동일 — 조합 중 초성 일치는 오타로 보지 않음 */
-function effectiveCorrectLen(draft: string, target: string): number {
-  return playbackTypedPrefix(draft, target).length
-}
-
-/** draft 변경 1회분 — 추가·삭제·교체에 따른 타수·오타 누적 */
+/* 조합 중에는 시간만 재고, 확정된 입력의 바뀐 부분만 채점한다. */
 export function recordDraftDelta(
   acc: TypingStatsAccumulator,
   prevDraft: string,
   nextDraft: string,
   target: string,
   now = Date.now(),
+  composing = false,
 ): TypingStatsAccumulator {
   if (prevDraft === nextDraft) return acc
 
   const next = { ...acc }
   if (next.startedAt == null) next.startedAt = now
 
-  const prevCorrect = effectiveCorrectLen(prevDraft, target)
-  const nextCorrect = effectiveCorrectLen(nextDraft, target)
+  if (composing) return next
 
-  if (nextDraft.length > prevDraft.length) {
-    const added = nextDraft.length - prevDraft.length
-    next.keystrokes += added
-    const gained = Math.max(0, nextCorrect - prevCorrect)
-    next.errors += added - gained
-  } else if (nextDraft.length < prevDraft.length) {
-    next.keystrokes += prevDraft.length - nextDraft.length
-  } else {
-    next.keystrokes += 1
-    if (nextCorrect <= prevCorrect) next.errors += 1
+  const start = longestMatchingPrefix(prevDraft, nextDraft).length
+  let end = nextDraft.length
+  let oldEnd = prevDraft.length
+  while (end > start && oldEnd > start && nextDraft[end - 1] === prevDraft[oldEnd - 1]) {
+    end--
+    oldEnd--
   }
-
-  next.peakCorrect = Math.max(next.peakCorrect, nextCorrect)
+  for (let i = start; i < end; i++) {
+    next.keystrokes++
+    if (nextDraft[i] !== target[i]) next.errors++
+  }
+  next.peakCorrect = Math.max(next.peakCorrect, longestMatchingPrefix(nextDraft, target).length)
   return next
 }
 

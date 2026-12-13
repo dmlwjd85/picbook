@@ -3,16 +3,15 @@ import {
   computeTypingStats,
   createTypingStatsAccumulator,
   recordDraftDelta,
-  recordSentenceSubmit,
   type TypingStatsAccumulator,
   type TypingStatsSnapshot,
   finalizeAccuracy,
-  recordDraftDelta as applyDraftDelta,
 } from '../lib/typingStats'
 
 type Options = {
   target: string
   draft: string
+  composing: boolean
   typed: string
   /** 문장·책 전환 시 초기화 */
   resetKey?: string
@@ -31,6 +30,7 @@ export type TypingStatsResult = TypingStatsSnapshot & {
 export function useTypingStats({
   target,
   draft,
+  composing,
   typed,
   resetKey,
   active = true,
@@ -38,10 +38,12 @@ export function useTypingStats({
   const [acc, setAcc] = useState<TypingStatsAccumulator>(() => createTypingStatsAccumulator())
   const [submittedAccuracy, setSubmittedAccuracy] = useState<number | null>(null)
   const prevDraftRef = useRef('')
+  const accRef = useRef(acc)
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
     const fresh = createTypingStatsAccumulator()
+    accRef.current = fresh
     setAcc(fresh)
     setSubmittedAccuracy(null)
     prevDraftRef.current = ''
@@ -56,48 +58,28 @@ export function useTypingStats({
 
   useEffect(() => {
     if (!active || !target.length) return
-    const prev = prevDraftRef.current
-    if (draft !== prev) {
-      setAcc((current) => recordDraftDelta(current, prev, draft, target))
-      prevDraftRef.current = draft
-    }
-  }, [draft, target, active])
-
-  // 제출 순간의 값을 바로 돌려주려면 최신 누적값과 글자 수를 ref로도 들고 있어야 한다
-  const accRef = useRef(acc)
-  accRef.current = acc
-  const typedLenRef = useRef(typed.length)
-  typedLenRef.current = typed.length
+    const next = recordDraftDelta(accRef.current, prevDraftRef.current, draft, target, Date.now(), composing)
+    if (!composing) prevDraftRef.current = draft
+    accRef.current = next
+    setAcc(next)
+  }, [draft, target, active, composing])
 
   const peekResult = useCallback(
     (raw: string) => {
-      if (!target.length) return { cpm: 0, accuracy: 100 }
       const at = Date.now()
-      const finalAcc = applyDraftDelta(accRef.current, prevDraftRef.current, raw, target, at)
+      const finalAcc = recordDraftDelta(accRef.current, prevDraftRef.current, raw, target, at)
       const accuracy = finalizeAccuracy(finalAcc)
-      const chars = Math.max(typedLenRef.current, target.length)
-      return { cpm: computeTypingStats(finalAcc, chars, target.length, accuracy, at).cpm, accuracy }
+      return { cpm: computeTypingStats(finalAcc, raw.length, target.length, accuracy, at).cpm, accuracy }
     },
     [target],
   )
 
   const submitSentence = useCallback(
     (raw: string) => {
-      if (!target.length) return
-      setAcc((current) => {
-        const { acc: next, accuracy } = recordSentenceSubmit(
-          current,
-          prevDraftRef.current,
-          raw,
-          target,
-        )
-        prevDraftRef.current = raw
-        setSubmittedAccuracy(accuracy)
-        return next
-      })
+      setSubmittedAccuracy(peekResult(raw).accuracy)
       setNow(Date.now())
     },
-    [target],
+    [peekResult],
   )
 
   const snapshot = useMemo(
