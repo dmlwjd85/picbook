@@ -24,11 +24,23 @@ describe('카테고리와 학기별 책장', () => {
     ])
   })
 
+  it('교과와 한국사를 앞에 두고 선택한 탭의 책만 보여 준다', () => {
+    expect(groups.map(g => g.key)).toEqual(['science-6', 'social-6', 'history', 'fairy-tale', 'proverb'])
+    for (const group of groups) {
+      const params = new URLSearchParams({ category: group.key })
+      expect(selectGroups(groups, params).visible).toEqual([group])
+    }
+    expect(selectGroups([], new URLSearchParams()).visible).toEqual([])
+    expect(selectGroups(groups.slice(1), new URLSearchParams('category=science-6')).visible).toEqual([groups[1]])
+  })
+
   it('분류 주소를 유지하고 잘못된 조건에서는 빈 목록이 되지 않는다', () => {
     for (const query of ['category=history', 'category=history&semester=1']) {
       expect(selectGroups(groups, new URLSearchParams(query)).visible[0].label).toBe('한국사')
     }
-    expect(selectGroups(groups, new URLSearchParams('category=missing')).visible).toEqual(groups)
+    for (const query of ['', 'category=missing']) {
+      expect(selectGroups(groups, new URLSearchParams(query)).visible).toEqual([science])
+    }
     expect(selectGroups(groups, new URLSearchParams('category=curriculum')).visible.map(g => g.key))
       .toEqual(['science-6', 'social-6'])
     expect(groupBooks([])).toEqual([])
