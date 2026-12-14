@@ -46,7 +46,7 @@ export function SentencePickerModal({ open, total, current, labels, onSelect, on
         <div className="shrink-0 border-b border-stone-200 px-4 py-3">
           <h2 className="text-sm font-bold text-stone-900">{title}</h2>
           <p className="mt-0.5 text-xs text-stone-500">
-            {current + 1} / {total} · {conceptMode ? '공부할 개념을 선택하세요' : '따라 쓸 속담을 선택하세요'}
+            {current + 1} / {total} · {conceptMode ? '공부할 개념을 선택하세요' : '따라 쓸 문장을 선택하세요'}
           </p>
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">

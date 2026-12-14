@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { TORTOISE_HARE_VISUAL_DICTIONARY } from '../data/tortoiseHareVisualDictionary'
+import { EXAMPLE_VISUAL_DICTIONARY } from '../data/exampleVisualDictionary'
 import { parseVisualDictionaryCsv } from '../lib/parseVisualDictionaryCsv'
 import {
   fetchAllVisualDictionary,
@@ -17,7 +17,7 @@ type VisualDictionaryStore = {
   setSearch: (q: string) => void
   setPosFilter: (f: VisualPartOfSpeech | 'all') => void
   setStoryId: (id: string) => void
-  resetToTortoiseHareSeed: () => void
+  resetExampleEntries: () => void
   importCsvText: (text: string) => { ok: true; count: number } | { ok: false; error: string }
   mergeEntries: (next: VisualDictionaryEntry[]) => void
   updateEntry: (wordId: string, patch: Partial<VisualDictionaryEntry>) => void
@@ -34,8 +34,8 @@ function mergeById(base: VisualDictionaryEntry[], incoming: VisualDictionaryEntr
 }
 
 export const useVisualDictionaryStore = create<VisualDictionaryStore>((set, get) => ({
-  entries: [...TORTOISE_HARE_VISUAL_DICTIONARY],
-  storyId: 'tortoise-and-hare',
+  entries: [...EXAMPLE_VISUAL_DICTIONARY],
+  storyId: '',
   search: '',
   posFilter: 'all',
   loadedFromCloud: false,
@@ -44,10 +44,9 @@ export const useVisualDictionaryStore = create<VisualDictionaryStore>((set, get)
   setPosFilter: (posFilter) => set({ posFilter }),
   setStoryId: (storyId) => set({ storyId }),
 
-  resetToTortoiseHareSeed: () =>
+  resetExampleEntries: () =>
     set({
-      entries: [...TORTOISE_HARE_VISUAL_DICTIONARY],
-      storyId: 'tortoise-and-hare',
+      entries: [...EXAMPLE_VISUAL_DICTIONARY],
       loadedFromCloud: false,
     }),
 
@@ -81,7 +80,7 @@ export const useVisualDictionaryStore = create<VisualDictionaryStore>((set, get)
     const remote = await fetchAllVisualDictionary()
     if (remote.length > 0) {
       set({
-        entries: mergeById(TORTOISE_HARE_VISUAL_DICTIONARY, remote),
+        entries: mergeById(EXAMPLE_VISUAL_DICTIONARY, remote),
         loadedFromCloud: true,
       })
     }

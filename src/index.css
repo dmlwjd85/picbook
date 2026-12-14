@@ -482,15 +482,15 @@ html.play-immersive .play-shell[data-fixed-panels] header a.bg-orange-600 {
   color: white;
 }
 
-/* 교과 문장은 좁은 화면에서도 어절 단위로 두 줄에 걸쳐 읽을 수 있게 한다. */
-.play-shell[data-concepts] .play-target-sentence--stage .inline-flex {
+/* 교과·동화 문장은 좁은 화면에서도 어절 단위로 두 줄에 걸쳐 읽을 수 있게 한다. */
+.play-shell[data-guided] .play-target-sentence--stage .inline-flex {
   display: flex;
   width: 100%;
   align-items: center;
   min-height: 4.2rem;
 }
 
-.play-shell[data-concepts] .play-target-sentence--stage p {
+.play-shell[data-guided] .play-target-sentence--stage p {
   font-size: clamp(1rem, 4.4vw, 1.45rem);
   line-height: 1.45;
   text-align: center;
@@ -500,64 +500,66 @@ html.play-immersive .play-shell[data-fixed-panels] header a.bg-orange-600 {
 }
 
 @media (max-height: 520px), (max-width: 639px) {
-  .play-shell[data-concepts] .play-target-sentence--stage {
+  .play-shell[data-guided] .play-target-sentence--stage {
     padding-block: 0;
   }
-  .play-shell[data-concepts] .play-target-sentence--stage .inline-flex {
+  .play-shell[data-guided] .play-target-sentence--stage .inline-flex {
     height: 3.75rem;
     min-height: 0;
     padding-block: 0;
   }
-  .play-shell[data-concepts] .play-target-sentence--stage p {
+  .play-shell[data-guided] .play-target-sentence--stage p {
     font-size: clamp(0.92rem, 4.25vw, 1.16rem);
     line-height: 1.35;
   }
 }
 
 @media (max-height: 520px) {
-  .play-shell[data-concepts] .play-typing-overlay {
+  .play-shell[data-guided] .play-typing-overlay {
     grid-template-rows: 1.8rem 3rem 2.85rem;
     padding-top: 0;
   }
-  .play-shell[data-concepts] .play-typing-overlay [aria-live] {
+  .play-shell[data-guided] .play-typing-overlay [aria-live] {
     padding-block: 0;
     margin-bottom: 0;
   }
 }
 
 /* 그림 속 글씨를 가리지 않도록 이동 버튼은 타수 표시 양옆에 둔다. */
-.play-shell[data-concepts] .play-typing-overlay > button {
+.play-shell[data-guided] .play-typing-overlay > button {
   top: 1.18rem;
   padding: 0.4rem 0.65rem;
 }
 
-.play-shell[data-concepts] .panel-art {
+.play-shell[data-guided] .panel-art {
   margin-bottom: 0;
 }
 
-.play-shell[data-concepts] .play-typing-overlay {
+.play-shell[data-guided] .play-typing-overlay {
   margin-bottom: auto;
 }
 
-.play-shell[data-concepts] .play-typing-field-immersive {
+.play-shell[data-guided] .play-typing-field-immersive {
   height: 3rem;
   padding: 0.125rem 0.35rem;
   white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   font-size: clamp(1rem, 4vw, 1.13rem);
   line-height: 1.35rem;
   letter-spacing: -0.025em;
 }
 
 @media (max-height: 520px) {
-  .play-shell[data-concepts] .play-typing-overlay > button {
+  .play-shell[data-guided] .play-typing-overlay > button {
     top: 0.88rem;
     padding-block: 0.25rem;
   }
 }
 
-/* 체험 마지막 개념에서도 반복 버튼과 두 동작을 한 줄에 둔다. */
+/* 체험 마지막 문장에서도 반복 버튼과 두 동작을 한 줄에 둔다. */
 @media (max-width: 400px) {
-  .play-shell[data-concepts] .play-typing-actions :is(button, a) {
+  .play-shell[data-guided] .play-typing-actions :is(button, a) {
     padding-inline: 0.5rem;
     font-size: 0.8rem;
   }

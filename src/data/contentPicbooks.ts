@@ -71,6 +71,7 @@ function manifestToCatalogItem(m: PicbookManifest, order: number): PicbookCatalo
         description: m.blurb ?? '',
         author: 'PicBook',
         typingStyle: 'stacked',
+        panelMode: m.sentences[0]?.concept?.trim() ? 'concept' : m.category === 'fairy-tale' ? 'story' : undefined,
         contentVersion: version,
         updatedAt: '',
         sentences: sentences.map((s, i) => {

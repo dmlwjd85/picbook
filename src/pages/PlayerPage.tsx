@@ -2,10 +2,6 @@ import { useTypingInput } from '../hooks/useTypingInput'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { createSamplePack } from '../data/samplePack'
-import {
-  createSeparationThreePowersDemoPack,
-  SEPARATION_DEMO_VISUAL_MILESTONES,
-} from '../data/separationThreePowersDemoPack'
 import { computeLayerSnapshot } from '../lib/cueEngine'
 import { usePlaybackTyping } from '../hooks/usePlaybackTyping'
 import { getActiveCaption } from '../lib/getActiveCaption'
@@ -54,20 +50,6 @@ export default function PlayerPage() {
     setSentenceIndex(0)
   }, [])
 
-  const loadSeparationDemo = useCallback(() => {
-    setPack(createSeparationThreePowersDemoPack())
-    setSentenceIndex(0)
-  }, [])
-
-  const demoSlideLabel = useMemo(() => {
-    if (pack?.id !== 'demo-separation-three-powers' || !sentence) return null
-    const milestones = SEPARATION_DEMO_VISUAL_MILESTONES
-    let slide = 0
-    for (let i = 0; i < milestones.length; i++) {
-      if (visualTypedLen >= milestones[i]) slide = i + 1
-    }
-    return slide
-  }, [pack?.id, sentence, visualTypedLen])
   const lastSentence = pack ? sentenceIndex >= pack.sentences.length - 1 : true
 
   return (
@@ -99,14 +81,6 @@ export default function PlayerPage() {
             >
               샘플 팩
             </button>
-            <button
-              type="button"
-              className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-900 shadow-sm hover:bg-indigo-100"
-              onClick={loadSeparationDemo}
-              title="삼권분립 데모: 부처 순차 등장, 중간 장면 전환, 독재자·꼭두각시 장면, 견제 장면까지 타이핑에 맞춰 바뀝니다."
-            >
-              삼권분립 연출 테스트
-            </button>
           </div>
         </header>
 
@@ -130,13 +104,6 @@ export default function PlayerPage() {
               layers={layers}
               overlayCaption={getActiveCaption(sentence?.captions, visualTypedLen)}
             />
-            {demoSlideLabel !== null ? (
-              <p className="text-center text-xs font-medium text-indigo-700">
-                지금 보이는 그림: <span className="font-mono">{demoSlideLabel}</span> /{' '}
-                {SEPARATION_DEMO_VISUAL_MILESTONES.length} (타이핑 글자 수에 따라 바뀝니다)
-              </p>
-            ) : null}
-
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <p className="mb-3 text-sm font-medium text-slate-700">이번 문장</p>
               <p className="mb-4 rounded-lg bg-slate-100 px-3 py-2 font-mono text-base leading-relaxed text-slate-800">{target}</p>

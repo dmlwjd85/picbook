@@ -25,8 +25,8 @@ import { useVisualViewportLayout } from '../hooks/useKeyboardInset'
 import { useMobileStageHeight } from '../hooks/useMobileStageHeight'
 import { useTimelinePlayback } from '../hooks/useTimelinePlayback'
 import { useChunkVisualLayers } from '../hooks/useChunkVisualLayers'
-import { mergePlayLayers, separationChunkHidesTimeline, separationUsesChunkLayers } from '../lib/mergePlayLayers'
-import { useConceptReplay } from '../hooks/useConceptReplay'
+import { mergePlayLayers } from '../lib/mergePlayLayers'
+import { usePanelReplay } from '../hooks/usePanelReplay'
 import { usePlaybackTyping } from '../hooks/usePlaybackTyping'
 import { bookUsesChunkVisuals } from '../lib/storyVisualDictionary'
 import { useTimelineFrameAudio } from '../hooks/useTimelineFrameAudio'
@@ -46,7 +46,7 @@ function PlayActions({
   progressPct,
   onNext,
   minimal = false,
-  conceptMode = false,
+  epilogueLabel = '교훈 보기',
   epilogueShown = false,
   onShowEpilogue,
   onDarkStage = false,
@@ -57,12 +57,12 @@ function PlayActions({
   progressPct: number
   onNext: () => void
   minimal?: boolean
-  conceptMode?: boolean
+  epilogueLabel?: string
   epilogueShown?: boolean
   onShowEpilogue?: () => void
   onDarkStage?: boolean
-  /** 마지막 문장 뒤에 갈 곳 — 체험이면 이용권 안내 */
-  exit: { to: string; label: string }
+  /** 마지막 문장 뒤에 갈 곳 — 무료 체험이면 로그인 안내 */
+  exit: { to: string; label: string; state?: { from: string } }
 }) {
   return (
     <>
@@ -95,7 +95,7 @@ function PlayActions({
               className="rounded-xl bg-amber-800 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-amber-900"
               onClick={onShowEpilogue}
             >
-              {conceptMode ? '개념 정리' : '교훈 보기'} →
+              {epilogueLabel} →
             </button>
           ) : (
             <button
@@ -113,6 +113,7 @@ function PlayActions({
         {lastSentence && complete ? (
           <Link
             to={exit.to}
+            state={exit.state}
             className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50"
           >
             {exit.label}
@@ -132,7 +133,9 @@ export default function PlayPage() {
   /** 전체를 열 수 없으면(비로그인·이용권 없음) 앞의 몇 문장만 체험한다 */
   const trial = !catalogBook || !canOpenBook(catalogBook, access)
   const exit = trial
-    ? { to: '/passes', label: '체험 끝 · 전체 보기' }
+    ? catalogBook?.free
+      ? { to: '/login', label: '로그인 후 무료로 읽기', state: { from: `/play/${catalogBook.id}` } }
+      : { to: '/passes', label: '체험 끝 · 전체 보기' }
     : { to: '/bookshelf', label: '보관함으로' }
   const addRecord = useTypingRecordStore((s) => s.addRecord)
   /** 같은 문장에서 엔터를 여러 번 눌러도 기록은 한 번만 */
@@ -201,7 +204,7 @@ export default function PlayPage() {
     }
     const book = getLibraryBook(bookId)
     if (!book || book.comingSoon) {
-      navigate('/bookshelf', { replace: true })
+      navigate('/', { replace: true })
       return
     }
 
@@ -270,29 +273,24 @@ export default function PlayPage() {
 
   const { visualTyped, visualTypedLen } = usePlaybackTyping(target, typed, typingDraft)
 
-  const replay = useConceptReplay(sentence, complete)
+  const conceptMode = pack?.panelMode === 'concept'
+  const storyMode = pack?.panelMode === 'story'
+  const guidedMode = conceptMode || storyMode
+  const epilogueLabel = conceptMode ? '개념 정리' : storyMode ? '대화 보기' : '교훈 보기'
+  const replay = usePanelReplay(sentence, complete && guidedMode)
   const { layers: timelineLayers, stageFx } = useTimelinePlayback(
     bookId,
     sentence,
     replay?.charIndex ?? visualTypedLen,
   )
-  const chunkLayersRaw = useChunkVisualLayers(
+  const chunkLayers = useChunkVisualLayers(
     visualTyped,
     bookId,
     pack?.visualDictionaryStoryId,
     sentence?.id,
   )
-  const chunkLayers = useMemo(
-    () =>
-      separationUsesChunkLayers(bookId, safeSentenceIndex) ? chunkLayersRaw : [],
-    [bookId, safeSentenceIndex, chunkLayersRaw],
-  )
-  const hideTimelineForChunk = useMemo(
-    () => separationChunkHidesTimeline(bookId, safeSentenceIndex, visualTypedLen),
-    [bookId, safeSentenceIndex, visualTypedLen],
-  )
   const layers = useMemo(() => {
-    const merged = mergePlayLayers(timelineLayers, chunkLayers, { hideTimelineForChunk })
+    const merged = mergePlayLayers(timelineLayers, chunkLayers)
     const hasImage = merged.some((l) => l.visible && l.imageUrl)
     if (hasImage) {
       lastPlayLayersRef.current = merged
@@ -302,7 +300,7 @@ export default function PlayPage() {
       return lastPlayLayersRef.current
     }
     return merged
-  }, [timelineLayers, chunkLayers, hideTimelineForChunk])
+  }, [timelineLayers, chunkLayers])
 
   const useChunkMode = bookUsesChunkVisuals(bookId, pack?.visualDictionaryStoryId)
   const playTimeline = usePicbookTimelineStore((s) =>
@@ -434,8 +432,7 @@ export default function PlayPage() {
 
   const minimalTyping = pack?.typingStyle === 'minimal'
   const isStacked = pack?.typingStyle === 'stacked'
-  const conceptMode = isStacked && Boolean(pack?.sentences[0]?.concept)
-  const fixedPanels = isStacked && (bookId === 'elementary-proverbs' || conceptMode)
+  const fixedPanels = isStacked && (bookId === 'elementary-proverbs' || guidedMode)
   const centerImages = Boolean(isStacked && (useChunkMode || fixedPanels))
 
   if (loading || !pack || !sentence) {
@@ -476,7 +473,7 @@ export default function PlayPage() {
   return (
     <div
       data-fixed-panels={fixedPanels || undefined}
-      data-concepts={conceptMode || undefined}
+      data-guided={guidedMode || undefined}
       className="play-shell flex h-[100dvh] flex-col overflow-hidden bg-stone-100 lg:min-h-full lg:h-auto lg:overflow-visible"
       {...swipeHandlers}
     >
@@ -497,10 +494,11 @@ export default function PlayPage() {
             </Link>
             {trial ? (
               <Link
-                to="/passes"
+                to={exit.to}
+                state={exit.state}
                 className="shrink-0 rounded-full bg-orange-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-orange-700"
               >
-                체험 중 · 전체 보기
+                {catalogBook?.free ? '로그인 후 무료' : '체험 중 · 전체 보기'}
               </Link>
             ) : null}
             <div className="min-w-0">
@@ -533,7 +531,7 @@ export default function PlayPage() {
                 onClick={() => setSentencePickerOpen(true)}
                 className="shrink-0 rounded-lg border border-amber-300 bg-amber-100 px-2 py-1 text-[11px] font-bold text-amber-950 shadow-sm hover:bg-amber-200 sm:px-2.5 sm:text-xs"
               >
-                {conceptMode ? '개념 고르기' : '속담 고르기'}
+                {conceptMode ? '개념 고르기' : bookId === 'elementary-proverbs' ? '속담 고르기' : '문장 고르기'}
               </button>
             ) : null}
             <UserLogoutButton className="hidden rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-white sm:inline-flex" />
@@ -579,9 +577,10 @@ export default function PlayPage() {
             {lastSentence ? (
               <Link
                 to={exit.to}
+                state={exit.state}
                 className="flex w-full items-center justify-center rounded-2xl bg-stone-700 py-3.5 text-base font-bold text-white shadow-lg active:scale-[0.98]"
               >
-                {trial ? '체험 끝 · 전체 보기' : '보관함으로 돌아가기'}
+                {trial ? exit.label : '보관함으로 돌아가기'}
               </Link>
             ) : (
               <button
@@ -656,7 +655,7 @@ export default function PlayPage() {
                   holdBackdrop
                   {...stageFx}
                 />
-                {!conceptMode && panelNavigation}
+                {!guidedMode && panelNavigation}
               </div>
               {fixedPanels && karaokeProps ? (
                 <PlayTargetSentence {...karaokeProps} variant="stage" />
@@ -693,7 +692,7 @@ export default function PlayPage() {
                     paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
                   }}
                 >
-                  {conceptMode && panelNavigation}
+                  {guidedMode && panelNavigation}
                   <TypingStatsBar stats={typingStats} variant="dark" className="mb-1.5" />
                   {epilogueShown ? (
                     <p className="panel-lesson" role="status">
@@ -732,7 +731,7 @@ export default function PlayPage() {
                       exit={exit}
                       progressPct={progressPct}
                       onNext={goNextSentence}
-                      conceptMode={conceptMode}
+                      epilogueLabel={epilogueLabel}
                       onShowEpilogue={() => {
                         submitTypingStats(typingDraft)
                         setEpilogueShown(true)
@@ -854,7 +853,7 @@ export default function PlayPage() {
           </p>
         ) : isStacked ? (
           <p className="mt-1 text-center text-[10px] text-stone-500">
-            양옆 버튼·스와이프 · Enter 완료→{conceptMode ? '개념 정리' : '교훈'}
+            양옆 버튼·스와이프 · Enter 완료→{epilogueLabel}
           </p>
         ) : null}
       </footer>

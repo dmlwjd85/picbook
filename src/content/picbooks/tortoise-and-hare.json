@@ -1,0 +1,173 @@
+{
+  "id": "tortoise-and-hare",
+  "title": "토끼와 거북이",
+  "subtitle": "참나무 언덕까지 달려 볼까?",
+  "blurb": "깡충깡충 토끼와 뚜벅뚜벅 거북이, 누가 먼저 언덕에 도착할까요? 열 문장을 따라 쓰며 숲속 경주를 40장면으로 만나 보세요.",
+  "category": "fairy-tale",
+  "free": true,
+  "productKey": "PICBOOK-TORTOISE-2026",
+  "cover": "picbooks/tortoise-and-hare/s01-4.webp",
+  "contentVersion": "6",
+  "sentences": [
+    {
+      "text": "햇살 가득한 숲길에서 거북이가 토끼와 만나 인사를 나눴어요",
+      "images": [
+        "picbooks/tortoise-and-hare/s01-1.webp",
+        "picbooks/tortoise-and-hare/s01-2.webp",
+        "picbooks/tortoise-and-hare/s01-3.webp",
+        "picbooks/tortoise-and-hare/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        12,
+        17,
+        24
+      ],
+      "closingLine": "거북이 “안녕, 토끼야! 오늘은 어디 가니?”"
+    },
+    {
+      "text": "토끼가 빠른 발을 뽐내자 거북이가 경주를 하자고 했어요",
+      "images": [
+        "picbooks/tortoise-and-hare/s02-1.webp",
+        "picbooks/tortoise-and-hare/s02-2.webp",
+        "picbooks/tortoise-and-hare/s02-3.webp",
+        "picbooks/tortoise-and-hare/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        14,
+        19
+      ],
+      "closingLine": "거북이 “저 언덕 위 참나무까지 달려 볼까?”"
+    },
+    {
+      "text": "다람쥐가 나뭇잎을 던지자 둘이 함께 출발했고 토끼가 앞서갔어요",
+      "images": [
+        "picbooks/tortoise-and-hare/s03-1.webp",
+        "picbooks/tortoise-and-hare/s03-2.webp",
+        "picbooks/tortoise-and-hare/s03-3.webp",
+        "picbooks/tortoise-and-hare/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        14,
+        25
+      ],
+      "closingLine": "토끼 “거북아, 나 먼저 간다!”"
+    },
+    {
+      "text": "꽃밭을 지나 개울을 건넌 토끼가 뒤돌아보니 거북이가 안 보였어요",
+      "images": [
+        "picbooks/tortoise-and-hare/s04-1.webp",
+        "picbooks/tortoise-and-hare/s04-2.webp",
+        "picbooks/tortoise-and-hare/s04-3.webp",
+        "picbooks/tortoise-and-hare/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        18,
+        24
+      ],
+      "closingLine": "토끼 “어라? 거북이는 아직 멀었나 봐.”"
+    },
+    {
+      "text": "나무 그늘에서 하품을 하던 토끼는 풀밭에 누워 깊이 잠들었어요",
+      "images": [
+        "picbooks/tortoise-and-hare/s05-1.webp",
+        "picbooks/tortoise-and-hare/s05-2.webp",
+        "picbooks/tortoise-and-hare/s05-3.webp",
+        "picbooks/tortoise-and-hare/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        19,
+        26
+      ],
+      "closingLine": "토끼 “딱 오 분만 눈을 붙여야지.”"
+    },
+    {
+      "text": "거북이는 돌을 넘고 다리를 건너 잠든 토끼를 지나갔어요",
+      "images": [
+        "picbooks/tortoise-and-hare/s06-1.webp",
+        "picbooks/tortoise-and-hare/s06-2.webp",
+        "picbooks/tortoise-and-hare/s06-3.webp",
+        "picbooks/tortoise-and-hare/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        11,
+        18
+      ],
+      "closingLine": "거북이 “한 걸음, 또 한 걸음. 천천히 가도 괜찮아.”"
+    },
+    {
+      "text": "언덕에서 땀을 흘리던 거북이가 고개를 들자 결승선이 보였어요",
+      "images": [
+        "picbooks/tortoise-and-hare/s07-1.webp",
+        "picbooks/tortoise-and-hare/s07-2.webp",
+        "picbooks/tortoise-and-hare/s07-3.webp",
+        "picbooks/tortoise-and-hare/s07-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        17,
+        24
+      ],
+      "closingLine": "다람쥐 “힘내, 거북아! 이제 조금만 더 가면 돼!”"
+    },
+    {
+      "text": "나뭇잎이 코를 스치자 잠이 깬 토끼는 거북이를 향해 달렸어요",
+      "images": [
+        "picbooks/tortoise-and-hare/s08-1.webp",
+        "picbooks/tortoise-and-hare/s08-2.webp",
+        "picbooks/tortoise-and-hare/s08-3.webp",
+        "picbooks/tortoise-and-hare/s08-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        12,
+        21,
+        29
+      ],
+      "closingLine": "토끼 “앗, 거북이가 벌써 저기까지 갔네!”"
+    },
+    {
+      "text": "거북이가 먼저 결승선을 넘고 박수가 터진 뒤에야 토끼가 도착했어요",
+      "images": [
+        "picbooks/tortoise-and-hare/s09-1.webp",
+        "picbooks/tortoise-and-hare/s09-2.webp",
+        "picbooks/tortoise-and-hare/s09-3.webp",
+        "picbooks/tortoise-and-hare/s09-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        16,
+        27
+      ],
+      "closingLine": "토끼 “헉헉, 거북아! 네가 이겼구나.”"
+    },
+    {
+      "text": "토끼와 거북이는 웃으며 손뼉을 마주치고 나란히 걸어갔어요",
+      "images": [
+        "picbooks/tortoise-and-hare/s10-1.webp",
+        "picbooks/tortoise-and-hare/s10-2.webp",
+        "picbooks/tortoise-and-hare/s10-3.webp",
+        "picbooks/tortoise-and-hare/s10-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        13,
+        22
+      ],
+      "closingLine": "토끼 “넌 끝까지 걸었구나. 집엔 같이 가자!”"
+    }
+  ]
+}
