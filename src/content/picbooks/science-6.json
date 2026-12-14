@@ -8,7 +8,7 @@
   "subject": "과학",
   "free": true,
   "cover": "picbooks/science-6/cover.webp",
-  "contentVersion": "1",
+  "contentVersion": "2",
   "sentences": [
     {
       "concept": "지구의 자전",

@@ -1,0 +1,118 @@
+{
+  "id": "science-6-1-3",
+  "title": "식물의 구조와 기능",
+  "subtitle": "6학년 과학 · 1학기 3단원",
+  "blurb": "물방울 한 방울이 뿌리에서 잎까지 여행해요. 꽃이 열매가 되는 과정도 만나요.",
+  "category": "curriculum",
+  "grade": 6,
+  "subject": "과학",
+  "semester": 1,
+  "unit": 3,
+  "free": true,
+  "cover": "picbooks/science-6-1-3/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "식물 세포",
+      "text": "잎을 현미경으로 관찰하면 식물을 이루는 작은 단위인 세포가 보여요",
+      "images": [
+        "picbooks/science-6-1-3/s01-1.webp",
+        "picbooks/science-6-1-3/s01-2.webp",
+        "picbooks/science-6-1-3/s01-3.webp",
+        "picbooks/science-6-1-3/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        3,
+        14,
+        29
+      ],
+      "closingLine": "식물 세포는 세포막 바깥에 단단한 세포벽이 있어요."
+    },
+    {
+      "concept": "뿌리의 역할",
+      "text": "식물의 뿌리는 뿌리털로 물과 무기 양분을 흡수하고 식물을 지탱해요",
+      "images": [
+        "picbooks/science-6-1-3/s02-1.webp",
+        "picbooks/science-6-1-3/s02-2.webp",
+        "picbooks/science-6-1-3/s02-3.webp",
+        "picbooks/science-6-1-3/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        13,
+        28
+      ],
+      "closingLine": "가느다란 뿌리털이 많을수록 흙과 닿는 면적이 넓어져요."
+    },
+    {
+      "concept": "줄기의 물 이동",
+      "text": "색소 물이 줄기 속 물관을 따라 꽃잎까지 올라가요",
+      "images": [
+        "picbooks/science-6-1-3/s03-1.webp",
+        "picbooks/science-6-1-3/s03-2.webp",
+        "picbooks/science-6-1-3/s03-3.webp",
+        "picbooks/science-6-1-3/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        11,
+        18
+      ],
+      "closingLine": "줄기를 가로로 자르면 물이 지나간 자리에 색이 보여요."
+    },
+    {
+      "concept": "광합성",
+      "text": "식물은 빛을 받아 물과 이산화 탄소로 양분과 산소를 만들어요",
+      "images": [
+        "picbooks/science-6-1-3/s04-1.webp",
+        "picbooks/science-6-1-3/s04-2.webp",
+        "picbooks/science-6-1-3/s04-3.webp",
+        "picbooks/science-6-1-3/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        10,
+        21,
+        25
+      ],
+      "closingLine": "잎의 세포 속 초록색 알갱이인 엽록체에서 광합성이 일어나요."
+    },
+    {
+      "concept": "증산 작용",
+      "text": "잎에서 기공을 통해 수증기가 나가는 현상을 증산 작용이라 해요",
+      "images": [
+        "picbooks/science-6-1-3/s05-1.webp",
+        "picbooks/science-6-1-3/s05-2.webp",
+        "picbooks/science-6-1-3/s05-3.webp",
+        "picbooks/science-6-1-3/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        11,
+        24
+      ],
+      "closingLine": "잎에 씌운 봉지 안에서 수증기가 식으면 물방울이 맺혀요."
+    },
+    {
+      "concept": "꽃과 열매",
+      "text": "사과꽃이 수정되면 씨방은 열매로 밑씨는 씨로 자라요",
+      "images": [
+        "picbooks/science-6-1-3/s06-1.webp",
+        "picbooks/science-6-1-3/s06-2.webp",
+        "picbooks/science-6-1-3/s06-3.webp",
+        "picbooks/science-6-1-3/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        10,
+        18
+      ],
+      "closingLine": "수술의 꽃가루가 암술머리에 옮겨지는 일이 꽃가루받이예요."
+    }
+  ]
+}

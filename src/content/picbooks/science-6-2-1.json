@@ -1,0 +1,118 @@
+{
+  "id": "science-6-2-1",
+  "title": "계절의 변화",
+  "subtitle": "6학년 과학 · 2학기 1단원",
+  "blurb": "한낮의 그림자가 짧아지는 까닭부터 지구 반대편의 계절까지 햇빛을 따라가요.",
+  "category": "curriculum",
+  "grade": 6,
+  "subject": "과학",
+  "semester": 2,
+  "unit": 1,
+  "free": true,
+  "cover": "picbooks/science-6-2-1/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "태양 고도와 그림자",
+      "text": "태양이 높이 뜰수록 같은 막대의 그림자가 짧아져요",
+      "images": [
+        "picbooks/science-6-2-1/s01-1.webp",
+        "picbooks/science-6-2-1/s01-2.webp",
+        "picbooks/science-6-2-1/s01-3.webp",
+        "picbooks/science-6-2-1/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        11,
+        18
+      ],
+      "closingLine": "태양 고도는 햇빛이 지표면과 이루는 각이에요."
+    },
+    {
+      "concept": "하루 동안의 기온",
+      "text": "맑은 날 기온은 한낮을 지나 오후에 가장 높아졌다가 내려가요",
+      "images": [
+        "picbooks/science-6-2-1/s02-1.webp",
+        "picbooks/science-6-2-1/s02-2.webp",
+        "picbooks/science-6-2-1/s02-3.webp",
+        "picbooks/science-6-2-1/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        16,
+        29
+      ],
+      "closingLine": "정오가 지나도 한동안 땅이 잃는 열보다 받는 열이 더 많아요."
+    },
+    {
+      "concept": "계절과 낮의 길이",
+      "text": "우리나라는 여름에 낮이 길고 겨울에는 낮이 짧아요",
+      "images": [
+        "picbooks/science-6-2-1/s03-1.webp",
+        "picbooks/science-6-2-1/s03-2.webp",
+        "picbooks/science-6-2-1/s03-3.webp",
+        "picbooks/science-6-2-1/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        16,
+        21
+      ],
+      "closingLine": "하지 무렵에 낮이 가장 길고 동지 무렵에 가장 짧아요."
+    },
+    {
+      "concept": "빛이 비치는 각도",
+      "text": "같은 빛을 수직으로 비출 때보다 비스듬히 비추면 더 넓게 퍼져요",
+      "images": [
+        "picbooks/science-6-2-1/s04-1.webp",
+        "picbooks/science-6-2-1/s04-2.webp",
+        "picbooks/science-6-2-1/s04-3.webp",
+        "picbooks/science-6-2-1/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        18,
+        27
+      ],
+      "closingLine": "빛이 넓게 퍼질수록 같은 넓이가 받는 빛에너지는 줄어들어요."
+    },
+    {
+      "concept": "계절이 바뀌는 까닭",
+      "text": "자전축이 기울어진 채로 지구가 공전해 계절이 바뀌어요",
+      "images": [
+        "picbooks/science-6-2-1/s05-1.webp",
+        "picbooks/science-6-2-1/s05-2.webp",
+        "picbooks/science-6-2-1/s05-3.webp",
+        "picbooks/science-6-2-1/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        13,
+        21
+      ],
+      "closingLine": "계절에 따라 한낮의 태양 고도와 낮의 길이가 달라져요."
+    },
+    {
+      "concept": "남반구와 북반구",
+      "text": "북반구와 남반구는 여름과 겨울이 서로 반대예요",
+      "images": [
+        "picbooks/science-6-2-1/s06-1.webp",
+        "picbooks/science-6-2-1/s06-2.webp",
+        "picbooks/science-6-2-1/s06-3.webp",
+        "picbooks/science-6-2-1/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        10,
+        18
+      ],
+      "closingLine": "우리나라와 오스트레일리아는 같은 달에도 계절이 반대예요."
+    }
+  ]
+}
