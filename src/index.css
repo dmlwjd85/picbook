@@ -554,3 +554,11 @@ html.play-immersive .play-shell[data-fixed-panels] header a.bg-orange-600 {
     padding-block: 0.25rem;
   }
 }
+
+/* 체험 마지막 개념에서도 반복 버튼과 두 동작을 한 줄에 둔다. */
+@media (max-width: 400px) {
+  .play-shell[data-concepts] .play-typing-actions :is(button, a) {
+    padding-inline: 0.5rem;
+    font-size: 0.8rem;
+  }
+}
