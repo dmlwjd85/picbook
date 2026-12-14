@@ -1,7 +1,5 @@
 import { playImageUrl } from '../lib/playImageUrl'
 import { createElementaryProverbsPack } from './elementaryProverbsPack'
-import { createSeparationThreePowersDemoPack } from './separationThreePowersDemoPack'
-import { createTortoiseHarePack } from './tortoiseHarePack'
 import { createCustomPicbookPack } from '../lib/createCustomPicbookPack'
 import { normalizeProductKey } from '../lib/productKey'
 import { getPackContentVersion } from './packContentVersions'
@@ -42,26 +40,12 @@ export type PicbookCatalogItem = {
   loadPack: () => ReadingPack
 }
 
+function unavailablePack(): never {
+  throw new Error('출판 예정인 책입니다.')
+}
+
 /** 판매·배포용 카탈로그 (신규 팩은 여기에 등록) */
 export const PICBOOK_CATALOG: PicbookCatalogItem[] = [
-  {
-    id: 'demo-separation-three-powers',
-    title: '삼권분립',
-    subtitle: '타자 연동 연출',
-    blurb: '권력분립·삼권 견제·국민의 자유와 권리까지, 타이핑에 맞춰 이어지는 역사 PicBook(3문장).',
-    author: 'PicBook',
-    coverImage: `${base}demo/powers/powers-cover.png`,
-    category: 'curriculum',
-    grade: 6,
-    subject: '사회',
-    magazineTone: 'from-amber-600 via-orange-500 to-rose-600',
-    productKey: normalizeProductKey('PICBOOK-3POWERS-2026'),
-    productKeyDisplay: 'PICBOOK-3POWERS-2026',
-    listPrice: '₩0',
-    free: true,
-    contentVersion: getPackContentVersion('demo-separation-three-powers'),
-    loadPack: createSeparationThreePowersDemoPack,
-  },
   {
     id: 'elementary-proverbs',
     title: '초등 필수 속담',
@@ -79,22 +63,6 @@ export const PICBOOK_CATALOG: PicbookCatalogItem[] = [
     loadPack: createElementaryProverbsPack,
   },
   {
-    id: 'tortoise-and-hare',
-    title: '토끼와 거북이',
-    subtitle: '의미 청크·수어형 시각 사전 데모',
-    blurb:
-      '타이핑한 단어·어절마다 투명 PNG가 겹쳐집니다. 숲·토끼·거북이·달리다·느리다·기쁘다 등 레고 블록 연출.',
-    author: 'PicBook',
-    coverImage: `${base}demo/tortoise-hare-cover.png`,
-    category: 'fairy-tale',
-    magazineTone: 'from-lime-600 via-emerald-500 to-teal-600',
-    productKey: normalizeProductKey('PICBOOK-TORTOISE-2026'),
-    productKeyDisplay: 'PICBOOK-TORTOISE-2026',
-    listPrice: '₩1,000,000',
-    contentVersion: getPackContentVersion('tortoise-and-hare'),
-    loadPack: createTortoiseHarePack,
-  },
-  {
     id: 'coming-constitution',
     title: '대한민국 헌법 여정',
     subtitle: '출판 예정',
@@ -110,7 +78,7 @@ export const PICBOOK_CATALOG: PicbookCatalogItem[] = [
     listPrice: '출판 예정',
     comingSoon: true,
     contentVersion: getPackContentVersion('coming-constitution'),
-    loadPack: createSeparationThreePowersDemoPack,
+    loadPack: unavailablePack,
   },
   {
     id: 'coming-election',
@@ -128,7 +96,7 @@ export const PICBOOK_CATALOG: PicbookCatalogItem[] = [
     listPrice: '출판 예정',
     comingSoon: true,
     contentVersion: getPackContentVersion('coming-election'),
-    loadPack: createSeparationThreePowersDemoPack,
+    loadPack: unavailablePack,
   },
 ]
 

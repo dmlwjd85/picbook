@@ -1,6 +1,5 @@
 /**
  * PicBook 연출 패턴 레퍼런스 — 신규 팩 제작 시 재사용.
- * 삼권분립 데모(separationThreePowersDemoPack.ts)에서 검증된 패턴을 정리했다.
  *
  * 공통 규칙
  * - 큐 트리거: typed.length >= cue.charIndex (글자 단위, IME는 typingMatch 동기화)

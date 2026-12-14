@@ -39,7 +39,7 @@ export function VisualDictionaryEditorPanel({
   const setSearch = useVisualDictionaryStore((s) => s.setSearch)
   const setPosFilter = useVisualDictionaryStore((s) => s.setPosFilter)
   const importCsvText = useVisualDictionaryStore((s) => s.importCsvText)
-  const resetToTortoiseHareSeed = useVisualDictionaryStore((s) => s.resetToTortoiseHareSeed)
+  const resetExampleEntries = useVisualDictionaryStore((s) => s.resetExampleEntries)
   const loadFromCloud = useVisualDictionaryStore((s) => s.loadFromCloud)
   const publishToCloud = useVisualDictionaryStore((s) => s.publishToCloud)
   const assignEntryImageUrl = useVisualDictionaryStore((s) => s.assignEntryImageUrl)
@@ -73,16 +73,16 @@ export function VisualDictionaryEditorPanel({
         <div>
           <h2 className="text-sm font-bold text-violet-900">수어·의미 시각 사전</h2>
           <p className="mt-1 text-xs text-slate-600">
-            글자가 아닌 <strong>의미 청크</strong>에 PNG를 매핑합니다. 예시: 토끼와 거북이 ({entries.length}어)
+            낱말과 표현에 그림을 연결합니다. 현재 {entries.length}개
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             className="rounded-lg border border-violet-200 bg-white px-2 py-1 text-[11px] font-bold text-violet-800 hover:bg-violet-50"
-            onClick={() => resetToTortoiseHareSeed()}
+            onClick={() => resetExampleEntries()}
           >
-            예시 시드
+            예시 어휘
           </button>
           <button
             type="button"

@@ -25,7 +25,7 @@ import { useVisualViewportLayout } from '../hooks/useKeyboardInset'
 import { useMobileStageHeight } from '../hooks/useMobileStageHeight'
 import { useTimelinePlayback } from '../hooks/useTimelinePlayback'
 import { useChunkVisualLayers } from '../hooks/useChunkVisualLayers'
-import { mergePlayLayers, separationChunkHidesTimeline, separationUsesChunkLayers } from '../lib/mergePlayLayers'
+import { mergePlayLayers } from '../lib/mergePlayLayers'
 import { useConceptReplay } from '../hooks/useConceptReplay'
 import { usePlaybackTyping } from '../hooks/usePlaybackTyping'
 import { bookUsesChunkVisuals } from '../lib/storyVisualDictionary'
@@ -201,7 +201,7 @@ export default function PlayPage() {
     }
     const book = getLibraryBook(bookId)
     if (!book || book.comingSoon) {
-      navigate('/bookshelf', { replace: true })
+      navigate('/', { replace: true })
       return
     }
 
@@ -276,23 +276,14 @@ export default function PlayPage() {
     sentence,
     replay?.charIndex ?? visualTypedLen,
   )
-  const chunkLayersRaw = useChunkVisualLayers(
+  const chunkLayers = useChunkVisualLayers(
     visualTyped,
     bookId,
     pack?.visualDictionaryStoryId,
     sentence?.id,
   )
-  const chunkLayers = useMemo(
-    () =>
-      separationUsesChunkLayers(bookId, safeSentenceIndex) ? chunkLayersRaw : [],
-    [bookId, safeSentenceIndex, chunkLayersRaw],
-  )
-  const hideTimelineForChunk = useMemo(
-    () => separationChunkHidesTimeline(bookId, safeSentenceIndex, visualTypedLen),
-    [bookId, safeSentenceIndex, visualTypedLen],
-  )
   const layers = useMemo(() => {
-    const merged = mergePlayLayers(timelineLayers, chunkLayers, { hideTimelineForChunk })
+    const merged = mergePlayLayers(timelineLayers, chunkLayers)
     const hasImage = merged.some((l) => l.visible && l.imageUrl)
     if (hasImage) {
       lastPlayLayersRef.current = merged
@@ -302,7 +293,7 @@ export default function PlayPage() {
       return lastPlayLayersRef.current
     }
     return merged
-  }, [timelineLayers, chunkLayers, hideTimelineForChunk])
+  }, [timelineLayers, chunkLayers])
 
   const useChunkMode = bookUsesChunkVisuals(bookId, pack?.visualDictionaryStoryId)
   const playTimeline = usePicbookTimelineStore((s) =>

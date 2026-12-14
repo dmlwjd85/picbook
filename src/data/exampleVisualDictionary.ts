@@ -1,9 +1,7 @@
 import type { VisualDictionaryEntry } from '../types/visualDictionary'
 
-/** 예시 작품 「토끼와 거북이」 핵심 어휘 — PNG는 public/visual-dictionary/ 에 배치 */
-export const TORTOISE_HARE_STORY_ID = 'tortoise-and-hare'
-
-export const TORTOISE_HARE_VISUAL_DICTIONARY: VisualDictionaryEntry[] = [
+/** 편집기에서 여러 책에 사용할 수 있는 예시 어휘 */
+export const EXAMPLE_VISUAL_DICTIONARY: VisualDictionaryEntry[] = [
   {
     word_id: 'w_bg_forest',
     word: '숲',
@@ -12,7 +10,7 @@ export const TORTOISE_HARE_VISUAL_DICTIONARY: VisualDictionaryEntry[] = [
     file_name: 'bg_forest_01.png',
     image_direction: '햇빛 비치는 초록 숲, 원경, 캐릭터 없음, 512 정사각',
     z_index: 0,
-    tags: ['배경', '토끼와거북이'],
+    tags: ['배경', '숲'],
     chunk_hints: ['숲', '숲에서', '숲길'],
     status: 'ready',
   },
@@ -276,7 +274,7 @@ export const TORTOISE_HARE_VISUAL_DICTIONARY: VisualDictionaryEntry[] = [
     synonyms: ['벗', '동료'],
     part_of_speech: 'noun',
     file_name: 'n_friend_01.png',
-    image_direction: '토끼와 거북이 나란히 실루엣',
+    image_direction: '나란히 선 두 동물의 실루엣',
     z_index: 20,
     tags: ['관계'],
     chunk_hints: ['친구'],

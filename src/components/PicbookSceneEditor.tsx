@@ -33,7 +33,6 @@ import { useVisualDictionaryStore } from '../state/visualDictionaryStore'
 import { createId } from '../lib/ids'
 import { urlToPublicRelative } from '../lib/editorWorkspacePaths'
 import { EMPTY_WORKSPACE_ASSETS, useEditorWorkspaceStore } from '../state/editorWorkspaceStore'
-import { SEPARATION_CHUNK_VISUAL_DICTIONARY } from '../data/separationChunkVisualDictionary'
 import { applyPackSentenceOverrides, usePackSentenceOverrideStore } from '../state/packSentenceOverrideStore'
 
 /** Zustand 셀렉터에서 매번 새 {}를 만들면 무한 리렌더(React #185) 발생 */
@@ -167,17 +166,8 @@ export function PicbookSceneEditor() {
   useEffect(() => {
     if (!usesChunkDictionary) return
     const storyId = pack?.visualDictionaryStoryId ?? bookId
-    if (bookId === 'tortoise-and-hare' && !isCustomBook) {
-      useVisualDictionaryStore.getState().resetToTortoiseHareSeed()
-    } else if (bookId === 'demo-separation-three-powers') {
-      useVisualDictionaryStore.setState({
-        storyId,
-        entries: [...SEPARATION_CHUNK_VISUAL_DICTIONARY],
-      })
-    } else {
-      useVisualDictionaryStore.getState().setStoryId(storyId)
-    }
-  }, [bookId, pack?.visualDictionaryStoryId, isCustomBook, usesChunkDictionary])
+    useVisualDictionaryStore.getState().setStoryId(storyId)
+  }, [bookId, pack?.visualDictionaryStoryId, usesChunkDictionary])
 
   const chunkTypedPrefix = sentence?.text.slice(0, safeFrame) ?? ''
 

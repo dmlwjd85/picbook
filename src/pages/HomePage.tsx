@@ -26,7 +26,7 @@ export default function HomePage() {
 
   const categories = PICBOOK_CATEGORIES.filter((c) => books.some((b) => b.category === c.id))
   const shown = books.filter((b) => category === 'all' || b.category === category)
-  const trialBook = books[0]
+  const trialBook = books.find((b) => b.free) ?? books[0]
   const rankingBook = books.find((b) => b.category === 'proverb') ?? books[0]
 
   return (
@@ -41,7 +41,7 @@ export default function HomePage() {
               <span className="text-orange-600">그림책</span>이 완성돼요
             </h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-stone-600">
-              동화·교과·속담·명언을 타자로 따라 쓰며 읽는 PicBook. 가입하지 않아도 책마다 앞의 {TRIAL_SENTENCE_COUNT}문장을 바로 써 볼 수 있어요.
+              그림을 보며 문장을 따라 쓰는 PicBook. 가입하지 않아도 책마다 앞의 {TRIAL_SENTENCE_COUNT}문장을 바로 써 볼 수 있어요.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               {account ? (
