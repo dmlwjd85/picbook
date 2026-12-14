@@ -2,11 +2,10 @@ import { createPortal } from 'react-dom'
 import { useRef, useState, type ReactNode } from 'react'
 import { ink, type MalbitLine } from '../lib/malbit'
 
-type Term = MalbitLine['terms'][number]
-
 /** 검수한 위치만 낱말 단위로 묶는다. 조사와 어미는 입력 위치를 그대로 유지한다. */
 export function MalbitText({ line, children }: { line: MalbitLine; children: ReactNode[] }) {
-  const [selected, setSelected] = useState<Term>()
+  const [position, setSelected] = useState<number>()
+  const selected = line.terms.find(term => term.at === position)
   const dialog = useRef<HTMLDialogElement>(null)
   const content: ReactNode[] = []
   let cursor = 0
@@ -22,7 +21,7 @@ export function MalbitText({ line, children }: { line: MalbitLine; children: Rea
         aria-label={word + ' 뜻 보기'}
         aria-haspopup="dialog"
         onClick={() => {
-          setSelected(term)
+          setSelected(at)
           dialog.current?.showModal()
         }}
       >
@@ -40,6 +39,7 @@ export function MalbitText({ line, children }: { line: MalbitLine; children: Rea
         className="malbit-dialog pointer-events-auto m-auto w-[min(22rem,90vw)] rounded-2xl bg-stone-900 p-5 text-left text-base leading-relaxed text-stone-100 backdrop:bg-black/60"
         onClose={() => setSelected(undefined)}
       >
+        {!selected && position != null && <button type="button" onClick={() => dialog.current?.close()}>뜻이 변경되었습니다. 닫기</button>}
         {selected && (
           <>
             <h3 className="mb-2 text-2xl font-bold">

@@ -1,8 +1,9 @@
+import { subscribeFeed, feedVersion } from '../malbitFeed'
 import { ink, malbitLine } from '../lib/malbit'
 import { MalbitText } from '../components/MalbitText'
 import { shelfLink } from '../data/bookGroups'
 import { useTypingInput } from '../hooks/useTypingInput'
-import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { OverlayTypingPanel } from '../components/OverlayTypingPanel'
 import { PlayTargetSentence } from '../components/PlayTargetSentence'
@@ -265,7 +266,8 @@ export default function PlayPage() {
 
   const sentence = pack?.sentences[safeSentenceIndex]
   const target = sentence?.text ?? ''
-  const line = useMemo(() => malbitLine(bookId, target), [bookId, target])
+  useSyncExternalStore(subscribeFeed, feedVersion)
+  const line = malbitLine(bookId, target)
   const { typed, draft: typingDraft, composing, complete, field, resetInput } = useTypingInput(target)
 
   useEffect(() => {
