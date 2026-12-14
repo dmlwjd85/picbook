@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BookCard } from '../components/site/BookCard'
 import { RankingTable } from '../components/site/RankingTable'
@@ -21,31 +20,36 @@ const STEPS = [
 export default function HomePage() {
   const account = useUserAccountStore((s) => s.getActiveAccount())
   const access = useAccessContext()
-  const customBooks = useCustomPicbookStore((s) => s.books)
-  const books = useMemo(() => getEditableCatalogItems(), [customBooks])
+  useCustomPicbookStore((s) => s.books)
+  const books = getEditableCatalogItems()
   const [params] = useSearchParams()
-  const { selected, visible } = selectGroups(groupBooks(books), params)
-  const shown = selected ? visible.flatMap(g => g.sections.flatMap(s => s.books)) : books
+  const { visible } = selectGroups(groupBooks(books), params)
+  const shown = visible.flatMap(g => g.sections.flatMap(s => s.books))
   const trialBook = shown.find((b) => b.free) ?? shown[0]
   const rankingBook = books.find((b) => b.category === 'proverb') ?? books[0]
 
   return (
     <SiteLayout>
-      {/* 첫 화면 */}
+      <section className="mx-auto max-w-6xl px-3 pb-5 pt-3 sm:px-4">
+        <h1 className="sr-only">픽북 고르기</h1>
+        <BookGroups books={books} render={(book, single) => <BookCard book={book} single={single} open={canOpenBook(book, access)} />} />
+      </section>
+
+      {/* 이용 안내 */}
       <section className="border-b border-stone-200 bg-gradient-to-b from-orange-50 to-stone-50">
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:grid-cols-2 md:py-14">
           <div>
-            <h1 className="font-display text-4xl leading-tight text-stone-900 sm:text-5xl">
+            <h2 className="font-display text-4xl leading-tight text-stone-900 sm:text-5xl">
               따라 쓰면
               <br />
               <span className="text-orange-600">그림책</span>이 완성돼요
-            </h1>
+            </h2>
             <p className="mt-4 max-w-md text-base leading-relaxed text-stone-600">
               그림을 보며 문장을 따라 쓰는 PicBook. 가입하지 않아도 책마다 앞의 {TRIAL_SENTENCE_COUNT}문장을 바로 써 볼 수 있어요.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href="#books" className="rounded-xl bg-stone-900 px-5 py-3 text-base font-bold text-white hover:bg-stone-700">
-                픽북 고르기 ↓
+                픽북 고르기 ↑
               </a>
               {account ? (
                 <Link to="/bookshelf" className="rounded-xl bg-orange-600 px-6 py-3 text-base font-bold text-white shadow hover:bg-orange-700">
@@ -69,10 +73,6 @@ export default function HomePage() {
           </div>
           <TypingDemoShowcase className="w-full" />
         </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 pt-8">
-        <BookGroups books={books} render={book => <BookCard book={book} open={canOpenBook(book, access)} />} />
       </section>
 
       {/* 연습 방법 */}

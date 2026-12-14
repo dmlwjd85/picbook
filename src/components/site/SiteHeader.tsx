@@ -48,14 +48,14 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-1 px-3 sm:gap-3 sm:px-4">
         <Link to="/" className="font-display text-2xl leading-none text-orange-600">
           PicBook
         </Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="주 메뉴">
           {menu}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 whitespace-nowrap sm:gap-2">
           {account ? (
             <>
               <span className="hidden text-sm font-semibold text-stone-700 sm:inline">{account.name}님</span>
@@ -69,10 +69,10 @@ export function SiteHeader() {
             </>
           ) : (
             <>
-              <Link to="/login" className="rounded-lg px-3 py-1.5 text-sm font-bold text-stone-700 hover:bg-stone-100">
+              <Link to="/login" className="rounded-lg px-1.5 sm:px-3 py-1.5 text-sm font-bold text-stone-700 hover:bg-stone-100">
                 로그인
               </Link>
-              <Link to="/signup" className="rounded-lg bg-orange-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-orange-700">
+              <Link to="/signup" className="rounded-lg bg-orange-600 px-2 sm:px-3 py-1.5 text-sm font-bold text-white hover:bg-orange-700">
                 회원가입
               </Link>
             </>

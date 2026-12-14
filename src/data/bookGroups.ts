@@ -47,7 +47,8 @@ export function groupBooks(books: Book[]): ShelfGroup[] {
     if (existing) existing.push(book)
     else groups.set(key, [book])
   }
-  const order = (b: Book) => b.category === 'curriculum' ? -1 : PICBOOK_CATEGORIES.findIndex(c => c.id === b.category)
+  const order = (b: Book) => b.category === 'curriculum' ? -2
+    : b.category === 'history' ? -1 : PICBOOK_CATEGORIES.findIndex(c => c.id === b.category)
   return [...groups.entries()].sort(([, [a]], [, [b]]) =>
     order(a) - order(b) || (a.grade ?? 0) - (b.grade ?? 0) || (a.subject ?? '').localeCompare(b.subject ?? '', 'ko')
   ).map(([key, list]) => {
@@ -69,11 +70,10 @@ export function groupBooks(books: Book[]): ShelfGroup[] {
 
 export function selectGroups(groups: ShelfGroup[], params: URLSearchParams) {
   const category = params.get('category')
-  const selected = groups.find(g => g.key === category)
+  const curriculum = category === 'curriculum' ? groups.filter(g => g.category === category) : []
+  const selected = groups.find(g => g.key === category) ?? (curriculum.length ? undefined : groups[0])
   const filterName = selected?.category === 'history' ? 'era' : 'semester'
   const term = selected?.sections.find(s => s.key === params.get(filterName))
-  // 기존 교과 전체 링크도 계속 지원한다.
-  const curriculum = category === 'curriculum' ? groups.filter(g => g.category === category) : []
   const visible = selected ? [{ ...selected, sections: term ? [term] : selected.sections }]
     : curriculum.length ? curriculum : groups
   return { selected, term, visible, filterName }
