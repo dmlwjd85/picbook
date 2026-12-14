@@ -26,6 +26,7 @@ import { useMobileStageHeight } from '../hooks/useMobileStageHeight'
 import { useTimelinePlayback } from '../hooks/useTimelinePlayback'
 import { useChunkVisualLayers } from '../hooks/useChunkVisualLayers'
 import { mergePlayLayers, separationChunkHidesTimeline, separationUsesChunkLayers } from '../lib/mergePlayLayers'
+import { useConceptReplay } from '../hooks/useConceptReplay'
 import { usePlaybackTyping } from '../hooks/usePlaybackTyping'
 import { bookUsesChunkVisuals } from '../lib/storyVisualDictionary'
 import { useTimelineFrameAudio } from '../hooks/useTimelineFrameAudio'
@@ -269,7 +270,12 @@ export default function PlayPage() {
 
   const { visualTyped, visualTypedLen } = usePlaybackTyping(target, typed, typingDraft)
 
-  const { layers: timelineLayers, stageFx } = useTimelinePlayback(bookId, sentence, visualTypedLen)
+  const replay = useConceptReplay(sentence, complete)
+  const { layers: timelineLayers, stageFx } = useTimelinePlayback(
+    bookId,
+    sentence,
+    replay?.charIndex ?? visualTypedLen,
+  )
   const chunkLayersRaw = useChunkVisualLayers(
     visualTyped,
     bookId,
@@ -312,6 +318,7 @@ export default function PlayPage() {
     typed,
     resetKey: sentence ? `${sentence.id}:${focusToken}` : undefined,
     active: !epilogueShown && target.length > 0,
+    finished: Boolean(replay),
   })
   const { submitSentence: submitTypingStats, peekResult: peekTypingResult, ...typingStats } = typingStatsResult
   const sentenceCount = pack?.sentences.length ?? 0
@@ -703,7 +710,22 @@ export default function PlayPage() {
                       focusToken={focusToken}
                     />
                   )}
-                  <div className="play-typing-actions mt-0.5 flex justify-center">
+                  <div className="play-typing-actions mt-0.5 flex items-center justify-center gap-2">
+                    {replay && (
+                      <button
+                        type="button"
+                        className="mt-1 flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-amber-100/40 px-3 text-sm font-semibold text-amber-100 hover:bg-white/10"
+                        aria-label={replay.paused ? '그림 반복 이어보기' : '그림 반복 일시정지'}
+                        title={replay.paused ? '그림 반복 이어보기' : '그림 반복 일시정지'}
+                        onClick={replay.toggle}
+                        onKeyDown={(event) => event.stopPropagation()}
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 fill-current">
+                          <path d={replay.paused ? 'M4 2L18 10L4 18Z' : 'M3 2H8V18H3ZM12 2H17V18H12Z'} />
+                        </svg>
+                        <span className="hidden sm:inline">{replay.paused ? '이어보기' : '일시정지'}</span>
+                      </button>
+                    )}
                     <PlayActions
                       complete={complete}
                       lastSentence={lastSentence}

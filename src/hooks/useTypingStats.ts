@@ -17,6 +17,8 @@ type Options = {
   resetKey?: string
   /** false면 측정 중지(교훈 화면 등) */
   active?: boolean
+  /** 완성 후 그림을 감상하는 동안 타수와 시간 고정 */
+  finished?: boolean
 }
 
 export type TypingStatsResult = TypingStatsSnapshot & {
@@ -34,6 +36,7 @@ export function useTypingStats({
   typed,
   resetKey,
   active = true,
+  finished = false,
 }: Options): TypingStatsResult {
   const [acc, setAcc] = useState<TypingStatsAccumulator>(() => createTypingStatsAccumulator())
   const [submittedAccuracy, setSubmittedAccuracy] = useState<number | null>(null)
@@ -52,9 +55,13 @@ export function useTypingStats({
 
   useEffect(() => {
     if (!active) return
+    if (finished) {
+      setNow(Date.now())
+      return
+    }
     const id = window.setInterval(() => setNow(Date.now()), 500)
     return () => window.clearInterval(id)
-  }, [active])
+  }, [active, finished])
 
   useEffect(() => {
     if (!active || !target.length) return
@@ -77,14 +84,14 @@ export function useTypingStats({
   const submitSentence = useCallback(
     (raw: string) => {
       setSubmittedAccuracy(peekResult(raw).accuracy)
-      setNow(Date.now())
+      if (!finished) setNow(Date.now())
     },
-    [peekResult],
+    [peekResult, finished],
   )
 
   const snapshot = useMemo(
-    () => computeTypingStats(acc, typed.length, target.length, submittedAccuracy, now),
-    [acc, typed.length, target.length, submittedAccuracy, now],
+    () => computeTypingStats(acc, typed.length, target.length, finished ? finalizeAccuracy(acc) : submittedAccuracy, now),
+    [acc, typed.length, target.length, finished, submittedAccuracy, now],
   )
 
   return useMemo(
