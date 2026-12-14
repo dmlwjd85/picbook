@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useMemo } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { BookCard } from '../components/site/BookCard'
 import { RankingTable } from '../components/site/RankingTable'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { TypingDemoShowcase } from '../components/TypingDemoShowcase'
 import { TRIAL_SENTENCE_COUNT } from '../data/passProducts'
 import { getEditableCatalogItems } from '../data/picbookCatalog'
-import { PICBOOK_CATEGORIES, type PicbookCategoryId } from '../data/picbookCategories'
+import { PICBOOK_CATEGORIES } from '../data/picbookCategories'
 import { canOpenBook, useAccessContext } from '../lib/bookAccess'
 import { useCustomPicbookStore } from '../state/customPicbookStore'
 import { useUserAccountStore } from '../state/userAccountStore'
@@ -22,11 +22,17 @@ export default function HomePage() {
   const access = useAccessContext()
   const customBooks = useCustomPicbookStore((s) => s.books)
   const books = useMemo(() => getEditableCatalogItems(), [customBooks])
-  const [category, setCategory] = useState<PicbookCategoryId | 'all'>('all')
-
+  const [params, setParams] = useSearchParams()
   const categories = PICBOOK_CATEGORIES.filter((c) => books.some((b) => b.category === c.id))
+  const category = categories.find((c) => c.id === params.get('category'))?.id ?? 'all'
+  const setCategory = (id: string) => {
+    const next = new URLSearchParams(params)
+    if (id === 'all') next.delete('category')
+    else next.set('category', id)
+    setParams(next, { replace: true })
+  }
   const shown = books.filter((b) => category === 'all' || b.category === category)
-  const trialBook = books.find((b) => b.free) ?? books[0]
+  const trialBook = shown.find((b) => b.free) ?? shown[0]
   const rankingBook = books.find((b) => b.category === 'proverb') ?? books[0]
 
   return (
@@ -91,6 +97,7 @@ export default function HomePage() {
               <button
                 key={c.id}
                 type="button"
+                aria-pressed={category === c.id}
                 onClick={() => setCategory(c.id)}
                 className={`rounded-full px-3.5 py-1.5 text-sm font-bold ${
                   category === c.id ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-stone-100'

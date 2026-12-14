@@ -14,7 +14,7 @@ export type PassProduct = {
 
 /** 판매 단위 = 분류. 가격은 여기 한곳에서만 바꾼다. */
 export const PASS_PRODUCTS: PassProduct[] = [
-  ...PICBOOK_CATEGORIES.filter((c) => c.id !== 'etc').map((c) => ({
+  ...PICBOOK_CATEGORIES.filter((c) => c.id !== 'etc' && c.id !== 'history').map((c) => ({
     id: c.id as PassId,
     label: `${c.label} 이용권`,
     description: c.description,
