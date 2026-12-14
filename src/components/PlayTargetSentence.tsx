@@ -1,6 +1,9 @@
+import { MalbitText } from './MalbitText'
+import { ink, type MalbitLine } from '../lib/malbit'
 import { useEffect, useRef } from 'react'
 
 type Props = {
+  line?: MalbitLine
   target: string
   draft: string
   committed: string
@@ -12,6 +15,7 @@ type Props = {
 /** 따라 쓸 목표 문장 — 연출 상단, 배경 없이 한 줄 가로 스크롤 */
 export function PlayTargetSentence({
   target,
+  line,
   draft,
   committed,
   variant = 'panel',
@@ -40,37 +44,40 @@ export function PlayTargetSentence({
     ? 'whitespace-nowrap text-[clamp(0.82rem,3.4vw,1.12rem)] font-bold leading-none tracking-tight'
     : 'text-center text-[clamp(0.9rem,4vw,1.2rem)] font-bold leading-relaxed tracking-tight text-stone-900'
 
+  const letters = target.split('').map((ch, i) => {
+    const typedCh = display[i]
+    let cls = isStage ? 'text-white/40' : 'text-stone-300'
+    if (typedCh !== undefined) {
+      if (typedCh !== ch) cls = 'text-red-400 underline decoration-red-400'
+      else if (!line) cls = isStage ? 'text-amber-100' : 'text-stone-900'
+    } else if (i === display.length) {
+      cls = isStage
+        ? 'text-white underline decoration-amber-300 decoration-2 underline-offset-[0.22em]'
+        : 'text-stone-500 underline decoration-amber-600 decoration-2 underline-offset-[0.2em]'
+    }
+    const isCaret = i === display.length
+    return (
+      <span
+        key={`${i}-${ch}`}
+        ref={isCaret ? caretRef : undefined}
+        className={cls}
+        style={
+          isStage
+            ? {
+                ...ink(line?.marks.get(i)),
+                textShadow:
+                  '0 0 10px rgba(0,0,0,0.95), 0 1px 3px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,1)',
+              }
+            : undefined
+        }
+      >
+        {ch}
+      </span>
+    )
+  })
   const chars = (
     <p className={textCls} aria-label="따라 쓸 문장">
-      {target.split('').map((ch, i) => {
-        const typedCh = display[i]
-        let cls = isStage ? 'text-white/40' : 'text-stone-300'
-        if (typedCh !== undefined) {
-          cls = typedCh === ch ? (isStage ? 'text-amber-100' : 'text-stone-900') : 'text-red-400'
-        } else if (i === display.length) {
-          cls = isStage
-            ? 'text-white underline decoration-amber-300 decoration-2 underline-offset-[0.22em]'
-            : 'text-stone-500 underline decoration-amber-600 decoration-2 underline-offset-[0.2em]'
-        }
-        const isCaret = i === display.length
-        return (
-          <span
-            key={`${i}-${ch}`}
-            ref={isCaret ? caretRef : undefined}
-            className={cls}
-            style={
-              isStage
-                ? {
-                    textShadow:
-                      '0 0 10px rgba(0,0,0,0.95), 0 1px 3px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,1)',
-                  }
-                : undefined
-            }
-          >
-            {ch}
-          </span>
-        )
-      })}
+      {line ? <MalbitText key={target} line={line}>{letters}</MalbitText> : letters}
     </p>
   )
 

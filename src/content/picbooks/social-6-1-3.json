@@ -1,0 +1,118 @@
+{
+  "id": "social-6-1-3",
+  "title": "지도로 만나는 세계",
+  "subtitle": "6학년 사회 · 1학기 3단원",
+  "blurb": "지구본을 돌리고 지도를 확대해 봐요. 위도와 경도를 따라 대륙과 바다, 이웃 나라를 찾아가요.",
+  "category": "curriculum",
+  "grade": 6,
+  "subject": "사회",
+  "semester": 1,
+  "unit": 3,
+  "free": true,
+  "cover": "picbooks/social-6-1-3/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "지구본",
+      "text": "둥근 지구를 작게 줄인 지구본을 돌려 가며 살펴봐요",
+      "images": [
+        "picbooks/social-6-1-3/s01-1.webp",
+        "picbooks/social-6-1-3/s01-2.webp",
+        "picbooks/social-6-1-3/s01-3.webp",
+        "picbooks/social-6-1-3/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        13,
+        18
+      ],
+      "closingLine": "지구본은 대륙과 바다의 모양이나 넓이의 비율이 실제와 비슷해요."
+    },
+    {
+      "concept": "세계 지도",
+      "text": "지도를 펼치면 세계 여러 나라의 위치를 한눈에 볼 수 있어요",
+      "images": [
+        "picbooks/social-6-1-3/s02-1.webp",
+        "picbooks/social-6-1-3/s02-2.webp",
+        "picbooks/social-6-1-3/s02-3.webp",
+        "picbooks/social-6-1-3/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        18,
+        22
+      ],
+      "closingLine": "둥근 지구를 평면에 그리면 모양이나 넓이가 달라지는 곳이 생겨요."
+    },
+    {
+      "concept": "디지털 지도",
+      "text": "디지털 지도를 크게 확대하면 골목길까지 찾을 수 있어요",
+      "images": [
+        "picbooks/social-6-1-3/s03-1.webp",
+        "picbooks/social-6-1-3/s03-2.webp",
+        "picbooks/social-6-1-3/s03-3.webp",
+        "picbooks/social-6-1-3/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        16,
+        22
+      ],
+      "closingLine": "디지털 지도는 필요한 곳을 검색하고 이동할 길도 찾을 수 있어요."
+    },
+    {
+      "concept": "위도와 경도",
+      "text": "지구 위의 위도와 경도를 알면 위치를 찾을 수 있어요",
+      "images": [
+        "picbooks/social-6-1-3/s04-1.webp",
+        "picbooks/social-6-1-3/s04-2.webp",
+        "picbooks/social-6-1-3/s04-3.webp",
+        "picbooks/social-6-1-3/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        10,
+        17
+      ],
+      "closingLine": "위도는 적도에서 남북으로, 경도는 본초 자오선에서 동서로 잰 각도예요."
+    },
+    {
+      "concept": "대륙과 대양",
+      "text": "지구의 큰 땅덩어리를 대륙이라 하고 큰 바다를 대양이라 해요",
+      "images": [
+        "picbooks/social-6-1-3/s05-1.webp",
+        "picbooks/social-6-1-3/s05-2.webp",
+        "picbooks/social-6-1-3/s05-3.webp",
+        "picbooks/social-6-1-3/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        20,
+        26
+      ],
+      "closingLine": "아시아는 가장 넓은 대륙이고 태평양은 가장 넓은 대양이에요."
+    },
+    {
+      "concept": "이웃 나라",
+      "text": "아시아에 있는 우리나라는 중국과 일본에 가까워요",
+      "images": [
+        "picbooks/social-6-1-3/s06-1.webp",
+        "picbooks/social-6-1-3/s06-2.webp",
+        "picbooks/social-6-1-3/s06-3.webp",
+        "picbooks/social-6-1-3/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        14,
+        18
+      ],
+      "closingLine": "우리나라에서 황해를 건너면 중국, 동해를 건너면 일본이 있어요."
+    }
+  ]
+}
