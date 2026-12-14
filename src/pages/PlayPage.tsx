@@ -267,6 +267,7 @@ export default function PlayPage() {
   const sentence = pack?.sentences[safeSentenceIndex]
   const target = sentence?.text ?? ''
   useSyncExternalStore(subscribeFeed, feedVersion)
+  // The target is resolved before any input, including on a cold offline start.
   const line = malbitLine(bookId, target)
   const { typed, draft: typingDraft, composing, complete, field, resetInput } = useTypingInput(target)
 
@@ -375,6 +376,7 @@ export default function PlayPage() {
     const onKeyDown = (e: KeyboardEvent) => {
       const submitKey = e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'
       if (!submitKey || e.repeat || e.isComposing) return
+      if (e.target instanceof Element && e.target.closest('.malbit-word, .malbit-dialog')) return
       if (!complete) return
       e.preventDefault()
       submitTypingStats(typingDraft)
@@ -464,7 +466,7 @@ export default function PlayPage() {
   const showMobileEpilogueFullscreen =
     isStacked && !fixedPanels && epilogueShown && Boolean(closingCaption)
   const karaokeProps = fixedPanels || !epilogueShown
-    ? { target, draft: typingDraft, committed: typed }
+    ? { target, draft: typingDraft, committed: typed, line }
     : null
 
   const panelNavigation = (
@@ -670,7 +672,7 @@ export default function PlayPage() {
                 {!guidedMode && panelNavigation}
               </div>
               {fixedPanels && karaokeProps ? (
-                <PlayTargetSentence {...karaokeProps} variant="stage" line={line} />
+                <PlayTargetSentence {...karaokeProps} variant="stage" />
               ) : null}
               {epilogueShown && !fixedPanels ? (
                 <div

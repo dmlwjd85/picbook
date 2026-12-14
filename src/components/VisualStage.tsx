@@ -1,3 +1,4 @@
+import type { SentencePrompt } from './PlayTargetSentence'
 import { playImageUrl } from '../lib/playImageUrl'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { isChunkLayerId } from '../lib/mergePlayLayers'
@@ -189,12 +190,6 @@ function StageHoldBackdrop({
   )
 }
 
-type KaraokeProps = {
-  target: string
-  draft: string
-  committed: string
-}
-
 type Props = {
   layers: LayerState[]
   overlayCaption?: string | null
@@ -202,7 +197,7 @@ type Props = {
   centerImages?: boolean
   large?: boolean
   compact?: boolean
-  karaoke?: KaraokeProps | null
+  karaoke?: SentencePrompt | null
   vocabGlosses?: VocabGloss[]
   epilogueFullscreen?: boolean
   onOverlayTap?: () => void
