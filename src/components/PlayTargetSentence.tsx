@@ -2,11 +2,14 @@ import { MalbitText } from './MalbitText'
 import { ink, type MalbitLine } from '../lib/malbit'
 import { useEffect, useRef } from 'react'
 
-type Props = {
+export type SentencePrompt = {
   line?: MalbitLine
   target: string
   draft: string
   committed: string
+}
+
+type Props = SentencePrompt & {
   /** 연출 위(밝은 글자) / 입력 패널(어두운 글자) */
   variant?: 'stage' | 'panel'
   className?: string
@@ -45,6 +48,8 @@ export function PlayTargetSentence({
     : 'text-center text-[clamp(0.9rem,4vw,1.2rem)] font-bold leading-relaxed tracking-tight text-stone-900'
 
   const letters = target.split('').map((ch, i) => {
+    // The hint belongs to the printed sentence. Progress and mistakes use the underline.
+    const color = line?.marks.get(i)
     const typedCh = display[i]
     let cls = isStage ? 'text-white/40' : 'text-stone-300'
     if (typedCh !== undefined) {
@@ -61,15 +66,12 @@ export function PlayTargetSentence({
         key={`${i}-${ch}`}
         ref={isCaret ? caretRef : undefined}
         className={cls}
-        style={
-          isStage
-            ? {
-                ...ink(line?.marks.get(i)),
-                textShadow:
-                  '0 0 10px rgba(0,0,0,0.95), 0 1px 3px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,1)',
-              }
-            : undefined
-        }
+        style={{
+          ...ink(color, !isStage),
+          textShadow: isStage
+            ? '0 0 10px rgba(0,0,0,0.95), 0 1px 3px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,1)'
+            : undefined,
+        }}
       >
         {ch}
       </span>
