@@ -2,7 +2,8 @@ import { useEffect } from 'react'
 
 type Props = {
   open: boolean
-  conceptMode?: boolean
+  title?: string
+  hint?: string
   total: number
   current: number
   labels: string[]
@@ -17,7 +18,10 @@ function preview(text: string, max = 36) {
 }
 
 /** 문장 목록 — 스크롤해서 선택 */
-export function SentencePickerModal({ open, total, current, labels, onSelect, onClose, conceptMode }: Props) {
+export function SentencePickerModal({
+  open, total, current, labels, onSelect, onClose,
+  title = '문장 고르기', hint = '따라 쓸 문장을 선택하세요',
+}: Props) {
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -28,7 +32,6 @@ export function SentencePickerModal({ open, total, current, labels, onSelect, on
   }, [open, onClose])
 
   if (!open) return null
-  const title = conceptMode ? '개념 고르기' : '문장 고르기'
 
   return (
     <div
@@ -46,7 +49,7 @@ export function SentencePickerModal({ open, total, current, labels, onSelect, on
         <div className="shrink-0 border-b border-stone-200 px-4 py-3">
           <h2 className="text-sm font-bold text-stone-900">{title}</h2>
           <p className="mt-0.5 text-xs text-stone-500">
-            {current + 1} / {total} · {conceptMode ? '공부할 개념을 선택하세요' : '따라 쓸 문장을 선택하세요'}
+            {current + 1} / {total} · {hint}
           </p>
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">

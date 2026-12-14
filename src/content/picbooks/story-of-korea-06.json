@@ -1,0 +1,182 @@
+{
+  "id": "story-of-korea-06",
+  "title": "조선 1 · 새 나라의 탄생",
+  "subtitle": "한국사 06 · 새로운 나라 조선 (1388~1485년)",
+  "blurb": "이성계는 왜 군사를 돌렸을까요? 조선이 세워지고 우리 글자가 탄생한 과정을 따라가요.",
+  "category": "history",
+  "free": true,
+  "cover": "picbooks/story-of-korea-06/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "위화도 회군",
+      "text": "압록강의 위화도에서 이성계는 군사를 돌려 개경으로 돌아갔어요",
+      "images": [
+        "picbooks/story-of-korea-06/s01-1.webp",
+        "picbooks/story-of-korea-06/s01-2.webp",
+        "picbooks/story-of-korea-06/s01-3.webp",
+        "picbooks/story-of-korea-06/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        11,
+        16,
+        23
+      ],
+      "closingLine": "1388년 이성계는 요동 정벌에 반대해 군사를 돌렸어요. 이를 위화도 회군이라고 해요."
+    },
+    {
+      "concept": "조선의 건국",
+      "text": "이성계는 정도전 등과 함께 고려를 뒤이어 새 나라를 세웠어요",
+      "images": [
+        "picbooks/story-of-korea-06/s02-1.webp",
+        "picbooks/story-of-korea-06/s02-2.webp",
+        "picbooks/story-of-korea-06/s02-3.webp",
+        "picbooks/story-of-korea-06/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        15,
+        23
+      ],
+      "closingLine": "1392년 이성계가 왕위에 올랐어요. 이듬해 나라 이름을 조선으로 정했어요."
+    },
+    {
+      "concept": "한양으로 천도",
+      "text": "태조는 산으로 둘러싸이고 한강이 흐르는 한양으로 수도를 옮겼어요",
+      "images": [
+        "picbooks/story-of-korea-06/s03-1.webp",
+        "picbooks/story-of-korea-06/s03-2.webp",
+        "picbooks/story-of-korea-06/s03-3.webp",
+        "picbooks/story-of-korea-06/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        14,
+        22
+      ],
+      "closingLine": "한양은 오늘날의 서울이에요. 수도를 다른 곳으로 옮기는 일을 천도라고 해요."
+    },
+    {
+      "concept": "경복궁",
+      "text": "한양에 기둥을 세우고 기와를 얹어 경복궁을 지었어요",
+      "images": [
+        "picbooks/story-of-korea-06/s04-1.webp",
+        "picbooks/story-of-korea-06/s04-2.webp",
+        "picbooks/story-of-korea-06/s04-3.webp",
+        "picbooks/story-of-korea-06/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        12,
+        19
+      ],
+      "closingLine": "경복궁은 조선의 첫 법궁이에요. 법궁은 나라의 중요한 의식을 치르는 중심 궁궐이에요."
+    },
+    {
+      "concept": "유교와 성균관",
+      "text": "선비들은 성균관에 모여 유교 경전을 읽고 토론했어요",
+      "images": [
+        "picbooks/story-of-korea-06/s05-1.webp",
+        "picbooks/story-of-korea-06/s05-2.webp",
+        "picbooks/story-of-korea-06/s05-3.webp",
+        "picbooks/story-of-korea-06/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        13,
+        23
+      ],
+      "closingLine": "성균관은 조선 최고의 교육 기관이었어요. 1398년 한양에 성균관을 세웠어요."
+    },
+    {
+      "concept": "세종과 집현전",
+      "text": "세종은 집현전에서 학자들이 연구하고 나랏일을 돕게 했어요",
+      "images": [
+        "picbooks/story-of-korea-06/s06-1.webp",
+        "picbooks/story-of-korea-06/s06-2.webp",
+        "picbooks/story-of-korea-06/s06-3.webp",
+        "picbooks/story-of-korea-06/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        10,
+        20
+      ],
+      "closingLine": "세종은 집현전을 키워 인재를 길렀어요. 학자들은 책을 펴내고 왕에게 의견을 냈어요."
+    },
+    {
+      "concept": "농사직설",
+      "text": "농부들의 농사 경험을 모아 우리 땅에 맞는 농사직설을 펴냈어요",
+      "images": [
+        "picbooks/story-of-korea-06/s07-1.webp",
+        "picbooks/story-of-korea-06/s07-2.webp",
+        "picbooks/story-of-korea-06/s07-3.webp",
+        "picbooks/story-of-korea-06/s07-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        15,
+        24
+      ],
+      "closingLine": "세종은 각 지역의 농사법을 조사하게 했어요. 정초와 변효문 등이 책으로 엮었어요."
+    },
+    {
+      "concept": "장영실과 자격루",
+      "text": "장영실 등은 물로 움직여 스스로 시각을 알리는 자격루를 만들었어요",
+      "images": [
+        "picbooks/story-of-korea-06/s08-1.webp",
+        "picbooks/story-of-korea-06/s08-2.webp",
+        "picbooks/story-of-korea-06/s08-3.webp",
+        "picbooks/story-of-korea-06/s08-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        14,
+        26
+      ],
+      "closingLine": "자격루는 물이 차오르며 장치가 움직여 정해진 시각에 소리를 내는 물시계예요."
+    },
+    {
+      "concept": "훈민정음",
+      "text": "백성이 쉽게 읽고 쓰도록 세종은 훈민정음을 만들었어요",
+      "images": [
+        "picbooks/story-of-korea-06/s09-1.webp",
+        "picbooks/story-of-korea-06/s09-2.webp",
+        "picbooks/story-of-korea-06/s09-3.webp",
+        "picbooks/story-of-korea-06/s09-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        14,
+        18
+      ],
+      "closingLine": "세종은 1443년에 새 글자 28자를 만들고 1446년에 그 원리와 쓰임을 알렸어요."
+    },
+    {
+      "concept": "경국대전",
+      "text": "조선은 나라를 다스리는 법을 모아 성종 때 경국대전을 완성했어요",
+      "images": [
+        "picbooks/story-of-korea-06/s10-1.webp",
+        "picbooks/story-of-korea-06/s10-2.webp",
+        "picbooks/story-of-korea-06/s10-3.webp",
+        "picbooks/story-of-korea-06/s10-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        19,
+        24
+      ],
+      "closingLine": "세조 때 시작한 법전 편찬이 성종 때 마무리됐어요. 경국대전은 조선의 기본 법전이에요."
+    }
+  ]
+}

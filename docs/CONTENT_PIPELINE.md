@@ -35,7 +35,7 @@ public/picbooks/{id}/s01-1.webp …   ← 그림
 규칙
 
 - `id`: 영문 소문자·숫자·하이픈. 파일 이름과 같아야 합니다. 한 번 배포한 id는 바꾸지 않습니다(기록·랭킹이 id 기준).
-- `category`: `fairy-tale`(동화) · `curriculum`(교과) · `proverb`(속담) · `quote`(명언) · `etc`. 분류를 늘리려면 `src/data/picbookCategories.ts`에 한 줄 추가.
+- `category`: `fairy-tale`(동화) · `curriculum`(교과) · `history`(한국사) · `proverb`(속담) · `quote`(명언) · `etc`. 새 분류는 `src/data/picbookCategories.ts`와 `scripts/verify-picbooks.mjs`에 추가합니다.
 - 교과는 `grade`(1~6)가 필수, `subject`(과목)는 선택.
 - `images`: 문장마다 **4~8장**, 등장 순서대로. `public/` 기준 경로 또는 https 주소.
   권장 3:2 비율, 1200×800 이하 WebP, 한 장 200KB 안팎.

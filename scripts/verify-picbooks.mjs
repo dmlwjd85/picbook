@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const DIR = 'src/content/picbooks'
-const CATEGORIES = ['fairy-tale', 'curriculum', 'proverb', 'quote', 'etc']
+const CATEGORIES = ['fairy-tale', 'curriculum', 'history', 'proverb', 'quote', 'etc']
 const MIN = 4
 const MAX = 8
 

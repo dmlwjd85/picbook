@@ -1,0 +1,182 @@
+{
+  "id": "story-of-korea-07",
+  "title": "조선 2 · 전쟁 속 사람들",
+  "subtitle": "한국사 07 · 전쟁을 겪은 조선 (1592~1637년)",
+  "blurb": "바닷길을 지킨 수군과 의병, 피란길에 오른 이웃들의 이야기로 두 전쟁을 살펴봐요.",
+  "category": "history",
+  "free": true,
+  "cover": "picbooks/story-of-korea-07/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "임진왜란의 시작",
+      "text": "부산에 일본군이 쳐들어오면서 임진왜란이 시작됐어요",
+      "images": [
+        "picbooks/story-of-korea-07/s01-1.webp",
+        "picbooks/story-of-korea-07/s01-2.webp",
+        "picbooks/story-of-korea-07/s01-3.webp",
+        "picbooks/story-of-korea-07/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        16,
+        22
+      ],
+      "closingLine": "1592년 일본군이 부산에 상륙했어요. 전쟁은 1598년까지 이어졌어요."
+    },
+    {
+      "concept": "선조와 백성의 피란",
+      "text": "선조가 한양을 떠나고 많은 백성도 피란길에 올랐어요",
+      "images": [
+        "picbooks/story-of-korea-07/s02-1.webp",
+        "picbooks/story-of-korea-07/s02-2.webp",
+        "picbooks/story-of-korea-07/s02-3.webp",
+        "picbooks/story-of-korea-07/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        12,
+        19
+      ],
+      "closingLine": "선조는 북쪽 의주까지 피란했어요. 전쟁을 피해 살던 곳을 떠나는 일을 피란이라고 해요."
+    },
+    {
+      "concept": "이순신과 수군",
+      "text": "이순신은 수군을 이끌고 남해로 나가 바닷길을 지켰어요",
+      "images": [
+        "picbooks/story-of-korea-07/s03-1.webp",
+        "picbooks/story-of-korea-07/s03-2.webp",
+        "picbooks/story-of-korea-07/s03-3.webp",
+        "picbooks/story-of-korea-07/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        13,
+        20
+      ],
+      "closingLine": "수군은 바다와 강에서 나라를 지키던 군대예요. 이순신은 전라좌수사로 수군을 이끌었어요."
+    },
+    {
+      "concept": "한산도 대첩",
+      "text": "한산도 앞바다에서 이순신이 이끈 조선 수군이 큰 승리를 거뒀어요",
+      "images": [
+        "picbooks/story-of-korea-07/s04-1.webp",
+        "picbooks/story-of-korea-07/s04-2.webp",
+        "picbooks/story-of-korea-07/s04-3.webp",
+        "picbooks/story-of-korea-07/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        10,
+        18,
+        25
+      ],
+      "closingLine": "한산도 대첩으로 일본군이 남해를 지나 서해로 진출하기 어려워졌어요."
+    },
+    {
+      "concept": "의병과 곽재우",
+      "text": "백성들은 곽재우와 함께 의병을 일으켜 고장을 지켰어요",
+      "images": [
+        "picbooks/story-of-korea-07/s05-1.webp",
+        "picbooks/story-of-korea-07/s05-2.webp",
+        "picbooks/story-of-korea-07/s05-3.webp",
+        "picbooks/story-of-korea-07/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        13,
+        21
+      ],
+      "closingLine": "의병은 스스로 나서 나라를 지킨 사람들이에요. 곽재우는 의령에서 의병을 일으켰어요."
+    },
+    {
+      "concept": "전쟁을 견딘 사람들",
+      "text": "마을 사람들은 곡식을 모으고 식량을 나르며 서로 도왔어요",
+      "images": [
+        "picbooks/story-of-korea-07/s06-1.webp",
+        "picbooks/story-of-korea-07/s06-2.webp",
+        "picbooks/story-of-korea-07/s06-3.webp",
+        "picbooks/story-of-korea-07/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        16,
+        24
+      ],
+      "closingLine": "전쟁이 길어지면 농사를 짓기 어려워져요. 식량을 마련하고 나르는 일도 중요했어요."
+    },
+    {
+      "concept": "명량 대첩",
+      "text": "이순신은 물살이 거센 명량에서 적은 수의 배로 큰 승리를 거뒀어요",
+      "images": [
+        "picbooks/story-of-korea-07/s07-1.webp",
+        "picbooks/story-of-korea-07/s07-2.webp",
+        "picbooks/story-of-korea-07/s07-3.webp",
+        "picbooks/story-of-korea-07/s07-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        17,
+        26
+      ],
+      "closingLine": "1597년 일본이 다시 침략한 정유재란 때 조선 수군은 명량에서 승리했어요."
+    },
+    {
+      "concept": "전쟁의 끝과 복구",
+      "text": "노량 해전 뒤 전쟁이 끝나자 사람들은 마을을 다시 세웠어요",
+      "images": [
+        "picbooks/story-of-korea-07/s08-1.webp",
+        "picbooks/story-of-korea-07/s08-2.webp",
+        "picbooks/story-of-korea-07/s08-3.webp",
+        "picbooks/story-of-korea-07/s08-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        16,
+        21
+      ],
+      "closingLine": "이순신은 마지막 노량 해전에서 전사했어요. 긴 전쟁으로 많은 사람과 문화재를 잃었어요."
+    },
+    {
+      "concept": "병자호란",
+      "text": "청이 침략하자 인조는 눈 덮인 산길을 올라 남한산성으로 피란했어요",
+      "images": [
+        "picbooks/story-of-korea-07/s09-1.webp",
+        "picbooks/story-of-korea-07/s09-2.webp",
+        "picbooks/story-of-korea-07/s09-3.webp",
+        "picbooks/story-of-korea-07/s09-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        12,
+        24
+      ],
+      "closingLine": "청이 조선을 침략한 병자호란은 1636년 겨울에 시작됐어요. 인조는 남한산성에서 버텼어요."
+    },
+    {
+      "concept": "남한산성의 선택",
+      "text": "식량이 부족해지자 논의 끝에 인조는 성을 나와 청에 항복했어요",
+      "images": [
+        "picbooks/story-of-korea-07/s10-1.webp",
+        "picbooks/story-of-korea-07/s10-2.webp",
+        "picbooks/story-of-korea-07/s10-3.webp",
+        "picbooks/story-of-korea-07/s10-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        10,
+        16,
+        26
+      ],
+      "closingLine": "싸우자는 의견과 화의를 맺자는 의견이 맞섰어요. 결국 인조는 삼전도에서 항복했어요."
+    }
+  ]
+}

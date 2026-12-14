@@ -276,7 +276,12 @@ export default function PlayPage() {
   const conceptMode = pack?.panelMode === 'concept'
   const storyMode = pack?.panelMode === 'story'
   const guidedMode = conceptMode || storyMode
-  const epilogueLabel = conceptMode ? '개념 정리' : storyMode ? '대화 보기' : '교훈 보기'
+  const historyMode = conceptMode && catalogBook?.category === 'history'
+  const pickerTitle = historyMode ? '이야기 고르기' : conceptMode ? '개념 고르기'
+    : bookId === 'elementary-proverbs' ? '속담 고르기' : '문장 고르기'
+  const epilogueLabel = historyMode ? '이야기 더 보기' : conceptMode ? '개념 정리'
+    : storyMode ? '대화 보기' : '교훈 보기'
+  const trialExit = historyMode ? '/?category=history' : '/'
   const replay = usePanelReplay(sentence, complete && guidedMode)
   const { layers: timelineLayers, stageFx } = useTimelinePlayback(
     bookId,
@@ -487,7 +492,7 @@ export default function PlayPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
-              to={trial ? '/' : '/bookshelf'}
+              to={trial ? trialExit : '/bookshelf'}
               className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-50"
             >
               ← {trial ? '나가기' : '보관함'}
@@ -531,7 +536,7 @@ export default function PlayPage() {
                 onClick={() => setSentencePickerOpen(true)}
                 className="shrink-0 rounded-lg border border-amber-300 bg-amber-100 px-2 py-1 text-[11px] font-bold text-amber-950 shadow-sm hover:bg-amber-200 sm:px-2.5 sm:text-xs"
               >
-                {conceptMode ? '개념 고르기' : bookId === 'elementary-proverbs' ? '속담 고르기' : '문장 고르기'}
+                {pickerTitle}
               </button>
             ) : null}
             <UserLogoutButton className="hidden rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-white sm:inline-flex" />
@@ -859,7 +864,8 @@ export default function PlayPage() {
       </footer>
       <SentencePickerModal
         open={sentencePickerOpen}
-        conceptMode={conceptMode}
+        title={pickerTitle}
+        hint={historyMode ? '읽고 싶은 이야기를 골라요' : conceptMode ? '공부할 개념을 선택하세요' : undefined}
         total={pack.sentences.length}
         current={safeSentenceIndex}
         labels={sentenceLabels}
