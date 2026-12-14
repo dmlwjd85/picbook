@@ -1,0 +1,184 @@
+{
+  "id": "social-6",
+  "title": "초등 6학년 사회 탐험",
+  "subtitle": "그림으로 익히는 핵심 개념 10가지",
+  "blurb": "대표는 어떻게 뽑고, 바나나는 어디에서 올까요? 선거부터 무역까지 사회 개념 10가지를 그림 40장으로 익혀요.",
+  "category": "curriculum",
+  "grade": 6,
+  "subject": "사회",
+  "free": true,
+  "cover": "picbooks/social-6/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "산업화",
+      "text": "손으로 짓던 옷을 기계로 대량 생산해 가게에 공급해요",
+      "images": [
+        "picbooks/social-6/s01-1.webp",
+        "picbooks/social-6/s01-2.webp",
+        "picbooks/social-6/s01-3.webp",
+        "picbooks/social-6/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        10,
+        14,
+        21
+      ],
+      "closingLine": "공업이 발달하면서 사회와 경제가 바뀌는 과정을 산업화라고 해요."
+    },
+    {
+      "concept": "민주주의와 선거",
+      "text": "유권자는 후보자의 공약을 살펴보고 투표로 대표를 뽑아요",
+      "images": [
+        "picbooks/social-6/s02-1.webp",
+        "picbooks/social-6/s02-2.webp",
+        "picbooks/social-6/s02-3.webp",
+        "picbooks/social-6/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        19,
+        23
+      ],
+      "closingLine": "공약은 후보자가 뽑히면 실천하겠다고 유권자에게 한 약속이에요."
+    },
+    {
+      "concept": "미디어와 정보 확인",
+      "text": "인터넷에서 본 정보는 출처를 살피고 다른 자료와 비교해 확인해요",
+      "images": [
+        "picbooks/social-6/s03-1.webp",
+        "picbooks/social-6/s03-2.webp",
+        "picbooks/social-6/s03-3.webp",
+        "picbooks/social-6/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        12,
+        20,
+        31
+      ],
+      "closingLine": "누가 언제 만든 정보인지 살피고 믿을 만한 자료와 비교해요."
+    },
+    {
+      "concept": "지구본과 세계 지도",
+      "text": "지구본은 지구를 둥글게 나타내고 세계 지도는 평면에 나타내요",
+      "images": [
+        "picbooks/social-6/s04-1.webp",
+        "picbooks/social-6/s04-2.webp",
+        "picbooks/social-6/s04-3.webp",
+        "picbooks/social-6/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        18,
+        25
+      ],
+      "closingLine": "세계 지도에 지구를 펼쳐 그리면 땅의 모양이나 넓이가 실제와 달라질 수 있어요."
+    },
+    {
+      "concept": "대륙과 대양",
+      "text": "아시아와 북아메리카는 대륙이고 그 사이의 태평양은 대양이에요",
+      "images": [
+        "picbooks/social-6/s05-1.webp",
+        "picbooks/social-6/s05-2.webp",
+        "picbooks/social-6/s05-3.webp",
+        "picbooks/social-6/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        17,
+        23
+      ],
+      "closingLine": "넓은 땅덩어리를 대륙, 아주 넓은 바다를 대양이라고 해요."
+    },
+    {
+      "concept": "기후와 생활",
+      "text": "덥고 비가 많이 오는 곳에서는 집의 바닥을 높여 습기를 피해요",
+      "images": [
+        "picbooks/social-6/s06-1.webp",
+        "picbooks/social-6/s06-2.webp",
+        "picbooks/social-6/s06-3.webp",
+        "picbooks/social-6/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        3,
+        17,
+        27
+      ],
+      "closingLine": "기둥으로 바닥을 높인 고상 가옥은 땅에서 올라오는 습기를 피하는 데 좋아요."
+    },
+    {
+      "concept": "가계와 기업",
+      "text": "가계는 기업에 노동을 제공하고 기업이 만든 물건을 사요",
+      "images": [
+        "picbooks/social-6/s07-1.webp",
+        "picbooks/social-6/s07-2.webp",
+        "picbooks/social-6/s07-3.webp",
+        "picbooks/social-6/s07-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        17,
+        24
+      ],
+      "closingLine": "가계는 일한 대가로 임금을 받고 기업은 물건을 팔아 수입을 얻어요."
+    },
+    {
+      "concept": "무역",
+      "text": "물건을 외국에 팔면 수출이고 외국에서 사 오면 수입이에요",
+      "images": [
+        "picbooks/social-6/s08-1.webp",
+        "picbooks/social-6/s08-2.webp",
+        "picbooks/social-6/s08-3.webp",
+        "picbooks/social-6/s08-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        16,
+        21
+      ],
+      "closingLine": "나라들이 서로 물건이나 서비스를 사고파는 일을 무역이라고 해요."
+    },
+    {
+      "concept": "인구 밀도",
+      "text": "넓이가 같으면 사는 사람이 더 많은 곳의 인구 밀도가 높아요",
+      "images": [
+        "picbooks/social-6/s09-1.webp",
+        "picbooks/social-6/s09-2.webp",
+        "picbooks/social-6/s09-3.webp",
+        "picbooks/social-6/s09-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        15,
+        23
+      ],
+      "closingLine": "인구를 면적으로 나누면 1㎢에 평균 몇 명이 사는지 알 수 있어요."
+    },
+    {
+      "concept": "지속 가능한 생활",
+      "text": "일회용 컵 대신 개인 컵을 쓰고 씻어서 다시 쓰면 쓰레기가 줄어요",
+      "images": [
+        "picbooks/social-6/s10-1.webp",
+        "picbooks/social-6/s10-2.webp",
+        "picbooks/social-6/s10-3.webp",
+        "picbooks/social-6/s10-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        18,
+        28
+      ],
+      "closingLine": "생활 속 작은 실천으로 자원을 아끼면 미래 세대도 그 자원을 쓸 수 있어요."
+    }
+  ]
+}
