@@ -18,7 +18,8 @@ export function BookCard({ book, open }: { book: PicbookCatalogItem; open: boole
       </div>
       <div className="flex flex-1 flex-col p-2.5 sm:p-3">
         <p className="break-keep text-sm font-bold text-stone-900 sm:text-base">
-          {book.unit && <span className="mr-1.5 text-orange-700">{book.unit}단원</span>}{book.title}
+          {book.unit && <span className="mr-1.5 text-orange-700">{book.unit}단원</span>}
+          {book.chapter && <span className="mr-1.5 text-orange-700">{book.chapter}장</span>}{book.title}
         </p>
         <p className="mt-1 line-clamp-3 flex-1 text-xs sm:line-clamp-2 sm:text-sm leading-relaxed text-stone-600">{book.blurb}</p>
         <span

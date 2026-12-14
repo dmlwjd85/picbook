@@ -1,0 +1,184 @@
+{
+  "id": "story-of-korea-02",
+  "title": "삼국과 가야",
+  "subtitle": "한국사 02 · 기원전~6세기",
+  "blurb": "강을 따라 성장한 세 나라와 가야를 만나요.",
+  "category": "history",
+  "grade": 5,
+  "chapter": 2,
+  "free": true,
+  "cover": "picbooks/story-of-korea-02/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "고구려의 건국",
+      "text": "주몽은 부여에서 남쪽으로 내려와 졸본에서 고구려를 세웠어요",
+      "images": [
+        "picbooks/story-of-korea-02/s01-1.webp",
+        "picbooks/story-of-korea-02/s01-2.webp",
+        "picbooks/story-of-korea-02/s01-3.webp",
+        "picbooks/story-of-korea-02/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        18,
+        23
+      ],
+      "closingLine": "주몽이 물고기와 자라의 도움으로 강을 건넜다는 이야기가 전해져요."
+    },
+    {
+      "concept": "백제의 건국",
+      "text": "온조는 한강 유역으로 내려와 위례성에서 백제를 세웠어요",
+      "images": [
+        "picbooks/story-of-korea-02/s02-1.webp",
+        "picbooks/story-of-korea-02/s02-2.webp",
+        "picbooks/story-of-korea-02/s02-3.webp",
+        "picbooks/story-of-korea-02/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        16,
+        22
+      ],
+      "closingLine": "한강 주변은 땅이 기름지고 강을 따라 다른 곳으로 가기 좋았어요."
+    },
+    {
+      "concept": "신라의 건국",
+      "text": "여섯 마을이 힘을 모아 박혁거세를 왕으로 세웠다고 전해져요",
+      "images": [
+        "picbooks/story-of-korea-02/s03-1.webp",
+        "picbooks/story-of-korea-02/s03-2.webp",
+        "picbooks/story-of-korea-02/s03-3.webp",
+        "picbooks/story-of-korea-02/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        13,
+        28
+      ],
+      "closingLine": "오늘날 경주에서 시작한 사로국이 나중에 신라로 발전했어요."
+    },
+    {
+      "concept": "철의 나라 가야",
+      "text": "낙동강 주변의 가야 사람들은 철을 이용하고 다른 나라에도 팔았어요",
+      "images": [
+        "picbooks/story-of-korea-02/s04-1.webp",
+        "picbooks/story-of-korea-02/s04-2.webp",
+        "picbooks/story-of-korea-02/s04-3.webp",
+        "picbooks/story-of-korea-02/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        16,
+        24
+      ],
+      "closingLine": "금관가야와 대가야 등 여러 나라가 가야 연맹을 이루었어요."
+    },
+    {
+      "concept": "근초고왕",
+      "text": "백제 근초고왕은 영토를 넓히고 바다 건너 이웃과 교류했어요",
+      "images": [
+        "picbooks/story-of-korea-02/s05-1.webp",
+        "picbooks/story-of-korea-02/s05-2.webp",
+        "picbooks/story-of-korea-02/s05-3.webp",
+        "picbooks/story-of-korea-02/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        17,
+        23
+      ],
+      "closingLine": "백제는 중국과 왜에 사신을 보내며 물건과 문화를 주고받았어요."
+    },
+    {
+      "concept": "광개토 대왕",
+      "text": "고구려의 광개토 대왕은 북쪽으로 영토를 크게 넓혔어요",
+      "images": [
+        "picbooks/story-of-korea-02/s06-1.webp",
+        "picbooks/story-of-korea-02/s06-2.webp",
+        "picbooks/story-of-korea-02/s06-3.webp",
+        "picbooks/story-of-korea-02/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        13,
+        18,
+        22
+      ],
+      "closingLine": "장수왕은 아버지인 광개토 대왕의 업적을 돌에 새겨 비를 세웠어요."
+    },
+    {
+      "concept": "장수왕",
+      "text": "장수왕은 수도를 평양으로 옮기고 한강 유역으로 진출했어요",
+      "images": [
+        "picbooks/story-of-korea-02/s07-1.webp",
+        "picbooks/story-of-korea-02/s07-2.webp",
+        "picbooks/story-of-korea-02/s07-3.webp",
+        "picbooks/story-of-korea-02/s07-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        9,
+        18
+      ],
+      "closingLine": "평양은 남쪽으로 나아가기에 좋았어요. 한강 유역은 나중에 차지했어요."
+    },
+    {
+      "concept": "고구려 무덤 벽화",
+      "text": "고구려 사람들은 무덤 안에 춤추는 모습 등 생활 모습을 그렸어요",
+      "images": [
+        "picbooks/story-of-korea-02/s08-1.webp",
+        "picbooks/story-of-korea-02/s08-2.webp",
+        "picbooks/story-of-korea-02/s08-3.webp",
+        "picbooks/story-of-korea-02/s08-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        15,
+        24
+      ],
+      "closingLine": "벽화에는 옷차림과 집의 모습도 남아 있어 옛 생활을 알 수 있어요."
+    },
+    {
+      "concept": "무령왕릉",
+      "text": "공주의 무령왕릉에서 금제 관식과 무덤의 주인을 적은 돌이 나왔어요",
+      "images": [
+        "picbooks/story-of-korea-02/s09-1.webp",
+        "picbooks/story-of-korea-02/s09-2.webp",
+        "picbooks/story-of-korea-02/s09-3.webp",
+        "picbooks/story-of-korea-02/s09-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        11,
+        18
+      ],
+      "closingLine": "벽돌로 만든 무덤과 유물을 통해 백제가 중국과 교류했음을 알 수 있어요."
+    },
+    {
+      "concept": "진흥왕",
+      "text": "신라 진흥왕은 한강 유역을 얻고 새 땅을 돌며 비를 세웠어요",
+      "images": [
+        "picbooks/story-of-korea-02/s10-1.webp",
+        "picbooks/story-of-korea-02/s10-2.webp",
+        "picbooks/story-of-korea-02/s10-3.webp",
+        "picbooks/story-of-korea-02/s10-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        18,
+        26
+      ],
+      "closingLine": "왕이 직접 돌아본 곳에 세운 비를 순수비라고 해요."
+    }
+  ]
+}

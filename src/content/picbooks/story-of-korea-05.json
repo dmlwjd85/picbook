@@ -1,0 +1,184 @@
+{
+  "id": "story-of-korea-05",
+  "title": "고려의 위기와 문화",
+  "subtitle": "한국사 05 · 12~14세기",
+  "blurb": "나라를 지킨 사람들과 청자를 빚은 장인을 만나요.",
+  "category": "history",
+  "grade": 5,
+  "chapter": 5,
+  "free": true,
+  "cover": "picbooks/story-of-korea-05/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "무신 정변",
+      "text": "문신의 차별에 불만을 품은 무신들이 정변을 일으켜 권력을 잡았어요",
+      "images": [
+        "picbooks/story-of-korea-05/s01-1.webp",
+        "picbooks/story-of-korea-05/s01-2.webp",
+        "picbooks/story-of-korea-05/s01-3.webp",
+        "picbooks/story-of-korea-05/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        20,
+        28
+      ],
+      "closingLine": "문신은 주로 행정을, 무신은 주로 군사 관련 일을 맡았어요."
+    },
+    {
+      "concept": "만적의 외침",
+      "text": "만적은 노비들과 함께 신분 차별에 맞서 봉기를 계획했어요",
+      "images": [
+        "picbooks/story-of-korea-05/s02-1.webp",
+        "picbooks/story-of-korea-05/s02-2.webp",
+        "picbooks/story-of-korea-05/s02-3.webp",
+        "picbooks/story-of-korea-05/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        12,
+        22
+      ],
+      "closingLine": "계획은 미리 알려져 실패했지만 신분에서 벗어나려는 마음을 보여 줘요."
+    },
+    {
+      "concept": "강화도 천도",
+      "text": "몽골이 침입하자 고려 정부는 바다를 건너 강화도로 수도를 옮겼어요",
+      "images": [
+        "picbooks/story-of-korea-05/s03-1.webp",
+        "picbooks/story-of-korea-05/s03-2.webp",
+        "picbooks/story-of-korea-05/s03-3.webp",
+        "picbooks/story-of-korea-05/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        16,
+        23
+      ],
+      "closingLine": "고려 정부가 섬으로 간 뒤에도 육지에서는 백성이 오랫동안 피해를 입었어요."
+    },
+    {
+      "concept": "팔만대장경",
+      "text": "고려 사람들은 평화를 바라며 경전을 새겨 팔만대장경을 만들었어요",
+      "images": [
+        "picbooks/story-of-korea-05/s04-1.webp",
+        "picbooks/story-of-korea-05/s04-2.webp",
+        "picbooks/story-of-korea-05/s04-3.webp",
+        "picbooks/story-of-korea-05/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        16,
+        23
+      ],
+      "closingLine": "나무판이 팔만 장이 넘어서 팔만대장경이라 불러요. 해인사에 보관돼요."
+    },
+    {
+      "concept": "삼별초",
+      "text": "개경으로 돌아가는 데 반대한 삼별초는 진도와 제주도에서 항쟁했어요",
+      "images": [
+        "picbooks/story-of-korea-05/s05-1.webp",
+        "picbooks/story-of-korea-05/s05-2.webp",
+        "picbooks/story-of-korea-05/s05-3.webp",
+        "picbooks/story-of-korea-05/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        12,
+        21,
+        31
+      ],
+      "closingLine": "삼별초는 개경으로 수도를 되돌리는 일에 반대했던 고려의 군대예요."
+    },
+    {
+      "concept": "원의 간섭",
+      "text": "원은 고려의 정치에 간섭하고 물품을 요구해 백성이 힘들었어요",
+      "images": [
+        "picbooks/story-of-korea-05/s06-1.webp",
+        "picbooks/story-of-korea-05/s06-2.webp",
+        "picbooks/story-of-korea-05/s06-3.webp",
+        "picbooks/story-of-korea-05/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        3,
+        16,
+        24
+      ],
+      "closingLine": "고려는 나라를 유지했지만 왕실과 관청 등 여러 방면에서 간섭을 받았어요."
+    },
+    {
+      "concept": "공민왕의 개혁",
+      "text": "공민왕은 잃은 땅을 찾고 빼앗긴 농지를 주인에게 돌려주려 했어요",
+      "images": [
+        "picbooks/story-of-korea-05/s07-1.webp",
+        "picbooks/story-of-korea-05/s07-2.webp",
+        "picbooks/story-of-korea-05/s07-3.webp",
+        "picbooks/story-of-korea-05/s07-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        14,
+        22
+      ],
+      "closingLine": "공민왕은 원의 간섭에서 벗어나기 위해 친원 세력의 힘도 줄였어요."
+    },
+    {
+      "concept": "고려청자",
+      "text": "고려청자에 무늬를 파고 다른 색 흙을 메우는 기법이 상감이에요",
+      "images": [
+        "picbooks/story-of-korea-05/s08-1.webp",
+        "picbooks/story-of-korea-05/s08-2.webp",
+        "picbooks/story-of-korea-05/s08-3.webp",
+        "picbooks/story-of-korea-05/s08-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        13,
+        25
+      ],
+      "closingLine": "청자의 은은한 푸른빛을 비취색에 비유해 비색이라고 해요."
+    },
+    {
+      "concept": "금속 활자와 직지",
+      "text": "금속으로 만든 활자를 모아 청주 흥덕사에서 직지를 인쇄했어요",
+      "images": [
+        "picbooks/story-of-korea-05/s09-1.webp",
+        "picbooks/story-of-korea-05/s09-2.webp",
+        "picbooks/story-of-korea-05/s09-3.webp",
+        "picbooks/story-of-korea-05/s09-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        15,
+        24
+      ],
+      "closingLine": "직지는 지금까지 남아 있는 금속 활자 인쇄본 가운데 세계에서 가장 오래됐어요."
+    },
+    {
+      "concept": "두 역사책",
+      "text": "김부식 등은 삼국사기를 쓰고 승려 일연은 삼국유사를 썼어요",
+      "images": [
+        "picbooks/story-of-korea-05/s10-1.webp",
+        "picbooks/story-of-korea-05/s10-2.webp",
+        "picbooks/story-of-korea-05/s10-3.webp",
+        "picbooks/story-of-korea-05/s10-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        16,
+        23
+      ],
+      "closingLine": "삼국사기는 삼국의 역사를 정리했고 삼국유사에는 단군 이야기도 실려 있어요."
+    }
+  ]
+}

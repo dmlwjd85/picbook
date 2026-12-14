@@ -30,6 +30,9 @@ for (const file of files) {
   if (m.category === 'curriculum' && !(Number.isInteger(m.grade) && m.grade >= 1 && m.grade <= 6)) {
     at('교과(curriculum)는 grade 1~6이 필요')
   }
+  if (m.chapter !== undefined && (m.category !== 'history' || !Number.isInteger(m.chapter) || m.chapter < 1)) {
+    at('한국사 장 번호(chapter)는 1 이상의 정수여야 합니다')
+  }
   if (m.semester !== undefined || m.unit !== undefined) {
     if (m.category !== 'curriculum' || !m.subject?.trim() || ![1, 2].includes(m.semester) || !Number.isInteger(m.unit) || m.unit < 1) {
       at('단원별 교과 책은 과목, 학기(1~2), 단원 번호(1 이상)가 필요')

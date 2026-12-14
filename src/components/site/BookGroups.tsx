@@ -13,17 +13,18 @@ export function BookGroups({ books, dark = false, render }: Props) {
   const [params, setParams] = useSearchParams()
   const { hash } = useLocation()
   const groups = groupBooks(books)
-  const { selected, term, visible } = selectGroups(groups, params)
+  const { selected, term, visible, filterName } = selectGroups(groups, params)
   useEffect(() => {
     if (hash === '#books') document.getElementById('books')?.scrollIntoView()
   }, [hash])
 
-  function filter(category?: string, semester?: string) {
+  function filter(category?: string, section?: string) {
     const next = new URLSearchParams(params)
     if (category) next.set('category', category)
     else next.delete('category')
-    if (semester) next.set('semester', semester)
-    else next.delete('semester')
+    next.delete('semester')
+    next.delete('era')
+    if (section) next.set(filterName, section)
     setParams(next, { replace: true, preventScrollReset: true })
   }
 
@@ -49,11 +50,11 @@ export function BookGroups({ books, dark = false, render }: Props) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <h3 className="flex items-center gap-2 font-display text-xl">
               <span className="h-5 w-1.5 rounded-full bg-orange-500" />
-              {g.label}
+              {g.category === 'history' && g.sections.some(s => s.books.some(b => b.grade === 5)) ? '5학년 한국사' : g.label}
               <span className={'font-sans text-xs font-medium ' + muted}>{g.sections.reduce((n,s) => n + s.books.length, 0)}권</span>
             </h3>
             {selected && selected.sections.length > 1 && (
-              <div role="group" aria-label="학기" className={'flex flex-wrap gap-x-4 text-sm font-bold ' + muted}>
+              <div role="group" aria-label={filterName === 'era' ? '시대' : '학기'} className={'flex flex-wrap gap-x-4 text-sm font-bold ' + muted}>
                 {[{ key: '', label: '모두 보기' }, ...selected.sections].map(s => (
                   <button type="button" key={s.key} aria-pressed={(term?.key ?? '') === s.key}
                     className={'border-b-2 py-1 ' + ((term?.key ?? '') === s.key

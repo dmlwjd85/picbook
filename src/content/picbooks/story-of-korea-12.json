@@ -1,0 +1,184 @@
+{
+  "id": "story-of-korea-12",
+  "title": "시민이 만드는 오늘",
+  "subtitle": "한국사 12 · 1950년대~오늘",
+  "blurb": "민주주의를 지킨 시민들과 오늘의 우리를 만나요.",
+  "category": "history",
+  "grade": 5,
+  "chapter": 12,
+  "free": true,
+  "cover": "picbooks/story-of-korea-12/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "전쟁 피해 복구",
+      "text": "전쟁 뒤 사람들은 집과 공장과 학교를 다시 세웠어요",
+      "images": [
+        "picbooks/story-of-korea-12/s01-1.webp",
+        "picbooks/story-of-korea-12/s01-2.webp",
+        "picbooks/story-of-korea-12/s01-3.webp",
+        "picbooks/story-of-korea-12/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        13,
+        17
+      ],
+      "closingLine": "다른 나라의 지원과 사람들의 노력으로 무너진 생활 터전을 다시 일구었어요."
+    },
+    {
+      "concept": "4·19 혁명",
+      "text": "부정 선거에 항의한 학생과 시민의 힘으로 대통령이 물러났어요",
+      "images": [
+        "picbooks/story-of-korea-12/s02-1.webp",
+        "picbooks/story-of-korea-12/s02-2.webp",
+        "picbooks/story-of-korea-12/s02-3.webp",
+        "picbooks/story-of-korea-12/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        11,
+        23
+      ],
+      "closingLine": "3월 15일 부정 선거에 항의하는 시위가 4월 19일 크게 번졌어요."
+    },
+    {
+      "concept": "산업화와 도시화",
+      "text": "농촌에서 도시로 사람이 모이고 공장이 늘며 산업이 발달했어요",
+      "images": [
+        "picbooks/story-of-korea-12/s03-1.webp",
+        "picbooks/story-of-korea-12/s03-2.webp",
+        "picbooks/story-of-korea-12/s03-3.webp",
+        "picbooks/story-of-korea-12/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        17,
+        24
+      ],
+      "closingLine": "옷과 신발을 만들던 산업에 이어 철강과 조선 산업도 성장했어요."
+    },
+    {
+      "concept": "노동자의 권리",
+      "text": "힘든 환경에서 일하던 전태일은 근로기준법을 지키라고 외쳤어요",
+      "images": [
+        "picbooks/story-of-korea-12/s04-1.webp",
+        "picbooks/story-of-korea-12/s04-2.webp",
+        "picbooks/story-of-korea-12/s04-3.webp",
+        "picbooks/story-of-korea-12/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        12,
+        17,
+        24
+      ],
+      "closingLine": "근로기준법은 일하는 시간과 임금 등 노동 조건의 기준을 정한 법이에요."
+    },
+    {
+      "concept": "5·18 민주화 운동",
+      "text": "광주 시민은 민주주의를 외치며 서로 돕고 계엄군에 맞섰어요",
+      "images": [
+        "picbooks/story-of-korea-12/s05-1.webp",
+        "picbooks/story-of-korea-12/s05-2.webp",
+        "picbooks/story-of-korea-12/s05-3.webp",
+        "picbooks/story-of-korea-12/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        17,
+        23
+      ],
+      "closingLine": "5월 18일 시작된 민주화 운동을 군이 무력으로 진압해 많은 사람이 희생됐어요."
+    },
+    {
+      "concept": "6월 민주 항쟁",
+      "text": "시민이 민주화를 요구해 국민이 직접 대통령을 뽑게 됐어요",
+      "images": [
+        "picbooks/story-of-korea-12/s06-1.webp",
+        "picbooks/story-of-korea-12/s06-2.webp",
+        "picbooks/story-of-korea-12/s06-3.webp",
+        "picbooks/story-of-korea-12/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        13,
+        20
+      ],
+      "closingLine": "6월 민주 항쟁 뒤 헌법을 바꾸어 그해 12월에 대통령 직접 선거를 치렀어요."
+    },
+    {
+      "concept": "지방 자치",
+      "text": "주민들은 지역의 대표를 뽑고 의견을 모아 지역 문제를 해결해요",
+      "images": [
+        "picbooks/story-of-korea-12/s07-1.webp",
+        "picbooks/story-of-korea-12/s07-2.webp",
+        "picbooks/story-of-korea-12/s07-3.webp",
+        "picbooks/story-of-korea-12/s07-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        16,
+        23
+      ],
+      "closingLine": "1995년에는 주민이 지방 의원과 지방 자치 단체장을 함께 뽑았어요."
+    },
+    {
+      "concept": "외환 위기",
+      "text": "외환 위기 극복을 위해 시민들이 금 모으기 운동에 참여했어요",
+      "images": [
+        "picbooks/story-of-korea-12/s08-1.webp",
+        "picbooks/story-of-korea-12/s08-2.webp",
+        "picbooks/story-of-korea-12/s08-3.webp",
+        "picbooks/story-of-korea-12/s08-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        13,
+        18
+      ],
+      "closingLine": "국제 통화 기금에 지원을 요청했어요. 이듬해 시민들은 금을 모았어요."
+    },
+    {
+      "concept": "평화를 위한 노력",
+      "text": "남북은 정상 회담을 열고 이산가족의 만남을 추진했어요",
+      "images": [
+        "picbooks/story-of-korea-12/s09-1.webp",
+        "picbooks/story-of-korea-12/s09-2.webp",
+        "picbooks/story-of-korea-12/s09-3.webp",
+        "picbooks/story-of-korea-12/s09-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        14,
+        24
+      ],
+      "closingLine": "2000년 평양에서 남북의 최고 지도자가 처음으로 만나 정상 회담을 열었어요."
+    },
+    {
+      "concept": "나도 역사 탐정",
+      "text": "어른들의 이야기와 옛 사진을 비교해 고장의 역사를 알아봐요",
+      "images": [
+        "picbooks/story-of-korea-12/s10-1.webp",
+        "picbooks/story-of-korea-12/s10-2.webp",
+        "picbooks/story-of-korea-12/s10-3.webp",
+        "picbooks/story-of-korea-12/s10-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        10,
+        20
+      ],
+      "closingLine": "같은 사건도 다르게 기억할 수 있어요. 자료를 만든 사람과 시기도 살펴보세요."
+    }
+  ]
+}

@@ -26,7 +26,7 @@ export default function RankingPage() {
               <optgroup key={group.key} label={group.label}>
                 {group.sections.flatMap(s => s.books.map(b => (
                   <option key={b.id} value={b.id}>
-                    {s.label && s.label + ' · '}{b.unit && b.unit + '단원 '}{b.title}
+                    {s.label && s.label + ' · '}{b.unit && b.unit + '단원 '}{b.chapter && b.chapter + '장 '}{b.title}
                   </option>
                 )))}
               </optgroup>

@@ -1,0 +1,184 @@
+{
+  "id": "story-of-korea-01",
+  "title": "첫 마을과 고조선",
+  "subtitle": "한국사 01 · 선사 시대~고조선",
+  "blurb": "강가에 첫 마을이 생긴 까닭을 토기와 고인돌에서 찾아요.",
+  "category": "history",
+  "grade": 5,
+  "chapter": 1,
+  "free": true,
+  "cover": "picbooks/story-of-korea-01/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "구석기 생활",
+      "text": "구석기 사람들은 먹을거리를 찾아 옮겨 다녔어요",
+      "images": [
+        "picbooks/story-of-korea-01/s01-1.webp",
+        "picbooks/story-of-korea-01/s01-2.webp",
+        "picbooks/story-of-korea-01/s01-3.webp",
+        "picbooks/story-of-korea-01/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        15,
+        18
+      ],
+      "closingLine": "사냥을 하거나 열매를 따서 먹었어요. 계절에 따라 살 곳도 바뀌었어요."
+    },
+    {
+      "concept": "뗀석기",
+      "text": "돌을 깨뜨려 떼어 낸 조각으로 가죽을 다듬는 뗀석기를 만들었어요",
+      "images": [
+        "picbooks/story-of-korea-01/s02-1.webp",
+        "picbooks/story-of-korea-01/s02-2.webp",
+        "picbooks/story-of-korea-01/s02-3.webp",
+        "picbooks/story-of-korea-01/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        17,
+        25
+      ],
+      "closingLine": "돌을 깨서 만든 뗀석기에는 긁개와 찍개 등이 있어요."
+    },
+    {
+      "concept": "농사의 시작",
+      "text": "신석기 사람들은 농사를 지으며 한곳에 정착하기 시작했어요",
+      "images": [
+        "picbooks/story-of-korea-01/s03-1.webp",
+        "picbooks/story-of-korea-01/s03-2.webp",
+        "picbooks/story-of-korea-01/s03-3.webp",
+        "picbooks/story-of-korea-01/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        17,
+        21
+      ],
+      "closingLine": "농사를 짓기 시작한 뒤에도 사냥과 물고기잡이를 계속했어요."
+    },
+    {
+      "concept": "움집",
+      "text": "땅을 파고 기둥을 세워 지붕을 덮은 집을 움집이라고 해요",
+      "images": [
+        "picbooks/story-of-korea-01/s04-1.webp",
+        "picbooks/story-of-korea-01/s04-2.webp",
+        "picbooks/story-of-korea-01/s04-3.webp",
+        "picbooks/story-of-korea-01/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        13,
+        23
+      ],
+      "closingLine": "움집 안에는 불을 피워 음식을 만들고 몸을 녹이는 화덕이 있었어요."
+    },
+    {
+      "concept": "빗살무늬 토기",
+      "text": "흙을 빚고 그릇 모양을 만들어 빗살 같은 무늬를 새긴 뒤 구웠어요",
+      "images": [
+        "picbooks/story-of-korea-01/s05-1.webp",
+        "picbooks/story-of-korea-01/s05-2.webp",
+        "picbooks/story-of-korea-01/s05-3.webp",
+        "picbooks/story-of-korea-01/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        17,
+        32
+      ],
+      "closingLine": "토기에 음식을 저장하거나 재료를 넣고 끓일 수 있었어요."
+    },
+    {
+      "concept": "지배자의 등장",
+      "text": "농사가 발달해 곡식이 남자 빈부 차이가 생기고 지배자가 나타났어요",
+      "images": [
+        "picbooks/story-of-korea-01/s06-1.webp",
+        "picbooks/story-of-korea-01/s06-2.webp",
+        "picbooks/story-of-korea-01/s06-3.webp",
+        "picbooks/story-of-korea-01/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        15,
+        26
+      ],
+      "closingLine": "청동기 시대에는 지배자가 귀한 청동 거울 등으로 힘을 드러냈어요."
+    },
+    {
+      "concept": "고인돌",
+      "text": "커다란 돌을 여럿이 옮겨 만든 고인돌은 옛사람들의 무덤이에요",
+      "images": [
+        "picbooks/story-of-korea-01/s07-1.webp",
+        "picbooks/story-of-korea-01/s07-2.webp",
+        "picbooks/story-of-korea-01/s07-3.webp",
+        "picbooks/story-of-korea-01/s07-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        17,
+        22
+      ],
+      "closingLine": "큰 고인돌을 만들려면 많은 사람이 힘을 모아야 했어요."
+    },
+    {
+      "concept": "단군 이야기",
+      "text": "환웅이 내려오고 곰이 사람이 되고 싶어 했다는 이야기가 전해져요",
+      "images": [
+        "picbooks/story-of-korea-01/s08-1.webp",
+        "picbooks/story-of-korea-01/s08-2.webp",
+        "picbooks/story-of-korea-01/s08-3.webp",
+        "picbooks/story-of-korea-01/s08-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        12,
+        26
+      ],
+      "closingLine": "단군 이야기에서 곰은 여자가 되어 웅녀라고 불렸어요."
+    },
+    {
+      "concept": "고조선",
+      "text": "단군왕검이 우리 역사에서 첫 나라인 고조선을 세웠다고 전해져요",
+      "images": [
+        "picbooks/story-of-korea-01/s09-1.webp",
+        "picbooks/story-of-korea-01/s09-2.webp",
+        "picbooks/story-of-korea-01/s09-3.webp",
+        "picbooks/story-of-korea-01/s09-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        14,
+        20
+      ],
+      "closingLine": "삼국유사에는 환웅과 웅녀의 아들 단군이 고조선을 세웠다고 적혀 있어요."
+    },
+    {
+      "concept": "고조선의 법",
+      "text": "고조선에서는 남을 다치게 하면 곡식으로 갚도록 했어요",
+      "images": [
+        "picbooks/story-of-korea-01/s10-1.webp",
+        "picbooks/story-of-korea-01/s10-2.webp",
+        "picbooks/story-of-korea-01/s10-3.webp",
+        "picbooks/story-of-korea-01/s10-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        17,
+        22
+      ],
+      "closingLine": "남을 다치게 한 사람에게 곡식을 물리는 법이 있었다고 전해져요."
+    }
+  ]
+}
