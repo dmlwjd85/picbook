@@ -1,0 +1,118 @@
+{
+  "id": "social-6-2-2",
+  "title": "경제생활과 무역",
+  "subtitle": "6학년 사회 · 2학기 2단원",
+  "blurb": "빵집에서 번 돈은 어디로 갈까요? 가계와 기업, 경제 성장과 무역을 장바구니 속에서 찾아봐요.",
+  "category": "curriculum",
+  "grade": 6,
+  "subject": "사회",
+  "semester": 2,
+  "unit": 2,
+  "free": true,
+  "cover": "picbooks/social-6-2-2/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "가계의 역할",
+      "text": "가계는 일을 해서 소득을 얻고 필요한 물건을 사요",
+      "images": [
+        "picbooks/social-6-2-2/s01-1.webp",
+        "picbooks/social-6-2-2/s01-2.webp",
+        "picbooks/social-6-2-2/s01-3.webp",
+        "picbooks/social-6-2-2/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        10,
+        17
+      ],
+      "closingLine": "가계는 살림을 함께 꾸리는 단위예요. 혼자 살아도 가계예요."
+    },
+    {
+      "concept": "기업의 역할",
+      "text": "기업은 일할 사람을 뽑고 물건을 만들어 소비자에게 팔아요",
+      "images": [
+        "picbooks/social-6-2-2/s02-1.webp",
+        "picbooks/social-6-2-2/s02-2.webp",
+        "picbooks/social-6-2-2/s02-3.webp",
+        "picbooks/social-6-2-2/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        14,
+        22
+      ],
+      "closingLine": "기업은 물건이나 서비스를 생산하고 판매해 이윤을 얻으려 해요."
+    },
+    {
+      "concept": "시장과 선택",
+      "text": "시장에서 상품의 품질과 가격을 따져 보고 살 물건을 골라요",
+      "images": [
+        "picbooks/social-6-2-2/s03-1.webp",
+        "picbooks/social-6-2-2/s03-2.webp",
+        "picbooks/social-6-2-2/s03-3.webp",
+        "picbooks/social-6-2-2/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        13,
+        23
+      ],
+      "closingLine": "사는 사람과 파는 사람이 물건이나 서비스를 거래하는 곳이 시장이에요."
+    },
+    {
+      "concept": "경제 성장",
+      "text": "한 나라에서 생산한 물건과 서비스의 양이 늘면 경제가 성장해요",
+      "images": [
+        "picbooks/social-6-2-2/s04-1.webp",
+        "picbooks/social-6-2-2/s04-2.webp",
+        "picbooks/social-6-2-2/s04-3.webp",
+        "picbooks/social-6-2-2/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        15,
+        26
+      ],
+      "closingLine": "경제 성장을 살필 때는 가격 변화의 영향을 빼고 생산량을 비교해요."
+    },
+    {
+      "concept": "성장과 환경",
+      "text": "공장에서 매연을 줄이려고 햇빛으로 전기를 만들어요",
+      "images": [
+        "picbooks/social-6-2-2/s05-1.webp",
+        "picbooks/social-6-2-2/s05-2.webp",
+        "picbooks/social-6-2-2/s05-3.webp",
+        "picbooks/social-6-2-2/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        14,
+        19
+      ],
+      "closingLine": "경제가 성장하는 동안 생긴 환경 문제를 해결하려면 함께 노력해야 해요."
+    },
+    {
+      "concept": "수출과 수입",
+      "text": "물건을 외국에 팔면 수출이고 외국에서 사 오면 수입이에요",
+      "images": [
+        "picbooks/social-6-2-2/s06-1.webp",
+        "picbooks/social-6-2-2/s06-2.webp",
+        "picbooks/social-6-2-2/s06-3.webp",
+        "picbooks/social-6-2-2/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        16,
+        21
+      ],
+      "closingLine": "나라마다 자연환경과 기술이 달라 잘 만드는 물건을 서로 사고팔아요."
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import { ink, malbitLine } from '../lib/malbit'
+import { MalbitText } from '../components/MalbitText'
 import { shelfLink } from '../data/bookGroups'
 import { useTypingInput } from '../hooks/useTypingInput'
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -263,6 +265,7 @@ export default function PlayPage() {
 
   const sentence = pack?.sentences[safeSentenceIndex]
   const target = sentence?.text ?? ''
+  const line = useMemo(() => malbitLine(bookId, target), [bookId, target])
   const { typed, draft: typingDraft, composing, complete, field, resetInput } = useTypingInput(target)
 
   useEffect(() => {
@@ -455,6 +458,7 @@ export default function PlayPage() {
 
   const closingCaption =
     isStacked && epilogueShown ? sentence.closingLine?.trim() || null : null
+  const lesson = closingCaption ? malbitLine(bookId, closingCaption) : undefined
   const showMobileEpilogueFullscreen =
     isStacked && !fixedPanels && epilogueShown && Boolean(closingCaption)
   const karaokeProps = fixedPanels || !epilogueShown
@@ -664,7 +668,7 @@ export default function PlayPage() {
                 {!guidedMode && panelNavigation}
               </div>
               {fixedPanels && karaokeProps ? (
-                <PlayTargetSentence {...karaokeProps} variant="stage" />
+                <PlayTargetSentence {...karaokeProps} variant="stage" line={line} />
               ) : null}
               {epilogueShown && !fixedPanels ? (
                 <div
@@ -702,10 +706,15 @@ export default function PlayPage() {
                   <TypingStatsBar stats={typingStats} variant="dark" className="mb-1.5" />
                   {epilogueShown ? (
                     <p className="panel-lesson" role="status">
-                      {closingCaption}
+                      {lesson && closingCaption ? (
+                        <MalbitText line={lesson} key={closingCaption}>
+                          {closingCaption.split('').map((ch, i) => <span key={i} style={ink(lesson.marks.get(i))}>{ch}</span>)}
+                        </MalbitText>
+                      ) : closingCaption}
                     </p>
                   ) : (
                     <TypingInline
+                      line={line}
                       key={sentence.id}
                       target={target}
                       composing={composing}

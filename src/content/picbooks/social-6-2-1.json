@@ -1,0 +1,118 @@
+{
+  "id": "social-6-2-1",
+  "title": "세계의 자연과 생활",
+  "subtitle": "6학년 사회 · 2학기 1단원",
+  "blurb": "산비탈에 놓인 계단과 다리가 긴 집에는 어떤 비밀이 있을까요? 지형과 기후에 맞춘 생활을 찾아봐요.",
+  "category": "curriculum",
+  "grade": 6,
+  "subject": "사회",
+  "semester": 2,
+  "unit": 1,
+  "free": true,
+  "cover": "picbooks/social-6-2-1/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "산지와 계단식 밭",
+      "text": "산이 많은 곳에서는 비탈을 계단처럼 깎아 농사를 짓기도 해요",
+      "images": [
+        "picbooks/social-6-2-1/s01-1.webp",
+        "picbooks/social-6-2-1/s01-2.webp",
+        "picbooks/social-6-2-1/s01-3.webp",
+        "picbooks/social-6-2-1/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        11,
+        15,
+        23
+      ],
+      "closingLine": "계단식 밭을 만들면 가파른 비탈에도 평평한 땅이 생겨요."
+    },
+    {
+      "concept": "평야와 농업",
+      "text": "넓고 평평한 땅에 물을 대고 벼를 심어 기계로 거두어요",
+      "images": [
+        "picbooks/social-6-2-1/s02-1.webp",
+        "picbooks/social-6-2-1/s02-2.webp",
+        "picbooks/social-6-2-1/s02-3.webp",
+        "picbooks/social-6-2-1/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        16,
+        22
+      ],
+      "closingLine": "넓은 평야에서는 큰 농기계를 움직이기 편리해요."
+    },
+    {
+      "concept": "해안과 항구",
+      "text": "해안의 항구에서 물고기를 내려 시장에 팔아요",
+      "images": [
+        "picbooks/social-6-2-1/s03-1.webp",
+        "picbooks/social-6-2-1/s03-2.webp",
+        "picbooks/social-6-2-1/s03-3.webp",
+        "picbooks/social-6-2-1/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        9,
+        17
+      ],
+      "closingLine": "육지가 바다 쪽으로 뻗어 파도를 막아 주는 곳은 항구를 만들기 좋아요."
+    },
+    {
+      "concept": "열대 기후",
+      "text": "덥고 비가 많이 오는 곳에서는 집 바닥을 높여 습기를 피해요",
+      "images": [
+        "picbooks/social-6-2-1/s04-1.webp",
+        "picbooks/social-6-2-1/s04-2.webp",
+        "picbooks/social-6-2-1/s04-3.webp",
+        "picbooks/social-6-2-1/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        3,
+        17,
+        26
+      ],
+      "closingLine": "고상 가옥은 기둥 위에 집을 지어 바닥 아래로 바람이 통해요."
+    },
+    {
+      "concept": "건조 기후",
+      "text": "비가 적은 사막에서도 오아시스 근처에 농사를 지어요",
+      "images": [
+        "picbooks/social-6-2-1/s05-1.webp",
+        "picbooks/social-6-2-1/s05-2.webp",
+        "picbooks/social-6-2-1/s05-3.webp",
+        "picbooks/social-6-2-1/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        12,
+        21
+      ],
+      "closingLine": "사막에서 물을 얻을 수 있는 오아시스에는 마을이 생기기도 해요."
+    },
+    {
+      "concept": "한대 기후",
+      "text": "추운 곳에서는 두꺼운 옷과 모자로 몸의 열을 지켜요",
+      "images": [
+        "picbooks/social-6-2-1/s06-1.webp",
+        "picbooks/social-6-2-1/s06-2.webp",
+        "picbooks/social-6-2-1/s06-3.webp",
+        "picbooks/social-6-2-1/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        15,
+        19
+      ],
+      "closingLine": "한대 기후 지역은 가장 따뜻한 달의 평균 기온도 섭씨 십 도보다 낮아요."
+    }
+  ]
+}

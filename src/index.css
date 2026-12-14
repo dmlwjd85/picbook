@@ -564,3 +564,27 @@ html.play-immersive .play-shell[data-fixed-panels] header a.bg-orange-600 {
     font-size: 0.8rem;
   }
 }
+
+.malbit-word {
+  display: inline;
+  font: inherit;
+  letter-spacing: inherit;
+  vertical-align: baseline;
+  color: inherit;
+  border-bottom: 1px dotted #ffffff50;
+}
+
+.malbit-word:hover, .malbit-word:focus-visible {
+  border-color: #fde68a;
+}
+
+.play-shell[data-fixed-panels] .malbit-input {
+  position: relative;
+  background: transparent;
+  color: transparent;
+  text-shadow: none;
+}
+
+.play-shell[data-fixed-panels] .malbit-mirror {
+  user-select: none;
+}

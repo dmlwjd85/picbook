@@ -1,0 +1,118 @@
+{
+  "id": "social-6-1-1",
+  "title": "평화 통일과 사회 변화",
+  "subtitle": "6학년 사회 · 1학기 1단원",
+  "blurb": "오래된 사진 속 남매는 왜 헤어졌을까요? 가족과 일터의 이야기로 우리 사회의 변화를 만나요.",
+  "category": "curriculum",
+  "grade": 6,
+  "subject": "사회",
+  "semester": 1,
+  "unit": 1,
+  "free": true,
+  "cover": "picbooks/social-6-1-1/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "분단과 이산가족",
+      "text": "한반도의 분단과 전쟁으로 가족과 헤어진 사람들이 있어요",
+      "images": [
+        "picbooks/social-6-1-1/s01-1.webp",
+        "picbooks/social-6-1-1/s01-2.webp",
+        "picbooks/social-6-1-1/s01-3.webp",
+        "picbooks/social-6-1-1/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        14,
+        22
+      ],
+      "closingLine": "이렇게 헤어져 만나지 못하는 가족을 이산가족이라고 해요."
+    },
+    {
+      "concept": "이산가족 상봉",
+      "text": "남과 북은 이산가족이 다시 만나도록 상봉 행사를 열었어요",
+      "images": [
+        "picbooks/social-6-1-1/s02-1.webp",
+        "picbooks/social-6-1-1/s02-2.webp",
+        "picbooks/social-6-1-1/s02-3.webp",
+        "picbooks/social-6-1-1/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        12,
+        20
+      ],
+      "closingLine": "오랫동안 만나지 못한 사람들이 다시 만나는 일을 상봉이라고 해요."
+    },
+    {
+      "concept": "평화 통일",
+      "text": "남과 북이 대화하고 서로 도우면 평화 통일에 가까워져요",
+      "images": [
+        "picbooks/social-6-1-1/s03-1.webp",
+        "picbooks/social-6-1-1/s03-2.webp",
+        "picbooks/social-6-1-1/s03-3.webp",
+        "picbooks/social-6-1-1/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        11,
+        18
+      ],
+      "closingLine": "서로의 차이를 이해하고 믿음을 쌓는 일도 통일을 위한 노력이에요."
+    },
+    {
+      "concept": "민주화",
+      "text": "시민들은 유월 민주 항쟁으로 대통령 직선제를 이뤄 냈어요",
+      "images": [
+        "picbooks/social-6-1-1/s04-1.webp",
+        "picbooks/social-6-1-1/s04-2.webp",
+        "picbooks/social-6-1-1/s04-3.webp",
+        "picbooks/social-6-1-1/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        16,
+        25
+      ],
+      "closingLine": "1987년 6월, 시민들은 대통령을 직접 뽑게 해 달라고 요구했어요."
+    },
+    {
+      "concept": "산업화",
+      "text": "산업화로 공장이 늘면서 라디오를 많이 만들게 됐어요",
+      "images": [
+        "picbooks/social-6-1-1/s05-1.webp",
+        "picbooks/social-6-1-1/s05-2.webp",
+        "picbooks/social-6-1-1/s05-3.webp",
+        "picbooks/social-6-1-1/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        13,
+        18
+      ],
+      "closingLine": "공업이 발달하며 일자리와 생활 모습이 달라지는 과정을 산업화라고 해요."
+    },
+    {
+      "concept": "도시화",
+      "text": "농촌을 떠나 도시로 일자리를 찾아 사람들이 모였어요",
+      "images": [
+        "picbooks/social-6-1-1/s06-1.webp",
+        "picbooks/social-6-1-1/s06-2.webp",
+        "picbooks/social-6-1-1/s06-3.webp",
+        "picbooks/social-6-1-1/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        11,
+        19
+      ],
+      "closingLine": "도시에 사는 사람의 비율이 높아지는 현상을 도시화라고 해요."
+    }
+  ]
+}

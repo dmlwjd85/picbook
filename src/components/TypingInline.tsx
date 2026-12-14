@@ -1,8 +1,10 @@
+import { ink, type MalbitLine } from '../lib/malbit'
 import { useEffect, useRef } from 'react'
-import { playbackTypedPrefix } from '../lib/typingMatch'
+import { longestMatchingPrefix, playbackTypedPrefix } from '../lib/typingMatch'
 import type { TypingField } from '../hooks/useTypingInput'
 
 type Props = {
+  line?: MalbitLine
   target: string
   composing: boolean
   field: TypingField
@@ -19,6 +21,7 @@ type Props = {
 /** 따라 쓰기 입력 — karaokeOnly면 연출 하단 자막과 함께 사용 */
 export function TypingInline({
   target,
+  line,
   composing,
   field,
   disabled,
@@ -28,7 +31,10 @@ export function TypingInline({
   focusToken = 0,
 }: Props) {
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const mirror = useRef<HTMLDivElement>(null)
   const draft = field.value
+  const showColors = !!line?.marks.size && !!draft
+  const matched = showColors ? longestMatchingPrefix(draft, target).length : 0
   const hasTypo = composing
     ? playbackTypedPrefix(draft, target).length < draft.length
     : !target.startsWith(draft)
@@ -49,6 +55,11 @@ export function TypingInline({
 
     return (
       <div className={wrapCls}>
+        {showColors && (
+          <div ref={mirror} aria-hidden="true" className={fieldCls + ' malbit-mirror pointer-events-none absolute inset-0 overflow-hidden'}>
+            {draft.split('').map((ch, i) => <span key={i} style={i < matched ? ink(line.marks.get(i)) : undefined}>{ch}</span>)}
+          </div>
+        )}
         <textarea
           ref={inputRef}
           rows={immersive ? 2 : 1}
@@ -62,7 +73,10 @@ export function TypingInline({
           lang="ko"
           placeholder={immersive ? '여기에 따라 써 보세요' : '따라 써보세요.'}
           aria-label="따라 쓰기"
-          className={fieldCls}
+          className={fieldCls + (showColors ? ' malbit-input' : '')}
+          onScroll={event => {
+            if (mirror.current) mirror.current.scrollTop = event.currentTarget.scrollTop
+          }}
         />
       </div>
     )

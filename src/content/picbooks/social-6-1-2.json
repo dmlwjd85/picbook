@@ -1,0 +1,118 @@
+{
+  "id": "social-6-1-2",
+  "title": "민주주의와 시민 참여",
+  "subtitle": "6학년 사회 · 1학기 2단원",
+  "blurb": "우리 동네 횡단보도는 누가 만들까요? 한 표의 힘과 국가기관의 역할, 뉴스 속 단서를 알아봐요.",
+  "category": "curriculum",
+  "grade": 6,
+  "subject": "사회",
+  "semester": 1,
+  "unit": 2,
+  "free": true,
+  "cover": "picbooks/social-6-1-2/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "선거와 공약",
+      "text": "후보자들의 공약을 비교한 뒤 대표를 뽑아요",
+      "images": [
+        "picbooks/social-6-1-2/s01-1.webp",
+        "picbooks/social-6-1-2/s01-2.webp",
+        "picbooks/social-6-1-2/s01-3.webp",
+        "picbooks/social-6-1-2/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        10,
+        16
+      ],
+      "closingLine": "선거에서 후보자가 뽑히면 실천하겠다고 한 약속을 공약이라고 해요."
+    },
+    {
+      "concept": "비밀 선거",
+      "text": "비밀 선거에서는 다른 사람이 내가 찍은 표를 볼 수 없어요",
+      "images": [
+        "picbooks/social-6-1-2/s02-1.webp",
+        "picbooks/social-6-1-2/s02-2.webp",
+        "picbooks/social-6-1-2/s02-3.webp",
+        "picbooks/social-6-1-2/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        16,
+        25
+      ],
+      "closingLine": "비밀 선거는 다른 사람의 눈치를 보지 않고 투표할 수 있게 해 줘요."
+    },
+    {
+      "concept": "국회와 입법",
+      "text": "우리 생활에 필요한 법을 국회에서 논의하고 표결로 정해요",
+      "images": [
+        "picbooks/social-6-1-2/s03-1.webp",
+        "picbooks/social-6-1-2/s03-2.webp",
+        "picbooks/social-6-1-2/s03-3.webp",
+        "picbooks/social-6-1-2/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        14,
+        24
+      ],
+      "closingLine": "국회는 국민이 뽑은 국회의원들이 모여 법을 만드는 곳이에요."
+    },
+    {
+      "concept": "정부와 행정",
+      "text": "정부는 법에 따라 신호등을 설치하는 등 나랏일을 맡아요",
+      "images": [
+        "picbooks/social-6-1-2/s04-1.webp",
+        "picbooks/social-6-1-2/s04-2.webp",
+        "picbooks/social-6-1-2/s04-3.webp",
+        "picbooks/social-6-1-2/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        10,
+        22
+      ],
+      "closingLine": "법에 따라 국민을 위한 일을 계획하고 실행하는 일을 행정이라고 해요."
+    },
+    {
+      "concept": "법원과 재판",
+      "text": "다툼이 생기면 법원은 증거를 살피고 법에 따라 판단해요",
+      "images": [
+        "picbooks/social-6-1-2/s05-1.webp",
+        "picbooks/social-6-1-2/s05-2.webp",
+        "picbooks/social-6-1-2/s05-3.webp",
+        "picbooks/social-6-1-2/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        12,
+        20
+      ],
+      "closingLine": "국회와 정부, 법원이 권한을 나누어 서로 견제해요."
+    },
+    {
+      "concept": "미디어와 정보",
+      "text": "놀라운 소식일수록 출처를 찾고 다른 자료와 비교해 봐요",
+      "images": [
+        "picbooks/social-6-1-2/s06-1.webp",
+        "picbooks/social-6-1-2/s06-2.webp",
+        "picbooks/social-6-1-2/s06-3.webp",
+        "picbooks/social-6-1-2/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        10,
+        17,
+        24
+      ],
+      "closingLine": "사진도 찍는 각도와 거리에 따라 실제와 다르게 보일 수 있어요."
+    }
+  ]
+}

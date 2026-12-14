@@ -1,0 +1,118 @@
+{
+  "id": "social-6-2-3",
+  "title": "지구촌과 지속 가능한 미래",
+  "subtitle": "6학년 사회 · 2학기 3단원",
+  "blurb": "사람들은 어디에 모여 살까요? 강을 따라 바다로 간 쓰레기를 쫓고 지구촌 이웃과 해결책을 찾아봐요.",
+  "category": "curriculum",
+  "grade": 6,
+  "subject": "사회",
+  "semester": 2,
+  "unit": 3,
+  "free": true,
+  "cover": "picbooks/social-6-2-3/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "인구 분포",
+      "text": "인구 분포도에서 점이 많을수록 그곳에 사람이 많이 살아요",
+      "images": [
+        "picbooks/social-6-2-3/s01-1.webp",
+        "picbooks/social-6-2-3/s01-2.webp",
+        "picbooks/social-6-2-3/s01-3.webp",
+        "picbooks/social-6-2-3/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        17,
+        21
+      ],
+      "closingLine": "이 지도에서 점 하나는 어디서나 같은 수의 사람을 나타내요."
+    },
+    {
+      "concept": "인구 밀도",
+      "text": "넓이가 같을 때 두 곳 중 사람이 많은 곳의 인구 밀도가 높아요",
+      "images": [
+        "picbooks/social-6-2-3/s02-1.webp",
+        "picbooks/social-6-2-3/s02-2.webp",
+        "picbooks/social-6-2-3/s02-3.webp",
+        "picbooks/social-6-2-3/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        15,
+        25
+      ],
+      "closingLine": "인구 밀도는 어떤 지역의 인구를 그 지역의 넓이로 나눈 값이에요."
+    },
+    {
+      "concept": "인구가 모이는 곳",
+      "text": "강가의 넓은 평야에 교통이 발달하면 사람들이 모여요",
+      "images": [
+        "picbooks/social-6-2-3/s03-1.webp",
+        "picbooks/social-6-2-3/s03-2.webp",
+        "picbooks/social-6-2-3/s03-3.webp",
+        "picbooks/social-6-2-3/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        11,
+        20
+      ],
+      "closingLine": "물과 일자리를 쉽게 얻고 오가기 편한 곳에는 인구가 많이 모여요."
+    },
+    {
+      "concept": "바다 쓰레기",
+      "text": "버린 플라스틱은 강을 따라 해양 동물에게 피해를 줘요",
+      "images": [
+        "picbooks/social-6-2-3/s04-1.webp",
+        "picbooks/social-6-2-3/s04-2.webp",
+        "picbooks/social-6-2-3/s04-3.webp",
+        "picbooks/social-6-2-3/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        15,
+        23
+      ],
+      "closingLine": "바다 쓰레기는 국경을 넘어 이동하기 때문에 여러 나라가 함께 줄여야 해요."
+    },
+    {
+      "concept": "국제 협력",
+      "text": "가뭄이 든 마을에 여러 나라가 협력해 우물을 만들어요",
+      "images": [
+        "picbooks/social-6-2-3/s05-1.webp",
+        "picbooks/social-6-2-3/s05-2.webp",
+        "picbooks/social-6-2-3/s05-3.webp",
+        "picbooks/social-6-2-3/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        10,
+        17,
+        21
+      ],
+      "closingLine": "국제기구와 마을 사람들이 협력해 우물을 만들고 관리하기도 해요."
+    },
+    {
+      "concept": "지속 가능한 생활",
+      "text": "일회용 컵 대신 내 컵에 음료를 담고 씻어서 다시 써요",
+      "images": [
+        "picbooks/social-6-2-3/s06-1.webp",
+        "picbooks/social-6-2-3/s06-2.webp",
+        "picbooks/social-6-2-3/s06-3.webp",
+        "picbooks/social-6-2-3/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        14,
+        21
+      ],
+      "closingLine": "미래 세대도 자원을 쓸 수 있도록 오늘부터 아껴 쓰는 것이 중요해요."
+    }
+  ]
+}

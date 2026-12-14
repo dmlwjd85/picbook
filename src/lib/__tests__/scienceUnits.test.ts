@@ -17,7 +17,7 @@ describe('카테고리와 학기별 책장', () => {
     expect(ids.sort()).toEqual(books.map(b => b.id).sort())
     expect(science.sections.map(s => s.label)).toEqual(['1학기', '2학기', '종합 복습'])
     expect(science.sections[2].books.map(b => b.id)).toEqual(['science-6'])
-    expect(groups.find(g => g.label === '6학년 사회')?.sections[0].books[0].id).toBe('social-6')
+    expect(groups.find(g => g.label === '6학년 사회')?.sections.find(s => s.key === 'review')?.books[0].id).toBe('social-6')
     expect(units.map(b => b.title)).toEqual([
       '산과 염기', '물체의 운동', '식물의 구조와 기능', '지구의 운동',
       '계절의 변화', '물질의 연소', '전기의 이용', '과학과 나의 진로',
