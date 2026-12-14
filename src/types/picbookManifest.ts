@@ -30,6 +30,8 @@ export type PicbookManifest = {
 }
 
 export type PicbookManifestSentence = {
+  /** 과학 등 교과 팩의 개념 선택 목록에 표시할 이름 */
+  concept?: string
   /** 따라 쓸 문장 */
   text: string
   /** 그림 4~8장. public/ 기준 경로(예: picbooks/proverbs-vol2/s01-1.webp) 또는 https 주소 */

@@ -320,19 +320,19 @@ html.play-immersive .play-canvas-shell {
   background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
 }
 
-/* 속담 6컷은 그림 전체를 보여 주고, 문장과 입력은 그림 아래에 둔다. */
-html.play-immersive .play-shell[data-proverbs] .play-immersive-main {
+/* 속담과 교과 개념은 그림 전체를 보여 주고, 문장과 입력은 그림 아래에 둔다. */
+html.play-immersive .play-shell[data-fixed-panels] .play-immersive-main {
   max-height: none;
   overflow-y: auto;
   flex: 1;
 }
 
-html.play-immersive .play-shell[data-proverbs] .play-canvas-shell {
+html.play-immersive .play-shell[data-fixed-panels] .play-canvas-shell {
   flex: 1;
   max-height: none;
 }
 
-html.play-immersive .play-shell[data-proverbs] .play-stage-stacked {
+html.play-immersive .play-shell[data-fixed-panels] .play-stage-stacked {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -344,7 +344,7 @@ html.play-immersive .play-shell[data-proverbs] .play-stage-stacked {
   background: #0c0a09;
 }
 
-.proverb-art {
+.panel-art {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
@@ -353,26 +353,26 @@ html.play-immersive .play-shell[data-proverbs] .play-stage-stacked {
   margin: auto;
 }
 
-.proverb-art > div {
+.panel-art > div {
   background: #0c0a09;
 }
 
 @media (max-width: 639px) {
-  .play-shell[data-proverbs] header > div {
+  .play-shell[data-fixed-panels] header > div {
     display: grid;
     grid-template-columns: auto 1fr auto;
     gap: 0.25rem;
   }
 
-  .play-shell[data-proverbs] header > div > div:first-child {
+  .play-shell[data-fixed-panels] header > div > div:first-child {
     display: contents;
   }
 
-  .play-shell[data-proverbs] header a {
+  .play-shell[data-fixed-panels] header a {
     justify-self: start;
   }
 
-  .play-shell[data-proverbs] header > div > div:first-child > div {
+  .play-shell[data-fixed-panels] header > div > div:first-child > div {
     grid-column: 1 / -1;
     grid-row: 2;
     display: flex;
@@ -381,36 +381,36 @@ html.play-immersive .play-shell[data-proverbs] .play-stage-stacked {
     gap: 0.5rem;
   }
 
-  .play-shell[data-proverbs] header > div > div:last-child {
+  .play-shell[data-fixed-panels] header > div > div:last-child {
     grid-column: 3;
     grid-row: 1;
   }
 }
 
-.play-shell[data-proverbs] .play-target-sentence--stage {
+.play-shell[data-fixed-panels] .play-target-sentence--stage {
   flex-shrink: 0;
   padding: 0.65rem 0.25rem 0.3rem;
 }
 
-.play-shell[data-proverbs] .play-target-sentence--stage .inline-flex {
+.play-shell[data-fixed-panels] .play-target-sentence--stage .inline-flex {
   justify-content: center;
   padding-block: 0.4rem;
 }
 
-.play-shell[data-proverbs] .play-target-sentence--stage p {
+.play-shell[data-fixed-panels] .play-target-sentence--stage p {
   font-size: clamp(1rem, 4.8vw, 1.5rem);
 }
 
-.play-shell[data-proverbs] .play-target-sentence--stage .text-white\/40 {
+.play-shell[data-fixed-panels] .play-target-sentence--stage .text-white\/40 {
   color: #d6d3d1;
 }
 
-.play-shell[data-proverbs] .play-target-sentence--stage .text-amber-100 {
+.play-shell[data-fixed-panels] .play-target-sentence--stage .text-amber-100 {
   color: #fbbf24;
 }
 
 /* 타수 · 입력/교훈 · 버튼의 공간을 비어 있을 때도 유지한다. */
-.play-shell[data-proverbs] .play-typing-overlay {
+.play-shell[data-fixed-panels] .play-typing-overlay {
   position: relative;
   padding-top: 0.25rem;
   flex-shrink: 0;
@@ -420,12 +420,12 @@ html.play-immersive .play-shell[data-proverbs] .play-stage-stacked {
   align-items: center;
 }
 
-.play-shell[data-proverbs] .play-typing-immersive,
-.proverb-lesson {
+.play-shell[data-fixed-panels] .play-typing-immersive,
+.panel-lesson {
   grid-row: 2;
 }
 
-.proverb-lesson {
+.panel-lesson {
   max-height: 100%;
   overflow-y: auto;
   text-align: center;
@@ -436,16 +436,16 @@ html.play-immersive .play-shell[data-proverbs] .play-stage-stacked {
   text-wrap: balance;
 }
 
-.play-shell[data-proverbs] .play-typing-actions {
+.play-shell[data-fixed-panels] .play-typing-actions {
   grid-row: 3;
 }
 
-.play-shell[data-proverbs] .play-typing-overlay a {
+.play-shell[data-fixed-panels] .play-typing-overlay a {
   color: #fef3c7;
   background-color: #44403c;
 }
 
-.play-shell[data-proverbs] .play-typing-field-immersive {
+.play-shell[data-fixed-panels] .play-typing-field-immersive {
   display: block;
   height: 2.8rem;
   padding: 0.35rem 0.5rem;
@@ -456,28 +456,101 @@ html.play-immersive .play-shell[data-proverbs] .play-stage-stacked {
   white-space: pre;
 }
 
-.play-shell[data-proverbs] .play-typing-field-immersive::placeholder {
+.play-shell[data-fixed-panels] .play-typing-field-immersive::placeholder {
   color: #bcb7b5;
 }
 
-.play-shell[data-proverbs] header p {
+.play-shell[data-fixed-panels] header p {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-html.play-immersive .play-shell[data-proverbs] header h1 {
+html.play-immersive .play-shell[data-fixed-panels] header h1 {
   color: #fafaf9;
 }
 
-html.play-immersive .play-shell[data-proverbs] header :is(p, span.text-stone-600, span.text-stone-700) {
+html.play-immersive .play-shell[data-fixed-panels] header :is(p, span.text-stone-600, span.text-stone-700) {
   color: #d6d3d1;
 }
 
-html.play-immersive .play-shell[data-proverbs] header button {
+html.play-immersive .play-shell[data-fixed-panels] header button {
   color: #422006;
 }
 
-html.play-immersive .play-shell[data-proverbs] header a.bg-orange-600 {
+html.play-immersive .play-shell[data-fixed-panels] header a.bg-orange-600 {
   color: white;
+}
+
+/* 교과 문장은 좁은 화면에서도 어절 단위로 두 줄에 걸쳐 읽을 수 있게 한다. */
+.play-shell[data-concepts] .play-target-sentence--stage .inline-flex {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  min-height: 4.2rem;
+}
+
+.play-shell[data-concepts] .play-target-sentence--stage p {
+  font-size: clamp(1rem, 4.4vw, 1.45rem);
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  word-break: keep-all;
+  white-space: normal;
+}
+
+@media (max-height: 520px), (max-width: 639px) {
+  .play-shell[data-concepts] .play-target-sentence--stage {
+    padding-block: 0;
+  }
+  .play-shell[data-concepts] .play-target-sentence--stage .inline-flex {
+    height: 3.75rem;
+    min-height: 0;
+    padding-block: 0;
+  }
+  .play-shell[data-concepts] .play-target-sentence--stage p {
+    font-size: clamp(0.92rem, 4.25vw, 1.16rem);
+    line-height: 1.35;
+  }
+}
+
+@media (max-height: 520px) {
+  .play-shell[data-concepts] .play-typing-overlay {
+    grid-template-rows: 1.8rem 3rem 2.85rem;
+    padding-top: 0;
+  }
+  .play-shell[data-concepts] .play-typing-overlay [aria-live] {
+    padding-block: 0;
+    margin-bottom: 0;
+  }
+}
+
+/* 그림 속 글씨를 가리지 않도록 이동 버튼은 타수 표시 양옆에 둔다. */
+.play-shell[data-concepts] .play-typing-overlay > button {
+  top: 1.18rem;
+  padding: 0.4rem 0.65rem;
+}
+
+.play-shell[data-concepts] .panel-art {
+  margin-bottom: 0;
+}
+
+.play-shell[data-concepts] .play-typing-overlay {
+  margin-bottom: auto;
+}
+
+.play-shell[data-concepts] .play-typing-field-immersive {
+  height: 3rem;
+  padding: 0.125rem 0.35rem;
+  white-space: pre-wrap;
+  font-size: clamp(1rem, 4vw, 1.13rem);
+  line-height: 1.35rem;
+  letter-spacing: -0.025em;
+}
+
+@media (max-height: 520px) {
+  .play-shell[data-concepts] .play-typing-overlay > button {
+    top: 0.88rem;
+    padding-block: 0.25rem;
+  }
 }

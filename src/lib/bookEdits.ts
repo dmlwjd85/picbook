@@ -63,6 +63,10 @@ export function applyBookEdit(pack: ReadingPack, edit: BookEdit | undefined): Re
     const panel = edit!.panels[i]
     if (panel && panel.text.trim() && panel.images.length > 0) {
       const block = createPanelSentenceBlock(panel)
+      if (s.concept) {
+        block.concept = s.concept
+        block.layers[0].label = s.concept
+      }
       // 낱말 풀이는 원문 글자 위치 기준이라 문장이 그대로일 때만 살린다
       const keepGloss = panel.text === s.text && s.vocabGlosses?.length
       return { ...block, id: s.id, ...(keepGloss ? { vocabGlosses: s.vocabGlosses } : {}) }

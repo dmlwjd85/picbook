@@ -73,7 +73,15 @@ function manifestToCatalogItem(m: PicbookManifest, order: number): PicbookCatalo
         typingStyle: 'stacked',
         contentVersion: version,
         updatedAt: '',
-        sentences: sentences.map(createPanelSentenceBlock),
+        sentences: sentences.map((s, i) => {
+          const block = createPanelSentenceBlock(s)
+          const concept = m.sentences[i].concept?.trim()
+          if (concept) {
+            block.concept = concept
+            block.layers[0].label = concept
+          }
+          return block
+        }),
       }
       return pack
     },

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 
 type Props = {
   open: boolean
+  conceptMode?: boolean
   total: number
   current: number
   labels: string[]
@@ -16,7 +17,7 @@ function preview(text: string, max = 36) {
 }
 
 /** 문장 목록 — 스크롤해서 선택 */
-export function SentencePickerModal({ open, total, current, labels, onSelect, onClose }: Props) {
+export function SentencePickerModal({ open, total, current, labels, onSelect, onClose, conceptMode }: Props) {
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -27,24 +28,25 @@ export function SentencePickerModal({ open, total, current, labels, onSelect, on
   }, [open, onClose])
 
   if (!open) return null
+  const title = conceptMode ? '개념 고르기' : '문장 고르기'
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4"
       role="presentation"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="문장 고르기"
+        aria-label={title}
         className="flex max-h-[min(78dvh,520px)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="shrink-0 border-b border-stone-200 px-4 py-3">
-          <h2 className="text-sm font-bold text-stone-900">문장 고르기</h2>
+          <h2 className="text-sm font-bold text-stone-900">{title}</h2>
           <p className="mt-0.5 text-xs text-stone-500">
-            {current + 1} / {total} · 따라 쓸 속담을 선택하세요
+            {current + 1} / {total} · {conceptMode ? '공부할 개념을 선택하세요' : '따라 쓸 속담을 선택하세요'}
           </p>
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
