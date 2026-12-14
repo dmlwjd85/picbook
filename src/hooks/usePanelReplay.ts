@@ -3,15 +3,15 @@ import type { SentenceBlock } from '../types/pack'
 
 const PANEL_MS = 2000
 
-/** 입력이 끝난 개념의 그림만 반복한다. 실제 입력·채점 위치는 바꾸지 않는다. */
-export function useConceptReplay(sentence: SentenceBlock | undefined, complete: boolean) {
+/** 입력이 끝난 문장의 그림만 반복한다. 실제 입력·채점 위치는 바꾸지 않는다. */
+export function usePanelReplay(sentence: SentenceBlock | undefined, enabled: boolean) {
   const panels = useMemo(() => {
-    if (!complete || !sentence?.concept) return []
+    if (!enabled || !sentence) return []
     const positions = sentence.cues
       .filter((cue) => cue.effects.some((effect) => effect.kind === 'layerImage'))
       .map((cue) => cue.charIndex)
     return [...new Set(positions)].sort((a, b) => a - b)
-  }, [sentence, complete])
+  }, [sentence, enabled])
 
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)

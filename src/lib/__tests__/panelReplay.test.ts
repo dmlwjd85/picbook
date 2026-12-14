@@ -3,15 +3,15 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getCatalogItem } from '../../data/picbookCatalog'
-import { useConceptReplay } from '../../hooks/useConceptReplay'
+import { usePanelReplay } from '../../hooks/usePanelReplay'
 import { useTypingStats } from '../../hooks/useTypingStats'
 import { isSentenceComplete } from '../typingMatch'
 import type { SentenceBlock } from '../../types/pack'
 
 const [first, second] = getCatalogItem('science-6')!.loadPack().sentences
-const proverb = getCatalogItem('elementary-proverbs')!.loadPack().sentences[0]
+const story = getCatalogItem('tortoise-and-hare')!.loadPack().sentences[0]
 let root: ReturnType<typeof createRoot>
-let replay: ReturnType<typeof useConceptReplay>
+let replay: ReturnType<typeof usePanelReplay>
 let stats: ReturnType<typeof useTypingStats>
 
 function Player({ sentence, draft, composing }: {
@@ -20,7 +20,7 @@ function Player({ sentence, draft, composing }: {
   composing: boolean
 }) {
   const target = sentence.text
-  replay = useConceptReplay(sentence, isSentenceComplete(draft, target, composing))
+  replay = usePanelReplay(sentence, isSentenceComplete(draft, target, composing))
   stats = useTypingStats({
     target, draft, typed: draft, composing, resetKey: sentence.id, finished: Boolean(replay),
   })
@@ -48,7 +48,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('과학 개념 그림 반복', () => {
+describe('교과·동화 그림 반복', () => {
   it('정확히 완성한 뒤에만 첫 컷부터 반복하며 감상 시간은 타수에 더하지 않는다', () => {
     render(first, first.text.slice(0, -1))
     tick(1000)
@@ -88,9 +88,15 @@ describe('과학 개념 그림 반복', () => {
     expect(replay?.charIndex).toBe(second.cues[1].charIndex)
   })
 
-  it('속담과 한 장뿐인 문장에서는 자동 재생하지 않는다', () => {
-    render(proverb)
-    expect(replay).toBeNull()
+  it('동화도 한 문장의 네 장면을 순서대로 반복한다', () => {
+    render(story)
+    for (let i = 0; i <= 4; i++) {
+      expect(replay?.charIndex).toBe(story.cues[i % 4].charIndex)
+      tick(2000)
+    }
+  })
+
+  it('한 장뿐인 문장에서는 자동 재생하지 않는다', () => {
     render({ ...first, cues: first.cues.slice(0, 1) })
     expect(replay).toBeNull()
   })

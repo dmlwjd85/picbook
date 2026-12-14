@@ -122,6 +122,8 @@ export type ReadingPack = {
   contentVersion?: string
   /** minimal: 짧은 한글만, 안내·자막 최소화 / stacked: 연출 중앙·따라쓰기 하단 */
   typingStyle?: 'default' | 'minimal' | 'stacked'
+  /** 고정된 그림을 문장 완성 후 반복해서 보여 주는 교과·동화 팩 */
+  panelMode?: 'concept' | 'story'
   /** 의미 청크 시각 사전 작품 id */
   visualDictionaryStoryId?: string
 }
