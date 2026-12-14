@@ -22,14 +22,15 @@ const TONES = [
   'from-violet-600 via-purple-500 to-indigo-600',
 ]
 
-export function resolveContentImage(path: string): string {
+export function resolveContentImage(path: string, version?: string): string {
   if (/^(https?:|data:|\/)/.test(path)) return path
-  return `${base}${path}`
+  const tag = version && version !== '1' && !/[?#]/.test(path) ? '?v=' + encodeURIComponent(version) : ''
+  return `${base}${path}${tag}`
 }
 
 function manifestSentences(m: PicbookManifest): PanelSentence[] {
   return m.sentences.map((s, i) => {
-    const images = s.images.map(resolveContentImage)
+    const images = s.images.map(path => resolveContentImage(path, m.contentVersion))
     return {
       id: `${m.id}-s${String(i + 1).padStart(3, '0')}`,
       text: s.text,
@@ -53,10 +54,12 @@ function manifestToCatalogItem(m: PicbookManifest, order: number): PicbookCatalo
     subtitle: m.subtitle ?? '',
     blurb: m.blurb ?? `${m.title} — 따라 쓰면 그림이 차례로 바뀝니다.`,
     author: 'PicBook',
-    coverImage: resolveContentImage(m.cover ?? m.sentences[0]?.images[0] ?? 'favicon.svg'),
+    coverImage: resolveContentImage(m.cover ?? m.sentences[0]?.images[0] ?? 'favicon.svg', version),
     category: PICBOOK_CATEGORIES.some((c) => c.id === m.category) ? m.category : 'etc',
     grade: m.grade,
     subject: m.subject,
+    semester: m.semester,
+    unit: m.unit,
     magazineTone: TONES[order % TONES.length],
     productKey: normalizeProductKey(key),
     productKeyDisplay: key,

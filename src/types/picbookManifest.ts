@@ -17,6 +17,9 @@ export type PicbookManifest = {
   grade?: number
   /** category가 curriculum일 때 과목 (예: 사회) */
   subject?: string
+  /** 학기와 단원이 없는 교과 책은 종합편으로 표시 */
+  semester?: 1 | 2
+  unit?: number
   /** true면 제품키 없이 무료 */
   free?: boolean
   /** 유료일 때 제품키 */

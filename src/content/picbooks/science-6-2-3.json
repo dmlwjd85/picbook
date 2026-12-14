@@ -1,0 +1,118 @@
+{
+  "id": "science-6-2-3",
+  "title": "전기의 이용",
+  "subtitle": "6학년 과학 · 2학기 3단원",
+  "blurb": "전구가 켜지는 순간을 포착해요. 전기가 가는 길과 안전한 사용법을 살펴봐요.",
+  "category": "curriculum",
+  "grade": 6,
+  "subject": "과학",
+  "semester": 2,
+  "unit": 3,
+  "free": true,
+  "cover": "picbooks/science-6-2-3/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "전기 회로",
+      "text": "전지와 전구를 전선으로 이어 닫힌 길을 만들면 전구에 불이 켜져요",
+      "images": [
+        "picbooks/science-6-2-3/s01-1.webp",
+        "picbooks/science-6-2-3/s01-2.webp",
+        "picbooks/science-6-2-3/s01-3.webp",
+        "picbooks/science-6-2-3/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        8,
+        26
+      ],
+      "closingLine": "전류가 흐르려면 전지의 두 극이 전구를 거쳐 이어져야 해요."
+    },
+    {
+      "concept": "스위치의 역할",
+      "text": "스위치를 열면 전구가 꺼지고 스위치를 닫으면 전구가 켜져요",
+      "images": [
+        "picbooks/science-6-2-3/s02-1.webp",
+        "picbooks/science-6-2-3/s02-2.webp",
+        "picbooks/science-6-2-3/s02-3.webp",
+        "picbooks/science-6-2-3/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        16,
+        25
+      ],
+      "closingLine": "스위치는 전류가 흐르는 길을 잇거나 끊는 장치예요."
+    },
+    {
+      "concept": "도체와 부도체",
+      "text": "구리는 전기가 잘 통하는 도체이고 고무는 부도체예요",
+      "images": [
+        "picbooks/science-6-2-3/s03-1.webp",
+        "picbooks/science-6-2-3/s03-2.webp",
+        "picbooks/science-6-2-3/s03-3.webp",
+        "picbooks/science-6-2-3/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        19,
+        23
+      ],
+      "closingLine": "전선의 안쪽에는 도체를 쓰고 겉은 부도체로 감싸요."
+    },
+    {
+      "concept": "전지의 직렬연결",
+      "text": "같은 전구에 전지 한 개보다 두 개를 직렬로 이으면 더 밝아요",
+      "images": [
+        "picbooks/science-6-2-3/s04-1.webp",
+        "picbooks/science-6-2-3/s04-2.webp",
+        "picbooks/science-6-2-3/s04-3.webp",
+        "picbooks/science-6-2-3/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        16,
+        29
+      ],
+      "closingLine": "한 전지의 플러스 극을 다른 전지의 마이너스 극과 이어요."
+    },
+    {
+      "concept": "전기 에너지",
+      "text": "전기 에너지는 빛이나 열 또는 소리 등으로 바뀔 수 있어요",
+      "images": [
+        "picbooks/science-6-2-3/s05-1.webp",
+        "picbooks/science-6-2-3/s05-2.webp",
+        "picbooks/science-6-2-3/s05-3.webp",
+        "picbooks/science-6-2-3/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        12,
+        17
+      ],
+      "closingLine": "선풍기는 전기 에너지로 날개를 돌려 바람을 만들어요."
+    },
+    {
+      "concept": "전기 안전과 절약",
+      "text": "젖은 손은 말리고 망가진 전선은 어른에게 알리며 빈방은 불을 꺼요",
+      "images": [
+        "picbooks/science-6-2-3/s06-1.webp",
+        "picbooks/science-6-2-3/s06-2.webp",
+        "picbooks/science-6-2-3/s06-3.webp",
+        "picbooks/science-6-2-3/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        10,
+        18,
+        27
+      ],
+      "closingLine": "전선의 겉이 벗겨져 있으면 가까이 가거나 만지지 않아요."
+    }
+  ]
+}

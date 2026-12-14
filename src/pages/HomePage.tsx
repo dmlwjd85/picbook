@@ -6,7 +6,8 @@ import { SiteLayout } from '../components/site/SiteHeader'
 import { TypingDemoShowcase } from '../components/TypingDemoShowcase'
 import { TRIAL_SENTENCE_COUNT } from '../data/passProducts'
 import { getEditableCatalogItems } from '../data/picbookCatalog'
-import { PICBOOK_CATEGORIES } from '../data/picbookCategories'
+import { groupBooks, selectGroups } from '../data/bookGroups'
+import { BookGroups } from '../components/site/BookGroups'
 import { canOpenBook, useAccessContext } from '../lib/bookAccess'
 import { useCustomPicbookStore } from '../state/customPicbookStore'
 import { useUserAccountStore } from '../state/userAccountStore'
@@ -22,16 +23,9 @@ export default function HomePage() {
   const access = useAccessContext()
   const customBooks = useCustomPicbookStore((s) => s.books)
   const books = useMemo(() => getEditableCatalogItems(), [customBooks])
-  const [params, setParams] = useSearchParams()
-  const categories = PICBOOK_CATEGORIES.filter((c) => books.some((b) => b.category === c.id))
-  const category = categories.find((c) => c.id === params.get('category'))?.id ?? 'all'
-  const setCategory = (id: string) => {
-    const next = new URLSearchParams(params)
-    if (id === 'all') next.delete('category')
-    else next.set('category', id)
-    setParams(next, { replace: true })
-  }
-  const shown = books.filter((b) => category === 'all' || b.category === category)
+  const [params] = useSearchParams()
+  const { selected, visible } = selectGroups(groupBooks(books), params)
+  const shown = selected ? visible.flatMap(g => g.sections.flatMap(s => s.books)) : books
   const trialBook = shown.find((b) => b.free) ?? shown[0]
   const rankingBook = books.find((b) => b.category === 'proverb') ?? books[0]
 
@@ -50,6 +44,9 @@ export default function HomePage() {
               그림을 보며 문장을 따라 쓰는 PicBook. 가입하지 않아도 책마다 앞의 {TRIAL_SENTENCE_COUNT}문장을 바로 써 볼 수 있어요.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
+              <a href="#books" className="rounded-xl bg-stone-900 px-5 py-3 text-base font-bold text-white hover:bg-stone-700">
+                픽북 고르기 ↓
+              </a>
               {account ? (
                 <Link to="/bookshelf" className="rounded-xl bg-orange-600 px-6 py-3 text-base font-bold text-white shadow hover:bg-orange-700">
                   내 보관함 열기
@@ -74,6 +71,10 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-4 pt-8">
+        <BookGroups books={books} render={book => <BookCard book={book} open={canOpenBook(book, access)} />} />
+      </section>
+
       {/* 연습 방법 */}
       <section className="mx-auto max-w-6xl px-4 py-10">
         <h2 className="font-display text-2xl text-stone-900">이렇게 연습해요</h2>
@@ -86,33 +87,6 @@ export default function HomePage() {
             </li>
           ))}
         </ol>
-      </section>
-
-      {/* 책 고르기 */}
-      <section className="mx-auto max-w-6xl px-4 pb-10">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-2xl text-stone-900">픽북 고르기</h2>
-          <div className="flex flex-wrap gap-1.5">
-            {[{ id: 'all' as const, label: '전체' }, ...categories].map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                aria-pressed={category === c.id}
-                onClick={() => setCategory(c.id)}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-bold ${
-                  category === c.id ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-stone-100'
-                }`}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((b) => (
-            <BookCard key={b.id} book={b} open={canOpenBook(b, access)} />
-          ))}
-        </div>
       </section>
 
       {/* 랭킹 미리 보기 */}

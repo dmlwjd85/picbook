@@ -1,0 +1,118 @@
+{
+  "id": "science-6-2-4",
+  "title": "과학과 나의 진로",
+  "subtitle": "6학년 과학 · 2학기 4단원",
+  "blurb": "날씨를 읽고 로봇을 만드는 사람들을 만나요. 나의 호기심은 어떤 일로 이어질까요?",
+  "category": "curriculum",
+  "grade": 6,
+  "subject": "과학",
+  "semester": 2,
+  "unit": 4,
+  "free": true,
+  "cover": "picbooks/science-6-2-4/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "기상 예보관",
+      "text": "기상 예보관은 위성 사진과 관측 자료로 날씨를 예측해요",
+      "images": [
+        "picbooks/science-6-2-4/s01-1.webp",
+        "picbooks/science-6-2-4/s01-2.webp",
+        "picbooks/science-6-2-4/s01-3.webp",
+        "picbooks/science-6-2-4/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        15,
+        22
+      ],
+      "closingLine": "어떤 자료를 근거로 비를 예측했을지 생각해 보세요."
+    },
+    {
+      "concept": "생태 연구원",
+      "text": "생태 연구원은 생물을 관찰하고 기록해 환경과의 관계를 연구해요",
+      "images": [
+        "picbooks/science-6-2-4/s02-1.webp",
+        "picbooks/science-6-2-4/s02-2.webp",
+        "picbooks/science-6-2-4/s02-3.webp",
+        "picbooks/science-6-2-4/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        17,
+        21
+      ],
+      "closingLine": "관찰할 때는 생물이 놀라지 않게 거리를 두어요."
+    },
+    {
+      "concept": "식품 연구원",
+      "text": "식품 연구원은 성분과 안전성을 살펴 새 식품을 개발해요",
+      "images": [
+        "picbooks/science-6-2-4/s03-1.webp",
+        "picbooks/science-6-2-4/s03-2.webp",
+        "picbooks/science-6-2-4/s03-3.webp",
+        "picbooks/science-6-2-4/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        12,
+        20
+      ],
+      "closingLine": "딸기가 잼이 되기까지 맛과 보관 방법도 연구해요."
+    },
+    {
+      "concept": "로봇 공학자",
+      "text": "로봇 공학자는 로봇을 설계하고 만들어 시험한 뒤 문제점을 고쳐요",
+      "images": [
+        "picbooks/science-6-2-4/s04-1.webp",
+        "picbooks/science-6-2-4/s04-2.webp",
+        "picbooks/science-6-2-4/s04-3.webp",
+        "picbooks/science-6-2-4/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        21,
+        27
+      ],
+      "closingLine": "장애물을 피하는 로봇에는 주변을 감지하는 센서가 필요해요."
+    },
+    {
+      "concept": "음향 기술자",
+      "text": "음향 기술자는 소리를 듣고 분석해서 크기와 음색을 조절해요",
+      "images": [
+        "picbooks/science-6-2-4/s05-1.webp",
+        "picbooks/science-6-2-4/s05-2.webp",
+        "picbooks/science-6-2-4/s05-3.webp",
+        "picbooks/science-6-2-4/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        15,
+        20
+      ],
+      "closingLine": "공연장에서 여러 악기 소리가 잘 어울리도록 돕는 직업이에요."
+    },
+    {
+      "concept": "나의 진로 탐색",
+      "text": "관심 있는 직업을 찾고 일하는 사람을 만나며 진로를 탐색해요",
+      "images": [
+        "picbooks/science-6-2-4/s06-1.webp",
+        "picbooks/science-6-2-4/s06-2.webp",
+        "picbooks/science-6-2-4/s06-3.webp",
+        "picbooks/science-6-2-4/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        13,
+        25
+      ],
+      "closingLine": "좋아하는 활동에 어떤 과학 지식이 쓰이는지 찾아보세요."
+    }
+  ]
+}

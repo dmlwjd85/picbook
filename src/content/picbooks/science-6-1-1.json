@@ -1,0 +1,118 @@
+{
+  "id": "science-6-1-1",
+  "title": "산과 염기",
+  "subtitle": "6학년 과학 · 1학기 1단원",
+  "blurb": "레몬즙에 닿은 종이가 변신해요. 색깔 단서로 두 용액의 정체를 밝혀 봐요.",
+  "category": "curriculum",
+  "grade": 6,
+  "subject": "과학",
+  "semester": 1,
+  "unit": 1,
+  "free": true,
+  "cover": "picbooks/science-6-1-1/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "지시약",
+      "text": "겉보기로는 구별하기 힘든 용액을 지시약의 색으로 구별해요",
+      "images": [
+        "picbooks/science-6-1-1/s01-1.webp",
+        "picbooks/science-6-1-1/s01-2.webp",
+        "picbooks/science-6-1-1/s01-3.webp",
+        "picbooks/science-6-1-1/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        18,
+        27
+      ],
+      "closingLine": "지시약은 용액의 성질에 따라 색이 달라지는 물질이에요."
+    },
+    {
+      "concept": "산과 조개껍데기",
+      "text": "레몬즙이 조개껍데기에 닿으면 기포가 생겨요",
+      "images": [
+        "picbooks/science-6-1-1/s02-1.webp",
+        "picbooks/science-6-1-1/s02-2.webp",
+        "picbooks/science-6-1-1/s02-3.webp",
+        "picbooks/science-6-1-1/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        12,
+        16
+      ],
+      "closingLine": "레몬즙의 산이 조개껍데기 속 성분과 만나 이산화 탄소가 생겨요."
+    },
+    {
+      "concept": "산성 용액",
+      "text": "레몬즙처럼 산성인 용액에 푸른 리트머스 종이가 닿으면 붉게 변해요",
+      "images": [
+        "picbooks/science-6-1-1/s03-1.webp",
+        "picbooks/science-6-1-1/s03-2.webp",
+        "picbooks/science-6-1-1/s03-3.webp",
+        "picbooks/science-6-1-1/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        14,
+        30
+      ],
+      "closingLine": "식초도 푸른 리트머스 종이를 붉게 바꿔요."
+    },
+    {
+      "concept": "염기성 용액",
+      "text": "비눗물은 염기성이라 붉은 리트머스 종이를 푸르게 바꿔요",
+      "images": [
+        "picbooks/science-6-1-1/s04-1.webp",
+        "picbooks/science-6-1-1/s04-2.webp",
+        "picbooks/science-6-1-1/s04-3.webp",
+        "picbooks/science-6-1-1/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        11,
+        23
+      ],
+      "closingLine": "용액의 성질은 직접 맛보거나 만지지 않고 알아봐요."
+    },
+    {
+      "concept": "자주색 양배추",
+      "text": "자주색 양배추 지시약은 산성에서 붉게 염기성에서 푸르게 변해요",
+      "images": [
+        "picbooks/science-6-1-1/s05-1.webp",
+        "picbooks/science-6-1-1/s05-2.webp",
+        "picbooks/science-6-1-1/s05-3.webp",
+        "picbooks/science-6-1-1/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        13,
+        21
+      ],
+      "closingLine": "염기성의 세기에 따라 푸른색이나 초록색 등이 나타나요."
+    },
+    {
+      "concept": "용액을 섞으면",
+      "text": "산성 용액에 염기성 용액을 조금씩 넣으면 산성이 점점 약해져요",
+      "images": [
+        "picbooks/science-6-1-1/s06-1.webp",
+        "picbooks/science-6-1-1/s06-2.webp",
+        "picbooks/science-6-1-1/s06-3.webp",
+        "picbooks/science-6-1-1/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        23,
+        27
+      ],
+      "closingLine": "두 용액을 같은 양만큼 섞어도 꼭 중성이 되지는 않아요."
+    }
+  ]
+}

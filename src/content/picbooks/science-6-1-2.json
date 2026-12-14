@@ -1,0 +1,118 @@
+{
+  "id": "science-6-1-2",
+  "title": "물체의 운동",
+  "subtitle": "6학년 과학 · 1학기 2단원",
+  "blurb": "달리기 시합의 승자는 누구일까요? 거리와 시간을 단서로 속력을 비교해 봐요.",
+  "category": "curriculum",
+  "grade": 6,
+  "subject": "과학",
+  "semester": 1,
+  "unit": 2,
+  "free": true,
+  "cover": "picbooks/science-6-1-2/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "위치와 운동",
+      "text": "나무 옆에 있던 차가 시간이 지나 위치가 바뀌면 운동한 거예요",
+      "images": [
+        "picbooks/science-6-1-2/s01-1.webp",
+        "picbooks/science-6-1-2/s01-2.webp",
+        "picbooks/science-6-1-2/s01-3.webp",
+        "picbooks/science-6-1-2/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        12,
+        27
+      ],
+      "closingLine": "움직이지 않는 나무를 기준으로 자동차의 위치를 비교해요."
+    },
+    {
+      "concept": "여러 가지 운동",
+      "text": "물체는 곧게 달리거나 빙글 돌거나 앞뒤로 오가기도 해요",
+      "images": [
+        "picbooks/science-6-1-2/s02-1.webp",
+        "picbooks/science-6-1-2/s02-2.webp",
+        "picbooks/science-6-1-2/s02-3.webp",
+        "picbooks/science-6-1-2/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        12,
+        19
+      ],
+      "closingLine": "물체가 지나온 길을 그려 보면 운동의 모습을 비교할 수 있어요."
+    },
+    {
+      "concept": "속력 구하기",
+      "text": "이동 거리를 걸린 시간으로 나누면 평균 속력을 구할 수 있어요",
+      "images": [
+        "picbooks/science-6-1-2/s03-1.webp",
+        "picbooks/science-6-1-2/s03-2.webp",
+        "picbooks/science-6-1-2/s03-3.webp",
+        "picbooks/science-6-1-2/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        19,
+        26
+      ],
+      "closingLine": "오십 미터를 십 초에 달리면 일 초에 평균 오 미터를 간 셈이에요."
+    },
+    {
+      "concept": "시간이 같을 때",
+      "text": "두 선수가 같은 시간 동안 달리면 더 멀리 간 쪽이 더 빨라요",
+      "images": [
+        "picbooks/science-6-1-2/s04-1.webp",
+        "picbooks/science-6-1-2/s04-2.webp",
+        "picbooks/science-6-1-2/s04-3.webp",
+        "picbooks/science-6-1-2/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        6,
+        19,
+        29
+      ],
+      "closingLine": "이동 거리를 비교하려면 출발 시각과 도착 시각을 같게 해요."
+    },
+    {
+      "concept": "거리가 같을 때",
+      "text": "같은 거리를 달렸다면 시간이 더 적게 걸린 선수의 속력이 더 커요",
+      "images": [
+        "picbooks/science-6-1-2/s05-1.webp",
+        "picbooks/science-6-1-2/s05-2.webp",
+        "picbooks/science-6-1-2/s05-3.webp",
+        "picbooks/science-6-1-2/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        12,
+        28
+      ],
+      "closingLine": "달리기 경기에서는 결승선까지의 거리가 같아 기록으로 비교해요."
+    },
+    {
+      "concept": "교통안전",
+      "text": "자전거를 탈 때는 안전모를 쓰고 속력을 줄여 주위를 살펴요",
+      "images": [
+        "picbooks/science-6-1-2/s06-1.webp",
+        "picbooks/science-6-1-2/s06-2.webp",
+        "picbooks/science-6-1-2/s06-3.webp",
+        "picbooks/science-6-1-2/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        10,
+        18,
+        25
+      ],
+      "closingLine": "빠르게 달릴수록 같은 조건에서 멈추는 데 더 긴 거리가 필요해요."
+    }
+  ]
+}

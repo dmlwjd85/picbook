@@ -1,3 +1,4 @@
+import { shelfLink } from '../data/bookGroups'
 import { useTypingInput } from '../hooks/useTypingInput'
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -132,11 +133,12 @@ export default function PlayPage() {
   const catalogBook = bookId ? getLibraryBook(bookId) : undefined
   /** 전체를 열 수 없으면(비로그인·이용권 없음) 앞의 몇 문장만 체험한다 */
   const trial = !catalogBook || !canOpenBook(catalogBook, access)
+  const backToBooks = catalogBook ? shelfLink(catalogBook, !trial) : trial ? '/' : '/bookshelf'
   const exit = trial
     ? catalogBook?.free
       ? { to: '/login', label: '로그인 후 무료로 읽기', state: { from: `/play/${catalogBook.id}` } }
       : { to: '/passes', label: '체험 끝 · 전체 보기' }
-    : { to: '/bookshelf', label: '보관함으로' }
+    : { to: backToBooks, label: '보관함으로' }
   const addRecord = useTypingRecordStore((s) => s.addRecord)
   /** 같은 문장에서 엔터를 여러 번 눌러도 기록은 한 번만 */
   const recordedSentenceRef = useRef<string | null>(null)
@@ -281,7 +283,6 @@ export default function PlayPage() {
     : bookId === 'elementary-proverbs' ? '속담 고르기' : '문장 고르기'
   const epilogueLabel = historyMode ? '이야기 더 보기' : conceptMode ? '개념 정리'
     : storyMode ? '대화 보기' : '교훈 보기'
-  const trialExit = historyMode ? '/?category=history' : '/'
   const replay = usePanelReplay(sentence, complete && guidedMode)
   const { layers: timelineLayers, stageFx } = useTimelinePlayback(
     bookId,
@@ -492,7 +493,7 @@ export default function PlayPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
-              to={trial ? trialExit : '/bookshelf'}
+              to={backToBooks}
               className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-50"
             >
               ← {trial ? '나가기' : '보관함'}

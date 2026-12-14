@@ -36,7 +36,7 @@ public/picbooks/{id}/s01-1.webp …   ← 그림
 
 - `id`: 영문 소문자·숫자·하이픈. 파일 이름과 같아야 합니다. 한 번 배포한 id는 바꾸지 않습니다(기록·랭킹이 id 기준).
 - `category`: `fairy-tale`(동화) · `curriculum`(교과) · `history`(한국사) · `proverb`(속담) · `quote`(명언) · `etc`. 새 분류는 `src/data/picbookCategories.ts`와 `scripts/verify-picbooks.mjs`에 추가합니다.
-- 교과는 `grade`(1~6)가 필수, `subject`(과목)는 선택.
+- 교과는 `grade`(1~6)가 필수, `subject`(과목)는 선택. 단원별 팩은 `subject`, `semester`(1 또는 2), `unit`(단원 번호)을 함께 지정합니다. 같은 학년·과목의 단원 없는 팩은 종합 복습으로 묶습니다.
 - `images`: 문장마다 **4~8장**, 등장 순서대로. `public/` 기준 경로 또는 https 주소.
   권장 3:2 비율, 1200×800 이하 WebP, 한 장 200KB 안팎.
 - `cueIndexes`는 **비워 두세요.** 문장 길이를 그림 수로 고르게 나누고 낱말이 끊기지 않게 어절 시작에 맞춥니다(`src/lib/autoPanelSentence.ts`). 검수 때 고친 값만 채워집니다.

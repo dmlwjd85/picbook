@@ -24,6 +24,9 @@ export type PicbookCatalogItem = {
   /** 교과 분류일 때 학년·과목 */
   grade?: number
   subject?: string
+  /** 학기와 단원이 없는 교과 책은 종합편으로 표시 */
+  semester?: 1 | 2
+  unit?: number
   /** 매거진 테두리·책등 톤 (tailwind gradient 조각) */
   magazineTone: string
   /** 정규화된 제품키와 비교 */
