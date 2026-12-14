@@ -45,6 +45,7 @@ function PlayActions({
   progressPct,
   onNext,
   minimal = false,
+  conceptMode = false,
   epilogueShown = false,
   onShowEpilogue,
   onDarkStage = false,
@@ -55,6 +56,7 @@ function PlayActions({
   progressPct: number
   onNext: () => void
   minimal?: boolean
+  conceptMode?: boolean
   epilogueShown?: boolean
   onShowEpilogue?: () => void
   onDarkStage?: boolean
@@ -92,7 +94,7 @@ function PlayActions({
               className="rounded-xl bg-amber-800 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-amber-900"
               onClick={onShowEpilogue}
             >
-              교훈 보기 →
+              {conceptMode ? '개념 정리' : '교훈 보기'} →
             </button>
           ) : (
             <button
@@ -313,7 +315,7 @@ export default function PlayPage() {
   })
   const { submitSentence: submitTypingStats, peekResult: peekTypingResult, ...typingStats } = typingStatsResult
   const sentenceCount = pack?.sentences.length ?? 0
-  const sentenceLabels = useMemo(() => pack?.sentences.map((s) => s.text) ?? [], [pack?.sentences])
+  const sentenceLabels = useMemo(() => pack?.sentences.map((s) => s.concept || s.text) ?? [], [pack?.sentences])
 
   const resetTypingForNavigation = useCallback(() => {
     resetInput()
@@ -425,8 +427,9 @@ export default function PlayPage() {
 
   const minimalTyping = pack?.typingStyle === 'minimal'
   const isStacked = pack?.typingStyle === 'stacked'
-  const isProverb = isStacked && bookId === 'elementary-proverbs'
-  const centerImages = Boolean(isStacked && (useChunkMode || isProverb))
+  const conceptMode = isStacked && Boolean(pack?.sentences[0]?.concept)
+  const fixedPanels = isStacked && (bookId === 'elementary-proverbs' || conceptMode)
+  const centerImages = Boolean(isStacked && (useChunkMode || fixedPanels))
 
   if (loading || !pack || !sentence) {
     return (
@@ -443,16 +446,30 @@ export default function PlayPage() {
   const closingCaption =
     isStacked && epilogueShown ? sentence.closingLine?.trim() || null : null
   const showMobileEpilogueFullscreen =
-    isStacked && !isProverb && epilogueShown && Boolean(closingCaption)
-  const karaokeProps = isProverb || !epilogueShown
+    isStacked && !fixedPanels && epilogueShown && Boolean(closingCaption)
+  const karaokeProps = fixedPanels || !epilogueShown
     ? { target, draft: typingDraft, committed: typed }
     : null
+
+  const panelNavigation = (
+    <>
+      <SentenceNavPrevOverlay
+        canPrev={safeSentenceIndex > 0}
+        onPrev={goPrevSentence}
+      />
+      <SentenceNavNextOverlay
+        canNext={safeSentenceIndex < pack.sentences.length - 1}
+        onNext={goNextSentence}
+      />
+    </>
+  )
 
   const activeVocab: import('../types/pack').VocabGloss[] = []
 
   return (
     <div
-      data-proverbs={isProverb || undefined}
+      data-fixed-panels={fixedPanels || undefined}
+      data-concepts={conceptMode || undefined}
       className="play-shell flex h-[100dvh] flex-col overflow-hidden bg-stone-100 lg:min-h-full lg:h-auto lg:overflow-visible"
       {...swipeHandlers}
     >
@@ -484,7 +501,7 @@ export default function PlayPage() {
               <p className="text-[11px] text-stone-500 sm:text-xs">
                 {profileName ?? '읽는 중'} · {safeSentenceIndex + 1}/{pack.sentences.length}
                 <span className="ml-1.5 font-mono text-stone-600 lg:hidden">{progressPct}%</span>
-                {!isProverb && typingStats.keystrokes > 0 ? (
+                {!fixedPanels && typingStats.keystrokes > 0 ? (
                   <span className="ml-1.5 hidden font-mono text-emerald-700 sm:inline">
                     {typingStats.cpm}타/분
                     {typingStats.accuracySubmitted ? ` · 정확도 ${typingStats.accuracy}%` : null}
@@ -509,14 +526,14 @@ export default function PlayPage() {
                 onClick={() => setSentencePickerOpen(true)}
                 className="shrink-0 rounded-lg border border-amber-300 bg-amber-100 px-2 py-1 text-[11px] font-bold text-amber-950 shadow-sm hover:bg-amber-200 sm:px-2.5 sm:text-xs"
               >
-                속담 고르기
+                {conceptMode ? '개념 고르기' : '속담 고르기'}
               </button>
             ) : null}
             <UserLogoutButton className="hidden rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-white sm:inline-flex" />
             <div className="hidden text-right text-xs text-stone-500 md:block">
               <span className="font-mono text-stone-700">{progressPct}%</span>
               <span className="ml-1">입력</span>
-              {!isProverb && typingStats.keystrokes > 0 ? (
+              {!fixedPanels && typingStats.keystrokes > 0 ? (
                 <p className="mt-0.5 font-mono text-[10px] text-emerald-700">
                   {typingStats.cpm}타/분
                   {typingStats.accuracySubmitted ? ` · 정확도 ${typingStats.accuracy}%` : null}
@@ -621,10 +638,10 @@ export default function PlayPage() {
                 centerImages ? 'bg-white' : 'bg-stone-900'
               }`}
             >
-              <div className={isProverb ? 'proverb-art' : 'contents'}>
+              <div className={fixedPanels ? 'panel-art' : 'contents'}>
                 <VisualStage
                   layers={layers}
-                  karaoke={isProverb ? null : karaokeProps}
+                  karaoke={fixedPanels ? null : karaokeProps}
                   vocabGlosses={activeVocab}
                   centerImages={centerImages}
                   compact
@@ -632,19 +649,12 @@ export default function PlayPage() {
                   holdBackdrop
                   {...stageFx}
                 />
-                <SentenceNavPrevOverlay
-                  canPrev={safeSentenceIndex > 0}
-                  onPrev={goPrevSentence}
-                />
-                <SentenceNavNextOverlay
-                  canNext={safeSentenceIndex < pack.sentences.length - 1}
-                  onNext={goNextSentence}
-                />
+                {!conceptMode && panelNavigation}
               </div>
-              {isProverb && karaokeProps ? (
+              {fixedPanels && karaokeProps ? (
                 <PlayTargetSentence {...karaokeProps} variant="stage" />
               ) : null}
-              {epilogueShown && !isProverb ? (
+              {epilogueShown && !fixedPanels ? (
                 <div
                   className="play-epilogue-bar absolute inset-x-0 bottom-0 z-[82] flex max-h-[46%] flex-col gap-3 bg-gradient-to-t from-black/95 via-black/88 to-transparent px-3 pb-3 pt-12 sm:gap-4 sm:px-4"
                   style={{
@@ -676,9 +686,10 @@ export default function PlayPage() {
                     paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
                   }}
                 >
+                  {conceptMode && panelNavigation}
                   <TypingStatsBar stats={typingStats} variant="dark" className="mb-1.5" />
                   {epilogueShown ? (
-                    <p className="proverb-lesson" role="status">
+                    <p className="panel-lesson" role="status">
                       {closingCaption}
                     </p>
                   ) : (
@@ -699,6 +710,7 @@ export default function PlayPage() {
                       exit={exit}
                       progressPct={progressPct}
                       onNext={goNextSentence}
+                      conceptMode={conceptMode}
                       onShowEpilogue={() => {
                         submitTypingStats(typingDraft)
                         setEpilogueShown(true)
@@ -820,12 +832,13 @@ export default function PlayPage() {
           </p>
         ) : isStacked ? (
           <p className="mt-1 text-center text-[10px] text-stone-500">
-            양옆 버튼·스와이프 · Enter 완료→교훈
+            양옆 버튼·스와이프 · Enter 완료→{conceptMode ? '개념 정리' : '교훈'}
           </p>
         ) : null}
       </footer>
       <SentencePickerModal
         open={sentencePickerOpen}
+        conceptMode={conceptMode}
         total={pack.sentences.length}
         current={safeSentenceIndex}
         labels={sentenceLabels}

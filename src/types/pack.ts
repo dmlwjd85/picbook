@@ -91,6 +91,8 @@ export type VocabGloss = {
 }
 
 export type SentenceBlock = {
+  /** 과학 등 교과 팩의 개념 선택 목록에 표시할 이름 */
+  concept?: string
   id: string
   /** 사용자에게 보이는 타이핑 목표 문자열(연출 메모 미포함). */
   text: string

@@ -27,6 +27,7 @@ type Row = {
   /** 검수 표시용 키 */
   key: string
   index: number
+  concept?: string
   text: string
   /** 그림이 차례로 바뀌는 문장이면 편집창으로 고칠 수 있다. null이면 여러 겹 연출이라 문장만 고친다 */
   panel: PanelSentence | null
@@ -229,6 +230,7 @@ export default function AdminEditorPage() {
       return {
         key: String(index),
         index,
+        concept: block.concept,
         text: editedPanel?.text ?? editedText ?? block.text,
         panel,
         edited: Boolean(editedPanel) || editedText != null,
@@ -320,12 +322,18 @@ export default function AdminEditorPage() {
 
   const downloadJson = () => {
     if (!book) return
+    // 배포 경로를 제외해 내보낸 팩을 public/ 기준으로 다시 검사할 수 있게 한다.
+    const publicPath = (url: string) =>
+      url.startsWith(import.meta.env.BASE_URL + 'picbooks/')
+        ? url.slice(import.meta.env.BASE_URL.length)
+        : url
     const manifest: PicbookManifest = {
       id: book.id,
       title: book.title,
       subtitle: book.subtitle,
       blurb: book.blurb,
       category: book.category,
+      cover: publicPath(book.coverImage),
       ...(book.grade ? { grade: book.grade } : {}),
       ...(book.subject ? { subject: book.subject } : {}),
       free: Boolean(book.free),
@@ -335,8 +343,9 @@ export default function AdminEditorPage() {
       sentences: rows
         .filter((r) => r.panel)
         .map((r) => ({
+          concept: r.concept,
           text: r.panel!.text,
-          images: r.panel!.images,
+          images: r.panel!.images.map(publicPath),
           cueIndexes: r.panel!.cueIndexes,
           ...(r.panel!.closingLine ? { closingLine: r.panel!.closingLine } : {}),
         })),

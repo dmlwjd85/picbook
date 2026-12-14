@@ -255,7 +255,7 @@ function AnchorOverlay({ labels }: { labels: NonNullable<LayerState['anchorLabel
   )
 }
 
-/** 연출 스테이지 — 3:2 속담은 contain(전체 보기), 자막·낱말은 겹쳐 표시 */
+/** 연출 스테이지 — 3:2 패널은 contain(전체 보기), 자막·낱말은 겹쳐 표시 */
 export function VisualStage({
   layers,
   overlayCaption,
@@ -319,9 +319,9 @@ export function VisualStage({
               : 'center center'
         const faceZoom = !centerImages && fill && !hasPlate && (l.scale ?? 1) > 1.02
         const isChunk = isChunkLayerId(l.id)
-        const proverbFill = centerImages && fill && !hasPlate && !isChunk
-        /** 속담은 키보드 높이에 따라 달라지는 영역 안에 한 컷을 모두 표시한다. */
-        const imgFit = proverbFill
+        const centeredPanel = centerImages && fill && !hasPlate && !isChunk
+        /** 중앙 그림은 키보드 높이에 따라 달라지는 영역 안에 한 컷을 모두 표시한다. */
+        const imgFit = centeredPanel
           ? 'absolute inset-0 object-contain'
           : isChunk && l.imageFit !== 'cover'
             ? 'object-contain'
@@ -329,7 +329,7 @@ export function VisualStage({
         const layoutMotion = hasPlate ? 'transition-[left,width] duration-[480ms] ease-out' : ''
         const chunkFade = isChunkLayerId(l.id) ? ' layer-fade-in' : ''
         const layerChrome =
-          isChunk || proverbFill || (fill && !hasPlate)
+          isChunk || centeredPanel || (fill && !hasPlate)
             ? `absolute overflow-hidden will-change-transform transition-opacity duration-300 ease-in-out${chunkFade}`
             : `absolute overflow-hidden rounded-lg shadow-xl ring-1 ring-white/15 will-change-transform transition-opacity duration-300 ease-in-out ${layoutMotion}${chunkFade}`
 
@@ -381,7 +381,7 @@ export function VisualStage({
                         className={`h-full w-full ${imgFit}`}
                         sceneTransition={sceneTransition}
                         style={
-                          proverbFill
+                          centeredPanel
                             ? { objectPosition: 'center center' }
                             : faceZoom
                               ? { objectPosition: 'center 18%' }
