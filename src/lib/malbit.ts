@@ -36,6 +36,24 @@ function editorial(key: string, word: string) {
   return options.find(s => s[2].includes(word)) ?? options.find(s => s[0] === gloss)
 }
 
+// A dictionary's first gloss can be unrelated to the book (e.g. 距 in 거리).
+// These child-facing readings never assign or change a colour grade.
+const classroom: Record<string, string> = {
+  거距: '떨어질', 검檢: '살필', 격格: '격식', 경景: '경치', 계季: '계절', 계械: '기계',
+  계計: '셈할', 과科: '분야', 관管: '맡아 다스릴', 관關: '관계할', 관館: '집',
+  구區: '나눌', 구球: '공', 군軍: '군사', 궁宮: '궁궐', 기器: '도구', 기期: '때',
+  늑勒: '억지로 시킬', 대臺: '높이 쌓은 곳', 령領: '거느릴', 료料: '재료', 면面: '겉면',
+  모模: '본뜰', 문文: '글', 발發: '낼', 방方: '방향', 배配: '나누어 맡길',
+  보報: '알릴', 보補: '도울', 비備: '갖출', 비祕: '숨길', 산山: '산', 산酸: '실',
+  선扇: '부채', 성盛: '성할', 성誠: '정성', 세稅: '세금', 소素: '바탕', 시市: '시장',
+  액液: '액체', 약約: '약속할', 연然: '그러할', 예豫: '미리', 용溶: '녹을', 우郵: '우편',
+  원院: '집', 위位: '자리', 유遺: '남길', 자者: '사람', 전轉: '돌', 전電: '전기',
+  점占: '차지할', 접接: '이을', 정頂: '꼭대기', 제制: '정할', 제濟: '도울', 족足: '넉넉할',
+  준準: '기준', 지指: '가리킬', 지支: '받칠', 직職: '맡은 일', 처處: '곳',
+  총總: '모두', 축軸: '중심대', 탐探: '찾을', 피被: '입을', 항港: '항구',
+  혁革: '고칠', 호胡: '북방 민족', 호號: '이름이나 표시', 획劃: '그을', 후候: '살필',
+}
+
 // Annotations are tied to an entire published sentence, never to a typed substring.
 export function malbitLine(bookId: string | undefined, text: string) {
   if (!bookId) return
@@ -53,7 +71,7 @@ export function malbitLine(bookId: string | undefined, text: string) {
       const entry = editorial(key, word)
       const update = approved(ch, root)
       if (!entry && !update) return null
-      const meaning = update?.hun ?? entry![0]
+      const meaning = classroom[key] ?? update?.hun ?? entry![0]
       const color = update?.color ?? palette[entry![1] - 1]
       const links = (entry?.[2] ?? []).filter(link => link !== word).slice(0, 4)
       marks.set(at + index, color)

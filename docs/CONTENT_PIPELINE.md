@@ -90,3 +90,5 @@ public/picbooks/{id}/s01-1.webp …   ← 그림
 - `src/data/malbitBase.json`은 Wordverse의 편집용 초기 사전(a3e4d6a)을 담는다. 검토한 버전에서 `node scripts/sync-malbit.mjs ../wordverse`로 갱신하고 등급 변경을 확인한다. 어린이 말뭉치로 측정한 빈도는 아직 없다.
 - `src/data/bookRoots.ts`에 책 ID, 문장 전체, 낱말의 위치와 문맥에 맞는 뜻을 기록한다. 사회 단원 여섯 권은 `src/data/socialMalbit.ts`에서 관리한다. 원문을 수정하면 해당 문장도 다시 검수한다.
 - 화면은 입력 전에 원문을 기준으로 색을 정한다. 확정 피드에 있는 항목을 우선하고 나머지는 기본 사전과 말빛 십색 초기표를 사용한다. 뜻이나 등급을 확인할 수 없는 음절은 기본색으로 둔다.
+
+- `src/data/malbitApproved.json`은 말빛 공개 피드 `/v1/current.json`의 버전 1 전체 사본이다. 처음 실행할 때도 이 확정 등급을 바로 표시한다. 저장된 사전이나 서버 응답이 더 최신이면 전체를 교체한다. 낱말에 맞는 어린이용 훈은 `src/lib/malbit.ts`에서 별도로 다듬는다.

@@ -1,3 +1,5 @@
+import bundled from './data/malbitApproved.json';
+
 // v1 contains only reviewed readings, characters, glosses and colour assignments.
 // No sentence, query, account or learning record is sent to the dictionary.
 export const palette = [
@@ -54,6 +56,10 @@ export async function refreshFeed() {
 let startup: Promise<void> | undefined;
 export function startFeed() {
   if (startup) return startup;
+  // main.tsx calls this before the first render. Even an empty browser cache
+  // sees the published grades while we check for a newer snapshot.
+  const baseline = bundled as Snapshot;
+  if (baseline.version > current.version && valid(baseline)) current = baseline;
   try {
     const saved = JSON.parse(localStorage.getItem(cache) ?? 'null');
     if (valid(saved) && saved.version > current.version) current = saved;

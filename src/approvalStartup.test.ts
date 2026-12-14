@@ -51,7 +51,25 @@ it('installs a new snapshot in one request and reuses it on offline launches', a
     expect(feed.approved('수', '水')?.hun).toBe(expected === 4 ? undefined : '물');
   }
   expect(fetch).toHaveBeenCalledTimes(3);
-  expect(fetch.mock.calls[0][0]).toMatch(/current\.json$/);
+  expect(fetch.mock.calls[0][0]).toMatch(/current\.json\?since=1$/);
   expect(fetch.mock.calls[2][0]).toMatch(/current\.json\?since=3$/);
   expect(JSON.parse(stored).version).toBe(4);
+});
+
+it('shows the bundled approved colours on first paint, even with a stale cache and no network', async () => {
+  vi.stubGlobal('localStorage', { getItem: () => JSON.stringify({ schema: 1, version: 0, entries: {} }) });
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(Error('offline')));
+  const feed = await import('./malbitFeed');
+  const { malbitLine } = await import('./lib/malbit');
+  const { reviewed } = await import('./data/bookRoots');
+  const text = Object.keys(reviewed['science-6']).find(t => t.startsWith('지구가'))!;
+  const started = feed.startFeed();
+  const line = malbitLine('science-6', text)!;
+  expect(line.marks.get(0)).toBe('#FF716E');
+  expect(line.marks.get(1)).toBe('#59BEFF');
+  expect(line.marks.has(2)).toBe(false);
+  expect(line.terms[0].parts[1]?.meaning).toBe('공');
+  await started;
+  expect(feed.feedVersion()).toBe(1);
+  expect(malbitLine('science-6', text)).toEqual(line);
 });
