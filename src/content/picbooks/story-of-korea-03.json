@@ -1,0 +1,184 @@
+{
+  "id": "story-of-korea-03",
+  "title": "통일 신라와 발해",
+  "subtitle": "한국사 03 · 7~10세기",
+  "blurb": "장보고의 배를 타고 신라와 발해를 찾아가요.",
+  "category": "history",
+  "grade": 5,
+  "chapter": 3,
+  "free": true,
+  "cover": "picbooks/story-of-korea-03/cover.webp",
+  "contentVersion": "1",
+  "sentences": [
+    {
+      "concept": "나당 연합",
+      "text": "신라는 김춘추를 보내 당과 손을 잡고 백제와 고구려에 맞섰어요",
+      "images": [
+        "picbooks/story-of-korea-03/s01-1.webp",
+        "picbooks/story-of-korea-03/s01-2.webp",
+        "picbooks/story-of-korea-03/s01-3.webp",
+        "picbooks/story-of-korea-03/s01-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        12,
+        21
+      ],
+      "closingLine": "김춘추는 뒤에 신라의 왕이 되어 무열왕으로 불렸어요."
+    },
+    {
+      "concept": "백제와 고구려의 멸망",
+      "text": "나당 연합군의 공격으로 백제가 무너지고 고구려도 뒤이어 무너졌어요",
+      "images": [
+        "picbooks/story-of-korea-03/s02-1.webp",
+        "picbooks/story-of-korea-03/s02-2.webp",
+        "picbooks/story-of-korea-03/s02-3.webp",
+        "picbooks/story-of-korea-03/s02-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        13,
+        22,
+        27
+      ],
+      "closingLine": "백제는 660년, 고구려는 668년에 멸망했어요. 부흥 운동도 이어졌어요."
+    },
+    {
+      "concept": "신라의 삼국 통일",
+      "text": "당이 지배하려 하자 신라는 당군을 몰아내고 삼국을 통일했어요",
+      "images": [
+        "picbooks/story-of-korea-03/s03-1.webp",
+        "picbooks/story-of-korea-03/s03-2.webp",
+        "picbooks/story-of-korea-03/s03-3.webp",
+        "picbooks/story-of-korea-03/s03-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        11,
+        15,
+        24
+      ],
+      "closingLine": "고구려가 다스리던 북쪽 땅을 모두 차지하지는 못했어요."
+    },
+    {
+      "concept": "발해의 건국",
+      "text": "고구려 유민과 말갈인 등이 대조영을 중심으로 모여 발해를 세웠어요",
+      "images": [
+        "picbooks/story-of-korea-03/s04-1.webp",
+        "picbooks/story-of-korea-03/s04-2.webp",
+        "picbooks/story-of-korea-03/s04-3.webp",
+        "picbooks/story-of-korea-03/s04-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        8,
+        15,
+        28
+      ],
+      "closingLine": "발해는 동모산 부근에서 시작해 고구려를 이은 나라임을 내세웠어요."
+    },
+    {
+      "concept": "신라의 수도",
+      "text": "신라의 수도 금성은 왕궁과 시장이 있는 큰 도시로 발전했어요",
+      "images": [
+        "picbooks/story-of-korea-03/s05-1.webp",
+        "picbooks/story-of-korea-03/s05-2.webp",
+        "picbooks/story-of-korea-03/s05-3.webp",
+        "picbooks/story-of-korea-03/s05-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        7,
+        11,
+        22
+      ],
+      "closingLine": "금성은 오늘날의 경주예요. 첨성대와 여러 왕릉이 남아 있어요."
+    },
+    {
+      "concept": "신문왕과 국학",
+      "text": "신문왕은 국학을 세워 유교 경전을 가르치고 인재를 길렀어요",
+      "images": [
+        "picbooks/story-of-korea-03/s06-1.webp",
+        "picbooks/story-of-korea-03/s06-2.webp",
+        "picbooks/story-of-korea-03/s06-3.webp",
+        "picbooks/story-of-korea-03/s06-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        12,
+        24
+      ],
+      "closingLine": "국학은 나라에서 관리로 일할 사람들을 기르기 위해 세운 교육 기관이에요."
+    },
+    {
+      "concept": "원효",
+      "text": "원효는 백성에게 다가가 노래로도 불교를 쉽게 알렸어요",
+      "images": [
+        "picbooks/story-of-korea-03/s07-1.webp",
+        "picbooks/story-of-korea-03/s07-2.webp",
+        "picbooks/story-of-korea-03/s07-3.webp",
+        "picbooks/story-of-korea-03/s07-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        13,
+        18
+      ],
+      "closingLine": "원효는 서로 다른 불교의 주장을 조화시키려 노력했어요."
+    },
+    {
+      "concept": "불국사와 석굴암",
+      "text": "경주 토함산에는 불국사와 돌로 만든 석굴암이 있어요",
+      "images": [
+        "picbooks/story-of-korea-03/s08-1.webp",
+        "picbooks/story-of-korea-03/s08-2.webp",
+        "picbooks/story-of-korea-03/s08-3.webp",
+        "picbooks/story-of-korea-03/s08-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        9,
+        14,
+        20
+      ],
+      "closingLine": "불국사의 다보탑과 석가탑은 모양이 서로 달라요."
+    },
+    {
+      "concept": "장보고와 청해진",
+      "text": "장보고는 완도에 청해진을 설치해 바닷길과 무역을 지켰어요",
+      "images": [
+        "picbooks/story-of-korea-03/s09-1.webp",
+        "picbooks/story-of-korea-03/s09-2.webp",
+        "picbooks/story-of-korea-03/s09-3.webp",
+        "picbooks/story-of-korea-03/s09-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        5,
+        9,
+        18
+      ],
+      "closingLine": "완도는 신라와 당, 일본을 오가는 배들이 다니기 좋은 곳이었어요."
+    },
+    {
+      "concept": "발해의 발전",
+      "text": "발해는 고구려를 이어 크게 발전해 해동성국이라 불렸어요",
+      "images": [
+        "picbooks/story-of-korea-03/s10-1.webp",
+        "picbooks/story-of-korea-03/s10-2.webp",
+        "picbooks/story-of-korea-03/s10-3.webp",
+        "picbooks/story-of-korea-03/s10-4.webp"
+      ],
+      "cueIndexes": [
+        0,
+        4,
+        12,
+        19
+      ],
+      "closingLine": "해동성국은 바다 동쪽에서 번성한 나라라는 뜻이에요."
+    }
+  ]
+}

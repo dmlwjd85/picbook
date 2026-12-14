@@ -60,6 +60,7 @@ function manifestToCatalogItem(m: PicbookManifest, order: number): PicbookCatalo
     subject: m.subject,
     semester: m.semester,
     unit: m.unit,
+    chapter: m.chapter,
     magazineTone: TONES[order % TONES.length],
     productKey: normalizeProductKey(key),
     productKeyDisplay: key,
