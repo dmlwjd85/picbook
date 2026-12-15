@@ -84,19 +84,12 @@ export function malbitLine(bookId: string | undefined, text: string) {
 
 export type MalbitLine = NonNullable<ReturnType<typeof malbitLine>>
 
-// Keep the feed's transport palette intact and render the two dark v1.0
-// grades with a contrasting outline on the reading surface.
+// Dark reading surfaces use Wordverse colours directly. Only the white panel
+// needs darker shades for contrast.
 const lightPalette = ['#B92532', '#A24604', '#846000', '#087342', '#046BA0',
-  '#444CB1', '#803AA7', '#B92270', '#51535B', '#050509']
+  '#444CB1', '#803AA7', '#B92270', '#657086', '#906607']
 
 export function ink(color?: string, light = false) {
   if (!color) return
-  if (light) return { color: lightPalette[palette.indexOf(color)] ?? color }
-  if (color === palette[8] || color === palette[9]) {
-    return {
-      color: color === palette[8] ? '#51535B' : '#050509',
-      WebkitTextStroke: '0.09em #fff', paintOrder: 'stroke fill',
-    }
-  }
-  return { color }
+  return { color: light ? lightPalette[palette.indexOf(color)] ?? color : color }
 }
