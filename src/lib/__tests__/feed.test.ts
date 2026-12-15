@@ -3,7 +3,18 @@ import { reviewed, terms } from '../../data/bookRoots'
 import { createElementaryProverbsPack } from '../../data/elementaryProverbsPack'
 import { lines, words } from '../../data/socialMalbit'
 import { refreshFeed, palette } from '../../malbitFeed'
-import { malbitLine } from '../malbit'
+import { ink, malbitLine } from '../malbit'
+
+it('renders Wordverse pink, silver and gold directly, with darker shades on white', () => {
+  const colours = palette.slice(7)
+  expect(colours.map(c => ink(c))).toEqual([
+    { color: '#FF86C6' }, { color: '#BFC8DA' }, { color: '#D9A52B' },
+  ])
+  expect(colours.map(c => ink(c, true))).toEqual([
+    { color: '#B92270' }, { color: '#657086' }, { color: '#906607' },
+  ])
+  expect(ink(undefined)).toBeUndefined()
+})
 
 it('only annotates complete words in the specified book and edition', () => {
   const books = import.meta.glob<{default: {sentences: {text: string; closingLine?: string}[]}}>(
