@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { DiscoveryCollection } from '../components/DiscoveryCollection'
 import { Link } from 'react-router-dom'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { passLabel } from '../data/passProducts'
@@ -63,6 +64,8 @@ export default function MyPage() {
           <Stat label="최고 타수" value={best ? `${best}타` : '-'} />
           <Stat label="평균 정확도" value={records.length ? `${avgAccuracy}%` : '-'} />
         </div>
+
+        <DiscoveryCollection key={account.uid} uid={account.uid} />
 
         <section className="mt-8">
           <h2 className="text-base font-bold text-stone-900">내 이용권</h2>

@@ -1,9 +1,10 @@
-import { MalbitText } from './MalbitText'
+import { MalbitText, type OpenMeaning } from './MalbitText'
 import { ink, type MalbitLine } from '../lib/malbit'
 import { useEffect, useRef } from 'react'
 
 export type SentencePrompt = {
   line?: MalbitLine
+  onOpen?: OpenMeaning
   target: string
   draft: string
   committed: string
@@ -19,6 +20,7 @@ type Props = SentencePrompt & {
 export function PlayTargetSentence({
   target,
   line,
+  onOpen,
   draft,
   committed,
   variant = 'panel',
@@ -79,7 +81,7 @@ export function PlayTargetSentence({
   })
   const chars = (
     <p className={textCls} aria-label="따라 쓸 문장">
-      {line ? <MalbitText key={target} line={line}>{letters}</MalbitText> : letters}
+      {line ? <MalbitText key={target} line={line} onOpen={onOpen}>{letters}</MalbitText> : letters}
     </p>
   )
 

@@ -2,6 +2,8 @@ import { subscribeFeed, feedVersion } from '../malbitFeed'
 import { ink, malbitLine } from '../lib/malbit'
 import { MalbitText } from '../components/MalbitText'
 import { shelfLink } from '../data/bookGroups'
+import { DiscoveryNotice } from '../components/DiscoveryNotice'
+import { useDiscoveries } from '../hooks/useDiscoveries'
 import { useTypingInput } from '../hooks/useTypingInput'
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -145,8 +147,8 @@ export default function PlayPage() {
   const addRecord = useTypingRecordStore((s) => s.addRecord)
   /** 같은 문장에서 엔터를 여러 번 눌러도 기록은 한 번만 */
   const recordedSentenceRef = useRef<string | null>(null)
-  const { active: fullscreenActive, supported: fullscreenSupported, toggle: toggleFullscreen } =
-    useFullscreen()
+  const screen = useFullscreen()
+  const fullscreenActive = screen.active
   const setSession = usePlaySessionStore((s) => s.setSession)
   const { inset: keyboardInset, height: vvHeight } = useVisualViewportLayout()
 
@@ -269,7 +271,10 @@ export default function PlayPage() {
   useSyncExternalStore(subscribeFeed, feedVersion)
   // The target is resolved before any input, including on a cold offline start.
   const line = malbitLine(bookId, target)
-  const { typed, draft: typingDraft, composing, complete, field, resetInput } = useTypingInput(target)
+  const discovery = useDiscoveries()
+  const { typed, draft: typingDraft, composing, complete, field, resetInput } = useTypingInput(target, length => {
+    if (line && length) discovery.find(line.terms, length)
+  })
 
   useEffect(() => {
     resetInput()
@@ -376,7 +381,7 @@ export default function PlayPage() {
     const onKeyDown = (e: KeyboardEvent) => {
       const submitKey = e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'
       if (!submitKey || e.repeat || e.isComposing) return
-      if (e.target instanceof Element && e.target.closest('.malbit-word, .malbit-dialog')) return
+      if (e.target instanceof Element && e.target.closest('button, a, .malbit-dialog')) return
       if (!complete) return
       e.preventDefault()
       submitTypingStats(typingDraft)
@@ -466,7 +471,7 @@ export default function PlayPage() {
   const showMobileEpilogueFullscreen =
     isStacked && !fixedPanels && epilogueShown && Boolean(closingCaption)
   const karaokeProps = fixedPanels || !epilogueShown
-    ? { target, draft: typingDraft, committed: typed, line }
+    ? { target, draft: typingDraft, committed: typed, line, onOpen: discovery.openMeaning }
     : null
 
   const panelNavigation = (
@@ -530,15 +535,18 @@ export default function PlayPage() {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            {fullscreenSupported ? (
-              <button
-                type="button"
-                onClick={() => void toggleFullscreen()}
-                className="shrink-0 rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-[11px] font-semibold text-stone-700 hover:bg-white sm:px-2.5 sm:text-xs"
-              >
-                {fullscreenActive ? '축소' : '전체화면'}
-              </button>
-            ) : null}
+            <button
+              type="button"
+              className="screen-toggle"
+              onClick={() => void screen.toggle()}
+              aria-label={fullscreenActive ? '전체화면 닫기' : '전체화면'}
+              aria-pressed={fullscreenActive}
+            >
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" fill="none">
+                <path d={fullscreenActive ? 'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6' : 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6'} />
+              </svg>
+              {fullscreenActive ? '축소' : '전체화면'}
+            </button>
             {isStacked ? (
               <button
                 type="button"
@@ -548,7 +556,7 @@ export default function PlayPage() {
                 {pickerTitle}
               </button>
             ) : null}
-            <UserLogoutButton className="hidden rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-white sm:inline-flex" />
+            {profileName && <UserLogoutButton className="hidden rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-white sm:inline-flex" />}
             <div className="hidden text-right text-xs text-stone-500 md:block">
               <span className="font-mono text-stone-700">{progressPct}%</span>
               <span className="ml-1">입력</span>
@@ -561,7 +569,17 @@ export default function PlayPage() {
             </div>
           </div>
         </div>
+        {fixedPanels && <div className="reading-progress" aria-hidden="true"><div style={{ width: progressPct + '%' }} /></div>}
       </header>
+      {screen.guide && !fullscreenActive && !keyboardOpen && (
+        <aside className="screen-tip">
+          <button type="button" aria-label="전체화면으로 시작하기" onClick={() => void screen.toggle()}>
+            <b>전체화면</b>을 눌러 그림과 글자를 더 크게 봐요
+          </button>
+          <button type="button" aria-label="전체화면 안내 닫기" onClick={screen.dismiss}>×</button>
+        </aside>
+      )}
+      {screen.fallback && <p className="screen-fallback" role="status">이 브라우저에서는 창 크기에 맞춰 보여 드려요.</p>}
 
       {showMobileEpilogueFullscreen ? (
         <div
@@ -669,7 +687,8 @@ export default function PlayPage() {
                   holdBackdrop
                   {...stageFx}
                 />
-                {!guidedMode && panelNavigation}
+                {discovery.notice && <DiscoveryNotice {...discovery.notice} />}
+                {!fixedPanels && panelNavigation}
               </div>
               {fixedPanels && karaokeProps ? (
                 <PlayTargetSentence {...karaokeProps} variant="stage" />
@@ -706,12 +725,36 @@ export default function PlayPage() {
                     paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
                   }}
                 >
-                  {guidedMode && panelNavigation}
-                  <TypingStatsBar stats={typingStats} variant="dark" className="mb-1.5" />
+                  {fixedPanels ? (
+                    <>
+                      {panelNavigation}
+                      <div className="writing-tools">
+                        <span className="writing-caption">
+                          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                            <path d="M4 16 16 4a3 3 0 0 1 4 4L8 20l-6 2zM14 6l4 4M4 16l4 4" />
+                          </svg>
+                          {epilogueShown ? epilogueLabel : '따라 쓰기'}
+                        </span>
+                        <TypingStatsBar stats={typingStats} variant="dark" />
+                        <button
+                          type="button"
+                          onClick={discovery.toggleSound}
+                          aria-label={discovery.muted ? '발견 소리 켜기' : '발견 소리 끄기'}
+                          title={discovery.muted ? '발견 소리 켜기' : '발견 소리 끄기'}
+                        >
+                          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                            <path d="M3 9h4l5-4v14l-5-4H3z" />
+                            <path d={discovery.muted ? 'M16 10l5 5m0-5-5 5' : 'M16 8q4 4 0 8m3-11q7 7 0 14'} />
+                          </svg>
+                          <span className="hidden sm:inline">{discovery.muted ? '소리 꺼짐' : '발견 소리'}</span>
+                        </button>
+                      </div>
+                    </>
+                  ) : <TypingStatsBar stats={typingStats} variant="dark" className="mb-1.5" />}
                   {epilogueShown ? (
                     <p className="panel-lesson" role="status">
                       {lesson && closingCaption ? (
-                        <MalbitText line={lesson} key={closingCaption}>
+                        <MalbitText onOpen={discovery.openMeaning} line={lesson} key={closingCaption}>
                           {closingCaption.split('').map((ch, i) => <span key={i} style={ink(lesson.marks.get(i))}>{ch}</span>)}
                         </MalbitText>
                       ) : closingCaption}
