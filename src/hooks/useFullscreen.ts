@@ -1,52 +1,69 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
-/** 브라우저 전체화면 — 태블릿 주소창 영역 확보 */
-export function useFullscreen(targetRef?: React.RefObject<HTMLElement | null>) {
+type SafariDocument = Document & {
+  webkitFullscreenElement?: Element
+  webkitExitFullscreen?: () => Promise<void>
+}
+type ScreenRoot = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> }
+
+export function useFullscreen() {
+  const doc = document as SafariDocument
+  const root = doc.documentElement as ScreenRoot
   const [active, setActive] = useState(false)
-  const supported =
-    typeof document !== 'undefined' &&
-    (document.documentElement.requestFullscreen != null ||
-      (document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> })
-        .webkitRequestFullscreen != null)
-
+  const [guide, setGuide] = useState(() => {
+    try { return localStorage.getItem('picbook.screen-guide') !== 'seen' } catch { return true }
+  })
+  const [fallback, setFallback] = useState(false)
+  function dismiss() {
+    setGuide(false)
+    try { localStorage.setItem('picbook.screen-guide', 'seen') } catch { /* session only */ }
+  }
   useEffect(() => {
-    const onChange = () => {
-      const el = document.fullscreenElement
-      setActive(Boolean(el))
-      document.documentElement.classList.toggle('play-fullscreen', Boolean(el))
+    const sync = () => {
+      const on = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement || root.classList.contains('window-fit'))
+      root.classList.toggle('play-fullscreen', on)
+      setActive(on)
     }
-    document.addEventListener('fullscreenchange', onChange)
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || doc.querySelector('dialog[open]')) return
+      root.classList.remove('window-fit')
+      setFallback(false)
+      sync()
+    }
+    sync()
+    doc.addEventListener('fullscreenchange', sync)
+    doc.addEventListener('webkitfullscreenchange', sync)
+    doc.addEventListener('keydown', escape)
     return () => {
-      document.removeEventListener('fullscreenchange', onChange)
-      document.documentElement.classList.remove('play-fullscreen')
+      doc.removeEventListener('fullscreenchange', sync)
+      doc.removeEventListener('webkitfullscreenchange', sync)
+      doc.removeEventListener('keydown', escape)
+      root.classList.remove('play-fullscreen', 'window-fit')
+      if (doc.fullscreenElement === root) void doc.exitFullscreen().catch(() => {})
+      else if (doc.webkitFullscreenElement === root) void doc.webkitExitFullscreen?.()
     }
-  }, [])
+  }, [doc, root])
 
-  const enter = useCallback(async () => {
-    const el = targetRef?.current ?? document.documentElement
+  async function toggle() {
+    dismiss()
+    if (root.classList.contains('window-fit')) {
+      root.classList.remove('window-fit', 'play-fullscreen')
+      setActive(false)
+      setFallback(false)
+      return
+    }
     try {
-      if (el.requestFullscreen) await el.requestFullscreen()
-      else {
-        const wk = el as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> }
-        await wk.webkitRequestFullscreen?.()
-      }
+      if (doc.fullscreenElement) await doc.exitFullscreen()
+      else if (doc.webkitFullscreenElement) await doc.webkitExitFullscreen?.()
+      else if (root.requestFullscreen) await root.requestFullscreen()
+      else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen()
+      else throw new Error('Fullscreen unavailable')
     } catch {
-      /* 사용자 제스처 거부 등 */
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) return
+      root.classList.add('window-fit', 'play-fullscreen')
+      setActive(true)
+      setFallback(true)
     }
-  }, [targetRef])
-
-  const exit = useCallback(async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen()
-    } catch {
-      /* ignore */
-    }
-  }, [])
-
-  const toggle = useCallback(async () => {
-    if (document.fullscreenElement) await exit()
-    else await enter()
-  }, [enter, exit])
-
-  return { active, supported, enter, exit, toggle }
+  }
+  return { active, toggle, guide, dismiss, fallback }
 }

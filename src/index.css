@@ -339,7 +339,7 @@ html.play-immersive .play-shell[data-fixed-panels] .play-stage-stacked {
   max-width: none;
   height: auto !important;
   max-height: none !important;
-  min-height: 18rem;
+  min-height: 0;
   aspect-ratio: auto;
   background: #0c0a09;
 }
@@ -348,7 +348,7 @@ html.play-immersive .play-shell[data-fixed-panels] .play-stage-stacked {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
-  max-height: min(66vw, 45rem);
+  max-height: 66.667vw;
   width: 100%;
   margin: auto;
 }
@@ -387,79 +387,6 @@ html.play-immersive .play-shell[data-fixed-panels] .play-stage-stacked {
   }
 }
 
-.play-shell[data-fixed-panels] .play-target-sentence--stage {
-  flex-shrink: 0;
-  padding: 0.65rem 0.25rem 0.3rem;
-}
-
-.play-shell[data-fixed-panels] .play-target-sentence--stage .inline-flex {
-  justify-content: center;
-  padding-block: 0.4rem;
-}
-
-.play-shell[data-fixed-panels] .play-target-sentence--stage p {
-  font-size: clamp(1rem, 4.8vw, 1.5rem);
-}
-
-.play-shell[data-fixed-panels] .play-target-sentence--stage .text-white\/40 {
-  color: #d6d3d1;
-}
-
-.play-shell[data-fixed-panels] .play-target-sentence--stage .text-amber-100 {
-  color: #fbbf24;
-}
-
-/* 타수 · 입력/교훈 · 버튼의 공간을 비어 있을 때도 유지한다. */
-.play-shell[data-fixed-panels] .play-typing-overlay {
-  position: relative;
-  padding-top: 0.25rem;
-  flex-shrink: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 2.25rem 3.25rem 3rem;
-  align-items: center;
-}
-
-.play-shell[data-fixed-panels] .play-typing-immersive,
-.panel-lesson {
-  grid-row: 2;
-}
-
-.panel-lesson {
-  max-height: 100%;
-  overflow-y: auto;
-  text-align: center;
-  font-size: clamp(0.95rem, 3.5vw, 1.15rem);
-  line-height: 1.4;
-  font-weight: 700;
-  color: #fef3c7;
-  text-wrap: balance;
-}
-
-.play-shell[data-fixed-panels] .play-typing-actions {
-  grid-row: 3;
-}
-
-.play-shell[data-fixed-panels] .play-typing-overlay a {
-  color: #fef3c7;
-  background-color: #44403c;
-}
-
-.play-shell[data-fixed-panels] .play-typing-field-immersive {
-  display: block;
-  height: 2.8rem;
-  padding: 0.35rem 0.5rem;
-  background: #292524;
-  border-radius: 0.65rem;
-  line-height: 2rem;
-  font-size: clamp(1rem, 4.6vw, 1.35rem);
-  white-space: pre;
-}
-
-.play-shell[data-fixed-panels] .play-typing-field-immersive::placeholder {
-  color: #bcb7b5;
-}
-
 .play-shell[data-fixed-panels] header p {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -480,89 +407,6 @@ html.play-immersive .play-shell[data-fixed-panels] header button {
 
 html.play-immersive .play-shell[data-fixed-panels] header a.bg-orange-600 {
   color: white;
-}
-
-/* 교과·동화 문장은 좁은 화면에서도 어절 단위로 두 줄에 걸쳐 읽을 수 있게 한다. */
-.play-shell[data-guided] .play-target-sentence--stage .inline-flex {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  min-height: 4.2rem;
-}
-
-.play-shell[data-guided] .play-target-sentence--stage p {
-  font-size: clamp(1rem, 4.4vw, 1.45rem);
-  line-height: 1.45;
-  text-align: center;
-  text-wrap: balance;
-  word-break: keep-all;
-  white-space: normal;
-}
-
-@media (max-height: 520px), (max-width: 639px) {
-  .play-shell[data-guided] .play-target-sentence--stage {
-    padding-block: 0;
-  }
-  .play-shell[data-guided] .play-target-sentence--stage .inline-flex {
-    height: 3.75rem;
-    min-height: 0;
-    padding-block: 0;
-  }
-  .play-shell[data-guided] .play-target-sentence--stage p {
-    font-size: clamp(0.92rem, 4.25vw, 1.16rem);
-    line-height: 1.35;
-  }
-}
-
-@media (max-height: 520px) {
-  .play-shell[data-guided] .play-typing-overlay {
-    grid-template-rows: 1.8rem 3rem 2.85rem;
-    padding-top: 0;
-  }
-  .play-shell[data-guided] .play-typing-overlay [aria-live] {
-    padding-block: 0;
-    margin-bottom: 0;
-  }
-}
-
-/* 그림 속 글씨를 가리지 않도록 이동 버튼은 타수 표시 양옆에 둔다. */
-.play-shell[data-guided] .play-typing-overlay > button {
-  top: 1.18rem;
-  padding: 0.4rem 0.65rem;
-}
-
-.play-shell[data-guided] .panel-art {
-  margin-bottom: 0;
-}
-
-.play-shell[data-guided] .play-typing-overlay {
-  margin-bottom: auto;
-}
-
-.play-shell[data-guided] .play-typing-field-immersive {
-  height: 3rem;
-  padding: 0.125rem 0.35rem;
-  white-space: pre-wrap;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  font-size: clamp(1rem, 4vw, 1.13rem);
-  line-height: 1.35rem;
-  letter-spacing: -0.025em;
-}
-
-@media (max-height: 520px) {
-  .play-shell[data-guided] .play-typing-overlay > button {
-    top: 0.88rem;
-    padding-block: 0.25rem;
-  }
-}
-
-/* 체험 마지막 문장에서도 반복 버튼과 두 동작을 한 줄에 둔다. */
-@media (max-width: 400px) {
-  .play-shell[data-guided] .play-typing-actions :is(button, a) {
-    padding-inline: 0.5rem;
-    font-size: 0.8rem;
-  }
 }
 
 .malbit-word {
@@ -587,4 +431,322 @@ html.play-immersive .play-shell[data-fixed-panels] header a.bg-orange-600 {
 
 .play-shell[data-fixed-panels] .malbit-mirror {
   user-select: none;
+}
+
+/* Keep the image, model sentence and writing space in the visible viewport. */
+html.play-active .play-shell[data-fixed-panels] {
+  --paper: #101522;
+  --gold: #ffdb80;
+  --type-size: clamp(1.25rem, 5.25vw, 1.85rem);
+  --lines: 2;
+  --tools: 3rem;
+  height: var(--vv-height, 100dvh);
+  min-height: 0;
+  overflow: hidden;
+  background: var(--paper);
+  container: reading / size;
+}
+
+html.play-immersive .play-shell[data-fixed-panels] .play-immersive-main {
+  max-width: 96rem;
+  overflow: hidden;
+}
+
+html.play-immersive .play-shell[data-fixed-panels] .play-stage-stacked {
+  background: var(--paper);
+}
+.play-stage-stacked {
+  --writing: calc(var(--type-size) * 1.4 * var(--lines) + 1rem);
+}
+
+.play-shell[data-fixed-panels] .panel-art {
+  margin-block: auto 0;
+}
+.play-shell[data-fixed-panels] .panel-art > div {
+  background: var(--paper);
+}
+.play-shell[data-fixed-panels] .play-header-minimal {
+  background: #171e2f;
+  position: relative;
+}
+
+.play-shell .screen-toggle,
+html.play-immersive .play-shell[data-fixed-panels] header .screen-toggle {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .35rem;
+  padding: .45rem .65rem;
+  font-size: .88rem;
+  font-weight: 800;
+  border-radius: .65rem;
+  background: #ffda82;
+  color: #352210;
+  white-space: nowrap;
+}
+.screen-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: clamp(.8rem, 3.4vw, .98rem);
+  background: #2b3345;
+  color: #fffbef;
+  flex: none;
+}
+.screen-tip b { color: #ffde8a; }
+.screen-tip button { min-height: 38px; }
+.screen-tip button + button { width: 36px; font-size: 22px; }
+.screen-fallback {
+  position: absolute;
+  top: 22%;
+  z-index: 100;
+  align-self: center;
+  background: #171e2f;
+  color: white;
+  border-radius: .75rem;
+  padding: .65rem;
+  font-size: .8rem;
+  pointer-events: none;
+  animation: fade-tip 3s forwards;
+}
+@keyframes fade-tip { 85% {opacity: 1} 100% {opacity: 0;visibility:hidden} }
+
+.reading-progress {
+  height: 3px;
+  position: absolute;
+  inset: auto 0 0;
+  background: #333d54;
+}
+.reading-progress > div { height: 100%; background: #ffda82; }
+.play-shell[data-fixed-panels] .play-target-sentence--stage {
+  flex: none;
+}
+.play-shell[data-fixed-panels] .play-target-sentence--stage .inline-flex {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(var(--type-size) * 1.43 * var(--lines) + .8rem);
+  padding: .35rem .5rem;
+}
+html.play-immersive .play-shell[data-fixed-panels] .play-target-sentence--stage p {
+  font-size: var(--type-size);
+  line-height: 1.43;
+  text-align: center;
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.play-shell[data-fixed-panels] .play-target-sentence--stage .text-white\/40 {
+  color: #f5f7ff;
+}
+.play-shell[data-fixed-panels] .play-typing-overlay {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--tools) var(--writing) 3.25rem;
+  align-items: center;
+  margin: 0 auto auto;
+  width: min(100%, 78rem);
+  padding-top: 0;
+  max-height: none;
+  background: none;
+}
+.play-shell[data-fixed-panels] .play-typing-overlay > button {
+  top: calc(var(--tools) / 2);
+  padding: .4rem .75rem;
+  border-radius: 12px;
+  background: #2a354d;
+  border-color: #687690;
+}
+.writing-tools, .writing-caption, .writing-tools button {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+.writing-tools {
+  grid-row: 1;
+  justify-content: space-between;
+  padding-inline: .25rem;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: clamp(.88rem, 3.6vw, 1.08rem);
+}
+.writing-caption { white-space: nowrap; }
+.writing-tools button {
+  color: #e1e9f9;
+  padding: .4rem;
+  border-radius: .6rem;
+  font-size: .9rem;
+}
+.writing-tools button:hover { background: #2a354d; }
+.writing-tools [aria-live] {
+  font-size: clamp(.78rem, 2.9vw, .94rem);
+  padding: 0;
+  background: transparent;
+}
+.writing-tools [aria-live] > span:last-child { color: #bcc8e2; }
+.play-shell[data-fixed-panels] .play-typing-immersive, .panel-lesson {
+  grid-row: 2;
+  min-width: 0;
+}
+.play-shell[data-fixed-panels] .play-typing-immersive {
+  border-radius: 1rem;
+  background: #222e46;
+  box-shadow: inset 0 0 0 2px #899ab8;
+}
+.play-shell[data-fixed-panels] .play-typing-immersive:focus-within {
+  box-shadow: inset 0 0 0 2px #ffda82, 0 0 0 4px #ffda8214;
+}
+.play-shell[data-fixed-panels] .play-typing-field-immersive {
+  display: block;
+  height: var(--writing);
+  padding: .5rem .65rem;
+  font-size: var(--type-size);
+  line-height: 1.4;
+  letter-spacing: -.025em;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  scrollbar-width: none;
+  text-shadow: none;
+  caret-color: #ffdf86;
+}
+.play-shell[data-fixed-panels] textarea:placeholder-shown {
+  padding-top: calc((var(--writing) - var(--type-size) * 1.4) / 2);
+}
+.play-shell[data-fixed-panels] .play-typing-field-immersive::placeholder {
+  color: #f5f7ff;
+  opacity: 1;
+}
+.panel-lesson {
+  max-height: 100%;
+  overflow-y: auto;
+  text-align: center;
+  font-size: clamp(1.05rem, 4.8vw, 1.5rem);
+  line-height: 1.45;
+  font-weight: 700;
+  color: #fef3c7;
+  text-wrap: balance;
+}
+.play-shell[data-fixed-panels] .play-typing-actions { grid-row: 3; }
+.play-shell[data-fixed-panels] .play-typing-actions :is(a, button) {
+  font-size: clamp(.85rem, 3.4vw, 1.05rem);
+  white-space: nowrap;
+  padding: .58rem .88rem;
+}
+.play-shell[data-fixed-panels] .play-typing-actions a { background: #37435b; color: white; }
+.play-shell[data-fixed-panels] .play-typing-actions button.bg-amber-800 {
+  background: #ffda82;
+  color: #352210;
+}
+@media (max-width: 1023px) {
+  .writing-tools { padding-inline: 2.85rem; }
+}
+@media (max-width: 639px) {
+  .writing-tools [aria-live] > span:last-child { display: none; }
+  html.play-active .play-shell[data-fixed-panels] { --lines: 3; }
+  .play-shell[data-fixed-panels] header > div { gap: .2rem; }
+  .play-shell[data-fixed-panels] header > div > div:last-child { gap: .3rem; }
+  html.play-immersive .play-shell[data-fixed-panels] header .screen-toggle {
+    font-size: .79rem;
+    padding: .38rem .48rem;
+  }
+  .play-shell[data-fixed-panels] .play-typing-actions :is(button, a) { padding-inline: .45rem; }
+}
+@media (max-width: 369px) {
+  .play-shell[data-fixed-panels] header { padding-inline: .35rem; }
+  .play-shell[data-fixed-panels] header a { padding-inline: .25rem; }
+  .play-shell[data-fixed-panels] header .screen-toggle svg { display: none; }
+  .play-shell[data-fixed-panels] header a.bg-orange-600 { font-size: .63rem; }
+  .writing-tools { padding-inline: 2.3rem; }
+  .writing-caption svg { display: none; }
+  .writing-tools [aria-live] { font-size: .7rem; }
+  .play-shell[data-fixed-panels] .play-typing-actions :is(button, a) { font-size: .76rem; }
+}
+@container reading (max-height: 625px) {
+  .play-stage-stacked {
+    --type-size: clamp(1.125rem, 4.95vw, 1.4rem);
+    --tools: 2.55rem;
+    --writing: calc(var(--type-size) * 2.8 + .75rem);
+  }
+  .play-shell[data-fixed-panels] .play-typing-field-immersive { padding-block: .375rem; }
+  .play-shell[data-fixed-panels] textarea:placeholder-shown {
+    padding-top: calc((var(--writing) - var(--type-size) * 1.4) / 2);
+  }
+  .screen-tip { display: none; }
+  .play-shell[data-fixed-panels] .play-target-sentence--stage .inline-flex {
+    min-height: 0;
+    padding-block: .22rem;
+  }
+  .play-shell[data-fixed-panels] .play-typing-overlay { grid-template-rows: var(--tools) var(--writing) 2.9rem; }
+}
+@container reading (max-height: 420px) {
+  .play-shell[data-fixed-panels] header { padding-block: .2rem; }
+  .play-shell[data-fixed-panels] header > div > div:first-child > div { display: none; }
+  .play-shell[data-fixed-panels] .writing-tools { font-size: .8rem; }
+}
+@container reading (max-height: 310px) {
+  .play-shell[data-fixed-panels] .panel-art { flex: none; height: 0; }
+  .play-stage-stacked { --type-size: 1rem; --tools: 2.2rem; }
+  .play-shell[data-fixed-panels] .play-stage-stacked { overflow-y: auto; }
+}
+.discovery-notice {
+  position: absolute;
+  z-index: 75;
+  pointer-events: none;
+  top: 13%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: .25rem;
+  width: max-content;
+  max-width: 98%;
+  font-size: clamp(1.05rem, 4.5vw, 1.45rem);
+  font-weight: 800;
+}
+.discovery-notice > span {
+  position: relative;
+  padding: .45rem 1.15rem;
+  border-radius: 999px;
+  background: #101522f5;
+  box-shadow: 0 0 16px #ffedb638, inset 0 0 0 1px currentColor;
+  text-align: center;
+}
+.discovery-notice i { font-style: normal; margin-right: .4rem; }
+.malbit-dialog .discovery-notice { position: fixed; top: auto; bottom: 8%; }
+@media (prefers-reduced-motion: no-preference) {
+  .discovery-notice > span { animation: found 1.65s ease-out both; }
+  .discovery-notice i, .discovery-notice > span::before, .discovery-notice > span::after {
+    display: inline-block;
+    animation: gleam .85s ease-out both;
+    text-shadow: 0 0 12px currentColor;
+  }
+  .discovery-notice > span::before, .discovery-notice > span::after {
+    content: '✦';
+    position: absolute;
+    left: 0;
+    top: -.7rem;
+    animation-delay: .1s;
+  }
+  .discovery-notice > span::after { left: auto; right: 0; top: 55%; animation-delay: .2s; }
+}
+@keyframes found {
+  0%,100% { opacity: 0; transform: translateY(5px); }
+  14%,82% { opacity: 1; transform: translateY(0); }
+}
+@keyframes gleam {
+  0%,100% { opacity: 0; transform: scale(.4) rotate(0); }
+  35% { opacity: 1; transform: scale(1.35) rotate(55deg); }
+}
+
+html.window-fit .play-shell[data-fixed-panels] header > div > div:first-child > div,
+html.window-fit .play-shell[data-fixed-panels] header a.bg-orange-600 { display: none; }
+html.window-fit .play-shell[data-fixed-panels] header { padding-block: .25rem; }
+html.play-fullscreen .play-shell[data-fixed-panels] .play-immersive-main { max-width: none; }
+@container reading (min-height: 700px) {
+  .play-stage-stacked { --type-size: clamp(1.3rem, 5.7vw, 1.9rem); }
 }

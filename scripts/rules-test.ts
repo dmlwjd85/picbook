@@ -6,6 +6,7 @@ import { createCloudUser, fetchCloudUser, pushCloudUser, fetchIsAdmin } from '..
 import { createPassKey, fetchPasses, listPassKeys, redeemPassKey, normalizePassKey } from '../src/lib/passes'
 import { saveRecordToCloud, fetchRanking, fetchMyRecords } from '../src/lib/typingRecords'
 import { publishBookEdit, fetchAllBookEdits } from '../src/lib/bookEditFirebase'
+import { discover, syncCollection, type Discovery } from '../src/lib/discoveries'
 import { loginIdToEmail } from '../src/lib/accountRules'
 
 let pass = 0, fail = 0
@@ -31,7 +32,11 @@ const now = new Date().toISOString()
 const a = (await createUserWithEmailAndPassword(auth, loginIdToEmail('alice01'), 'password1')).user
 await createCloudUser(a.uid, { loginId: 'alice01', nickname: '앨리스', createdAt: now })
 ok('회원 문서 생성·조회', (await fetchCloudUser(a.uid))?.nickname === '앨리스')
+const rare: Discovery = { key: '구句', ch: '구', meaning: '글귀', grade: 10, word: '고구려', at: Date.now() }
+ok('첫 발견만 알림', (await discover(a.uid, [rare])).length === 1)
+ok('반복 발견 제외', (await discover(a.uid, [rare])).length === 0)
 ok('서재 동기화 저장', await pushCloudUser(a.uid, { unlockedIds: ['x'], timelines: {}, sceneEditsByBook: {} }))
+ok('회원 문서에 첫 발견 저장', (await getDoc(doc(db, 'users', a.uid))).get('malbitDiscoveries')?.[rare.key]?.at === rare.at)
 await denied('아이디 변경 거부', updateDoc(doc(db, 'users', a.uid), { loginId: 'hacker' }))
 ok('일반 회원은 관리자 아님', (await fetchIsAdmin(a.uid)) === false)
 await denied('이용권 직접 생성 거부', setDoc(doc(db, 'users', a.uid, 'passes', 'proverb'), { category: 'proverb', source: 'key', key: 'NOPE', grantedAt: now }))
@@ -71,6 +76,9 @@ await denied('이용권 삭제 거부', deleteDoc(doc(db, 'users', a.uid, 'passe
 await signOut(auth)
 const c = (await createUserWithEmailAndPassword(auth, loginIdToEmail('carol01'), 'password1')).user
 await createCloudUser(c.uid, { loginId: 'carol01', nickname: '캐럴', createdAt: now })
+ok('다른 회원은 별도 발견 목록', Object.keys(await syncCollection(c.uid)).length === 0)
+await updateDoc(doc(db, 'users', c.uid), { malbitDiscoveries: { [rare.key]: rare } })
+ok('다른 기기에서 발견한 뜻은 알림 생략', (await discover(c.uid, [rare])).length === 0)
 const r2 = await redeemPassKey(c.uid, key1!)
 ok('다 쓴 코드 거절', !r2.ok)
 ok('C는 이용권 없음', (await fetchPasses(c.uid)).length === 0)

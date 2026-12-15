@@ -3,7 +3,9 @@ import { useRef, useState, type ReactNode } from 'react'
 import { ink, type MalbitLine } from '../lib/malbit'
 
 /** 검수한 위치만 낱말 단위로 묶는다. 조사와 어미는 입력 위치를 그대로 유지한다. */
-export function MalbitText({ line, children }: { line: MalbitLine; children: ReactNode[] }) {
+export type OpenMeaning = (terms: MalbitLine['terms'], dialog: HTMLDialogElement) => void
+
+export function MalbitText({ line, children, onOpen }: { line: MalbitLine; children: ReactNode[]; onOpen?: OpenMeaning }) {
   const [position, setSelected] = useState<number>()
   const selected = line.terms.find(term => term.at === position)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -23,6 +25,7 @@ export function MalbitText({ line, children }: { line: MalbitLine; children: Rea
         onClick={() => {
           setSelected(at)
           dialog.current?.showModal()
+          if (dialog.current) onOpen?.([term], dialog.current)
         }}
       >
         {children.slice(at, cursor)}
