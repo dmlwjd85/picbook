@@ -1,3 +1,4 @@
+import { additions } from './additions'
 import { approved } from '../malbitFeed'
 import meta from './data/index.json?raw'
 
@@ -14,6 +15,13 @@ export const terms:Record<string,Term> = Object.create(null)
 for (const raw of Object.values(import.meta.glob<string>('./data/terms-*.json', {
   query:'?raw', eager:true, import:'default',
 }))) Object.assign(terms,JSON.parse(raw))
+
+for(const [word,origin,topic,gloss,cue] of additions){
+  const term=terms[word]
+  if(!term[1].some(([h])=>h===origin)) term[1].unshift([origin,[topic],gloss])
+  term[2]=1
+  ;(clues[word]??=[]).push([origin,cue,gloss])
+}
 
 function schoolIndex() {
   const prefix = new Map<string,string[]>()

@@ -17,6 +17,8 @@ it('keeps context evidence local to each occurrence',()=>{
   expect(roots('분수. 공원 분수에서 물이 솟아요.', '분수')).toEqual([undefined,'噴水'])
   expect(roots('소수', '소수')).toEqual([undefined])
   expect(analyze('분모와 분자. 물 분자가 운동한다.').filter(h=>h.word==='분자').map(h=>h.gloss?.split(' ')[0])).toEqual(['분수에서','물질의'])
+  expect(roots('등차수열의 공차와 등비수열의 공비를 구한다.', '공비')).toEqual(['公比'])
+  expect(roots('공비', '공비')).toEqual([undefined])
   expect(choicesFor('분자')).toHaveLength(2)
 })
 
@@ -34,7 +36,7 @@ it('validates every public school entry and colours only approved syllables',asy
     }
     if (clues[word]?.some(([h])=>!items.some(v=>v[0]===h))) throw Error(word)
   }
-  expect(count).toBe(11055)
+  expect(count).toBe(11059)
   expect(schoolLine('분수')).toEqual([])
   expect(schoolLine('수영을 할 수 있어요.').map(t=>t.word)).toEqual(['수영'])
   expect(schoolLine('🌏 전자기 유도 현상을 관찰한다.')[0].parts.map(x=>x?.ch).join('')).toBe('전자기유도')
