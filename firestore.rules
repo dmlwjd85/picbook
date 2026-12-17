@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// PicBook 전용 Firebase 프로젝트의 Firestore 규칙.
+// 비춤 픽쳐북 전용 Firebase 프로젝트의 Firestore 규칙.
 // 배포: firebase deploy --only firestore:rules  (docs/FIREBASE_SETUP.md)
 service cloud.firestore {
   match /databases/{database}/documents {

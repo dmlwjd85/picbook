@@ -4,8 +4,8 @@ import { useUserAccountStore } from '../state/userAccountStore'
 
 import { SchoolContext } from '../hooks/useSchoolAccess'
 
-export function SchoolProvider({ children }: { children: ReactNode }) {
-  const uid = useUserAccountStore((s) => s.sessionKey)
+export function SchoolProvider({ children, restoring = false }: { children: ReactNode; restoring?: boolean }) {
+  const uid = useUserAccountStore((s) => (restoring ? null : s.sessionKey))
   const [result, set] = useState<{ uid: string; access?: Access | null; error?: boolean }>()
   const [nonce, retry] = useState(0)
   useEffect(() => {

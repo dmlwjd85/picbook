@@ -1,16 +1,18 @@
 import { useRef, useState } from 'react'
 
 const films = {
-  wordverse: { label: '말빛', time: '1:37' },
-  picbook: { label: '픽북', time: '1:10' },
+  wordverse: { label: '비춤', time: '1:37', version: 'bichum1' },
+  picbook: { label: '비춤 픽쳐북', time: '1:10', version: 'bichum2' },
 }
 
 export function IntroFilm({ name }: { name: keyof typeof films }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const player = useRef<HTMLVideoElement>(null)
   const [failed, setFailed] = useState(false)
-  const { label, time } = films[name]
-  const source = import.meta.env.BASE_URL + 'films/' + name
+  const { label, time, version } = films[name]
+  const folder = import.meta.env.BASE_URL + 'films/'
+  const source = folder + name
+  const filename = name === 'picbook' ? 'Bichum-Picturebook-70s' : 'Bichum-97s'
 
   function play() {
     const video = player.current
@@ -18,7 +20,7 @@ export function IntroFilm({ name }: { name: keyof typeof films }) {
     setFailed(false)
     dialog.current.showModal()
     // Start within the click gesture on iOS. The home page never preloads the two films.
-    video.src = source + '.mp4'
+    video.src = source + '.mp4?v=' + version
     void video.play().catch(() => {
       // If autoplay is restricted, the browser's own play button remains available.
       if (video.error && video.hasAttribute('src')) setFailed(true)
@@ -85,12 +87,21 @@ export function IntroFilm({ name }: { name: keyof typeof films }) {
               if (e.currentTarget.hasAttribute('src')) setFailed(true)
             }}
           >
-            <track kind="captions" srcLang="ko" label="한국어" src={source + '.ko.vtt'} />
+            <track kind="captions" srcLang="ko" label="한국어" src={source + '.ko.vtt?v=' + version} />
           </video>
+          <div className="tg-film-files" role="group" aria-label="영상 다운로드">
+            <a href={source + '.mp4?v=' + version} download={filename + '-720p.mp4'}>720p 저장</a>
+            {name === 'picbook' && (
+              <>
+                <a href={folder + filename + '-1080p.mp4'} download>1080p 원본</a>
+                <a href={folder + filename + '.zip'} download>ZIP 저장</a>
+              </>
+            )}
+          </div>
           {failed && (
             <p role="alert">
               영상을 재생하지 못했어요.{' '}
-              <a href={source + '.mp4'} target="_blank" rel="noopener noreferrer">
+              <a href={source + '.mp4?v=' + version} target="_blank" rel="noopener noreferrer">
                 영상 직접 열기 ↗
               </a>
             </p>

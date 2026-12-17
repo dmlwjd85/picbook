@@ -37,7 +37,12 @@ function Library() {
   return (
     <PersistGate
       fallback={
-        home || family ? <TogetherPage restoring /> : classroom ? <SchoolPage restoring /> : undefined
+        // Keep the entrance mounted so an open film or lens survives session restoration.
+        home || family ? (
+          <SchoolProvider restoring>
+            <Outlet context={{ restoring: true }} />
+          </SchoolProvider>
+        ) : classroom ? <SchoolPage restoring /> : undefined
       }
     >
       <SchoolProvider>

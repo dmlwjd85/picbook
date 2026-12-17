@@ -11,7 +11,7 @@ for (const [key, meaning, grade, links] of base as [string, ...Sense][]) {
   dictionary.set(key, options)
 }
 
-// Wordverse sometimes distinguishes two uses of the same character.
+// 비춤 sometimes distinguishes two uses of the same character.
 // Match a reviewed word first. A new use never inherits an arbitrary first rank.
 const uses: Record<string, string> = {
   '중中': '가운데', '온溫': '온도', '점點': '점', '원原': '근본',
@@ -21,7 +21,7 @@ const uses: Record<string, string> = {
 const exceptions: Record<string, string> = {
   '장수왕/장長': '길다', '독립운동가/가家': '전문가', '선언서/서書': '글',
 }
-// PicBook's v1.0 table takes precedence over provisional ranks for 상.
+// 비춤 픽쳐북's v1.0 table takes precedence over provisional ranks for 상.
 const initial: Record<string, Sense> = {
   '상想': ['생각할', 5, ['상상', '감상']],
   '상霜': ['서리', 10, ['설상가상', '상강']],
@@ -103,7 +103,7 @@ export function readingLine(bookId:string|undefined, text:string,
   return {terms,marks}
 }
 
-// Dark reading surfaces use Wordverse colours directly. Only the white panel
+// Dark reading surfaces use 비춤 colours directly. Only the white panel
 // needs darker shades for contrast.
 const lightPalette = ['#B92532', '#A24604', '#846000', '#087342', '#046BA0',
   '#444CB1', '#803AA7', '#B92270', '#657086', '#906607']

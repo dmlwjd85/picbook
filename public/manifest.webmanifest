@@ -1,7 +1,7 @@
 {
   "id": "/picbook/",
-  "name": "PicBook 그림 독서책",
-  "short_name": "PicBook",
+  "name": "비춤 픽쳐북",
+  "short_name": "비춤 픽쳐북",
   "description": "장면 그림과 함께 읽고 타자로 따라 쓰는 독서 팩",
   "lang": "ko",
   "start_url": "/picbook/",

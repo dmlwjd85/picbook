@@ -19,7 +19,7 @@ export default function RankingPage() {
           책마다 한 문장에서 낸 가장 빠른 타수로 겨뤄요. 정확도 {RANKING_MIN_ACCURACY}% 이상인 기록만 올라갑니다.
         </p>
         <label className="mt-5 flex flex-wrap items-center gap-3 text-sm font-bold">
-          픽북 고르기
+          픽쳐북 고르기
           <select className="max-w-full rounded-lg border border-stone-300 bg-white p-2.5"
             value={bookId} onChange={e => setBookId(e.target.value)}>
             {groupBooks(books).map(group => (

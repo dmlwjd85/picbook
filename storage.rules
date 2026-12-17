@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// PicBook 전용 Storage 규칙 — 픽북 그림은 누구나 보고, 관리자만 올린다.
+// 비춤 픽쳐북 전용 Storage 규칙 — 픽쳐북 그림은 누구나 보고, 관리자만 올린다.
 service firebase.storage {
   match /b/{bucket}/o {
     match /picbooks/{bookId}/{fileName} {

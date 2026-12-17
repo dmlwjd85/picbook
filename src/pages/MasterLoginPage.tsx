@@ -46,7 +46,7 @@ export default function MasterLoginPage() {
   return (
     <div className="flex min-h-full flex-col items-center justify-center bg-gradient-to-b from-slate-800 via-slate-900 to-stone-950 px-4 py-12 text-slate-100">
       <div className="w-full max-w-md">
-        <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">PicBook Master</p>
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">비춤 픽쳐북 Master</p>
         <h1 className="mt-2 text-center text-2xl font-bold">마스터 로그인</h1>
         <p className="mt-2 text-center text-sm text-slate-400">편집·관리 화면에 들어가려면 비밀번호를 입력하세요.</p>
 

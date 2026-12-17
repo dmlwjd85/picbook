@@ -20,7 +20,7 @@ const safeLocalStorage = {
     try {
       localStorage.setItem(name, value)
     } catch (e) {
-      console.warn('[PicBook] 픽북 저장 공간 부족', e)
+      console.warn('[비춤 픽쳐북] 픽쳐북 저장 공간 부족', e)
       if (!quotaWarned) {
         quotaWarned = true
         window.alert(

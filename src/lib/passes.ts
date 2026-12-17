@@ -14,7 +14,7 @@ import { getPicbookFirestore } from './firebase'
 
 /**
  * 이용권 = users/{uid}/passes/{분류 id} 문서.
- * 문서가 있으면 그 분류의 픽북이 보관함에서 열린다.
+ * 문서가 있으면 그 분류의 픽쳐북이 보관함에서 열린다.
  * 만드는 길은 두 가지뿐이다(firestore.rules):
  *  1) 이용권 코드 등록 — 코드 사용 횟수 차감과 한 묶음으로만 생성 가능
  *  2) 결제 서버(Admin SDK) 또는 관리자 — 결제가 확인되면 서버가 직접 쓴다
@@ -40,7 +40,7 @@ export async function fetchPasses(uid: string): Promise<string[]> {
     const snap = await getDocs(collection(db, 'users', uid, 'passes'))
     return openPasses(snap.docs.map(d => asPass(d.id,d.data())))
   } catch (e) {
-    console.warn('[PicBook] 이용권 불러오기 실패', e)
+    console.warn('[비춤 픽쳐북] 이용권 불러오기 실패', e)
     return []
   }
 }
@@ -72,7 +72,7 @@ export async function redeemPassKey(uid: string, rawKey: string): Promise<Redeem
       return { ok: true, pass: data.category }
     })
   } catch (e) {
-    console.warn('[PicBook] 이용권 등록 실패', e)
+    console.warn('[비춤 픽쳐북] 이용권 등록 실패', e)
     return { ok: false, error: '등록하지 못했어요. 코드를 다시 확인하거나 잠시 후 시도해 주세요.' }
   }
 }
@@ -100,7 +100,7 @@ export async function createPassKey(category: PassId, maxUses: number, memo: str
     } satisfies PassKeyDoc)
     return display
   } catch (e) {
-    console.warn('[PicBook] 이용권 코드 발급 실패', e)
+    console.warn('[비춤 픽쳐북] 이용권 코드 발급 실패', e)
     return null
   }
 }
@@ -113,7 +113,7 @@ export async function listPassKeys(): Promise<(PassKeyDoc & { key: string })[]> 
     const snap = await getDocs(query(collection(db, KEYS_COL), orderBy('createdAt', 'desc')))
     return snap.docs.map((d) => ({ ...(d.data() as PassKeyDoc), key: d.id }))
   } catch (e) {
-    console.warn('[PicBook] 이용권 코드 목록 실패', e)
+    console.warn('[비춤 픽쳐북] 이용권 코드 목록 실패', e)
     return []
   }
 }

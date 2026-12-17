@@ -41,7 +41,7 @@ type Props = {
   /** 있으면 「검수 완료 · 다음 문장」 버튼이 보인다 — 저장 + 검수 표시 + 다음 문장 열기 */
   onSaveAndNext?: (next: PanelSentence) => void
   onClose: () => void
-  /** 기본 제공 픽북에서 수정한 문장일 때만 — 원본으로 되돌리기 */
+  /** 기본 제공 픽쳐북에서 수정한 문장일 때만 — 원본으로 되돌리기 */
   onReset?: () => void
 }
 

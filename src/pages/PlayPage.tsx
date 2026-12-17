@@ -529,7 +529,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
                 state={exit.state}
                 className="shrink-0 rounded-full bg-orange-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-orange-700"
               >
-                말빛 동화 체험 중
+                비춤 동화 체험 중
               </Link>
             ) : null}
             <div className="min-w-0">

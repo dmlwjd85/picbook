@@ -100,7 +100,7 @@ export async function saveRecordToCloud(
       updatedAt: record.at,
     } satisfies RankingEntry)
   } catch (e) {
-    console.warn('[PicBook] 기록 저장 실패', e)
+    console.warn('[비춤 픽쳐북] 기록 저장 실패', e)
   }
 }
 
@@ -114,7 +114,7 @@ export async function fetchRanking(bookId: string, top = 20): Promise<RankingEnt
     )
     return snap.docs.map((d) => d.data() as RankingEntry)
   } catch (e) {
-    console.warn('[PicBook] 랭킹 불러오기 실패', e)
+    console.warn('[비춤 픽쳐북] 랭킹 불러오기 실패', e)
     return null
   }
 }
@@ -144,7 +144,7 @@ export async function fetchMyRecords(
         : []
     })
   } catch (e) {
-    console.warn('[PicBook] 내 기록 불러오기 실패', e)
+    console.warn('[비춤 픽쳐북] 내 기록 불러오기 실패', e)
     return null
   }
 }

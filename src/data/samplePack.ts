@@ -13,7 +13,7 @@ export function createSamplePack(): ReadingPack {
     id: 'sample-wind-cloud',
     title: '샘플: 바람과 구름',
     description: '타이핑 글자 수에 맞춰 배경과 카드 이미지가 순서대로 나타납니다.',
-    author: 'PicBook',
+    author: '비춤 픽쳐북',
     updatedAt: new Date().toISOString(),
     sentences: [
       {

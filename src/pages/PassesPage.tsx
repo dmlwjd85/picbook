@@ -64,7 +64,7 @@ export default function PassesPage() {
         ) : (
           <form onSubmit={onRedeem} className="mt-5 rounded-2xl border border-stone-200 bg-white p-4">
             <label className="block text-sm font-bold text-stone-800" htmlFor="pass-code">
-              기존 픽북 이용권 코드 등록
+              기존 픽쳐북 이용권 코드 등록
             </label>
             <div className="mt-2 flex flex-wrap gap-2">
               <input

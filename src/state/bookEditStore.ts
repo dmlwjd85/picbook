@@ -34,7 +34,7 @@ const safeStorage = {
     try {
       localStorage.setItem(name, value)
     } catch (e) {
-      console.warn('[PicBook] 수정본 저장 공간 부족', e)
+      console.warn('[비춤 픽쳐북] 수정본 저장 공간 부족', e)
     }
   },
 }

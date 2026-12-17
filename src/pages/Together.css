@@ -316,7 +316,7 @@
   position: fixed;
   inset: 0;
   margin: auto;
-  width: min(95vw, 1024px, calc(159dvh - 96px));
+  width: min(95vw, 1024px, max(300px, calc(159dvh - 175px)));
   max-width: none;
   max-height: 95dvh;
   background: #081229;
@@ -354,6 +354,15 @@ body:has(.tg-cinema[open]) {
   aspect-ratio: 16/9;
   background: #030714;
 }
+.tg-film-files {
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 5vw, 32px);
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--gold);
+}
+.tg-film-files a { min-height: 46px; text-decoration: underline; text-underline-offset: 4px }
 .tg-cinema p {
   padding: 15px;
   font-size: 14px;
@@ -765,3 +774,82 @@ body:has(.tg-cinema[open]) {
     transition: none;
   }
 }
+
+@font-face {
+  font-family: 'Bichum Title';
+  src: url('../assets/together/bichum.woff') format('woff');
+  font-display: swap;
+}
+.tg-main h1, .tg-service strong {
+  font-family: 'Bichum Title', 'Jua', sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.018em;
+}
+.tg-try {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 13px auto 0;
+  padding: 8px 17px;
+  color: #ffdf9d;
+  border: 1px solid #ffe3a763;
+  border-radius: 26px;
+  background: #182744b3;
+  font-weight: 650;
+  font-size: 15px;
+}
+.tg-lens {
+  inset: 0;
+  margin: auto;
+  width: min(790px, 96vw);
+  max-width: 96vw;
+  padding: 0;
+  color: #fffaf2;
+  border: 1px solid #8599c47a;
+  border-radius: 28px;
+  background: radial-gradient(ellipse at top, #1c3260, #0c1434 84%);
+  box-shadow: 0 30px 130px #0008;
+  text-align: center;
+}
+.tg-lens::backdrop { background: #020518ba; backdrop-filter: blur(4px) }
+.tg-lens section { padding: clamp(50px, 7vw, 60px) 4px 36px }
+.tg-lens h2 { font-size: clamp(17px, 4vw, 26px); font-weight: 650 }
+.lens-close { position: absolute; top: 6px; right: 10px; font: 30px/44px system-ui; width: 44px }
+.lens-text { padding: 2em 0; font-size: min(5.9vw, 46px); letter-spacing: -0.045em; font-weight: 800; white-space: nowrap }
+.lens-text button { position: relative; font: inherit; letter-spacing: inherit; border-bottom: 1px dotted #ffdf8e99 }
+.lens-text button i {
+  position: absolute; top: 50%; left: 50%; width: 2.45em; height: 2.45em;
+  transform: translate(-50%, -50%) scale(.8); opacity: 0;
+  border: .08em solid #ffdc89; border-radius: 50%; box-shadow: 0 0 .6em #84caff42, inset .1em .12em .2em #ffffff25;
+  pointer-events: none;
+}
+.lens-text i::after {
+  position: absolute; content: ''; width: 1.05em; height: .21em; top: 101%; left: 76%;
+  transform: rotate(49deg); border-radius: .15em; background: linear-gradient(90deg, #ffe7b2 22%, #8497e9 23%);
+}
+.lens-text button[aria-pressed='true'] i { opacity: 1; transform: translate(-50%, -50%) scale(1) }
+.tg-lens p { font-size: clamp(18px, 4vw, 26px); color: #ffe3a2; font-weight: 700; margin-bottom: 1em }
+@media (prefers-reduced-motion: no-preference) {
+  .lens-text button span, .lens-text button i { transition: color .45s, transform .4s, opacity .33s }
+}
+.tg-service strong { white-space: nowrap }
+.tg-book .tg-service strong { font-size: clamp(23px, 2.25vw, 34px) }
+@media (min-width: 671px) and (max-width: 1150px) {
+  .together nav .tg-book > svg { display: none }
+  .together nav b { font-size: 13px }
+}
+@media (max-width: 670px) {
+  .tg-brand img { width: clamp(74px, 22vw, 104px) }
+  .tg-main h1 { font-size: clamp(20px, 6.05vw, 38px) }
+  .tg-main h1:before, .tg-main h1:after { margin-inline: 5px }
+  .tg-intro { padding: 0 7px }
+  .tg-try { font-size: 13px; padding: 7px 13px }
+  .tg-service { min-height: 46px; align-content: center }
+  .tg-book .tg-service strong { font-size: clamp(17px, 5vw, 23px) }
+  .together nav b { font-size: min(3.3vw, 14px); gap: 3px }
+  .together nav b svg { width: 1em }
+  .together nav :is(.tg-sky, .tg-book) > svg { width: min(7vw, 30px) }
+}
+.lens-text button:last-of-type { margin-inline: .1em .31em }
+.lens-text button:first-child { margin-right: .13em }

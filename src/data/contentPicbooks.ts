@@ -53,7 +53,7 @@ function manifestToCatalogItem(m: PicbookManifest, order: number): PicbookCatalo
     title: m.title,
     subtitle: m.subtitle ?? '',
     blurb: m.blurb ?? `${m.title} — 따라 쓰면 그림이 차례로 바뀝니다.`,
-    author: 'PicBook',
+    author: '비춤 픽쳐북',
     coverImage: resolveContentImage(m.cover ?? m.sentences[0]?.images[0] ?? 'favicon.svg', version),
     category: PICBOOK_CATEGORIES.some((c) => c.id === m.category) ? m.category : 'etc',
     grade: m.grade,
@@ -74,7 +74,7 @@ function manifestToCatalogItem(m: PicbookManifest, order: number): PicbookCatalo
         id: m.id,
         title: m.title,
         description: m.blurb ?? '',
-        author: 'PicBook',
+        author: '비춤 픽쳐북',
         typingStyle: 'stacked',
         panelMode: m.sentences[0]?.concept?.trim() ? 'concept' : m.category === 'fairy-tale' ? 'story' : undefined,
         contentVersion: version,
@@ -94,7 +94,7 @@ function manifestToCatalogItem(m: PicbookManifest, order: number): PicbookCatalo
   }
 }
 
-/** src/content/picbooks/*.json 으로 넣은 픽북 */
+/** src/content/picbooks/*.json 으로 넣은 픽쳐북 */
 export const CONTENT_PICBOOKS: PicbookCatalogItem[] = Object.entries(modules)
   .sort(([a], [b]) => a.localeCompare(b))
   .filter(([, m]) => m && typeof m.id === 'string' && Array.isArray(m.sentences) && m.sentences.length > 0)

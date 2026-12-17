@@ -3,7 +3,7 @@ import type { MalbitLine } from '../lib/malbit'
 import sail from '../assets/trial/sail.webp'
 import reef from '../assets/trial/reef.webp'
 
-// The opening pair in Wordverse, in water-surface → underwater order.
+// The opening pair in 비춤, in water-surface → underwater order.
 // Only the marked noun carries colour, never the particle or a homophone.
 export const pages = [
   {

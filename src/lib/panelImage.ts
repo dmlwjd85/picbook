@@ -69,7 +69,7 @@ export async function savePanelImage(bookId: string, file: File): Promise<string
       return await getDownloadURL(target)
     } catch (e) {
       const code = (e as { code?: string } | null)?.code
-      console.warn('[PicBook] 그림 올리기 실패', e)
+      console.warn('[비춤 픽쳐북] 그림 올리기 실패', e)
       if (code === 'storage/unauthorized') {
         throw new Error('그림을 올릴 권한이 없어요. 관리자로 등록된 계정으로 로그인했는지 확인해 주세요.')
       }

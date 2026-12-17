@@ -13,7 +13,7 @@ export async function publishCustomPicbook(meta: CustomPicbookRecord): Promise<b
     await setDoc(doc(db, COL, meta.id), { ...clean, publishedAt: new Date().toISOString() })
     return true
   } catch (e) {
-    console.warn('[PicBook] 커스텀 픽북 배포 실패', e)
+    console.warn('[비춤 픽쳐북] 커스텀 픽쳐북 배포 실패', e)
     return false
   }
 }
@@ -37,7 +37,7 @@ export async function unpublishCustomPicbook(id: string): Promise<boolean> {
     await deleteDoc(doc(db, COL, id))
     return true
   } catch (e) {
-    console.warn('[PicBook] 커스텀 픽북 배포 취소 실패', e)
+    console.warn('[비춤 픽쳐북] 커스텀 픽쳐북 배포 취소 실패', e)
     return false
   }
 }

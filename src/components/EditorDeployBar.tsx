@@ -95,8 +95,8 @@ export function EditorDeployBar({
           useCustomPicbookStore.getState().bumpVersion(bookId)
           const bumped = useCustomPicbookStore.getState().books.find((b) => b.id === bookId)!
           const bookOk = await publishCustomPicbook(bumped)
-          if (bookOk) parts.push('커스텀 픽북 메타')
-          else parts.push('픽북 메타 실패')
+          if (bookOk) parts.push('커스텀 픽쳐북 메타')
+          else parts.push('픽쳐북 메타 실패')
         }
       }
     }

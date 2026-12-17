@@ -31,7 +31,7 @@ type Row = {
   text: string
   /** 그림이 차례로 바뀌는 문장이면 편집창으로 고칠 수 있다. null이면 여러 겹 연출이라 문장만 고친다 */
   panel: PanelSentence | null
-  /** 원본과 달라졌는지(기본 제공 픽북만) */
+  /** 원본과 달라졌는지(기본 제공 픽쳐북만) */
   edited: boolean
 }
 
@@ -251,7 +251,7 @@ export default function AdminEditorPage() {
     setNotice(null)
   }
 
-  /** 편집창에서 저장 — 직접 만든 픽북은 책 자체를, 기본 제공 픽북은 덧씌우는 수정본을 고친다 */
+  /** 편집창에서 저장 — 직접 만든 픽쳐북은 책 자체를, 기본 제공 픽쳐북은 덧씌우는 수정본을 고친다 */
   const savePanel = (index: number, next: PanelSentence) => {
     if (!bookId) return
     if (custom) {
@@ -369,9 +369,9 @@ export default function AdminEditorPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <div>
             <Link to="/" className="text-xs font-semibold text-orange-700 hover:underline">
-              ← PicBook 홈
+              ← 비춤 픽쳐북 홈
             </Link>
-            <h1 className="text-xl font-bold text-slate-900">픽북 편집 · 검수</h1>
+            <h1 className="text-xl font-bold text-slate-900">픽쳐북 편집 · 검수</h1>
           </div>
           <div className="flex items-center gap-2 text-xs">
             <span
@@ -447,7 +447,7 @@ export default function AdminEditorPage() {
             onClick={() => setMetaMode('new')}
             className="w-full rounded-xl border-2 border-dashed border-slate-300 py-2.5 text-sm font-bold text-slate-600 hover:border-orange-400 hover:text-orange-700"
           >
-            ＋ 새 픽북 만들기
+            ＋ 새 픽쳐북 만들기
           </button>
         </aside>
 
@@ -456,7 +456,7 @@ export default function AdminEditorPage() {
           {metaMode === 'new' ? (
             <MetaForm
               initial={EMPTY_META}
-              submitLabel="픽북 만들기"
+              submitLabel="픽쳐북 만들기"
               onCancel={() => setMetaMode('none')}
               onSubmit={(d) => {
                 const patch = metaPatch(d)
@@ -465,7 +465,7 @@ export default function AdminEditorPage() {
                   title: patch.title!,
                   subtitle: patch.subtitle!,
                   blurb: patch.blurb!,
-                  author: 'PicBook',
+                  author: '비춤 픽쳐북',
                   productKey: patch.productKey ?? '',
                   productKeyDisplay: patch.productKeyDisplay ?? '',
                   listPrice: patch.listPrice!,

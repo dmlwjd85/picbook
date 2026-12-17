@@ -19,7 +19,7 @@ export type AccessContext = {
 
 type Book = Pick<PicbookCatalogItem, 'category' | 'free' | 'malbitStory'> &
   Partial<Pick<PicbookCatalogItem, 'id'>>
-// Only the dedicated Malbit fairy-tale series is restricted. Standard fairy tales,
+// Only the dedicated Bichum fairy-tale series is restricted. Standard fairy tales,
 // curriculum books and user-created books stay open even without an account.
 export function isMalbitStory(book: Book) {
   return (

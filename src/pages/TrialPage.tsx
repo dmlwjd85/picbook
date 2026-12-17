@@ -156,7 +156,7 @@ export default function TrialPage({ school = false }: { school?: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     const previous = document.title
-    document.title = '별빛 호수 · 픽북 체험'
+    document.title = '별빛 호수 · 비춤 픽쳐북 체험'
     return () => {
       document.title = previous
     }
@@ -169,7 +169,7 @@ export default function TrialPage({ school = false }: { school?: boolean }) {
     <main className="lake-demo">
       <header>
         <Link to={school ? '/school/' : '/together/'}>‹ {school ? '우리 교실' : '통합 홈'}</Link>
-        <strong>픽북 체험</strong>
+        <strong>비춤 픽쳐북 체험</strong>
         <span>{finished ? '완성!' : index + 1 + ' / ' + pages.length}</span>
       </header>
       {finished ? (
@@ -189,7 +189,7 @@ export default function TrialPage({ school = false }: { school?: boolean }) {
           </div>
           <p>색깔이 있는 낱말을 누르면 뜻을 볼 수 있어요.</p>
           <a className="lake-primary" href={school ? wordverseTrial + '&school=1' : wordverseTrial}>
-            말빛에서 낱말 맞히기 →
+            비춤에서 낱말 맞히기 →
           </a>
           <div className="lake-links">
             <button onClick={() => setIndex(0)}>다시 해 보기</button>

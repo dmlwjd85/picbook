@@ -106,7 +106,7 @@ const rec = { bookId: 'elementary-proverbs', bookTitle: '속담', sentence: '가
 await saveRecordToCloud(c.uid, '캐럴', { ...rec, cpm: 300, accuracy: 95 })
 await saveRecordToCloud(c.uid, '캐럴', { ...rec, cpm: 200, accuracy: 99, at: new Date(Date.now() + 1000).toISOString() })
 await saveRecordToCloud(c.uid, '캐럴', { ...rec, cpm: 900, accuracy: 50, at: new Date(Date.now() + 2000).toISOString() })
-ok('픽북 가족 합계 저장',(await getDoc(doc(db,'users',c.uid))).get('typingSummary.family.written')===3)
+ok('픽쳐북 가족 합계 저장',(await getDoc(doc(db,'users',c.uid))).get('typingSummary.family.written')===3)
 const rank = await fetchRanking('elementary-proverbs')
 ok('랭킹: 최고 기록만, 정확도 낮은 기록 제외', rank?.length === 1 && rank[0].bestCpm === 300)
 ok('내 기록 3건', (await fetchMyRecords(c.uid))?.length === 3)

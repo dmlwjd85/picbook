@@ -2,7 +2,7 @@ import { collection, deleteDoc, doc, getDocs, setDoc } from 'firebase/firestore'
 import { isBookEditEmpty, type BookEdit } from './bookEdits'
 import { getPicbookFirestore, isFirebaseEnabled } from './firebase'
 
-/** 기본 제공 픽북 수정본 — 누구나 읽고, 관리자만 쓴다(firestore.rules) */
+/** 기본 제공 픽쳐북 수정본 — 누구나 읽고, 관리자만 쓴다(firestore.rules) */
 const COL = 'picbook_book_edits'
 
 export async function fetchAllBookEdits(): Promise<Record<string, BookEdit>> {
@@ -23,7 +23,7 @@ export async function fetchAllBookEdits(): Promise<Record<string, BookEdit>> {
     }
     return out
   } catch (e) {
-    console.warn('[PicBook] 픽북 수정본 불러오기 실패', e)
+    console.warn('[비춤 픽쳐북] 픽쳐북 수정본 불러오기 실패', e)
     return {}
   }
 }
@@ -41,7 +41,7 @@ export async function publishBookEdit(bookId: string, edit: BookEdit): Promise<b
     }
     return true
   } catch (e) {
-    console.warn('[PicBook] 픽북 수정본 배포 실패', e)
+    console.warn('[비춤 픽쳐북] 픽쳐북 수정본 배포 실패', e)
     return false
   }
 }

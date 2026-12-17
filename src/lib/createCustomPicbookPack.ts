@@ -29,7 +29,7 @@ function chunkSentence(text: string, closingLine?: string): SentenceBlock {
   }
 }
 
-/** 커스텀 픽북 메타 → ReadingPack. 그림 문장이 있으면 그쪽으로, 없으면 청크 연출용으로 만든다 */
+/** 커스텀 픽쳐북 메타 → ReadingPack. 그림 문장이 있으면 그쪽으로, 없으면 청크 연출용으로 만든다 */
 export function createCustomPicbookPack(meta: CustomPicbookRecord): ReadingPack {
   const panels = (meta.panelSentences ?? []).filter((p) => p.text.trim() && p.images.length > 0)
   if (panels.length > 0) {

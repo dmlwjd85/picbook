@@ -294,7 +294,7 @@ export function PicbookSceneEditor() {
   }
 
   if (!book || !pack) {
-    return <p className="text-sm text-slate-600">편집할 픽북이 없습니다.</p>
+    return <p className="text-sm text-slate-600">편집할 픽쳐북이 없습니다.</p>
   }
 
   if (!sentence) {
@@ -304,7 +304,7 @@ export function PicbookSceneEditor() {
   return (
     <div className="space-y-5">
       <section className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-5 shadow-sm">
-        <h2 className="text-sm font-bold text-indigo-900">PicBook 타임라인 연출 편집</h2>
+        <h2 className="text-sm font-bold text-indigo-900">비춤 픽쳐북 타임라인 연출 편집</h2>
         <p className="mt-2 text-xs leading-relaxed text-slate-600">
           한 글자마다 프레임을 두고, 그 순간의 그림·줌·전환·효과음·삽입 컷을 다룹니다. 저장·배포 시 Firebase에 올리면 모든
           기기 재생에 반영됩니다. 미리보기에서 이미지를 눌러 크기 조절·삭제할 수 있습니다.
@@ -328,7 +328,7 @@ export function PicbookSceneEditor() {
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 className="text-sm font-semibold text-slate-800">픽북·문장</h2>
+        <h2 className="text-sm font-semibold text-slate-800">픽쳐북·문장</h2>
         <div className="mt-2 flex flex-wrap gap-2">
           {availableBooks.map((b) => (
             <button
@@ -442,7 +442,7 @@ export function PicbookSceneEditor() {
               if (window.confirm(`「${book.title}」 타임라인 전체를 지울까요?`)) clearBook(bookId)
             }}
           >
-            픽북 타임라인 전체 초기화
+            픽쳐북 타임라인 전체 초기화
           </button>
         </div>
       </section>

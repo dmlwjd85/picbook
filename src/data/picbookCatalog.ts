@@ -38,7 +38,7 @@ export type PicbookCatalogItem = {
   listPrice: string
   /** 제품키 없이 무료로 바로 서재에 추가 */
   free?: boolean
-  /** 말빛 동화 시리즈만 true */
+  /** 비춤 동화 시리즈만 true */
   malbitStory?: boolean
   /** 출판 예정 — 키 입력 불가 */
   comingSoon?: boolean
@@ -59,7 +59,7 @@ export const PICBOOK_CATALOG: PicbookCatalogItem[] = [
     subtitle: '가는 말이 고와야 오는 말이 곱다',
     blurb:
       '속담 문장을 따라 쓰면 6컷 만화가 순서대로 바뀝니다. 30편 — 그림의 떡·금강산도 식후경·누워서 떡 먹기 등.',
-    author: 'PicBook',
+    author: '비춤 픽쳐북',
     coverImage: playImageUrl(`${base}demo/proverbs/proverbs-cover.png`),
     category: 'proverb',
     magazineTone: 'from-emerald-600 via-teal-500 to-sky-600',
@@ -73,8 +73,8 @@ export const PICBOOK_CATALOG: PicbookCatalogItem[] = [
     id: 'coming-constitution',
     title: '대한민국 헌법 여정',
     subtitle: '출판 예정',
-    blurb: '헌법 제정 과정을 그림과 타이핑으로 따라가는 PicBook. 곧 서점에 올라옵니다.',
-    author: 'PicBook',
+    blurb: '헌법 제정 과정을 그림과 타이핑으로 따라가는 비춤 픽쳐북. 곧 서점에 올라옵니다.',
+    author: '비춤 픽쳐북',
     coverImage: `${base}demo/samgwon-1.png`,
     category: 'curriculum',
     grade: 6,
@@ -92,7 +92,7 @@ export const PICBOOK_CATALOG: PicbookCatalogItem[] = [
     title: '선거와 민주주의',
     subtitle: '출판 예정',
     blurb: '투표·대표·견제의 흐름을 한 팩으로. 준비 중입니다.',
-    author: 'PicBook',
+    author: '비춤 픽쳐북',
     coverImage: `${base}demo/samgwon-5.png`,
     category: 'curriculum',
     grade: 6,
@@ -107,7 +107,7 @@ export const PICBOOK_CATALOG: PicbookCatalogItem[] = [
   },
 ]
 
-// 대량 제작 픽북(src/content/picbooks/*.json) — 코드에 든 팩과 id가 겹치면 싣지 않는다
+// 대량 제작 픽쳐북(src/content/picbooks/*.json) — 코드에 든 팩과 id가 겹치면 싣지 않는다
 for (const item of CONTENT_PICBOOKS) {
   if (!PICBOOK_CATALOG.some((b) => b.id === item.id)) PICBOOK_CATALOG.push(item)
 }
@@ -133,7 +133,7 @@ export function customRecordToCatalogItem(meta: CustomPicbookRecord): PicbookCat
   }
 }
 
-/** 편집·재생용 — 출판 예정 제외 + 마스터가 만든 픽북 */
+/** 편집·재생용 — 출판 예정 제외 + 마스터가 만든 픽쳐북 */
 export function getEditableCatalogItems(): PicbookCatalogItem[] {
   const custom = useCustomPicbookStore.getState().books.map(customRecordToCatalogItem)
   return [...PICBOOK_CATALOG.filter((b) => !b.comingSoon), ...custom]

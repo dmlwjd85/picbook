@@ -3,7 +3,7 @@ import type { ReadingPack, SentenceBlock } from '../types/pack'
 import { createPanelSentenceBlock } from './autoPanelSentence'
 
 /**
- * 기본 제공 픽북(코드에 들어 있는 팩)에 관리자가 덧씌운 수정.
+ * 기본 제공 픽쳐북(코드에 들어 있는 팩)에 관리자가 덧씌운 수정.
  * 원본은 그대로 두고, 고친 문장만 문장 번호(0부터)로 기록한다 — 지우면 원래대로 돌아간다.
  */
 export type BookEdit = {
@@ -11,7 +11,7 @@ export type BookEdit = {
   panels: Record<number, PanelSentence>
   /** 여러 겹 연출 문장: 따라 쓸 문장만 대체 */
   texts: Record<number, string>
-  /** 검수를 마친 문장 표시 — 기본 제공 픽북은 문장 번호, 직접 만든 픽북은 문장 id */
+  /** 검수를 마친 문장 표시 — 기본 제공 픽쳐북은 문장 번호, 직접 만든 픽쳐북은 문장 id */
   reviewed?: string[]
   updatedAt: string
 }

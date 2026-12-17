@@ -49,10 +49,10 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
     <Frame>
       <div className="mx-auto w-full max-w-md px-4 py-12">
         <h1 className="font-display text-3xl text-stone-900">
-          {school ? '우리 교실 로그인' : from === '/together' ? '말빛 · 픽북 로그인' : '로그인'}
+          {school ? '우리 교실 로그인' : from === '/together' ? '비춤 통합 로그인' : '로그인'}
         </h1>
         {from === '/together' && (
-          <p className="mt-2 text-stone-600">기존 픽북 아이디와 비밀번호를 사용하세요.</p>
+          <p className="mt-2 text-stone-600">기존 통합 아이디와 비밀번호를 사용하세요.</p>
         )}
         <form
           onSubmit={onSubmit}

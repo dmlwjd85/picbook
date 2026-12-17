@@ -51,7 +51,7 @@ export function WordStream() {
     <div className="tg-landscape">
       <img
         src={river}
-        alt="말빛의 별에서 수, 상, 공, 중, 해, 류 여섯 글자가 무지갯빛을 따라 픽북의 펼쳐진 그림책으로 쏟아져요."
+        alt="비춤의 별에서 수, 상, 공, 중, 해, 류 여섯 글자가 무지갯빛을 따라 픽쳐북의 펼쳐진 그림책으로 쏟아져요."
         width="1860"
         height="846"
         fetchPriority="high"

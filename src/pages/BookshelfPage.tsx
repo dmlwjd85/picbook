@@ -24,7 +24,7 @@ export default function BookshelfPage() {
               </h1>
               <p className="mt-1 hidden text-sm text-amber-200/75 sm:block">
                 {staff
-                  ? '관리자 미리보기 — 모든 픽북을 열어볼 수 있어요'
+                  ? '관리자 미리보기 — 모든 픽쳐북을 열어볼 수 있어요'
                   : '지금 바로 읽을 수 있는 그림책을 모았어요.'}
               </p>
             </div>

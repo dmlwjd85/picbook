@@ -21,7 +21,7 @@ export type PanelSentence = {
   closingLine?: string
 }
 
-/** 관리자가 편집창에서 만든 PicBook */
+/** 관리자가 편집창에서 만든 비춤 픽쳐북 */
 export type CustomPicbookRecord = {
   id: string
   title: string

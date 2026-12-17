@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { useUserAccountStore } from '../state/userAccountStore'
 import { usePlaySessionStore } from '../state/playSessionStore'
 import { activeChild, chooseReader, type Reader } from '../lib/familyProfile'
@@ -8,6 +8,7 @@ import { picbookTrial, wordverseHome, wordverseTrial } from '../lib/trial'
 import { useSchoolAccess } from '../hooks/useSchoolAccess'
 import { WordStream } from '../components/WordStream'
 import { IntroFilm } from '../components/IntroFilm'
+import { BichumLens } from '../components/BichumLens'
 import './Together.css'
 
 function Family({ uid }: { uid: string }) {
@@ -150,14 +151,14 @@ function Family({ uid }: { uid: string }) {
         <p>
           {selected
             ? '두 곳에서 같은 아이로 이어가요.'
-            : '픽북은 가족 기록으로, 말빛은 입장 후 아이를 골라요.'}
+            : '픽쳐북은 가족 기록으로, 비춤은 입장 후 아이를 골라요.'}
         </p>
       )}
     </section>
   )
 }
 
-function Mark({ kind }: { kind: 'brand' | 'planet' | 'pages' | 'code' | 'arrow' }) {
+function Mark({ kind }: { kind: 'planet' | 'pages' | 'code' | 'arrow' }) {
   return (
     <svg
       aria-hidden="true"
@@ -168,16 +169,6 @@ function Mark({ kind }: { kind: 'brand' | 'planet' | 'pages' | 'code' | 'arrow' 
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {kind === 'brand' && (
-        <>
-          <path d="M24 24c-10-6-13-5-19-6v17q11 0 19 6 8-6 19-6V18q-9 0-19 6v17M10 31q7 0 10 3m18-3q-7 0-10 3" />
-          <path
-            fill="currentColor"
-            stroke="none"
-            d="M22 1q1 10 10 11-9 2-10 10-2-9-10-10Q21 11 22 1M36 4q0 5 5 6-5 1-5 5-1-4-5-5 4-1 5-6"
-          />
-        </>
-      )}
       {kind === 'code' && (
         <path strokeWidth="3" d="M6 11h36v8a5 5 0 0 0 0 10v8H6v-8a5 5 0 0 0 0-10zm23 0v5m0 6v4m0 6v5" />
       )}
@@ -199,14 +190,15 @@ function Mark({ kind }: { kind: 'brand' | 'planet' | 'pages' | 'code' | 'arrow' 
   )
 }
 
-export default function TogetherPage({ restoring = false }: { restoring?: boolean }) {
+export default function TogetherPage() {
+  const restoring = useOutletContext<{ restoring?: boolean } | null>()?.restoring
   const account = useUserAccountStore((s) => (restoring ? null : s.getActiveAccount()))
   const classroom = useSchoolAccess().access
   const admin = useUserAccountStore((s) => s.isAdmin)
   const logout = useUserAccountStore((s) => s.logout)
   useEffect(() => {
     const old = document.title
-    document.title = '말빛 × 픽북 · 별 하나, 이야기 한 편'
+    document.title = '비춤 · 같은 글자, 비춰 보면 다른 색.'
     return () => {
       document.title = old
     }
@@ -220,8 +212,8 @@ export default function TogetherPage({ restoring = false }: { restoring?: boolea
   return (
     <main className={account ? 'together' : 'together tg-guest'}>
       <header>
-        <Link to="/together" aria-label="통합 홈" className="tg-brand">
-          <Mark kind="brand" /> 말빛 <em>×</em> 픽북
+        <Link to="/together" aria-label="비춤 통합 홈" className="tg-brand">
+          <img alt="비춤" width="118" height="40" src={import.meta.env.BASE_URL + 'bichum-logo.svg'} />
         </Link>
         <div className="tg-controls">
           <Link className="tg-code" to="/school/">
@@ -254,7 +246,7 @@ export default function TogetherPage({ restoring = false }: { restoring?: boolea
               '오늘은 어디로 갈까?'
             ) : (
               <>
-                별 하나, <span>이야기 한 편</span>
+                같은 글자, <span>비춰 보면 다른 색.</span>
               </>
             )}
           </h1>
@@ -263,10 +255,11 @@ export default function TogetherPage({ restoring = false }: { restoring?: boolea
           ) : (
             <p className="tg-note">
               {local
-                ? '두 곳을 연결하려면 픽북 온라인 계정으로 로그인해 주세요.'
-                : '말빛에서 만난 낱말이 픽북에서 이야기로 피어나요.'}
+                ? '두 곳을 연결하려면 통합 온라인 계정으로 로그인해 주세요.'
+                : '비춤에서 만난 낱말이 픽쳐북에서 이야기로 피어나요.'}
             </p>
           )}
+          <BichumLens />
         </div>
         <WordStream />
         <nav aria-label="서비스 선택">
@@ -274,12 +267,12 @@ export default function TogetherPage({ restoring = false }: { restoring?: boolea
             <a
               href={account ? wordverseHome : wordverseTrial}
               className="tg-sky"
-              aria-label={account ? undefined : '말빛 바로 체험하기 · 내 안에 우주로'}
+              aria-label={account ? undefined : '비춤 바로 체험하기 · 내 안에 우주로'}
             >
               <Mark kind="planet" />
               <span className="tg-service">
-                <small>WORDVERSE</small>
-                <strong className="tg-rainbow">말빛</strong>
+                <small>BICHUM</small>
+                <strong className="tg-rainbow">비춤</strong>
               </span>
               <b>
                 <span>내 안에 우주로</span> <Mark kind="arrow" />
@@ -298,22 +291,22 @@ export default function TogetherPage({ restoring = false }: { restoring?: boolea
             <Link
               to={account ? '/' : picbookTrial}
               className="tg-book"
-              aria-label={account ? undefined : '픽북 바로 체험하기 · 손 끝에서 피어나는 이야기'}
+              aria-label={account ? undefined : '비춤 픽쳐북 바로 체험하기 · 손끝에서 피어나는 이야기'}
             >
               <Mark kind="pages" />
               <span className="tg-service">
-                <small>PICBOOK</small>
-                <strong>픽북</strong>
+                <small>PICTUREBOOK</small>
+                <strong>비춤 픽쳐북</strong>
               </span>
               <b>
-                <span>손 끝에서 피어나는 이야기</span> <Mark kind="arrow" />
+                <span>손끝에서 피어나는 이야기</span> <Mark kind="arrow" />
               </b>
             </Link>
             <div className="tg-links">
               <IntroFilm name="picbook" />
               {!account && (
                 <Link className="tg-more" to="/">
-                  픽북 책장 둘러보기 <Mark kind="arrow" />
+                  픽쳐북 책장 둘러보기 <Mark kind="arrow" />
                 </Link>
               )}
             </div>
@@ -322,7 +315,7 @@ export default function TogetherPage({ restoring = false }: { restoring?: boolea
         <div className="tg-parent">
           {!account && (
             <>
-              <p>회원가입 없이 말빛 99일 차까지 무료로 탐험해요.</p>
+              <p>회원가입 없이 비춤 99일 차까지 무료로 탐험해요.</p>
               <Link to="/signup" state={next}>
                 회원가입하고 나만의 우주를 완성해 볼래? <Mark kind="arrow" />
               </Link>

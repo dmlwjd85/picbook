@@ -72,7 +72,7 @@ export async function pushCloudUser(
     )
     return true
   } catch (e) {
-    console.warn('[PicBook] 회원 정보 저장 실패', e)
+    console.warn('[비춤 픽쳐북] 회원 정보 저장 실패', e)
     return false
   }
 }

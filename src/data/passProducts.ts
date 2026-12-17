@@ -17,7 +17,7 @@ export const PASS_PRODUCTS: PassProduct[] = [
     label: `${c.label} 이용권`,
     description: c.description,
   })),
-  { id: PASS_ALL, label: '전체 이용권', description: '모든 분류의 픽북을 이용해요' },
+  { id: PASS_ALL, label: '전체 이용권', description: '모든 분류의 픽쳐북을 이용해요' },
 ]
 
 export function passLabel(id: string): string {

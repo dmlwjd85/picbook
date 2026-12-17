@@ -35,7 +35,7 @@ export default function MasterSetupPage() {
   return (
     <div className="flex min-h-full flex-col items-center justify-center bg-gradient-to-b from-slate-800 via-slate-900 to-stone-950 px-4 py-12 text-slate-100">
       <div className="w-full max-w-md">
-        <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">PicBook Master</p>
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">비춤 픽쳐북 Master</p>
         <h1 className="mt-2 text-center text-2xl font-bold">마스터 비밀번호 설정</h1>
         <p className="mt-2 text-center text-sm text-slate-400">
           처음 한 번만 숫자 6자리를 정합니다. 이후 편집·관리 화면에 들어갈 때 사용해요.

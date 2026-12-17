@@ -42,8 +42,8 @@ function buildElementaryProverbsPack(): ReadingPack {
     id: BOOK_ID,
     title: '초등 필수 속담',
     description:
-      '속담 문장을 따라 쓰며 6컷 만화 연출로 익히는 PicBook. 30개 속담 수록.',
-    author: 'PicBook',
+      '속담 문장을 따라 쓰며 6컷 만화 연출로 익히는 비춤 픽쳐북. 30개 속담 수록.',
+    author: '비춤 픽쳐북',
     typingStyle: 'stacked',
     updatedAt: '2026-05-18T12:00:00.000Z',
     sentences: [

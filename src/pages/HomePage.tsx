@@ -27,7 +27,7 @@ export default function HomePage() {
   return (
     <SiteLayout>
       <section className="mx-auto max-w-6xl px-3 pb-5 pt-3 sm:px-4">
-        <h1 className="sr-only">픽북 고르기</h1>
+        <h1 className="sr-only">픽쳐북 고르기</h1>
         {!account && (
           <Link to={picbookTrial} className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-2 pr-4 text-sm font-bold text-amber-950 hover:bg-amber-100 sm:text-base">
             <img src={sail} alt="" className="h-12 w-16 rounded-xl object-cover sm:h-14 sm:w-28" />
@@ -51,11 +51,11 @@ export default function HomePage() {
               <span className="text-orange-600">그림책</span>이 완성돼요
             </h2>
             <p className="mt-4 max-w-md text-base leading-relaxed text-stone-600">
-              말빛 동화를 제외한 모든 그림책은 가입 없이 끝까지 읽고 쓸 수 있어요.
+              비춤 동화를 제외한 모든 그림책은 가입 없이 끝까지 읽고 쓸 수 있어요.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href="#books" className="rounded-xl bg-stone-900 px-5 py-3 text-base font-bold text-white hover:bg-stone-700">
-                픽북 고르기 ↑
+                픽쳐북 고르기 ↑
               </a>
               {account ? (
                 <Link to="/bookshelf" className="rounded-xl bg-orange-600 px-6 py-3 text-base font-bold text-white shadow hover:bg-orange-700">

@@ -15,9 +15,9 @@ export function DiscoveryCollection({ uid }: { uid: string }) {
   const items = Object.values(collection).sort((a, b) => b.at - a.at)
   const gold = items.filter(i => i.grade === 10).length
   return (
-    <section aria-label="말빛 발견 기록" className="mt-6 rounded-2xl bg-stone-950 p-5 text-white">
+    <section aria-label="비춤 발견 기록" className="mt-6 rounded-2xl bg-stone-950 p-5 text-white">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">말빛 발견 기록</h2>
+        <h2 className="text-lg font-bold">비춤 발견 기록</h2>
         <p className="flex gap-3 text-sm font-bold">
           <span style={{ color: palette[8] }}>✦ 은빛 {items.length - gold}개</span>
           <span style={{ color: palette[9] }}>✦ 금빛 {gold}개</span>

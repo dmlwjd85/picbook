@@ -5,7 +5,7 @@ import { lines, words } from '../../data/socialMalbit'
 import { refreshFeed, palette } from '../../malbitFeed'
 import { ink, malbitLine } from '../malbit'
 
-it('renders Wordverse pink, silver and gold directly, with darker shades on white', () => {
+it('renders 비춤 pink, silver and gold directly, with darker shades on white', () => {
   const colours = palette.slice(7)
   expect(colours.map(c => ink(c))).toEqual([
     { color: '#FF86C6' }, { color: '#BFC8DA' }, { color: '#D9A52B' },

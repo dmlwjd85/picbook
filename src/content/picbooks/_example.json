@@ -1,8 +1,8 @@
 {
   "id": "_example",
-  "title": "예시 픽북 (파일 이름이 _로 시작하면 싣지 않아요)",
+  "title": "예시 픽쳐북 (파일 이름이 _로 시작하면 싣지 않아요)",
   "subtitle": "형식 안내용",
-  "blurb": "이 파일을 복사해 새 픽북을 만드세요.",
+  "blurb": "이 파일을 복사해 새 픽쳐북을 만드세요.",
   "category": "proverb",
   "free": false,
   "contentVersion": "1",

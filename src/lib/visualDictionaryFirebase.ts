@@ -14,7 +14,7 @@ export async function fetchAllVisualDictionary(): Promise<VisualDictionaryEntry[
       return { ...data, word_id: data.word_id || d.id }
     })
   } catch (e) {
-    console.warn('[PicBook] visual_dictionary 로드 실패', e)
+    console.warn('[비춤 픽쳐북] visual_dictionary 로드 실패', e)
     return []
   }
 }
@@ -39,7 +39,7 @@ export async function upsertVisualDictionaryEntries(entries: VisualDictionaryEnt
     await batch.commit()
     return true
   } catch (e) {
-    console.warn('[PicBook] visual_dictionary 저장 실패', e)
+    console.warn('[비춤 픽쳐북] visual_dictionary 저장 실패', e)
     return false
   }
 }
@@ -62,7 +62,7 @@ export async function publishStoryDictionary(
     )
     return await upsertVisualDictionaryEntries(entries)
   } catch (e) {
-    console.warn('[PicBook] story dictionary 배포 실패', e)
+    console.warn('[비춤 픽쳐북] story dictionary 배포 실패', e)
     return false
   }
 }

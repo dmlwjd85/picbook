@@ -1,7 +1,7 @@
 import { useVisualDictionaryStore } from '../state/visualDictionaryStore'
 import type { VisualDictionaryEntry } from '../types/visualDictionary'
 
-/** storyId·bookId → 시각 사전 (커스텀 픽북은 편집기 store) */
+/** storyId·bookId → 시각 사전 (커스텀 픽쳐북은 편집기 store) */
 export function resolveVisualDictionaryEntries(
   storyId: string | undefined,
   bookId: string | undefined,

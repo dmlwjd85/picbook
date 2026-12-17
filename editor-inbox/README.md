@@ -1,4 +1,4 @@
-# PicBook 편집 inbox
+# 비춤 픽쳐북 편집 inbox
 
 편집기에서 **public 경로의 그림을 바꿀 때** 여기에 PNG를 넣습니다.
 

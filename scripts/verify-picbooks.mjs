@@ -1,4 +1,4 @@
-// src/content/picbooks/*.json 검사 — 빌드 전에 돌아 잘못된 픽북이 배포되지 않게 한다.
+// src/content/picbooks/*.json 검사 — 빌드 전에 돌아 잘못된 픽쳐북이 배포되지 않게 한다.
 // 실행: npm run verify:picbooks
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -67,7 +67,7 @@ for (const file of files) {
 }
 
 if (errors.length > 0) {
-  console.error(`픽북 검사 실패 (${errors.length}건)\n` + errors.map((e) => ` - ${e}`).join('\n'))
+  console.error(`픽쳐북 검사 실패 (${errors.length}건)\n` + errors.map((e) => ` - ${e}`).join('\n'))
   process.exit(1)
 }
-console.log(`픽북 검사 통과: ${files.length}권`)
+console.log(`픽쳐북 검사 통과: ${files.length}권`)

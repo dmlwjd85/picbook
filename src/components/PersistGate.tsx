@@ -67,7 +67,7 @@ export function PersistGate({ children, fallback }: { children: ReactNode; fallb
       try {
         await runV1AccountMigration()
       } catch (e) {
-        console.warn('[PicBook] 예전 계정 이전 실패', e)
+        console.warn('[비춤 픽쳐북] 예전 계정 이전 실패', e)
       }
       await useUserAccountStore.getState().syncAuthSession()
       initCloudSyncSubscriptions()
@@ -85,7 +85,7 @@ export function PersistGate({ children, fallback }: { children: ReactNode; fallb
   useEffect(() => {
     const auth = ready && getPicbookAuth()
     if (!auth) return
-    // A logout in Wordverse also ends a PicBook session already open in another tab.
+    // A logout in 비춤 also ends a 비춤 픽쳐북 session already open in another tab.
     const check = () => {
       const uid = useUserAccountStore.getState().sessionKey
       if (uid && !uid.startsWith('local:') && auth.currentUser?.uid !== uid) {

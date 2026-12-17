@@ -8,7 +8,7 @@ import { useCanEdit } from '../RequireAdmin'
 
 const MENU = [
   { to: '/together', label: '통합 홈' },
-  { to: '/', label: '픽북', end: true },
+  { to: '/', label: '픽쳐북', end: true },
   { to: '/bookshelf', label: '내 보관함' },
   { to: '/school/', label: '코드 등록' },
   { to: '/ranking', label: '랭킹' },
@@ -56,8 +56,9 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-1 px-3 sm:gap-3 sm:px-4">
-        <Link to="/" className="font-display text-2xl leading-none text-orange-600">
-          PicBook
+        <Link to="/" className="flex items-center gap-1 whitespace-nowrap font-display text-lg leading-none text-orange-600 sm:text-2xl">
+          <img src={import.meta.env.BASE_URL + 'bichum.svg'} className="hidden w-9 sm:block" alt="" />
+          비춤 픽쳐북
         </Link>
         <nav className="hidden items-center gap-1 xl:flex" aria-label="주 메뉴">
           {menu}
@@ -109,7 +110,7 @@ export function SiteFooter() {
     <footer className="border-t border-stone-200 bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-xs text-stone-500">
         <p>
-          <span className="font-display text-base text-orange-600">PicBook</span> · 따라 쓰면 그림책이 완성돼요
+          <span className="font-display text-base text-orange-600">비춤 픽쳐북</span> · 따라 쓰면 그림책이 완성돼요
         </p>
         <p>학생용 타자 · 읽기 연습</p>
       </div>

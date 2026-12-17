@@ -10,7 +10,7 @@ import { resolveVisualDictionaryEntries } from '../visualDictionaryRegistry'
 import { computeLayerSnapshot } from '../cueEngine'
 import { canOpenBook } from '../bookAccess'
 
-describe('기본 제공 픽북', () => {
+describe('기본 제공 픽쳐북', () => {
   it('삼권분립의 이전 주소, 제품키와 보관함 목록이 팩을 다시 열지 않는다', () => {
     const id = 'demo-separation-three-powers'
     expect(getCatalogItem(id)).toBeUndefined()

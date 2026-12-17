@@ -37,7 +37,7 @@ it('한 아이가 99일 차까지 모두 마쳤을 때만 결제 안내를 연�
   expect(readyForDay100(family({ ...reader, book: gap }))).toBe(false)
 })
 
-it('일반 동화는 비회원도 읽고 말빛 동화는 유효한 학급이나 이용권으로 연다', () => {
+it('일반 동화는 비회원도 읽고 비춤 동화는 유효한 학급이나 이용권으로 연다', () => {
   const guest = { loggedIn: false, staff: false, passes: [] }
   const book = { category: 'fairy-tale' as const, free: false }
   expect(canOpenBook(book, guest)).toBe(true)

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 const LIFE = 30 * 86400000
 const SKU = 'family30'
-export const TITLE = '말빛 × 픽북 가족 통합 30일권'
+export const TITLE = '비춤 가족 통합 30일권'
 export class Problem extends Error {
   constructor(status, message) {
     super(message)

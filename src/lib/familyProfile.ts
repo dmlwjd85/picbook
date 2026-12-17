@@ -1,4 +1,4 @@
-// Same tab, same origin and same Firebase uid as Wordverse. Never store credentials here.
+// Same tab, same origin and same Firebase uid as 비춤. Never store credentials here.
 export type Reader = { id: string; name: string; planet: number; createdAt: number }
 const validId = (id: unknown): id is string => typeof id === 'string' && /^[a-f0-9]{32}$/.test(id)
 const key = (uid: string) => 'malbit:child:' + uid

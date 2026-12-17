@@ -89,7 +89,7 @@ function authErrorMessage(e: unknown): string {
     case 'auth/operation-not-allowed':
       return '회원가입이 아직 열려 있지 않습니다. (Firebase 콘솔에서 이메일/비밀번호 로그인을 켜 주세요)'
     default:
-      console.warn('[PicBook] 인증 오류', e)
+      console.warn('[비춤 픽쳐북] 인증 오류', e)
       return '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
   }
 }
@@ -168,7 +168,7 @@ export const useUserAccountStore = create<UserAccountStore>()(
           await createCloudUser(uid, { loginId, nickname, createdAt: now })
         } catch (e) {
           // 계정은 만들어졌으므로 로그인은 유지한다 — 회원 문서는 다음 로그인 때 다시 만든다
-          console.warn('[PicBook] 회원 문서 생성 실패', e)
+          console.warn('[비춤 픽쳐북] 회원 문서 생성 실패', e)
         }
         const account: UserAccount = {
           uid,
@@ -231,7 +231,7 @@ export const useUserAccountStore = create<UserAccountStore>()(
             cloud = await fetchCloudUser(uid)
           }
         } catch (e) {
-          console.warn('[PicBook] 회원 정보 불러오기 실패', e)
+          console.warn('[비춤 픽쳐북] 회원 정보 불러오기 실패', e)
         }
 
         const local = get().accounts[uid]

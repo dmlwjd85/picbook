@@ -23,7 +23,7 @@ export async function publishBookTimelines(
     )
     return true
   } catch (e) {
-    console.warn('[PicBook] 타임라인 배포 실패', e)
+    console.warn('[비춤 픽쳐북] 타임라인 배포 실패', e)
     return false
   }
 }

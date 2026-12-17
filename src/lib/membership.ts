@@ -100,7 +100,7 @@ export function summarizeFamily(uid: string, doc: Row) {
     const data = row(family[child.id])
     const book = row(Object.hasOwn(data, 'bookV2') ? data.bookV2 : data.book)
     const { steps } = row(book.week)
-    // Wordverse stores exactly six steps for each of the 365 core days.
+    // 비춤 stores exactly six steps for each of the 365 core days.
     const days = Array.isArray(steps) ? steps.slice(0, 365).filter((v) => v === 6).length : 0
     return {
       id: child.id,

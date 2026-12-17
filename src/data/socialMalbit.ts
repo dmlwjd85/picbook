@@ -1,4 +1,4 @@
-// Wordverse 6d2f72b · lexicon.ts, words.ts, chapters.ts. 상은 말빛 십색 v1.0 초기표 우선.
+// 비춤 6d2f72b · lexicon.ts, words.ts, chapters.ts. 상은 비춤 십색 v1.0 초기표 우선.
 // 음+한자별 [핵심 뜻, 단계, 연결 낱말]. 미등록 음절은 색을 지정하지 않는다.
 export const senses: Record<string, [string, number, string[]]> = {
   "가家": ["집",3,["귀가"]],

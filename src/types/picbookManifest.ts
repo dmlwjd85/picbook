@@ -1,7 +1,7 @@
 import type { PicbookCategoryId } from '../data/picbookCategories'
 
 /**
- * 대량 제작용 픽북 파일 형식 — src/content/picbooks/{id}.json
+ * 대량 제작용 픽쳐북 파일 형식 — src/content/picbooks/{id}.json
  * 에이전트(또는 사람)가 이 파일과 그림만 넣으면 코드 수정 없이 서점·편집창에 나타난다.
  * 자세한 규칙: docs/CONTENT_PIPELINE.md
  */
@@ -24,7 +24,7 @@ export type PicbookManifest = {
   chapter?: number
   /** true면 제품키 없이 무료 */
   free?: boolean
-  /** 말빛 동화 시리즈만 true */
+  /** 비춤 동화 시리즈만 true */
   malbitStory?: boolean
   /** 유료일 때 제품키 */
   productKey?: string

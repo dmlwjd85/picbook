@@ -107,7 +107,7 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
           </label>
 
           <div className="mt-5 rounded-xl bg-stone-50 p-4 text-xs leading-relaxed text-stone-600">
-            <p className="font-bold text-stone-800">PicBook이 저장하는 정보</p>
+            <p className="font-bold text-stone-800">비춤이 저장하는 정보</p>
             <p className="mt-1">
               아이디, 닉네임, 타자 기록, 이용권을 저장해요. 아이를 등록하면 별명과 학습 기록도 저장해요.
               별명에는 실명을 쓰지 마세요.

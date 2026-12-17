@@ -21,8 +21,8 @@ function Samples() {
   return (
     <div className="sc-samples">
       <p>로그인 없이 먼저 해 볼까요?</p>
-      <a href={wordverseTrial + '&school=1'}>말빛 체험해 보기 →</a>
-      <Link to="/school/trial/">픽북 체험해 보기 →</Link>
+      <a href={wordverseTrial + '&school=1'}>비춤 체험해 보기 →</a>
+      <Link to="/school/trial/">픽쳐북 체험해 보기 →</Link>
     </div>
   )
 }
@@ -133,16 +133,16 @@ function Desk({ value, uid }: { value: Access; uid: string }) {
       <h1>{value.reader.name}, 오늘은 어디로 갈까?</h1>
       <p>
         {record
-          ? '말빛 ' + record.days + ' / 365일 · 픽북 ' + record.written + '문장'
+          ? '비춤 ' + record.days + ' / 365일 · 픽쳐북 ' + record.written + '문장'
           : '나만의 우주에 기록이 쌓여요.'}
       </p>
       <div className="sc-doors">
         <a className="tg-sky" href={wordverseHome + '?school=1'}>
-          <b>말빛</b>
+          <b>비춤</b>
           <span>별 탐험 시작하기 →</span>
         </a>
         <Link className="tg-book" to="/school/books">
-          <b>픽북</b>
+          <b>픽쳐북</b>
           <span>그림책 고르기 →</span>
         </Link>
       </div>
@@ -210,7 +210,7 @@ export default function SchoolPage({ restoring = false }: { restoring?: boolean 
   const { access, error, retry } = useSchoolAccess()
   useEffect(() => {
     const old = document.title
-    document.title = '말빛 × 픽북 · 우리 교실'
+    document.title = '비춤 · 비춤 픽쳐북 · 우리 교실'
     return () => {
       document.title = old
     }
@@ -243,10 +243,10 @@ export default function SchoolPage({ restoring = false }: { restoring?: boolean 
       ) : error ? (
         <div className="sc-center">
           <h1>지금은 학교 코드를 확인할 수 없어요</h1>
-          <p>먼저 말빛 99일 차까지 무료로 탐험하거나 픽북에서 그림책을 읽어 보세요.</p>
+          <p>먼저 비춤 99일 차까지 무료로 탐험하거나 픽쳐북에서 그림책을 읽어 보세요.</p>
           <div className="sc-actions">
             <Link to="/together/" className="sc-start">
-              말빛과 픽북으로 가기
+              비춤과 픽쳐북으로 가기
             </Link>
             <button className="sc-alt" onClick={retry}>
               다시 확인하기

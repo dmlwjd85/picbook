@@ -33,7 +33,7 @@ export async function addReader(uid: string, input: string) {
     const path = new FieldPath('wordverseV1', id)
     if (!snapshot.exists() || snapshot.get(path) !== undefined) throw Error('missing')
     const entry = { name, planet: children.length % 7, createdAt: Date.now() }
-    // Wordverse normalizes an absent journal. Never copy a sibling's or guest's progress.
+    // 비춤 normalizes an absent journal. Never copy a sibling's or guest's progress.
     tx.update(ref, path, { ...entry, book: {} })
     return { id, ...entry }
   })

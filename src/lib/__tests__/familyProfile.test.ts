@@ -12,7 +12,7 @@ import {
 const one = { id: 'a'.repeat(32), name: '보리', planet: 1, createdAt: 1 }
 const two = { ...one, id: 'b'.repeat(32), name: '바다', createdAt: 2 }
 
-it('reads only valid Wordverse profiles without copying journals', () => {
+it('reads only valid 비춤 profiles without copying journals', () => {
   const result = readers({
     [two.id]: two,
     bad: one,
@@ -23,7 +23,7 @@ it('reads only valid Wordverse profiles without copying journals', () => {
   expect(cleanNickname('  나  비 ')).toBe('나 비')
   expect(validNickname('나\u200B비')).toBe(false)
 })
-it('uses the same tab preference as Wordverse, isolated per Firebase user', () => {
+it('uses the same tab preference as 비춤, isolated per Firebase user', () => {
   expect(chooseReader('dad', one)).toBe(true)
   expect(sessionStorage.getItem('malbit:child:dad')).toBe(one.id)
   expect(activeChild('mom')).toBeUndefined()

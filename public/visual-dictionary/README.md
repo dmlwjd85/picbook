@@ -20,7 +20,7 @@
 
 1. `data/visual-dictionary/template/visual_dictionary_template.csv` 를 Excel에서 열기
 2. 행 추가 후 **CSV UTF-8**로 저장
-3. PicBook 편집 탭 → 수어 사전 → **CSV 가져오기**
+3. 비춤 픽쳐북 편집 탭 → 수어 사전 → **CSV 가져오기**
 
 플레이스홀더 생성:
 

@@ -12,7 +12,7 @@ import './Commerce.css'
 function Meter({ value }: { value: number }) {
   return (
     <div className="mm-meter">
-      <progress max={100} value={value} aria-label="말빛 기본 과정 진도율" />
+      <progress max={100} value={value} aria-label="비춤 기본 과정 진도율" />
       <b>{value}%</b>
     </div>
   )
@@ -73,20 +73,20 @@ function Detail({
             </div>
             <Meter value={c.percent} />
             <p>
-              말빛 {c.days} / 365일 · 픽북 {c.written}문장
+              비춤 {c.days} / 365일 · 픽쳐북 {c.written}문장
               {c.written > 0 ? ' · 정확도 ' + c.accuracy + '%' : ''}
             </p>
           </article>
         ))}
         {!m.people.length && <p>아직 아이 프로필이 없어요.</p>}
         <p>
-          가족 공용 기록 · 픽북 {m.shared.written}문장
+          가족 공용 기록 · 픽쳐북 {m.shared.written}문장
           {m.shared.written > 0 ? ' · 정확도 ' + m.shared.accuracy + '%' : ''}
         </p>
         <small>
           {m.backfilled
-            ? '픽북은 이전 기록까지 포함했어요.'
-            : '픽북은 집계를 시작한 뒤 완료한 횟수예요.'}{' '}
+            ? '픽쳐북은 이전 기록까지 포함했어요.'
+            : '픽쳐북은 집계를 시작한 뒤 완료한 횟수예요.'}{' '}
           반복 연습도 포함해요.
         </small>
       </section>
@@ -226,7 +226,7 @@ function Directory({ admin }: { admin: string }) {
     <div className="mm-wrap">
       <div className="mm-between">
         <div>
-          <small>말빛 × 픽북  /  마스터</small>
+          <small>비춤 · 비춤 픽쳐북  /  마스터</small>
           <h1>회원 관리</h1>
         </div>
         <button
@@ -259,7 +259,7 @@ function Directory({ admin }: { admin: string }) {
         ))}
       </div>
       <p className="mm-caption">
-        전체 가족 외 집계와 검색은 불러온 {data.length}가족 기준이에요. 말빛 진도는 아이별 365일 과정의
+        전체 가족 외 집계와 검색은 불러온 {data.length}가족 기준이에요. 비춤 진도는 아이별 365일 과정의
         평균이에요.
       </p>
       <div className="mm-search">
@@ -280,8 +280,8 @@ function Directory({ admin }: { admin: string }) {
         <div className="mm-columns">
           <span>가족 · 아이디</span>
           <span>이용권</span>
-          <span>말빛 진도</span>
-          <span>픽북 연습</span>
+          <span>비춤 진도</span>
+          <span>픽쳐북 연습</span>
           <span>최근 학습</span>
         </div>
         {found.map(({ m, active, soon }) => (
@@ -308,11 +308,11 @@ function Directory({ admin }: { admin: string }) {
               )}
             </span>
             <span>
-              <small className="mm-mobile">말빛</small>
+              <small className="mm-mobile">비춤</small>
               {m.people.length ? <Meter value={m.percent} /> : '—'}
             </span>
             <span>
-              <small className="mm-mobile">픽북</small>
+              <small className="mm-mobile">픽쳐북</small>
               {m.written}문장
             </span>
             <span>

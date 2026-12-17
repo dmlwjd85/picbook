@@ -1,6 +1,6 @@
 import { wordverseHome } from './trial'
 
-// Wordverse alone reads and merges the actual journal. Only route a shared-origin
+// 비춤 alone reads and merges the actual journal. Only route a shared-origin
 // login to that confirmation screen, without putting any progress in the URL.
 export function reviewDeviceStudy(from: string, uid: string | null) {
   if (!uid || uid.startsWith('local:') || !wordverseHome.startsWith('/')) return false

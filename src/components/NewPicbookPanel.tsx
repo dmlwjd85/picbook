@@ -29,9 +29,9 @@ export function NewPicbookPanel({ onCreated }: Props) {
     const book = addBook({
       id: '',
       title: t,
-      subtitle: subtitle.trim() || 'PicBook',
+      subtitle: subtitle.trim() || '비춤 픽쳐북',
       blurb: blurb.trim() || `${t} — 타자에 맞춰 그림이 바뀝니다.`,
-      author: 'PicBook',
+      author: '비춤 픽쳐북',
       productKey: key,
       productKeyDisplay: productKey.trim() || key,
       listPrice: '₩0',
@@ -44,7 +44,7 @@ export function NewPicbookPanel({ onCreated }: Props) {
     setBlurb('')
     setProductKey('')
     onCreated(book.id)
-    window.alert(`「${book.title}」 픽북을 만들었습니다. 수어 사전을 채운 뒤 저장·배포하세요.`)
+    window.alert(`「${book.title}」 픽쳐북을 만들었습니다. 수어 사전을 채운 뒤 저장·배포하세요.`)
   }
 
   if (!open) {
@@ -54,14 +54,14 @@ export function NewPicbookPanel({ onCreated }: Props) {
         className="rounded-lg border border-dashed border-indigo-400 bg-white px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-50"
         onClick={() => setOpen(true)}
       >
-        + 새 PicBook 만들기
+        + 새 비춤 픽쳐북 만들기
       </button>
     )
   }
 
   return (
     <section className="rounded-xl border border-indigo-200 bg-white p-4 shadow-sm">
-      <h3 className="text-sm font-bold text-indigo-900">새 PicBook</h3>
+      <h3 className="text-sm font-bold text-indigo-900">새 비춤 픽쳐북</h3>
       <p className="mt-1 text-xs text-slate-600">문장·시각 사전·타임라인을 편집한 뒤 「배포」로 Firebase·사이트에 반영합니다.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <label className="text-xs font-medium text-slate-700">

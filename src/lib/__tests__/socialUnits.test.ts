@@ -38,7 +38,7 @@ describe('6학년 사회 탐험', () => {
     }
   })
 
-  it('36개 개념의 그림 순서와 원문 및 풀이의 말빛 위치가 일치한다', () => {
+  it('36개 개념의 그림 순서와 원문 및 풀이의 비춤 위치가 일치한다', () => {
     const concepts = new Set<string>()
     const images = new Set<string>()
     for (const book of units) {

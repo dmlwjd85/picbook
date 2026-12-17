@@ -1,4 +1,4 @@
-# PicBook (픽북)
+# 비춤 픽쳐북
 
 그림책을 보며 문장을 따라 읽고 타이핑하는 학습용 웹앱입니다. 첫 고객은 **학교**이며, 수익 모델은 **기본 앱 무료 + 추가팩(이용권) 유료**입니다. 기존 **제품키** 입력은 추가팩 잠금 해제 경로로 계속 유지합니다.
 
@@ -15,7 +15,7 @@ npm run dev       # 개발 서버 (http://localhost:5173/picbook/) — Firebase 
 npm run lint      # ESLint
 npm run build     # 팩 검증 → tsc -b → vite build → 속담 이미지 최적화 → dist/
 npm run preview   # 빌드 결과 미리보기
-npm run verify:picbooks   # 새 픽북 JSON·그림 검증
+npm run verify:picbooks   # 새 픽쳐북 JSON·그림 검증
 npm run test:rules        # Firestore 규칙 테스트
 ```
 
@@ -24,7 +24,7 @@ npm run test:rules        # Firestore 규칙 테스트
 - **웹앱 배포**: `main`에 푸시하면 `.github/workflows/deploy-pages.yml`이 빌드 후 GitHub Pages로 배포합니다. `vite.config.ts`의 `base`는 `/picbook/`입니다.
 - Firebase 프로젝트 준비와 관리자 지정은 `docs/FIREBASE_SETUP.md`, 새 책 대량 제작은 `docs/CONTENT_PIPELINE.md`, 시각 사전은 `docs/VISUAL_DICTIONARY.md`를 참고하세요.
 
-개발 서버(`npm run dev`)는 환경 변수가 없으면 Firebase를 쓰지 않고 이 기기에만 저장합니다. 배포 빌드(`npm run build`)는 환경 변수가 없어도 PicBook 전용 Firebase 프로젝트에 연결됩니다.
+개발 서버(`npm run dev`)는 환경 변수가 없으면 Firebase를 쓰지 않고 이 기기에만 저장합니다. 배포 빌드(`npm run build`)는 환경 변수가 없어도 비춤 픽쳐북 전용 Firebase 프로젝트에 연결됩니다.
 
 ## 환경변수 (이름만, 값은 절대 커밋하지 않음)
 
@@ -45,7 +45,7 @@ src/
   pages/       화면(홈, 회원가입·로그인, 서재, 플레이, 이용권, 마이페이지, 랭킹,
                관리자 검수 편집창, 마스터 에디터)
   components/  재생 무대, 타이핑 패널, 사이트 헤더, 검수 문장 편집 등 UI
-  content/     새 픽북 원고(JSON). 그림은 public/picbooks/
+  content/     새 픽쳐북 원고(JSON). 그림은 public/picbooks/
   lib/         엔진 로직(큐 엔진, 타이핑 매칭, 팩 파싱, 이용권, 동기화 …)
   data/        팩 데이터, 카탈로그, 분류, 이용권 상품
   state/       zustand 스토어(대부분 localStorage에 persist)
@@ -94,13 +94,13 @@ docs/          Firebase 설정, 콘텐츠 파이프라인, 시각 사전
 레거시 키(예전 앱이 쓰던 값, 아직 자동으로 옮기지 않음): `picbook.user.profile.v1`, `picbook.library.unlocks.v1`.
 sessionStorage: 마스터 로그인 여부(탭 단위).
 
-예전 회원의 클라우드 기록은 이전 Firebase 프로젝트의 `picbook_accounts`에 남아 있고, 지금 PicBook 전용 프로젝트로 옮겨지지 않습니다. 다른 기기에서 쓰려면 새로 가입해야 합니다. 같은 기기에 저장된 로컬 계정은 위에서 설명한 대로 이어집니다.
+예전 회원의 클라우드 기록은 이전 Firebase 프로젝트의 `picbook_accounts`에 남아 있고, 지금 비춤 픽쳐북 전용 프로젝트로 옮겨지지 않습니다. 다른 기기에서 쓰려면 새로 가입해야 합니다. 같은 기기에 저장된 로컬 계정은 위에서 설명한 대로 이어집니다.
 
 ### IndexedDB
 
 - DB `picbook-timeline-media`(버전 1), 오브젝트 스토어 `images`, `audio` — 타임라인 커스텀 이미지·오디오(`src/lib/timelineMediaDb.ts`). 키는 `bookId/sentenceId/suffix`.
 
-### 클라우드 (PicBook 전용 Firebase)
+### 클라우드 (비춤 픽쳐북 전용 Firebase)
 
 - `users/{uid}` 회원 정보·연출 동기화, `users/{uid}/records` 타자 기록, `users/{uid}/passes/{분류}` 이용권
 - `admins/{uid}` 관리자 표시(콘솔에서만 생성)
