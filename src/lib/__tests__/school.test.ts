@@ -20,3 +20,14 @@ it('preserves reviewed targets, handles spaced text and never awards guesses',as
   expect(rareReadings(line.terms)).toEqual([])
   expect(readingLine('new','분수',spy)).toBeUndefined()
 })
+
+it('applies collocations only as suggestions on unreviewed lines',async()=>{
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null,{status:204})))
+  try { await startFeed() } finally { vi.unstubAllGlobals() }
+  const line=readingLine('new','발목 부상을 입었어요. 부상으로 상금을 받았어요.',schoolLine)!
+  const terms=line.terms.filter(t=>t.word==='부상')
+  expect(terms.map(t=>t.parts.map(p=>p?.key))).toEqual([['부負','상傷'],['부副','상賞']])
+  expect(terms.every(t=>t.suggested)).toBe(true)
+  expect(rareReadings(terms)).toEqual([])
+  expect(readingLine('new','부상',schoolLine)).toBeUndefined()
+})
