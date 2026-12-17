@@ -54,7 +54,7 @@ export async function refreshFeed() {
 }
 // Once per page load. Focus, visibility and online events never interrupt a lesson.
 let startup: Promise<void> | undefined;
-export function startFeed() {
+export function startFeed(refresh = true) {
   if (startup) return startup;
   // main.tsx calls this before the first render. Even an empty browser cache
   // sees the published grades while we check for a newer snapshot.
@@ -64,6 +64,6 @@ export function startFeed() {
     const saved = JSON.parse(localStorage.getItem(cache) ?? 'null');
     if (valid(saved) && saved.version > current.version) current = saved;
   } catch { /* Use the original lesson until the first successful download. */ }
-  startup = refreshFeed();
+  startup = refresh ? refreshFeed() : Promise.resolve();
   return startup;
 }
