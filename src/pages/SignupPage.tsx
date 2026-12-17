@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { LOGIN_ID_HINT, NICKNAME_HINT, PASSWORD_HINT } from '../lib/accountRules'
 import { useUserAccountStore } from '../state/userAccountStore'
@@ -7,6 +7,8 @@ import { LocalModeNotice, fieldClass } from './LoginPage'
 
 export default function SignupPage() {
   const navigate = useNavigate()
+  const { state } = useLocation()
+  const from = state?.from === '/together' ? '/together' : '/bookshelf'
   const sessionKey = useUserAccountStore((s) => s.sessionKey)
   const register = useUserAccountStore((s) => s.register)
 
@@ -18,7 +20,7 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
-  if (sessionKey) return <Navigate to="/bookshelf" replace />
+  if (sessionKey) return <Navigate to={from} replace />
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -35,7 +37,7 @@ export default function SignupPage() {
     void register(loginId, nickname, password).then((result) => {
       setLoading(false)
       if (!result.ok) setError(result.error)
-      else navigate('/bookshelf', { replace: true })
+      else navigate(from, { replace: true })
     })
   }
 
@@ -43,7 +45,7 @@ export default function SignupPage() {
     <SiteLayout>
       <div className="mx-auto w-full max-w-md px-4 py-12">
         <h1 className="font-display text-3xl text-stone-900">회원가입</h1>
-        <p className="mt-2 text-sm text-stone-600">가입하면 무료 픽북과 내 기록, 랭킹을 이용할 수 있어요.</p>
+        <p className="mt-2 text-sm text-stone-600">계정 하나로 픽북과 말빛을 함께 이용할 수 있어요.</p>
         <form onSubmit={onSubmit} className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
           <label className="block text-sm font-semibold text-stone-700">
             아이디 <span className="font-normal text-stone-500">· {LOGIN_ID_HINT}</span>
@@ -84,7 +86,7 @@ export default function SignupPage() {
 
           <div className="mt-5 rounded-xl bg-stone-50 p-4 text-xs leading-relaxed text-stone-600">
             <p className="font-bold text-stone-800">PicBook이 저장하는 정보</p>
-            <p className="mt-1">아이디, 닉네임, 타자 기록(타수·정확도), 보유 이용권. 이름·전화번호·이메일은 받지 않아요.</p>
+            <p className="mt-1">아이디, 닉네임, 타자 기록, 이용권을 저장해요. 아이를 등록하면 별명과 학습 기록도 저장해요. 별명에는 실명을 쓰지 마세요.</p>
             <p className="mt-1">비밀번호를 잊으면 되찾을 수 없으니 꼭 기억해 주세요.</p>
             <label className="mt-3 flex items-start gap-2 text-sm font-semibold text-stone-800">
               <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5" />
@@ -108,7 +110,7 @@ export default function SignupPage() {
         <LocalModeNotice />
         <p className="mt-6 text-center text-sm text-stone-600">
           이미 계정이 있나요?{' '}
-          <Link to="/login" className="font-bold text-orange-700 hover:underline">
+          <Link state={{from}} to="/login" className="font-bold text-orange-700 hover:underline">
             로그인
           </Link>
         </p>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { readerKey, readerLabel, activeChild } from '../lib/familyProfile'
 import { DiscoveryCollection } from '../components/DiscoveryCollection'
 import { Link } from 'react-router-dom'
 import { SiteLayout } from '../components/site/SiteHeader'
@@ -19,20 +20,21 @@ function Stat({ label, value }: { label: string; value: string }) {
 export default function MyPage() {
   const account = useUserAccountStore((s) => s.getActiveAccount())
   const passes = useUserAccountStore((s) => s.passes)
-  const localRecords = useTypingRecordStore((s) => (account ? s.byUser[account.uid] : undefined))
+  const localRecords = useTypingRecordStore((s) => (account ? s.byUser[readerKey(account.uid)] : undefined))
   const [cloud, setCloud] = useState<TypingRecord[] | null>(null)
   const uid = account?.uid
+  const childId=activeChild(uid)
 
   useEffect(() => {
     if (!uid) return
     let cancelled = false
-    void fetchMyRecords(uid).then((rows) => {
+    void fetchMyRecords(uid,50,childId).then((rows) => {
       if (!cancelled) setCloud(rows)
     })
     return () => {
       cancelled = true
     }
-  }, [uid])
+  }, [uid,childId])
 
   // 다른 기기 기록(클라우드)과 이 기기 기록을 합쳐 최신순으로
   const records = useMemo(() => {
@@ -56,7 +58,7 @@ export default function MyPage() {
   return (
     <SiteLayout>
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <h1 className="font-display text-3xl text-stone-900">{account.name}님의 기록</h1>
+        <h1 className="font-display text-3xl text-stone-900">{readerLabel(uid) ?? account.name}님의 기록</h1>
         <p className="mt-1 text-sm text-stone-500">아이디 {account.loginId}</p>
 
         <div className="mt-5 grid grid-cols-3 gap-3">
@@ -65,7 +67,7 @@ export default function MyPage() {
           <Stat label="평균 정확도" value={records.length ? `${avgAccuracy}%` : '-'} />
         </div>
 
-        <DiscoveryCollection key={account.uid} uid={account.uid} />
+        <DiscoveryCollection key={readerKey(account.uid)} uid={readerKey(account.uid)} />
 
         <section className="mt-8">
           <h2 className="text-base font-bold text-stone-900">내 이용권</h2>

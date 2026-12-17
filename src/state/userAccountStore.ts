@@ -1,3 +1,4 @@
+import { chooseReader } from '../lib/familyProfile'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { PERSIST_V1, migratePassthrough } from './persistVersion'
@@ -252,6 +253,8 @@ export const useUserAccountStore = create<UserAccountStore>()(
       },
 
       logout: async () => {
+        const uid=get().sessionKey
+        if (uid) chooseReader(uid)
         set({ sessionKey: null, isAdmin: false, passes: [] })
         const auth = getPicbookAuth()
         if (auth) await signOut(auth).catch(() => {})

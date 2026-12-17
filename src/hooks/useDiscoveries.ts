@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { readerKey } from '../lib/familyProfile'
 import { discover, rareReadings, syncCollection, type Discovery } from '../lib/discoveries'
 import { enableChime, chime } from '../lib/discoverySound'
 import type { MalbitLine } from '../lib/malbit'
 import { useUserAccountStore } from '../state/userAccountStore'
 
 export function useDiscoveries() {
-  const uid = useUserAccountStore(s => s.getActiveAccount()?.uid ?? 'guest')
+  const uid = useUserAccountStore(s => readerKey(s.getActiveAccount()?.uid ?? 'guest'))
   const [notice, setNotice] = useState<{ items: Discovery[]; dialog?: HTMLDialogElement }>()
   const [muted, setMuted] = useState(() => {
     try { return localStorage.getItem('picbook.chime') === 'off' } catch { return false }
@@ -30,7 +31,7 @@ export function useDiscoveries() {
     if (!items.length) return
     if (!muted) enableChime()
     void discover(uid, items).then(fresh => {
-      if (!fresh.length || !active.current || uid !== (useUserAccountStore.getState().getActiveAccount()?.uid ?? 'guest')) return
+      if (!fresh.length || !active.current || uid !== readerKey(useUserAccountStore.getState().getActiveAccount()?.uid ?? 'guest')) return
       if (!silent.current) chime(fresh.some(f => f.grade === 10))
       setNotice({ items: fresh, dialog })
       window.clearTimeout(timer.current)

@@ -1,0 +1,296 @@
+.together {
+  --light: #fff2bf;
+  background:
+    radial-gradient(ellipse at 44% 56%, #314377 0, transparent 66%),
+    linear-gradient(160deg, #11172d, #141e42 74%, #0b1732);
+  min-height: 100svh;
+  color: #fffdf5;
+  font-family: Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
+  letter-spacing: -0.025em;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+}
+.together:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 21% 37%, #ffffff80, transparent),
+    radial-gradient(2px 2px at 39% 20%, #ffedbe83, transparent),
+    radial-gradient(1.7px 1.7px at 81% 82%, #b9dbff7a, transparent);
+  background-size:
+    98px 207px,
+    283px 265px,
+    189px 156px;
+  z-index: -1;
+}
+.together header,
+.tg-row,
+.together header > div,
+.together header > a,
+.tg-row button,
+.together nav b {
+  display: flex;
+  align-items: center;
+}
+.together header {
+  justify-content: space-between;
+  width: min(1140px, 92%);
+  margin: auto;
+  padding: 24px 0;
+  gap: 10px;
+}
+.together header > a {
+  font-size: 21px;
+  font-weight: 800;
+  gap: 8px;
+}
+.together header > a span {
+  color: var(--light);
+  font-size: 29px;
+  text-shadow: 0 0 15px #ffd17b90;
+}
+.together header em {
+  font-style: normal;
+  opacity: 0.55;
+  font-weight: 400;
+}
+.together header > div {
+  gap: 20px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.together header > div > span {
+  max-width: 25vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tg-in,
+.together header button,
+.tg-row button {
+  border-radius: 30px;
+  padding: 9px 20px;
+  border: 1px solid #f2eeff58;
+  background: #ffffff0d;
+}
+.together :is(button, a):hover {
+  filter: brightness(1.09);
+}
+.together :focus-visible {
+  outline: 3px solid #ffe59d;
+  outline-offset: 4px;
+}
+.tg-main {
+  width: min(956px, 92%);
+  margin: clamp(18px, 5vh, 60px) auto 0;
+  text-align: center;
+  padding-bottom: 32px;
+}
+.tg-main h1,
+.tg-main strong {
+  font-family: Jua, 'Noto Sans CJK KR', sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.22;
+}
+.tg-main h1 {
+  font-size: clamp(34px, 4.1vw, 54px);
+}
+.tg-note,
+.tg-family p,
+.tg-help {
+  color: #d8e3ff;
+  margin-top: 14px;
+  word-break: keep-all;
+  font-size: clamp(15px, 1.55vw, 18px);
+}
+.tg-family p,
+.tg-help {
+  font-size: 14px;
+  margin-top: 13px;
+}
+.tg-help {
+  margin-top: 24px;
+}
+.tg-row {
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.tg-row button {
+  padding: 8px 16px;
+  font-size: 15px;
+  gap: 7px;
+  font-weight: 700;
+}
+.tg-row button i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset -3px -3px 3px #10184950;
+}
+.tg-row button[aria-pressed='true'],
+.tg-row button[type='submit'] {
+  background: var(--light);
+  color: #142041;
+}
+.tg-row input {
+  color: #192445;
+  border-radius: 20px;
+  padding: 8px 16px;
+  width: 165px;
+}
+.tg-family [role='alert'] {
+  color: #ffcbaf;
+}
+.tg-family [role='alert'] button {
+  text-decoration: underline;
+}
+.together nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(18px, 3vw, 34px);
+  margin-top: clamp(24px, 4.4vh, 55px);
+}
+.together nav > a {
+  border-radius: 34px;
+  background-size: cover;
+  background-position: center bottom;
+  position: relative;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8% 8.5% 7%;
+  aspect-ratio: 1.04;
+  box-shadow:
+    0 18px 45px #030a2535,
+    inset 0 0 0 1px #ffffff53;
+  transition: transform 0.35s;
+}
+.tg-sky {
+  background-image: url('./skyway.svg');
+  background-color: #344591;
+}
+.tg-book {
+  background-image: url('./bookway.svg');
+  color: #442a25;
+  background-color: #ffdb90;
+}
+.together nav strong {
+  font-size: clamp(40px, 4.5vw, 58px);
+  margin: 7px 0;
+}
+.together nav > a > span:not(.tg-label) {
+  font-size: clamp(15px, 1.5vw, 18px);
+  font-weight: 600;
+}
+.tg-label {
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  font-size: 12px;
+}
+.tg-sky .tg-label {
+  color: #e3e9ff;
+}
+.tg-book .tg-label {
+  color: #903e22;
+}
+.together nav b {
+  margin-top: auto;
+  align-self: stretch;
+  justify-content: space-between;
+  border-radius: 22px;
+  padding: 13px 22px;
+  color: #1d2450;
+  background: #fffefaef;
+  font-size: 17px;
+  box-shadow: 0 4px 20px #15103829;
+}
+.together nav b span {
+  font: 24px/1 sans-serif;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .together nav > a:hover {
+    transform: translateY(-6px);
+  }
+}
+@media (max-width: 710px) {
+  .together header {
+    padding: 14px 0;
+  }
+  .together header > a {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .together header > div {
+    font-size: 13px;
+    gap: 10px;
+  }
+  .tg-in,
+  .together header button {
+    padding: 7px 13px;
+  }
+  .tg-main {
+    margin-top: 15px;
+    width: min(94%, 455px);
+  }
+  .tg-note {
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .together nav {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 22px;
+  }
+  .together nav > a {
+    aspect-ratio: 1.38;
+    border-radius: 24px;
+    background-size: 100% auto;
+    background-position: center 38%;
+    padding: 6.5%;
+  }
+  .together nav b {
+    padding: 9px 15px;
+    font-size: 15px;
+    border-radius: 18px;
+  }
+  .together nav strong {
+    font-size: 36px;
+    margin: 0 0 4px;
+  }
+  .tg-label {
+    font-size: 10px;
+  }
+  .together nav > a > span:not(.tg-label) {
+    max-width: 62%;
+    line-height: 1.5;
+    word-break: keep-all;
+    font-size: 14px;
+  }
+  .together nav > a > span,
+  .together nav strong {
+    text-shadow: 0 1px 7px #29284f99;
+  }
+  .together .tg-book > span,
+  .together .tg-book strong {
+    text-shadow: 0 1px 8px #fff5c2;
+  }
+  .tg-row {
+    margin-top: 11px;
+  }
+  .tg-row button {
+    padding: 7px 13px;
+    font-size: 14px;
+  }
+  .tg-help {
+    margin-top: 17px;
+  }
+  .tg-main h1 {
+    font-size: 31px;
+  }
+}

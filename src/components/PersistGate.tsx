@@ -1,4 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { onAuthStateChanged } from 'firebase/auth'
+import { getPicbookAuth } from '../lib/firebase'
+import { chooseReader } from '../lib/familyProfile'
+import { usePlaySessionStore } from '../state/playSessionStore'
 import { runV1AccountMigration } from '../lib/runV1AccountMigration'
 import { initCloudSyncSubscriptions } from '../lib/scheduleCloudPush'
 import { useBookEditStore } from '../state/bookEditStore'
@@ -59,6 +63,29 @@ export function PersistGate({ children }: { children: ReactNode }) {
       cancelled = true
     }
   }, [])
+
+  useEffect(() => {
+    const auth = ready && getPicbookAuth()
+    if (!auth) return
+    // A logout in Wordverse also ends a PicBook session already open in another tab.
+    const check = () => {
+      const uid = useUserAccountStore.getState().sessionKey
+      if (uid && !uid.startsWith('local:') && auth.currentUser?.uid !== uid) {
+        chooseReader(uid)
+        usePlaySessionStore.getState().clearSession()
+        useUserAccountStore.setState({ sessionKey: null, isAdmin: false, passes: [] })
+      }
+    }
+    const stop = onAuthStateChanged(auth,check)
+    const resume = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload()
+    }
+    window.addEventListener('pageshow',resume)
+    return () => {
+      stop()
+      window.removeEventListener('pageshow',resume)
+    }
+  },[ready])
 
   if (!ready) {
     return (

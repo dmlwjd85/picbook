@@ -1,3 +1,4 @@
+import { readerLabel } from '../../lib/familyProfile'
 import { openSchool } from '../../school/open'
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
@@ -6,7 +7,8 @@ import { useUserAccountStore } from '../../state/userAccountStore'
 import { useCanEdit } from '../RequireAdmin'
 
 const MENU = [
-  { to: '/', label: '홈', end: true },
+  { to: '/together', label: '통합 홈' },
+  { to: '/', label: '픽북', end: true },
   { to: '/bookshelf', label: '내 보관함' },
   { to: '/passes', label: '이용권' },
   { to: '/ranking', label: '랭킹' },
@@ -55,13 +57,13 @@ export function SiteHeader() {
         <Link to="/" className="font-display text-2xl leading-none text-orange-600">
           PicBook
         </Link>
-        <nav className="hidden items-center gap-1 md:flex" aria-label="주 메뉴">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="주 메뉴">
           {menu}
         </nav>
         <div className="flex items-center gap-1 whitespace-nowrap sm:gap-2">
           {account ? (
             <>
-              <span className="hidden text-sm font-semibold text-stone-700 sm:inline">{account.name}님</span>
+              <span className="hidden text-sm font-semibold text-stone-700 sm:inline">{readerLabel(account.uid) ?? account.name}님</span>
               <button
                 type="button"
                 onClick={onLogout}
@@ -82,7 +84,7 @@ export function SiteHeader() {
           )}
           <button
             type="button"
-            className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm font-bold text-stone-700 md:hidden"
+            className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm font-bold text-stone-700 lg:hidden"
             aria-expanded={open}
             aria-label="메뉴 열기"
             onClick={() => setOpen((o) => !o)}
@@ -92,7 +94,7 @@ export function SiteHeader() {
         </div>
       </div>
       {open ? (
-        <nav className="flex flex-col gap-1 border-t border-stone-200 px-4 py-2 md:hidden" aria-label="주 메뉴">
+        <nav className="flex flex-col gap-1 border-t border-stone-200 px-4 py-2 lg:hidden" aria-label="주 메뉴">
           {menu}
         </nav>
       ) : null}

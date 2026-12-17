@@ -1,5 +1,7 @@
 import {
   addDoc,
+  startAt,
+  endAt,
   collection,
   doc,
   getDoc,
@@ -13,6 +15,7 @@ import { getPicbookAuth, getPicbookFirestore } from './firebase'
 
 /** 문장 하나를 끝까지 쓴 기록 */
 export type TypingRecord = {
+  childId?: string
   bookId: string
   bookTitle: string
   sentence: string
@@ -51,7 +54,11 @@ export async function saveRecordToCloud(uid: string, nickname: string, record: T
   const db = await getPicbookFirestore()
   if (!db || getPicbookAuth()?.currentUser?.uid !== uid) return
   try {
-    await addDoc(collection(db, 'users', uid, 'records'), record)
+    // Use a single indexed field for each reader's time range. Keep the legacy
+    // 'at' index for family records only, including old clients and existing rows.
+    const {at,...rest}=record
+    const data = record.childId ? {...rest, childAt:record.childId+':'+at} : record
+    await addDoc(collection(db, 'users', uid, 'records'), data)
     if (!isRankable(record)) return
     const ref = doc(db, 'rankings', record.bookId, 'entries', uid)
     const prev = await getDoc(ref)
@@ -84,12 +91,23 @@ export async function fetchRanking(bookId: string, top = 20): Promise<RankingEnt
 }
 
 /** 내 최근 기록(다른 기기에서 한 것 포함) */
-export async function fetchMyRecords(uid: string, top = 50): Promise<TypingRecord[] | null> {
+export async function fetchMyRecords(uid: string, top = 50, childId?: string): Promise<TypingRecord[] | null> {
   const db = await getPicbookFirestore()
   if (!db) return null
   try {
-    const snap = await getDocs(query(collection(db, 'users', uid, 'records'), orderBy('at', 'desc'), limit(top)))
-    return snap.docs.map((d) => d.data() as TypingRecord)
+    const source = collection(db, 'users', uid, 'records')
+    if (!childId) {
+      const snap=await getDocs(query(source,orderBy('at','desc'),limit(top)))
+      return snap.docs.map(row=>row.data() as TypingRecord).filter(r=>!r.childId)
+    }
+    const prefix=childId+':'
+    const snap=await getDocs(query(source,orderBy('childAt','desc'),
+      startAt(prefix+'\uf8ff'),endAt(prefix),limit(top)))
+    return snap.docs.flatMap(row=>{
+      const {childAt,...record}=row.data()
+      return record.childId===childId && typeof childAt==='string' && childAt.startsWith(prefix)
+        ? [{...record,at:childAt.slice(prefix.length)} as TypingRecord] : []
+    })
   } catch (e) {
     console.warn('[PicBook] 내 기록 불러오기 실패', e)
     return null

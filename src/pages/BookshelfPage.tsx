@@ -2,12 +2,14 @@ import { Link, useNavigate } from 'react-router-dom'
 import { MagazineShelf } from '../components/bookshelf/MagazineShelf'
 import { SiteHeader } from '../components/site/SiteHeader'
 import { useStaffPreview } from '../lib/bookAccess'
+import { readerLabel } from '../lib/familyProfile'
 import { useUserAccountStore } from '../state/userAccountStore'
 
 /** 내 보관함 — 이용권으로 열린 책과 무료 책 */
 export default function BookshelfPage() {
   const navigate = useNavigate()
-  const profileName = useUserAccountStore((s) => s.getActiveAccount()?.name)
+  const activeAccount = useUserAccountStore((s) => s.getActiveAccount())
+  const profileName = readerLabel(activeAccount?.uid) ?? activeAccount?.name
   const staff = useStaffPreview()
 
   return (

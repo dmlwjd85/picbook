@@ -44,7 +44,8 @@ export default function LoginPage() {
   return (
     <SiteLayout>
       <div className="mx-auto w-full max-w-md px-4 py-12">
-        <h1 className="font-display text-3xl text-stone-900">로그인</h1>
+        <h1 className="font-display text-3xl text-stone-900">{from === '/together' ? '말빛 · 픽북 로그인' : '로그인'}</h1>
+        {from === '/together' && <p className="mt-2 text-stone-600">기존 픽북 아이디와 비밀번호를 사용하세요.</p>}
         <form onSubmit={onSubmit} className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
           <label className="block text-sm font-semibold text-stone-700">
             아이디
@@ -83,7 +84,7 @@ export default function LoginPage() {
         <LocalModeNotice />
         <p className="mt-6 text-center text-sm text-stone-600">
           처음이신가요?{' '}
-          <Link to="/signup" className="font-bold text-orange-700 hover:underline">
+          <Link state={{from}} to="/signup" className="font-bold text-orange-700 hover:underline">
             회원가입
           </Link>
         </p>

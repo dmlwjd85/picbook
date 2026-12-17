@@ -70,17 +70,19 @@ export function mergeFinds(previous: Collection, additions: Discovery[]) {
 // Only write the missing map fields, leaving other account data untouched.
 async function claim(uid: string, additions: Discovery[]) {
   if (uid === 'guest' || uid.startsWith('local:') || navigator.onLine === false) return null
+  const child=uid.match(/:([a-f0-9]{32})$/)?.[1]
+  const parent=child ? uid.slice(0,-33) : uid
   const db = await getPicbookFirestore()
-  if (!db || getPicbookAuth()?.currentUser?.uid !== uid) return null
-  const user = doc(db, 'users', uid)
+  if (!db || getPicbookAuth()?.currentUser?.uid !== parent) return null
+  const user = doc(db, 'users', parent)
   return runTransaction(db, async tx => {
     const snapshot = await tx.get(user)
     if (!snapshot.exists()) return null
-    const cloud = validated(snapshot.get('malbitDiscoveries'))
+    const cloud = validated(snapshot.get(child ? 'picbookFinds.'+child : 'malbitDiscoveries'))
     const { fresh, merged } = mergeFinds(cloud, additions)
-    if (fresh.length) tx.set(user, {
-      malbitDiscoveries: Object.fromEntries(fresh.map(item => [item.key, item])),
-    }, { merge: true })
+    const updates=Object.fromEntries(fresh.map(item => [item.key,item]))
+    if (fresh.length) tx.set(user, child ? {picbookFinds:{[child]:updates}} :
+      {malbitDiscoveries:updates}, {merge:true})
     return { merged, fresh }
   })
 }

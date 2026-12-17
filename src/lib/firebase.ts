@@ -81,7 +81,7 @@ function ensureApp(): boolean {
   storage = config.storageBucket ? getStorage(app) : null
   if (useEmulator) {
     connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
-    connectFirestoreEmulator(db, '127.0.0.1', 8080)
+    connectFirestoreEmulator(db, '127.0.0.1', Number(import.meta.env.VITE_FIRESTORE_EMULATOR_PORT || 8080))
     if (storage) connectStorageEmulator(storage, '127.0.0.1', 9199)
   }
   return true

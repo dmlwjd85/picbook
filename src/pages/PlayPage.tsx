@@ -44,6 +44,7 @@ import { canOpenBook, useAccessContext } from '../lib/bookAccess'
 import { TRIAL_SENTENCE_COUNT } from '../data/passProducts'
 import { useTypingRecordStore } from '../state/typingRecordStore'
 import { useFullscreen } from '../hooks/useFullscreen'
+import { readerLabel } from '../lib/familyProfile'
 import { useUserAccountStore } from '../state/userAccountStore'
 import type { LayerState, ReadingPack } from '../types/pack'
 
@@ -134,7 +135,8 @@ function PlayActions({
 export default function PlayPage() {
   const { bookId } = useParams<{ bookId: string }>()
   const navigate = useNavigate()
-  const profileName = useUserAccountStore((s) => s.getActiveAccount()?.name)
+  const activeAccount = useUserAccountStore((s) => s.getActiveAccount())
+  const profileName = readerLabel(activeAccount?.uid) ?? activeAccount?.name
   const access = useAccessContext()
   const catalogBook = bookId ? getLibraryBook(bookId) : undefined
   /** 전체를 열 수 없으면(비로그인·이용권 없음) 앞의 몇 문장만 체험한다 */

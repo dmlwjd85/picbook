@@ -4,6 +4,7 @@ import { RequireMaster } from './components/RequireMaster'
 import { RequireUserOrMaster } from './components/RequireUserOrMaster'
 import BookshelfPage from './pages/BookshelfPage'
 import EditorPage from './pages/EditorPage'
+import TogetherPage from './pages/TogetherPage'
 import HomePage from './pages/HomePage'
 import MasterLoginPage from './pages/MasterLoginPage'
 import MasterSetupPage from './pages/MasterSetupPage'
@@ -26,6 +27,7 @@ export default function App() {
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <PersistGate>
         <Routes>
+        <Route path="/together" element={<TogetherPage />} />
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
