@@ -66,6 +66,7 @@ function manifestToCatalogItem(m: PicbookManifest, order: number): PicbookCatalo
     productKeyDisplay: key,
     listPrice: m.listPrice ?? (m.free ? '₩0' : ''),
     free: m.free,
+    malbitStory: m.malbitStory,
     contentVersion: version,
     loadPack: () => {
       pack ??= {

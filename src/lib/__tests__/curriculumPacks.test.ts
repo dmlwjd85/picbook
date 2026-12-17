@@ -14,10 +14,10 @@ describe.each([
   const book = getCatalogItem(id)!
   const pack = book.loadPack()
 
-  it('회원은 10개 개념 전체, 비회원은 앞의 두 개념을 체험한다', () => {
+  it('회원과 비회원 모두 10개 개념 전체를 읽는다', () => {
     expect(book).toMatchObject({ category: 'curriculum', grade: 6, subject, free: true })
     expect(canOpenBook(book, { staff: false, loggedIn: true, passes: [] })).toBe(true)
-    expect(canOpenBook(book, { staff: false, loggedIn: false, passes: [] })).toBe(false)
+    expect(canOpenBook(book, { staff: false, loggedIn: false, passes: [] })).toBe(true)
     expect(pack.panelMode).toBe('concept')
     expect(pack.sentences).toHaveLength(10)
     expect(new Set(pack.sentences.map((s) => s.concept)).size).toBe(10)

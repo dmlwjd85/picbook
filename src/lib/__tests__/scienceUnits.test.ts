@@ -57,11 +57,11 @@ describe('카테고리와 학기별 책장', () => {
     }
   })
 
-  it('단원마다 회원 무료 6개, 비회원 체험 2개이며 네 컷은 어절에 맞춰 바뀐다', () => {
+  it('단원마다 6개 모두 무료이며 네 컷은 어절에 맞춰 바뀐다', () => {
     const frames = new Set<string>()
     for (const book of units) {
       expect(canOpenBook(book, { loggedIn: true, staff: false, passes: [] })).toBe(true)
-      expect(canOpenBook(book, { loggedIn: false, staff: false, passes: [] })).toBe(false)
+      expect(canOpenBook(book, { loggedIn: false, staff: false, passes: [] })).toBe(true)
       const pack = book.loadPack()
       expect(pack.panelMode).toBe('concept')
       expect(pack.sentences).toHaveLength(6)

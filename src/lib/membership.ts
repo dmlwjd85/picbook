@@ -79,6 +79,20 @@ export function when(value: string | number, long = false) {
 export function money(n: number) {
   return n.toLocaleString('ko-KR') + '원'
 }
+// Lesson number, never days elapsed since signup. Never add siblings' progress.
+export function readyForDay100(doc: Row) {
+  const family = row(doc.wordverseV1)
+  return readers(family).some((child) => {
+    const data = row(family[child.id])
+    const book = row(Object.hasOwn(data, 'bookV2') ? data.bookV2 : data.book)
+    const steps = row(book.week).steps
+    return (
+      Array.isArray(steps) &&
+      steps.length >= 99 &&
+      Array.from({ length: 99 }, (_, i) => steps[i]).every((n) => n === 6)
+    )
+  })
+}
 export function summarizeFamily(uid: string, doc: Row) {
   const family = row(doc.wordverseV1)
   const typing = row(doc.typingSummary)

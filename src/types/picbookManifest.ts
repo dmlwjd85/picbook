@@ -24,6 +24,8 @@ export type PicbookManifest = {
   chapter?: number
   /** true면 제품키 없이 무료 */
   free?: boolean
+  /** 말빛 동화 시리즈만 true */
+  malbitStory?: boolean
   /** 유료일 때 제품키 */
   productKey?: string
   listPrice?: string

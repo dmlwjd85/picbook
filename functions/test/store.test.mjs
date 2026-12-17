@@ -53,6 +53,16 @@ test(
     }
     const store = createStore(db, { amount, mode }, provider, () => time)
     await a.rejects(store.start(uid, 1))
+    await a.rejects(store.start(uid, amount), /99일 차/)
+    const early = { ['a'.repeat(32)]:{ book:{week:{steps:Array(98).fill(6)}}}}
+    await user.update({wordverseV1:early})
+    await a.rejects(store.start(uid, amount), /99일 차/)
+    await user.update({wordverseV1:{['a'.repeat(32)]:{book:{week:{steps:Array(99).fill(6)}}}}})
+    const member = db.collection('school_members').doc(uid)
+    await member.set({code:uid})
+    await db.collection('school_classes').doc(uid).set({open:true,until:new Date(time+86400000)})
+    await a.rejects(store.start(uid, amount),/학교 코드/)
+    await member.delete()
     const { orderId } = await store.start(uid, amount)
     a.equal((await store.start(uid, amount)).orderId, orderId)
     const confirmation = { orderId, amount, paymentKey: 'key' }
@@ -118,7 +128,7 @@ test(
     t.after(() => deleteApp(app))
     const db = getFirestore(app)
     const uid = 'uncertain' + Date.now()
-    await db.collection('users').doc(uid).set({ nickname: '테스트' })
+    await db.collection('users').doc(uid).set({ nickname: '테스트',wordverseV1:{['a'.repeat(32)]:{bookV2:{week:{steps:Array(99).fill(6)}}}} })
     let time = Date.now()
     const store = createStore(
       db,

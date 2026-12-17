@@ -4,6 +4,9 @@ import { useUserAccountStore } from '../state/userAccountStore'
 import { usePlaySessionStore } from '../state/playSessionStore'
 import { activeChild, chooseReader, type Reader } from '../lib/familyProfile'
 import { addReader, loadReaders } from '../lib/familyCloud'
+import { picbookTrial, wordverseHome, wordverseTrial } from '../lib/trial'
+import { useSchoolAccess } from '../hooks/useSchoolAccess'
+import river from '../assets/together/river.webp'
 import './Together.css'
 
 function Family({ uid }: { uid: string }) {
@@ -84,9 +87,15 @@ function Family({ uid }: { uid: string }) {
             >
               <i
                 style={{
-                  backgroundColor: ['#62cfff', '#ffb475', '#86e8ae', '#bda0ff', '#f992b2', '#ddd', '#aac2cc'][
-                    child.planet
-                  ],
+                  backgroundColor: [
+                    '#62cfff',
+                    '#ffb475',
+                    '#86e8ae',
+                    '#bda0ff',
+                    '#f992b2',
+                    '#ddd',
+                    '#aac2cc',
+                  ][child.planet],
                 }}
               />
               {child.name}
@@ -147,13 +156,56 @@ function Family({ uid }: { uid: string }) {
   )
 }
 
-export default function TogetherPage() {
-  const account = useUserAccountStore((s) => s.getActiveAccount())
-  const admin = useUserAccountStore(s => s.isAdmin)
+function Mark({ kind }: { kind: 'brand' | 'planet' | 'pages' | 'code' | 'arrow' }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {kind === 'brand' && (
+        <>
+          <path d="M24 24c-10-6-13-5-19-6v17q11 0 19 6 8-6 19-6V18q-9 0-19 6v17M10 31q7 0 10 3m18-3q-7 0-10 3" />
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M22 1q1 10 10 11-9 2-10 10-2-9-10-10Q21 11 22 1M36 4q0 5 5 6-5 1-5 5-1-4-5-5 4-1 5-6"
+          />
+        </>
+      )}
+      {kind === 'code' && (
+        <path strokeWidth="3" d="M6 11h36v8a5 5 0 0 0 0 10v8H6v-8a5 5 0 0 0 0-10zm23 0v5m0 6v4m0 6v5" />
+      )}
+      {kind === 'planet' && (
+        <>
+          <circle cx="24" cy="24" r="14.5" />
+          <path d="M10 24C0 33 1 38 11 36S42 23 45 16Q47 10 34 13M12 8h-7m3.5-3.5v7M40 31v8m-4-4h8" />
+          <path fill="currentColor" stroke="none" d="M22 13q1 6 6 6-5 1-6 6-1-5-6-6 5 0 6-6" />
+        </>
+      )}
+      {kind === 'pages' && (
+        <>
+          <path d="M24 41c-4-5-13-7-20-6V13q10-1 20 6 10-7 20-6v22c-7-1-16 1-20 6V19M9 23q5 0 10 3m-10 3q5 0 10 3m20-9q-5 0-10 3m10 3q-5 0-10 3" />
+          <path fill="currentColor" stroke="none" d="M25 1q1 7 7 8-6 1-7 7-1-6-7-7 6-1 7-8" />
+        </>
+      )}
+      {kind === 'arrow' && <path d="M6 24h35M26 9l15 15-15 15" strokeWidth="3.5" />}
+    </svg>
+  )
+}
+
+export default function TogetherPage({ restoring = false }: { restoring?: boolean }) {
+  const account = useUserAccountStore((s) => (restoring ? null : s.getActiveAccount()))
+  const classroom = useSchoolAccess().access
+  const admin = useUserAccountStore((s) => s.isAdmin)
   const logout = useUserAccountStore((s) => s.logout)
   useEffect(() => {
     const old = document.title
-    document.title = '말빛과 픽북 · 우리 집 책장'
+    document.title = '말빛 × 픽북 · 별 하나, 이야기 한 편'
     return () => {
       document.title = old
     }
@@ -165,61 +217,152 @@ export default function TogetherPage() {
     await logout()
   }
   return (
-    <main className="together">
+    <main className={account ? 'together' : 'together tg-guest'}>
       <header>
-        <Link to="/together" aria-label="통합 홈">
-          <span aria-hidden="true">✦</span> 말빛 <em>×</em> 픽북
+        <Link to="/together" aria-label="통합 홈" className="tg-brand">
+          <Mark kind="brand" /> 말빛 <em>×</em> 픽북
         </Link>
-        {account ? (
-          <div>
-            <span>{account.name}님</span>
-            <button onClick={end}>로그아웃</button>
-          </div>
-        ) : (
-          <div>
-            <Link state={next} to="/signup">
-              회원가입
-            </Link>
-            <Link to="/login" state={next} className="tg-in">
-              로그인
-            </Link>
-          </div>
-        )}
+        <div className="tg-controls">
+          <Link className="tg-code" to="/school/">
+            <Mark kind="code" />
+            {classroom ? '우리 교실' : '코드 등록'}
+          </Link>
+          {account ? (
+            <>
+              <span>{account.name}님</span>
+              <button className="tg-in" onClick={end}>
+                로그아웃
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" state={next}>
+                로그인
+              </Link>
+              <Link state={next} to="/signup" className="tg-in">
+                회원가입
+              </Link>
+            </>
+          )}
+        </div>
       </header>
       <div className="tg-main">
-        <h1>{account ? '오늘은 어디로 갈까?' : '별 하나, 이야기 한 편'}</h1>
-        {account && !local ? (
-          <Family key={account.uid} uid={account.uid} />
-        ) : (
-          <p className="tg-note">
-            {local
-              ? '기기 전용 계정이에요. 두 곳을 연결하려면 픽북 온라인 계정으로 로그인해 주세요.'
-              : '픽북 아이디 하나로 말빛과 픽북을 함께 이용해요.'}
-          </p>
-        )}
+        <div className="tg-intro">
+          <h1>
+            {account ? (
+              '오늘은 어디로 갈까?'
+            ) : (
+              <>
+                별 하나, <span>이야기 한 편</span>
+              </>
+            )}
+          </h1>
+          {account && !local ? (
+            <Family key={account.uid} uid={account.uid} />
+          ) : (
+            <p className="tg-note">
+              {local
+                ? '두 곳을 연결하려면 픽북 온라인 계정으로 로그인해 주세요.'
+                : '말빛에서 만난 낱말이 픽북에서 이야기로 피어나요.'}
+            </p>
+          )}
+        </div>
+        <div className="tg-landscape">
+          <img
+            src={river}
+            alt="호수 위의 말빛 별에서 별, 빛, 숲, 강, 성 글자가 금빛으로 쏟아져 픽북의 그림책 속 강과 성으로 이어져요."
+            width="1860"
+            height="846"
+            fetchPriority="high"
+          />
+          <svg viewBox="0 0 1860 846" aria-hidden="true">
+            <defs>
+              <path
+                id="tg-stream"
+                d="M428 233 C545 282 640 193 782 298 S1060 265 1172 405 S1330 548 1308 644"
+              />
+              <radialGradient id="tg-dust">
+                <stop stopColor="#fff" />
+                <stop offset=".25" stopColor="#fffce0" />
+                <stop offset="1" stopColor="#ffc44d" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (
+              <circle key={i} fill="url(#tg-dust)" cy={Math.sin(i * 2.1) * 19} r={i % 3 === 0 ? 10 : 5}>
+                <animateMotion dur="5.2s" begin={-i * 0.43 + 's'} repeatCount="indefinite">
+                  <mpath href="#tg-stream" />
+                </animateMotion>
+              </circle>
+            ))}
+            <g transform="translate(1308 644)">
+              <circle fill="url(#tg-dust)" r="56">
+                <animate
+                  attributeName="opacity"
+                  values=".25;.9;.25"
+                  dur="2.6s"
+                  repeatCount="indefinite"
+                />
+              </circle>
+              <path d="M0 -38 Q2 -4 23 0 Q2 4 0 38 Q-2 4 -23 0 Q-2 -4 0 -38" fill="#fffef2">
+                <animateTransform
+                  attributeName="transform"
+                  type="scale"
+                  values=".24;1;.24"
+                  dur="2.6s"
+                  repeatCount="indefinite"
+                />
+              </path>
+            </g>
+          </svg>
+        </div>
         <nav aria-label="서비스 선택">
-          <a href={location.hostname.endsWith('.web.app') || location.hostname.endsWith('.firebaseapp.com') ? 'https://dmlwjd85.github.io/wordverse/':'/wordverse/'} className="tg-sky">
-            <span className="tg-label">WORDVERSE</span>
-            <strong>말빛</strong>
-            <span>낱말을 이으며 별을 모아요.</span>
-            <b>
-              우주로 떠나기 <span>→</span>
-            </b>
-          </a>
-          <Link to="/" className="tg-book">
-            <span className="tg-label">PICBOOK</span>
-            <strong>픽북</strong>
-            <span>쓰는 대로 그림이 펼쳐져요.</span>
-            <b>
-              그림책 고르기 <span>→</span>
-            </b>
-          </Link>
+          <div>
+            <a href={account ? wordverseHome : wordverseTrial} className="tg-sky">
+              <Mark kind="planet" />
+              <span className="tg-service">
+                <small>WORDVERSE</small>
+                <strong>말빛</strong>
+              </span>
+              <b>
+                {account ? '우주로 떠나기' : '바로 체험하기'} <Mark kind="arrow" />
+              </b>
+            </a>
+            {!account && (
+              <a className="tg-more" href={wordverseHome + '?start=1'}>
+                99일 탐험 시작하기 <Mark kind="arrow" />
+              </a>
+            )}
+          </div>
+          <div>
+            <Link to={account ? '/' : picbookTrial} className="tg-book">
+              <Mark kind="pages" />
+              <span className="tg-service">
+                <small>PICBOOK</small>
+                <strong>픽북</strong>
+              </span>
+              <b>
+                {account ? '그림책 고르기' : '바로 체험하기'} <Mark kind="arrow" />
+              </b>
+            </Link>
+            {!account && (
+              <Link className="tg-more" to="/">
+                픽북 책장 둘러보기 <Mark kind="arrow" />
+              </Link>
+            )}
+          </div>
         </nav>
         <div className="tg-parent">
-          <Link to="/passes">가족 이용권 · 구매 내역</Link>
+          {!account && (
+            <>
+              <p>회원가입 없이 말빛 99일 차까지 무료로 탐험해요.</p>
+              <Link to="/signup" state={next}>
+                회원가입하고 나만의 우주를 완성해 볼래? <Mark kind="arrow" />
+              </Link>
+            </>
+          )}
+          {account && <Link to="/passes">내 이용 내역</Link>}
           {account && admin && <Link to="/members">회원 관리 →</Link>}
         </div>
-        {!account && <p className="tg-help">로그인 없이도 두 곳을 둘러볼 수 있어요.</p>}
       </div>
     </main>
   )

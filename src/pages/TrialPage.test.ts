@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import { act, createElement } from 'react'
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, expect, it, vi } from 'vitest'
+import { lakeLine, pages } from '../data/lakeTrial'
+import TrialPage from './TrialPage'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+})
+
+it('uses the same water meanings in both activities and leaves the particle uncoloured', () => {
+  expect(pages.map(page => page.word)).toEqual(['수상', '수중'])
+  for (const page of pages) {
+    const line = lakeLine(page)
+    expect(page.text.startsWith(page.word)).toBe(true)
+    expect(line.terms[0].parts.map(part => part?.key)).toEqual(['수水', page.word === '수상' ? '상上' : '중中'])
+    expect(Array.from(line.marks.keys())).toEqual([0, 1])
+    expect(page.order.slice().sort()).toEqual(page.text.split(' ').map((_, i) => i))
+  }
+})
+
+it('lets a guest retry, switch keyboards, complete the story and start over without writing records', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('scrollTo', vi.fn())
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+  const stored = JSON.stringify(localStorage)
+  async function tap(label: string) {
+    const button = Array.from(host.querySelectorAll('button')).find(b => b.textContent === label)
+    expect(button, label).toBeDefined()
+    await act(() => button!.click())
+  }
+  try {
+    await act(() => root.render(createElement(MemoryRouter, null, createElement(TrialPage))))
+    await tap('배가')
+    expect(host.querySelector('[role=status]')?.textContent).toContain('수상에')
+    await tap('수상에')
+    await tap('키보드로 따라 쓰기')
+    expect(host.querySelector('textarea')?.value).toBe('수상에 ')
+    await tap('낱말 눌러 쓰기')
+    await tap('배가')
+    await tap('떠요')
+    await tap('다음 쪽으로 →')
+    await tap('수중에')
+    await tap('물고기가')
+    await tap('살아요')
+    await tap('완성한 그림책 보기 →')
+    expect(host.querySelectorAll('figure')).toHaveLength(2)
+    expect(host.querySelector('a[href*="wordverse"]')?.getAttribute('href')).toContain('?trial=1')
+    await tap('다시 해 보기')
+    expect(host.querySelector('.lake-target')?.textContent).toBe(pages[0].text)
+    expect(host.querySelectorAll('button:disabled')).toHaveLength(0)
+    expect(JSON.stringify(localStorage)).toBe(stored)
+  } finally {
+    await act(() => root.unmount())
+  }
+})

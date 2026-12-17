@@ -22,13 +22,13 @@ describe('6학년 사회 탐험', () => {
     expect(social.sections[2].books[0].loadPack().sentences).toHaveLength(10)
   })
 
-  it.each(units)('$title · 회원 무료, 체험 두 문장, 같은 학기로 복귀', book => {
+  it.each(units)('$title · 비회원도 전편 무료, 같은 학기로 복귀', book => {
     expect(book).toMatchObject({ subject: '사회', grade: 6, free: true, category: 'curriculum' })
     expect(book.loadPack().panelMode).toBe('concept')
     expect(book.loadPack().sentences).toHaveLength(6)
     expect(TRIAL_SENTENCE_COUNT).toBe(2)
     for (const member of [false, true]) {
-      expect(canOpenBook(book, { loggedIn: member, staff: false, passes: [] })).toBe(member)
+      expect(canOpenBook(book, { loggedIn: member, staff: false, passes: [] })).toBe(true)
       const url = new URL(shelfLink(book, member), 'https://example.org')
       expect(url.pathname).toBe(member ? '/bookshelf' : '/')
       const { selected, term } = selectGroups(groups, url.searchParams)

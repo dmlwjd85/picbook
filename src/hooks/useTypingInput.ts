@@ -12,6 +12,15 @@ export function useTypingInput(target: string, onMatch?: (length: number) => voi
     setDraft('')
   }, [])
 
+  // A word button and the keyboard can contribute to the same draft.
+  function writePrefix(length: number) {
+    ime.current = false
+    setComposing(false)
+    const prefix = target.slice(0, length)
+    setDraft(prefix)
+    onMatch?.(prefix.length)
+  }
+
   const field = {
     value: draft,
     onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -39,6 +48,7 @@ export function useTypingInput(target: string, onMatch?: (length: number) => voi
   return {
     field,
     resetInput,
+    writePrefix,
     draft,
     composing,
     typed: longestMatchingPrefix(draft, target),

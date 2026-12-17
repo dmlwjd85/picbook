@@ -1,14 +1,18 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { wordverseHome } from '../lib/trial'
+import SchoolFrame from '../components/SchoolFrame'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { LOGIN_ID_HINT, NICKNAME_HINT, PASSWORD_HINT } from '../lib/accountRules'
 import { useUserAccountStore } from '../state/userAccountStore'
 import { LocalModeNotice, fieldClass } from './LoginPage'
 
-export default function SignupPage() {
+export default function SignupPage({ school = false }: { school?: boolean }) {
+  const Frame = school ? SchoolFrame : SiteLayout
   const navigate = useNavigate()
-  const { state } = useLocation()
-  const from = state?.from === '/together' ? '/together' : '/bookshelf'
+  const { search } = useLocation()
+  const fromUniverse = !school && new URLSearchParams(search).get('universe') === '1'
+  const from = school ? '/school/' : '/together'
   const sessionKey = useUserAccountStore((s) => s.sessionKey)
   const register = useUserAccountStore((s) => s.register)
 
@@ -37,16 +41,24 @@ export default function SignupPage() {
     void register(loginId, nickname, password).then((result) => {
       setLoading(false)
       if (!result.ok) setError(result.error)
+      else if (fromUniverse) window.location.assign(wordverseHome + '?start=1')
       else navigate(from, { replace: true })
     })
   }
 
   return (
-    <SiteLayout>
+    <Frame>
       <div className="mx-auto w-full max-w-md px-4 py-12">
         <h1 className="font-display text-3xl text-stone-900">회원가입</h1>
-        <p className="mt-2 text-sm text-stone-600">계정 하나로 픽북과 말빛을 함께 이용할 수 있어요.</p>
-        <form onSubmit={onSubmit} className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+        <p className="mt-2 text-sm text-stone-600">
+          {school
+            ? '가입 후 선생님이 준 코드를 등록해 주세요. 실명 대신 별명을 써요.'
+            : '나만의 우주를 만들고, 모은 별을 다른 기기에서도 이어 가요.'}
+        </p>
+        <form
+          onSubmit={onSubmit}
+          className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"
+        >
           <label className="block text-sm font-semibold text-stone-700">
             아이디 <span className="font-normal text-stone-500">· {LOGIN_ID_HINT}</span>
             <input
@@ -60,8 +72,16 @@ export default function SignupPage() {
             />
           </label>
           <label className="mt-4 block text-sm font-semibold text-stone-700">
-            닉네임 <span className="font-normal text-stone-500">· {NICKNAME_HINT}</span>
-            <input value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={10} className={fieldClass} />
+            닉네임{' '}
+            <span className="font-normal text-stone-500">
+              · {school ? '2~10자 (실명은 쓰지 마세요)' : NICKNAME_HINT}
+            </span>
+            <input
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              maxLength={10}
+              className={fieldClass}
+            />
           </label>
           <label className="mt-4 block text-sm font-semibold text-stone-700">
             비밀번호 <span className="font-normal text-stone-500">· {PASSWORD_HINT}</span>
@@ -86,11 +106,19 @@ export default function SignupPage() {
 
           <div className="mt-5 rounded-xl bg-stone-50 p-4 text-xs leading-relaxed text-stone-600">
             <p className="font-bold text-stone-800">PicBook이 저장하는 정보</p>
-            <p className="mt-1">아이디, 닉네임, 타자 기록, 이용권을 저장해요. 아이를 등록하면 별명과 학습 기록도 저장해요. 별명에는 실명을 쓰지 마세요.</p>
+            <p className="mt-1">
+              아이디, 닉네임, 타자 기록, 이용권을 저장해요. 아이를 등록하면 별명과 학습 기록도 저장해요.
+              별명에는 실명을 쓰지 마세요.
+            </p>
             <p className="mt-1">비밀번호를 잊으면 되찾을 수 없으니 꼭 기억해 주세요.</p>
             <label className="mt-3 flex items-start gap-2 text-sm font-semibold text-stone-800">
-              <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5" />
-              <span>위 내용에 동의해요. 만 14세 미만이면 보호자나 선생님께 허락을 받았어요.</span>
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="mt-0.5"
+              />
+              <span>위 내용에 동의해요. 만 14세 미만이면 보호자와 함께 가입하고 동의를 받았어요.</span>
             </label>
           </div>
 
@@ -104,17 +132,27 @@ export default function SignupPage() {
             disabled={loading}
             className="mt-5 w-full rounded-xl bg-orange-600 py-3.5 text-base font-bold text-white hover:bg-orange-700 disabled:opacity-60"
           >
-            {loading ? '만드는 중…' : '가입하기'}
+            {loading ? '만드는 중…' : school ? '가입하고 코드 등록하기' : '가입하기'}
           </button>
         </form>
+        <Link
+          to={school ? '/school/' : '/together'}
+          className="mt-3 block rounded-xl border border-stone-300 py-3 text-center text-sm font-bold text-stone-700 hover:bg-stone-50"
+        >
+          회원가입 없이 체험해 보기
+        </Link>
         <LocalModeNotice />
         <p className="mt-6 text-center text-sm text-stone-600">
           이미 계정이 있나요?{' '}
-          <Link state={{from}} to="/login" className="font-bold text-orange-700 hover:underline">
+          <Link
+            state={{ from }}
+            to={school ? '/school/login' : '/login'}
+            className="font-bold text-orange-700 hover:underline"
+          >
             로그인
           </Link>
         </p>
       </div>
-    </SiteLayout>
+    </Frame>
   )
 }

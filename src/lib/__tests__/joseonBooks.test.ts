@@ -20,10 +20,10 @@ describe('한국사 조선편', () => {
     expect(PASS_PRODUCTS.some((p) => p.id === 'history')).toBe(false)
   })
 
-  it.each(chapters)('%s부터 %s까지 회원은 전편을 읽고 비회원은 두 이야기를 체험한다', (start, end) => {
+  it.each(chapters)('%s부터 %s까지 회원과 비회원 모두 전편을 읽는다', (start, end) => {
     const book = books.find((b) => b.loadPack().sentences[0]?.concept === start)!
     expect(canOpenBook(book, { loggedIn: true, passes: [], staff: false })).toBe(true)
-    expect(canOpenBook(book, { loggedIn: false, passes: [], staff: false })).toBe(false)
+    expect(canOpenBook(book, { loggedIn: false, passes: [], staff: false })).toBe(true)
     const pack = book.loadPack()
     expect(pack.panelMode).toBe('concept')
     expect(pack.sentences).toHaveLength(10)

@@ -34,18 +34,25 @@ function waitForHydration(store: PersistStore): Promise<void> {
 }
 
 /** localStorage·Firebase 로그인 복원 전에 로그인 화면으로 튕기지 않도록 대기 */
-export function PersistGate({ children }: { children: ReactNode }) {
+export function PersistGate({ children, fallback }: { children: ReactNode; fallback?: ReactNode }) {
   const [ready, setReady] = useState(false)
-  const uid = useUserAccountStore(s=>s.sessionKey)
-  useEffect(()=>{
-    if(!ready || !uid || uid.startsWith('local:'))return
-    let live=true
-    const listener=watchPasses(uid,passes=>{
-      if(live && getPicbookAuth()?.currentUser?.uid===uid && useUserAccountStore.getState().sessionKey===uid)
-        useUserAccountStore.setState({passes})
+  const uid = useUserAccountStore((s) => s.sessionKey)
+  useEffect(() => {
+    if (!ready || !uid || uid.startsWith('local:')) return
+    let live = true
+    const listener = watchPasses(uid, (passes) => {
+      if (
+        live &&
+        getPicbookAuth()?.currentUser?.uid === uid &&
+        useUserAccountStore.getState().sessionKey === uid
+      )
+        useUserAccountStore.setState({ passes })
     })
-    return ()=>{live=false;void listener.then(close=>close())}
-  },[ready,uid])
+    return () => {
+      live = false
+      void listener.then((close) => close())
+    }
+  }, [ready, uid])
 
   useEffect(() => {
     let cancelled = false
@@ -87,22 +94,24 @@ export function PersistGate({ children }: { children: ReactNode }) {
         useUserAccountStore.setState({ sessionKey: null, isAdmin: false, passes: [] })
       }
     }
-    const stop = onAuthStateChanged(auth,check)
+    const stop = onAuthStateChanged(auth, check)
     const resume = (event: PageTransitionEvent) => {
       if (event.persisted) window.location.reload()
     }
-    window.addEventListener('pageshow',resume)
+    window.addEventListener('pageshow', resume)
     return () => {
       stop()
-      window.removeEventListener('pageshow',resume)
+      window.removeEventListener('pageshow', resume)
     }
-  },[ready])
+  }, [ready])
 
   if (!ready) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-stone-100 text-sm text-stone-600">
-        불러오는 중…
-      </div>
+      fallback ?? (
+        <div className="flex min-h-[100dvh] items-center justify-center bg-stone-100 text-sm text-stone-600">
+          불러오는 중…
+        </div>
+      )
     )
   }
 

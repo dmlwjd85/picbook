@@ -77,6 +77,18 @@ export function createStore(db, settings, provider, clock = Date.now) {
         ...['all', 'familyGift'].map((k) => person(uid).collection('passes').doc(k)),
       )
       assert(user.exists, 403)
+      const family = user.get('wordverseV1') || {}
+      const ready = Object.values(family).some(child => {
+        const book = child && (Object.hasOwn(child,'bookV2') ? child.bookV2 : child.book)
+        const steps = book?.week?.steps
+        return Array.isArray(steps) && steps.length >= 99 && steps.slice(0,99).every(n => n === 6)
+      })
+      assert(ready, 403, '99일 차를 마친 뒤에 이용권을 선택할 수 있어요.')
+      const enrollment = await tx.get(db.collection('school_members').doc(uid))
+      if (enrollment.exists) {
+        const room = await tx.get(db.collection('school_classes').doc(enrollment.get('code')))
+        assert(!room.exists || !room.get('open') || room.get('until').toMillis() <= clock(),409,'학교 코드로 무료 이용 중이에요.')
+      }
       // Only an administrator can use the test merchant outside the emulator.
       assert(
         settings.mode !== 'test' || role.exists || process.env.FIRESTORE_EMULATOR_HOST,

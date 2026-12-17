@@ -1,3 +1,4 @@
+import SchoolAdmin from '../components/SchoolAdmin'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import type { QueryDocumentSnapshot } from 'firebase/firestore'
@@ -243,6 +244,7 @@ function Directory({ admin }: { admin: string }) {
         <p role="alert">회원 정보를 불러오지 못했어요. 관리자 권한과 네트워크를 확인해 주세요.</p>
       )}
       {notice && <p role="status">{notice}</p>}
+      <SchoolAdmin uid={admin} />
       <div className="mm-stats">
         {[
           ['전체 가족', total],

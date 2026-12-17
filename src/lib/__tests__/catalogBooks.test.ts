@@ -31,12 +31,12 @@ describe('기본 제공 픽북', () => {
     expect(getCatalogItem('science-6')!.loadPack().panelMode).toBe('concept')
   })
 
-  it('토끼와 거북이는 회원 무료이며 이전 제품키도 유지한다', () => {
+  it('토끼와 거북이는 누구나 무료이며 이전 제품키도 유지한다', () => {
     const book = getCatalogItem('tortoise-and-hare')!
     expect(findCatalogByProductKey('PICBOOK-TORTOISE-2026')).toBe(book)
     expect(book).toMatchObject({ category: 'fairy-tale', free: true })
     expect(canOpenBook(book, { staff: false, loggedIn: true, passes: [] })).toBe(true)
-    expect(canOpenBook(book, { staff: false, loggedIn: false, passes: [] })).toBe(false)
+    expect(canOpenBook(book, { staff: false, loggedIn: false, passes: [] })).toBe(true)
   })
 
   it('토끼와 거북이의 열 문장마다 네 장면이 어절에 맞춰 순서대로 바뀐다', () => {

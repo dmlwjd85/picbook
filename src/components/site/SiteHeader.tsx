@@ -10,7 +10,7 @@ const MENU = [
   { to: '/together', label: '통합 홈' },
   { to: '/', label: '픽북', end: true },
   { to: '/bookshelf', label: '내 보관함' },
-  { to: '/passes', label: '이용권' },
+  { to: '/school/', label: '코드 등록' },
   { to: '/ranking', label: '랭킹' },
   { to: '/mypage', label: '내 기록' },
 ]

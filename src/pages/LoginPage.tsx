@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import SchoolFrame from '../components/SchoolFrame'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { isFirebaseEnabled } from '../lib/firebase'
 import { useUserAccountStore } from '../state/userAccountStore'
@@ -16,10 +17,11 @@ export function LocalModeNotice() {
   )
 }
 
-export default function LoginPage() {
+export default function LoginPage({ school = false }: { school?: boolean }) {
+  const Frame = school ? SchoolFrame : SiteLayout
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from ?? '/bookshelf'
+  const from = school ? '/school/' : ((location.state as { from?: string } | null)?.from ?? '/bookshelf')
   const sessionKey = useUserAccountStore((s) => s.sessionKey)
   const login = useUserAccountStore((s) => s.login)
 
@@ -42,11 +44,18 @@ export default function LoginPage() {
   }
 
   return (
-    <SiteLayout>
+    <Frame>
       <div className="mx-auto w-full max-w-md px-4 py-12">
-        <h1 className="font-display text-3xl text-stone-900">{from === '/together' ? '말빛 · 픽북 로그인' : '로그인'}</h1>
-        {from === '/together' && <p className="mt-2 text-stone-600">기존 픽북 아이디와 비밀번호를 사용하세요.</p>}
-        <form onSubmit={onSubmit} className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+        <h1 className="font-display text-3xl text-stone-900">
+          {school ? '우리 교실 로그인' : from === '/together' ? '말빛 · 픽북 로그인' : '로그인'}
+        </h1>
+        {from === '/together' && (
+          <p className="mt-2 text-stone-600">기존 픽북 아이디와 비밀번호를 사용하세요.</p>
+        )}
+        <form
+          onSubmit={onSubmit}
+          className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"
+        >
           <label className="block text-sm font-semibold text-stone-700">
             아이디
             <input
@@ -81,14 +90,24 @@ export default function LoginPage() {
             {loading ? '확인하는 중…' : '로그인'}
           </button>
         </form>
+        <Link
+          to={school ? '/school/' : '/together'}
+          className="mt-3 block rounded-xl border border-stone-300 py-3 text-center text-sm font-bold text-stone-700 hover:bg-stone-50"
+        >
+          회원가입 없이 체험해 보기
+        </Link>
         <LocalModeNotice />
         <p className="mt-6 text-center text-sm text-stone-600">
           처음이신가요?{' '}
-          <Link state={{from}} to="/signup" className="font-bold text-orange-700 hover:underline">
+          <Link
+            state={{ from }}
+            to={school ? '/school/signup' : '/signup'}
+            className="font-bold text-orange-700 hover:underline"
+          >
             회원가입
           </Link>
         </p>
       </div>
-    </SiteLayout>
+    </Frame>
   )
 }

@@ -25,12 +25,12 @@ describe('5학년 한국사', () => {
     expect(selectGroups(groups, new URLSearchParams('category=science-6&era=goryeo')).term).toBeUndefined()
   })
 
-  it.each(history)('$title 회원은 10개 이야기, 비회원은 앞의 두 이야기로 돌아온다', book => {
+  it.each(history)('$title 비회원도 10개 이야기를 모두 읽는다', book => {
     expect(book.id).toBe('story-of-korea-' + String(book.chapter).padStart(2, '0'))
     expect(book.grade).toBe(5)
     expect(book.free).toBe(true)
     expect(canOpenBook(book, { loggedIn: true, passes: [], staff: false })).toBe(true)
-    expect(canOpenBook(book, { loggedIn: false, passes: [], staff: false })).toBe(false)
+    expect(canOpenBook(book, { loggedIn: false, passes: [], staff: false })).toBe(true)
     const pack = book.loadPack()
     expect(pack.panelMode).toBe('concept')
     expect(pack.sentences).toHaveLength(10)

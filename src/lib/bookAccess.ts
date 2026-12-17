@@ -1,3 +1,4 @@
+import { useSchoolAccess } from '../hooks/useSchoolAccess'
 import { useMemo } from 'react'
 import { getEditableCatalogItems, type PicbookCatalogItem } from '../data/picbookCatalog'
 import { FAMILY_PASS, GIFT } from './membership'
@@ -8,6 +9,7 @@ import { useMasterAuthStore } from '../state/masterAuthStore'
 import { useUserAccountStore } from '../state/userAccountStore'
 
 export type AccessContext = {
+  classroom?: boolean
   loggedIn: boolean
   /** 보유한 이용권(분류 id 또는 'all') */
   passes: string[]
@@ -15,26 +17,34 @@ export type AccessContext = {
   staff: boolean
 }
 
-/**
- * 책 전체를 열 수 있는지.
- * - 관리자·마스터: 모두
- * - 무료 책: 가입한 회원이면 누구나
- * - 그 밖: 책의 분류 이용권(또는 전체 이용권)이 있을 때
- * 열 수 없으면 앞부분 몇 문장만 체험으로 보여 준다.
- */
-export function canOpenBook(book: Pick<PicbookCatalogItem, 'category' | 'free'>, ctx: AccessContext): boolean {
-  if (ctx.staff) return true
+type Book = Pick<PicbookCatalogItem, 'category' | 'free' | 'malbitStory'> &
+  Partial<Pick<PicbookCatalogItem, 'id'>>
+// Only the dedicated Malbit fairy-tale series is restricted. Standard fairy tales,
+// curriculum books and user-created books stay open even without an account.
+export function isMalbitStory(book: Book) {
+  return (
+    book.category === 'fairy-tale' &&
+    (book.malbitStory ?? /^malbit-(story|tale|fairy)-/.test(book.id ?? ''))
+  )
+}
+export function canOpenBook(book: Book, ctx: AccessContext): boolean {
+  if (!isMalbitStory(book) || ctx.staff) return true
   if (!ctx.loggedIn) return false
-  if (book.free) return true
-  return ctx.passes.includes(book.category) || [PASS_ALL,FAMILY_PASS,GIFT].some(id=>ctx.passes.includes(id))
+  return (
+    !!ctx.classroom || [PASS_ALL, FAMILY_PASS, GIFT, book.category].some((id) => ctx.passes.includes(id))
+  )
 }
 
 export function useAccessContext(): AccessContext {
+  const classroom = Boolean(useSchoolAccess().access)
   const loggedIn = useUserAccountStore((s) => Boolean(s.sessionKey))
   const passes = useUserAccountStore((s) => s.passes)
   const isAdmin = useUserAccountStore((s) => s.isAdmin)
   const master = useMasterAuthStore((s) => s.isLoggedIn)
-  return useMemo(() => ({ loggedIn, passes, staff: isAdmin || (master && !isFirebaseEnabled()) }), [loggedIn, passes, isAdmin, master])
+  return useMemo(
+    () => ({ classroom, loggedIn, passes, staff: isAdmin || (master && !isFirebaseEnabled()) }),
+    [classroom, loggedIn, passes, isAdmin, master],
+  )
 }
 
 /** 관리자·마스터로 모든 책을 미리 보는 중인지 */

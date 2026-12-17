@@ -17,6 +17,9 @@ import {
 } from '../lib/membership'
 import { getPicbookFirestore } from '../lib/firebase'
 import { loadOffer, onShop, purchase, shop, type Offer } from '../lib/store'
+import { useSchoolAccess } from '../hooks/useSchoolAccess'
+import { readyForDay100 } from '../lib/membership'
+import { wordverseHome } from '../lib/trial'
 import OrderList from './OrderList'
 import '../pages/Commerce.css'
 
@@ -64,10 +67,13 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
   const [details, setDetails] = useState<PassInfo[]>([])
   const passes = useUserAccountStore((s) => s.passes)
   const isAdmin = useUserAccountStore((s) => s.isAdmin)
+  const classroom = useSchoolAccess().access
+  const [ready, setReady] = useState(false)
   const owns = passes.some((id) => [FAMILY_PASS, GIFT, 'all'].includes(id))
   const local = uid?.startsWith('local:')
   useEffect(() => {
     let live = true
+    if (!ready || owns || classroom) return
     loadOffer()
       .then((o) => {
         if (live) setOffer(o)
@@ -78,13 +84,15 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
     return () => {
       live = false
     }
-  }, [])
+  }, [ready, owns, classroom])
   useEffect(() => {
     let live = true
     if (uid && !local)
       void getPicbookFirestore()
         .then(async (db) => {
           if (!db) return
+          const profile = await getDocFromServer(doc(db, 'users', uid))
+          if (live) setReady(readyForDay100(profile.data() ?? {}))
           const list = await getDocsFromServer(collection(db, 'users', uid, 'passes'))
           if (live) setDetails(list.docs.map((d) => asPass(d.id, d.data())).filter((p) => isActive(p)))
         })
@@ -108,6 +116,25 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
       )
     }
   }
+  if (classroom || (!ready && !owns))
+    return (
+      <div className="store">
+        <h1>{classroom ? '학교 코드로 무료 이용 중이에요' : '나만의 우주를 완성해 볼래?'}</h1>
+        <p className="mt-4">
+          {classroom
+            ? '말빛과 픽북을 모두 이용할 수 있어요.'
+            : '말빛은 99일 차까지 가입 없이 무료로 탐험해요. 회원가입하면 다른 기기에서도 내 별을 이어서 모을 수 있어요.'}
+        </p>
+        <a
+          className="mt-4 inline-block rounded-2xl bg-amber-100 px-5 py-3 font-bold"
+          href={wordverseHome + '?start=1'}
+        >
+          내 우주로 가기 →
+        </a>
+        {uid && <FamilyReport uid={uid} />}
+        {uid && !local && shop && <OrderList uid={uid} />}
+      </div>
+    )
   const available =
     offer && (offer.mode === 'live' || isAdmin || import.meta.env.VITE_FIREBASE_EMULATOR === '1')
   return (
@@ -135,8 +162,8 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
             )}
           </div>
           <ul>
-            <li>픽북 전 분류와 가족 학습 리포트</li>
-            <li>말빛 365일 과정은 기존처럼 순서대로 학습</li>
+            <li>픽북의 말빛 동화와 가족 학습 리포트</li>
+            <li>말빛 100~365일 차까지 순서대로 학습</li>
             <li>보호자 계정의 모든 아이가 함께 이용</li>
           </ul>
           {!owns && <p>승인 시점부터 30일 · 1회 결제 · 자동 갱신 없음</p>}

@@ -132,21 +132,18 @@ function PlayActions({
   )
 }
 
-export default function PlayPage() {
+export default function PlayPage({school=false}:{school?:boolean}) {
   const { bookId } = useParams<{ bookId: string }>()
   const navigate = useNavigate()
   const activeAccount = useUserAccountStore((s) => s.getActiveAccount())
   const profileName = readerLabel(activeAccount?.uid) ?? activeAccount?.name
   const access = useAccessContext()
   const catalogBook = bookId ? getLibraryBook(bookId) : undefined
-  /** 전체를 열 수 없으면(비로그인·이용권 없음) 앞의 몇 문장만 체험한다 */
   const trial = !catalogBook || !canOpenBook(catalogBook, access)
-  const backToBooks = catalogBook ? shelfLink(catalogBook, !trial) : trial ? '/' : '/bookshelf'
-  const exit = trial
-    ? catalogBook?.free
-      ? { to: '/login', label: '로그인 후 무료로 읽기', state: { from: `/play/${catalogBook.id}` } }
-      : { to: '/passes', label: '체험 끝 · 전체 보기' }
-    : { to: backToBooks, label: '보관함으로' }
+  const backToBooks = school ? '/school/books' : catalogBook ? shelfLink(catalogBook, access.loggedIn && !trial) : '/'
+  const exit: {to:string;label:string;state?:{from:string}} = trial
+    ? { to:'/together/',label:'나의 우주로' }
+    : { to:backToBooks,label:school?'우리 반 책장으로':'책장으로' }
   const addRecord = useTypingRecordStore((s) => s.addRecord)
   /** 같은 문장에서 엔터를 여러 번 눌러도 기록은 한 번만 */
   const recordedSentenceRef = useRef<string | null>(null)
@@ -209,12 +206,12 @@ export default function PlayPage() {
     let cancelled = false
 
     if (!bookId) {
-      navigate('/bookshelf', { replace: true })
+      navigate(school ? '/school/books' : '/', { replace: true })
       return
     }
     const book = getLibraryBook(bookId)
     if (!book || book.comingSoon) {
-      navigate('/', { replace: true })
+      navigate(school ? '/school/books' : '/', { replace: true })
       return
     }
 
@@ -248,7 +245,7 @@ export default function PlayPage() {
       cancelled = true
       window.clearTimeout(tid)
     }
-  }, [bookId, trial, navigate, setSession])
+  }, [bookId, trial, navigate, setSession, school])
 
   const mergePublishedBook = usePicbookTimelineStore((s) => s.mergePublishedBook)
 
@@ -425,8 +422,8 @@ export default function PlayPage() {
       cpm: result.cpm,
       accuracy: result.accuracy,
       chars: target.length,
-    })
-  }, [complete, trial, pack, bookId, sentence, target, typingDraft, peekTypingResult, addRecord])
+    }, school || !!access.classroom)
+  }, [school, access.classroom, complete, trial, pack, bookId, sentence, target, typingDraft, peekTypingResult, addRecord])
 
   const playImmersive =
     pack?.typingStyle === 'stacked' || pack?.typingStyle === 'minimal'
@@ -450,7 +447,7 @@ export default function PlayPage() {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-stone-100 px-6 text-center">
         <p className="text-sm font-medium text-red-600">{loadError}</p>
-        <Link to="/bookshelf" className="rounded-xl bg-amber-800 px-4 py-2 text-sm font-bold text-white">
+        <Link to={backToBooks} className="rounded-xl bg-amber-800 px-4 py-2 text-sm font-bold text-white">
           책장으로
         </Link>
       </div>
@@ -524,7 +521,7 @@ export default function PlayPage() {
               to={backToBooks}
               className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-50"
             >
-              ← {trial ? '나가기' : '보관함'}
+              ← {school ? '우리 반 책장' : trial ? '나가기' : '책장'}
             </Link>
             {trial ? (
               <Link
@@ -532,7 +529,7 @@ export default function PlayPage() {
                 state={exit.state}
                 className="shrink-0 rounded-full bg-orange-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-orange-700"
               >
-                {catalogBook?.free ? '로그인 후 무료' : '체험 중 · 전체 보기'}
+                말빛 동화 체험 중
               </Link>
             ) : null}
             <div className="min-w-0">
@@ -571,7 +568,7 @@ export default function PlayPage() {
                 {pickerTitle}
               </button>
             ) : null}
-            {profileName && <UserLogoutButton className="hidden rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-white sm:inline-flex" />}
+            {!school && profileName && <UserLogoutButton className="hidden rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-white sm:inline-flex" />}
             <div className="hidden text-right text-xs text-stone-500 md:block">
               <span className="font-mono text-stone-700">{progressPct}%</span>
               <span className="ml-1">입력</span>
@@ -627,7 +624,7 @@ export default function PlayPage() {
                 state={exit.state}
                 className="flex w-full items-center justify-center rounded-2xl bg-stone-700 py-3.5 text-base font-bold text-white shadow-lg active:scale-[0.98]"
               >
-                {trial ? exit.label : '보관함으로 돌아가기'}
+                {exit.label}
               </Link>
             ) : (
               <button

@@ -1,5 +1,8 @@
 import { longestMatchingPrefix } from './typingMatch'
 
+// Stored speeds and public rankings share the limit in firestore.rules.
+export const MAX_CPM = 1500
+
 export type TypingStatsAccumulator = {
   startedAt: number | null
   keystrokes: number
@@ -91,7 +94,8 @@ export function computeTypingStats(
   const cpm = minutes > 0 ? Math.round(typedChars / minutes) : 0
 
   return {
-    cpm,
+    // A pasted sentence can complete in one tick. Save the completion without a speed.
+    cpm: cpm > 0 && cpm <= MAX_CPM ? cpm : 0,
     accuracy: submittedAccuracy ?? 100,
     accuracySubmitted: submittedAccuracy != null,
     elapsedSec: Math.round(elapsedMs / 1000),

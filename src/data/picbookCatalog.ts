@@ -38,6 +38,8 @@ export type PicbookCatalogItem = {
   listPrice: string
   /** 제품키 없이 무료로 바로 서재에 추가 */
   free?: boolean
+  /** 말빛 동화 시리즈만 true */
+  malbitStory?: boolean
   /** 출판 예정 — 키 입력 불가 */
   comingSoon?: boolean
   /** 팩 수정 시 올리면 구매자 재생에 자동 반영 */

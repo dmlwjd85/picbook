@@ -26,6 +26,64 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    // Classroom seats are independent of purchase, pass and profile permissions.
+    function classroom(code) {
+      return /databases/$(database)/documents/school_classes/$(code);
+    }
+    function student(uid) {
+      return /databases/$(database)/documents/school_members/$(uid);
+    }
+    function lessonOpen(code) {
+      let room = get(classroom(code)).data;
+      return room.open == true && room.until > request.time;
+    }
+    function enroll(uid) {
+      let m = request.resource.data;
+      let room = get(classroom(m.code)).data;
+      return m.keys().hasOnly(['code', 'joined', 'childId'])
+        && m.code is string && m.code.matches('^[A-Z0-9]{12}$')
+        && m.joined == request.time
+        && m.childId is string && m.childId.matches('^[a-f0-9]{32}$')
+        && m.childId in getAfter(/databases/$(database)/documents/users/$(uid)).data.wordverseV1
+        && lessonOpen(m.code) && room.used < room.seats
+        && getAfter(classroom(m.code)).data.used == room.used + 1;
+    }
+    function practice(field) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([field])
+        && request.resource.data[field] == request.time;
+    }
+    match /school_classes/{code} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow create: if isAdmin() && code.matches('^[A-Z0-9]{12}$')
+        && request.resource.data.keys().hasOnly(['label','created','seats','used','until','open'])
+        && request.resource.data.label is string && request.resource.data.label.size() > 0 && request.resource.data.label.size() <= 30
+        && request.resource.data.seats is int && request.resource.data.seats > 0 && request.resource.data.seats <= 1000
+        && request.resource.data.used == 0 && request.resource.data.open == true
+        && request.resource.data.created == request.time && request.resource.data.until is timestamp
+        && request.resource.data.until > request.time;
+      // Closing a class ends access, including for already enrolled accounts.
+      allow update: if (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open'])
+          && request.resource.data.open == false)
+        || (signedIn() && lessonOpen(code)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used'])
+          && request.resource.data.used == resource.data.used + 1
+          && request.resource.data.used <= resource.data.seats
+          && (!exists(student(request.auth.uid)) || get(student(request.auth.uid)).data.code != code)
+          && getAfter(student(request.auth.uid)).data.code == code
+          && getAfter(student(request.auth.uid)).data.joined == request.time);
+    }
+    match /school_members/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(uid) && enroll(uid);
+      allow update: if isOwner(uid) && (
+        (lessonOpen(resource.data.code) && (practice('wordAt') || practice('bookAt')))
+        || (!lessonOpen(resource.data.code) && enroll(uid))
+      );
+    }
+
     // 회원 문서 — 본인만. 아이디와 가입일은 바꿀 수 없다.
     match /users/{uid} {
       allow get: if isOwner(uid) || isAdmin();

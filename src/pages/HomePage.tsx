@@ -1,11 +1,11 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { picbookTrial } from '../lib/trial'
+import sail from '../assets/trial/sail.webp'
 import { BookCard } from '../components/site/BookCard'
 import { RankingTable } from '../components/site/RankingTable'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { TypingDemoShowcase } from '../components/TypingDemoShowcase'
-import { TRIAL_SENTENCE_COUNT } from '../data/passProducts'
 import { getEditableCatalogItems } from '../data/picbookCatalog'
-import { groupBooks, selectGroups } from '../data/bookGroups'
 import { BookGroups } from '../components/site/BookGroups'
 import { canOpenBook, useAccessContext } from '../lib/bookAccess'
 import { useCustomPicbookStore } from '../state/customPicbookStore'
@@ -22,16 +22,22 @@ export default function HomePage() {
   const access = useAccessContext()
   useCustomPicbookStore((s) => s.books)
   const books = getEditableCatalogItems()
-  const [params] = useSearchParams()
-  const { visible } = selectGroups(groupBooks(books), params)
-  const shown = visible.flatMap(g => g.sections.flatMap(s => s.books))
-  const trialBook = shown.find((b) => b.free) ?? shown[0]
   const rankingBook = books.find((b) => b.category === 'proverb') ?? books[0]
 
   return (
     <SiteLayout>
       <section className="mx-auto max-w-6xl px-3 pb-5 pt-3 sm:px-4">
         <h1 className="sr-only">픽북 고르기</h1>
+        {!account && (
+          <Link to={picbookTrial} className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-2 pr-4 text-sm font-bold text-amber-950 hover:bg-amber-100 sm:text-base">
+            <img src={sail} alt="" className="h-12 w-16 rounded-xl object-cover sm:h-14 sm:w-28" />
+            <span className="break-keep">
+              가입 없이 체험해 보기
+              <span className="block text-xs font-medium text-amber-900 sm:text-sm">별빛 호수 · 두 문장 쓰기</span>
+            </span>
+            <span aria-hidden className="ml-auto text-2xl">→</span>
+          </Link>
+        )}
         <BookGroups books={books} render={(book, single) => <BookCard book={book} single={single} open={canOpenBook(book, access)} />} />
       </section>
 
@@ -45,7 +51,7 @@ export default function HomePage() {
               <span className="text-orange-600">그림책</span>이 완성돼요
             </h2>
             <p className="mt-4 max-w-md text-base leading-relaxed text-stone-600">
-              그림을 보며 문장을 따라 쓰는 PicBook. 가입하지 않아도 책마다 앞의 {TRIAL_SENTENCE_COUNT}문장을 바로 써 볼 수 있어요.
+              말빛 동화를 제외한 모든 그림책은 가입 없이 끝까지 읽고 쓸 수 있어요.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href="#books" className="rounded-xl bg-stone-900 px-5 py-3 text-base font-bold text-white hover:bg-stone-700">
@@ -55,14 +61,14 @@ export default function HomePage() {
                 <Link to="/bookshelf" className="rounded-xl bg-orange-600 px-6 py-3 text-base font-bold text-white shadow hover:bg-orange-700">
                   내 보관함 열기
                 </Link>
-              ) : trialBook ? (
-                <Link to={`/play/${trialBook.id}`} className="rounded-xl bg-orange-600 px-6 py-3 text-base font-bold text-white shadow hover:bg-orange-700">
+              ) : (
+                <Link to={picbookTrial} className="rounded-xl bg-orange-600 px-6 py-3 text-base font-bold text-white shadow hover:bg-orange-700">
                   바로 체험하기
                 </Link>
-              ) : null}
+              )}
               {account ? (
-                <Link to="/passes" className="rounded-xl border border-stone-300 bg-white px-6 py-3 text-base font-bold text-stone-800 hover:bg-stone-50">
-                  이용권 보기
+                <Link to="/school/" className="rounded-xl border border-stone-300 bg-white px-6 py-3 text-base font-bold text-stone-800 hover:bg-stone-50">
+                  코드 등록
                 </Link>
               ) : (
                 <Link to="/signup" className="rounded-xl border border-stone-300 bg-white px-6 py-3 text-base font-bold text-stone-800 hover:bg-stone-50">

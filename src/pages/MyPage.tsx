@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { readerKey, readerLabel, activeChild } from '../lib/familyProfile'
 import { DiscoveryCollection } from '../components/DiscoveryCollection'
 import { Link } from 'react-router-dom'
+import SchoolFrame from '../components/SchoolFrame'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { passName } from '../lib/membership'
 import { fetchMyRecords, type TypingRecord } from '../lib/typingRecords'
@@ -17,7 +18,8 @@ function Stat({ label, value }: { label: string; value: string }) {
   )
 }
 
-export default function MyPage() {
+export default function MyPage({ school = false }: { school?: boolean }) {
+  const Frame = school ? SchoolFrame : SiteLayout
   const account = useUserAccountStore((s) => s.getActiveAccount())
   const passes = useUserAccountStore((s) => s.passes)
   const localRecords = useTypingRecordStore((s) => (account ? s.byUser[readerKey(account.uid)] : undefined))
@@ -56,7 +58,7 @@ export default function MyPage() {
   const avgAccuracy = records.length ? Math.round(records.reduce((s, r) => s + r.accuracy, 0) / records.length) : 0
 
   return (
-    <SiteLayout>
+    <Frame>
       <div className="mx-auto max-w-3xl px-4 py-10">
         <h1 className="font-display text-3xl text-stone-900">{readerLabel(uid) ?? account.name}님의 기록</h1>
         <p className="mt-1 text-sm text-stone-500">아이디 {account.loginId}</p>
@@ -69,7 +71,7 @@ export default function MyPage() {
 
         <DiscoveryCollection key={readerKey(account.uid)} uid={readerKey(account.uid)} />
 
-        <section className="mt-8">
+        {!school && <section className="mt-8">
           <h2 className="text-base font-bold text-stone-900">내 이용권</h2>
           {passes.length > 0 ? (
             <ul className="mt-2 flex flex-wrap gap-2">
@@ -81,20 +83,20 @@ export default function MyPage() {
             </ul>
           ) : (
             <p className="mt-2 text-sm text-stone-600">
-              아직 이용권이 없어요.{' '}
-              <Link to="/passes" className="font-bold text-orange-700 hover:underline">
-                이용권 보기
+              나만의 우주를 키우고 있어요.{' '}
+              <Link to="/school/" className="font-bold text-orange-700 hover:underline">
+                코드 등록
               </Link>
             </p>
           )}
-        </section>
+        </section>}
 
         <section className="mt-8">
           <h2 className="text-base font-bold text-stone-900">최근 기록</h2>
           {records.length === 0 ? (
             <p className="mt-2 rounded-xl bg-stone-100 px-4 py-6 text-center text-sm text-stone-500">
               아직 기록이 없어요.{' '}
-              <Link to="/bookshelf" className="font-bold text-orange-700 hover:underline">
+              <Link to={school ? "/school/books" : "/bookshelf"} className="font-bold text-orange-700 hover:underline">
                 보관함에서 책을 골라 보세요
               </Link>
             </p>
@@ -116,6 +118,6 @@ export default function MyPage() {
           )}
         </section>
       </div>
-    </SiteLayout>
+    </Frame>
   )
 }

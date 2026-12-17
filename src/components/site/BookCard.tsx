@@ -1,16 +1,17 @@
+import { isMalbitStory } from '../../lib/bookAccess'
 import { Link } from 'react-router-dom'
 import type { PicbookCatalogItem } from '../../data/picbookCatalog'
 
 /** 책 한 권 카드 — 열 수 있으면 "읽기", 아니면 "체험하기" */
-export function BookCard({ book, open, single }: { book: PicbookCatalogItem; open: boolean; single: boolean }) {
+export function BookCard({ book, open, single, school=false }: { school?:boolean; book: PicbookCatalogItem; open: boolean; single: boolean }) {
   return (
     <Link
-      to={`/play/${book.id}`}
+      to={(school ? '/school/books/' : '/play/')+book.id}
       className={'group flex h-full overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ' + (single ? 'flex-col sm:flex-row' : 'flex-col')}
     >
       <div className={'relative aspect-[3/2] bg-stone-200 ' + (single ? 'sm:w-2/5 sm:self-center' : '')}>
         <img src={book.coverImage} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-        {book.free ? (
+        {school || !isMalbitStory(book) ? (
           <span className="absolute right-2 top-2 rounded-md bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white">
             무료
           </span>
