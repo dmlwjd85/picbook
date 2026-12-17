@@ -48,6 +48,7 @@ export function MalbitText({ line, children, onOpen }: { line: MalbitLine; child
             <h3 className="mb-2 text-2xl font-bold">
               {Array.from(selected.word, (ch, i) => <span key={i} style={ink(selected.parts[i]?.color)}>{ch}</span>)}
             </h3>
+            {selected.suggested && <small className="text-amber-200">교과 사전 · 문맥으로 찾은 뜻</small>}
             <p>{selected.definition}</p>
             {selected.parts.map((part, i) => part && (
               <div key={i} className="mt-3 border-t border-white/15 pt-2">

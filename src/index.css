@@ -750,3 +750,8 @@ html.play-fullscreen .play-shell[data-fixed-panels] .play-immersive-main { max-w
 @container reading (min-height: 700px) {
   .play-stage-stacked { --type-size: clamp(1.3rem, 5.7vw, 1.9rem); }
 }
+@media (max-width: 460px) {
+  .writing-tools .writing-caption { font-size: 0; gap:0; }
+  .writing-tools { gap: .12rem; }
+  .writing-tools button { font-size: .8rem; padding:.3rem; }
+}

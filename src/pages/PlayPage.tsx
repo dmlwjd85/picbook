@@ -1,5 +1,6 @@
 import { subscribeFeed, feedVersion } from '../malbitFeed'
-import { ink, malbitLine } from '../lib/malbit'
+import { openSchool } from '../school/open'
+import { ink, readingLine } from '../lib/malbit'
 import { MalbitText } from '../components/MalbitText'
 import { shelfLink } from '../data/bookGroups'
 import { DiscoveryNotice } from '../components/DiscoveryNotice'
@@ -270,7 +271,13 @@ export default function PlayPage() {
   const target = sentence?.text ?? ''
   useSyncExternalStore(subscribeFeed, feedVersion)
   // The target is resolved before any input, including on a cold offline start.
-  const line = malbitLine(bookId, target)
+  const [dictionary, setDictionary] = useState<typeof import('../school')>()
+  useEffect(() => {
+    let active = true
+    void import('../school').then(data => { if (active) setDictionary(data) }).catch(() => {})
+    return () => { active = false }
+  }, [])
+  const line = readingLine(bookId, target, dictionary?.schoolLine)
   const discovery = useDiscoveries()
   const { typed, draft: typingDraft, composing, complete, field, resetInput } = useTypingInput(target, length => {
     if (line && length) discovery.find(line.terms, length)
@@ -467,7 +474,13 @@ export default function PlayPage() {
 
   const closingCaption =
     isStacked && epilogueShown ? sentence.closingLine?.trim() || null : null
-  const lesson = closingCaption ? malbitLine(bookId, closingCaption) : undefined
+  const schoolButton = (
+    <button type="button" className="shrink-0 rounded-lg px-2 text-sm font-bold text-amber-200"
+      aria-label="이 문장 교과 사전에서 분석" onClick={() => openSchool((epilogueShown && closingCaption) || target)}>
+      사전
+    </button>
+  )
+  const lesson = closingCaption ? readingLine(bookId, closingCaption, dictionary?.schoolLine) : undefined
   const showMobileEpilogueFullscreen =
     isStacked && !fixedPanels && epilogueShown && Boolean(closingCaption)
   const karaokeProps = fixedPanels || !epilogueShown
@@ -736,6 +749,7 @@ export default function PlayPage() {
                           {epilogueShown ? epilogueLabel : '따라 쓰기'}
                         </span>
                         <TypingStatsBar stats={typingStats} variant="dark" />
+                        {schoolButton}
                         <button
                           type="button"
                           onClick={discovery.toggleSound}
@@ -750,7 +764,9 @@ export default function PlayPage() {
                         </button>
                       </div>
                     </>
-                  ) : <TypingStatsBar stats={typingStats} variant="dark" className="mb-1.5" />}
+                  ) : <div className="mb-1.5 flex items-center justify-center gap-2">
+                    <TypingStatsBar stats={typingStats} variant="dark" />{schoolButton}
+                  </div>}
                   {epilogueShown ? (
                     <p className="panel-lesson" role="status">
                       {lesson && closingCaption ? (

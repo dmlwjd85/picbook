@@ -1,0 +1,22 @@
+import {expect,it,vi} from 'vitest'
+import { startFeed } from '../../malbitFeed'
+import { schoolLine } from '../../school'
+import { readingLine,malbitLine } from '../malbit'
+import { reviewed } from '../../data/bookRoots'
+import { rareReadings } from '../discoveries'
+
+it('preserves reviewed targets, handles spaced text and never awards guesses',async()=>{
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null,{status:204})))
+  try { await startFeed() } finally { vi.unstubAllGlobals() }
+  const text=Object.keys(reviewed['science-6'])[0]
+  const spy=vi.fn(schoolLine)
+  expect(readingLine('science-6',text,spy)).toEqual(malbitLine('science-6',text))
+  expect(spy).not.toHaveBeenCalled()
+  const line=readingLine('new','전자기 유도를 공부해요.',spy)!
+  expect(line.marks.has(3)).toBe(false)
+  expect(line.marks.has(4)).toBe(true)
+  expect(line.marks.has(6)).toBe(false)
+  expect(line.terms[0].word).toBe('전자기 유도')
+  expect(rareReadings(line.terms)).toEqual([])
+  expect(readingLine('new','분수',spy)).toBeUndefined()
+})

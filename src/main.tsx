@@ -1,3 +1,4 @@
+import { openSchool } from './school/open'
 import { startFeed } from './malbitFeed'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -5,6 +6,8 @@ import './index.css'
 import App from './App.tsx'
 
 void startFeed()
+const study = new URLSearchParams(location.search).get('study')
+if (study === 'context' || study === 'browse') openSchool('', study === 'browse')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

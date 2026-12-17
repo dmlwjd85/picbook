@@ -1,3 +1,4 @@
+import { openSchool } from '../../school/open'
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { usePlaySessionStore } from '../../state/playSessionStore'
@@ -38,6 +39,8 @@ export function SiteHeader() {
           {m.label}
         </NavLink>
       ))}
+      <button type="button" onClick={() => { setOpen(false); openSchool('', true) }}
+        className="rounded-lg px-3 py-2 text-left text-sm font-bold text-orange-700 hover:bg-orange-50">교과 사전</button>
       {canEdit ? (
         <NavLink to="/admin" className={linkClass} onClick={() => setOpen(false)}>
           편집 · 검수

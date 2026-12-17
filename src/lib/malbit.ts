@@ -82,7 +82,26 @@ export function malbitLine(bookId: string | undefined, text: string) {
   if (terms.length) return { marks, terms }
 }
 
-export type MalbitLine = NonNullable<ReturnType<typeof malbitLine>>
+type Reviewed = NonNullable<ReturnType<typeof malbitLine>>
+type ReadingTerm = Reviewed['terms'][number] & { suggested?: boolean }
+export type MalbitLine = { marks: Map<number,string>; terms: ReadingTerm[] }
+
+// A published line is authoritative, including intentional omissions. For other
+// sentences, work only from the printed target, never the student's draft.
+export function readingLine(bookId:string|undefined, text:string,
+  resolve?: (text:string)=>ReadingTerm[]): MalbitLine | undefined {
+  const exact = malbitLine(bookId, text)
+  if (exact || !bookId || !resolve || !text ||
+    Object.hasOwn(reviewed[bookId] ?? {}, text) ||
+    (bookId.startsWith('social-6-') && Object.hasOwn(lines,text))) return exact
+  const terms=resolve(text)
+  if (!terms.length) return
+  const marks=new Map<number,string>()
+  for (const {at,parts} of terms) parts.forEach((part,i)=>{
+    if(part) marks.set(at+i,part.color)
+  })
+  return {terms,marks}
+}
 
 // Dark reading surfaces use Wordverse colours directly. Only the white panel
 // needs darker shades for contrast.

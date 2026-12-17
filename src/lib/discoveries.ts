@@ -16,7 +16,8 @@ type Terms = MalbitLine['terms']
 
 export function rareReadings(terms: Terms, correctLength = Infinity): Discovery[] {
   const items = new Map<string, Discovery>()
-  for (const { parts, word, at } of terms) {
+  for (const { parts, word, at, suggested } of terms) {
+    if (suggested) continue
     parts.forEach((part, i) => {
       if (!part || at + i >= correctLength) return
       const grade = palette.indexOf(part.color) + 1
