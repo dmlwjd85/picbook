@@ -6,7 +6,8 @@ import { activeChild, chooseReader, type Reader } from '../lib/familyProfile'
 import { addReader, loadReaders } from '../lib/familyCloud'
 import { picbookTrial, wordverseHome, wordverseTrial } from '../lib/trial'
 import { useSchoolAccess } from '../hooks/useSchoolAccess'
-import river from '../assets/together/river.webp'
+import { WordStream } from '../components/WordStream'
+import { IntroFilm } from '../components/IntroFilm'
 import './Together.css'
 
 function Family({ uid }: { uid: string }) {
@@ -267,88 +268,55 @@ export default function TogetherPage({ restoring = false }: { restoring?: boolea
             </p>
           )}
         </div>
-        <div className="tg-landscape">
-          <img
-            src={river}
-            alt="호수 위의 말빛 별에서 별, 빛, 숲, 강, 성 글자가 금빛으로 쏟아져 픽북의 그림책 속 강과 성으로 이어져요."
-            width="1860"
-            height="846"
-            fetchPriority="high"
-          />
-          <svg viewBox="0 0 1860 846" aria-hidden="true">
-            <defs>
-              <path
-                id="tg-stream"
-                d="M428 233 C545 282 640 193 782 298 S1060 265 1172 405 S1330 548 1308 644"
-              />
-              <radialGradient id="tg-dust">
-                <stop stopColor="#fff" />
-                <stop offset=".25" stopColor="#fffce0" />
-                <stop offset="1" stopColor="#ffc44d" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (
-              <circle key={i} fill="url(#tg-dust)" cy={Math.sin(i * 2.1) * 19} r={i % 3 === 0 ? 10 : 5}>
-                <animateMotion dur="5.2s" begin={-i * 0.43 + 's'} repeatCount="indefinite">
-                  <mpath href="#tg-stream" />
-                </animateMotion>
-              </circle>
-            ))}
-            <g transform="translate(1308 644)">
-              <circle fill="url(#tg-dust)" r="56">
-                <animate
-                  attributeName="opacity"
-                  values=".25;.9;.25"
-                  dur="2.6s"
-                  repeatCount="indefinite"
-                />
-              </circle>
-              <path d="M0 -38 Q2 -4 23 0 Q2 4 0 38 Q-2 4 -23 0 Q-2 -4 0 -38" fill="#fffef2">
-                <animateTransform
-                  attributeName="transform"
-                  type="scale"
-                  values=".24;1;.24"
-                  dur="2.6s"
-                  repeatCount="indefinite"
-                />
-              </path>
-            </g>
-          </svg>
-        </div>
+        <WordStream />
         <nav aria-label="서비스 선택">
           <div>
-            <a href={account ? wordverseHome : wordverseTrial} className="tg-sky">
+            <a
+              href={account ? wordverseHome : wordverseTrial}
+              className="tg-sky"
+              aria-label={account ? undefined : '말빛 바로 체험하기 · 내 안에 우주로'}
+            >
               <Mark kind="planet" />
               <span className="tg-service">
                 <small>WORDVERSE</small>
-                <strong>말빛</strong>
+                <strong className="tg-rainbow">말빛</strong>
               </span>
               <b>
-                {account ? '우주로 떠나기' : '바로 체험하기'} <Mark kind="arrow" />
+                <span>내 안에 우주로</span> <Mark kind="arrow" />
               </b>
             </a>
-            {!account && (
-              <a className="tg-more" href={wordverseHome + '?start=1'}>
-                99일 탐험 시작하기 <Mark kind="arrow" />
-              </a>
-            )}
+            <div className="tg-links">
+              <IntroFilm name="wordverse" />
+              {!account && (
+                <a className="tg-more" href={wordverseHome + '?start=1'}>
+                  99일 탐험 시작하기 <Mark kind="arrow" />
+                </a>
+              )}
+            </div>
           </div>
           <div>
-            <Link to={account ? '/' : picbookTrial} className="tg-book">
+            <Link
+              to={account ? '/' : picbookTrial}
+              className="tg-book"
+              aria-label={account ? undefined : '픽북 바로 체험하기 · 손 끝에서 피어나는 이야기'}
+            >
               <Mark kind="pages" />
               <span className="tg-service">
                 <small>PICBOOK</small>
                 <strong>픽북</strong>
               </span>
               <b>
-                {account ? '그림책 고르기' : '바로 체험하기'} <Mark kind="arrow" />
+                <span>손 끝에서 피어나는 이야기</span> <Mark kind="arrow" />
               </b>
             </Link>
-            {!account && (
-              <Link className="tg-more" to="/">
-                픽북 책장 둘러보기 <Mark kind="arrow" />
-              </Link>
-            )}
+            <div className="tg-links">
+              <IntroFilm name="picbook" />
+              {!account && (
+                <Link className="tg-more" to="/">
+                  픽북 책장 둘러보기 <Mark kind="arrow" />
+                </Link>
+              )}
+            </div>
           </div>
         </nav>
         <div className="tg-parent">

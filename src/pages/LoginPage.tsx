@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { reviewDeviceStudy } from '../lib/deviceStudy'
 import SchoolFrame from '../components/SchoolFrame'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { isFirebaseEnabled } from '../lib/firebase'
@@ -30,7 +31,7 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
-  if (sessionKey) return <Navigate to={from} replace />
+  if (sessionKey && !loading) return <Navigate to={from} replace />
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -39,7 +40,8 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
     void login(loginId, password).then((result) => {
       setLoading(false)
       if (!result.ok) setError(result.error)
-      else navigate(from, { replace: true })
+      else if (!reviewDeviceStudy(from, useUserAccountStore.getState().sessionKey))
+        navigate(from, { replace: true })
     })
   }
 

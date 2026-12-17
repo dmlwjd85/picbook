@@ -209,9 +209,238 @@
   mask-image: linear-gradient(180deg, transparent, #000 18%, #000 80%, transparent 100%);
 }
 .tg-landscape svg {
-  filter: drop-shadow(0 0 4px #ffd84b);
   pointer-events: none;
+  overflow: visible;
 }
+.tg-landscape text {
+  fill: currentColor;
+  font: 700 100px/1 var(--serif);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #10173c;
+  stroke-linejoin: round;
+  stroke-width: 6px;
+  text-shadow:
+    0 0 9px currentColor,
+    0 0 30px currentColor;
+}
+.tg-landscape .tg-echo text {
+  font-size: 53px;
+  stroke-width: 5px;
+  text-shadow: 0 0 8px #10173c;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tg-syllable {
+    animation: tg-float 4.9s ease-in-out infinite alternate;
+  }
+}
+@keyframes tg-float {
+  from {
+    transform: translate(-4px, 6px);
+  }
+  to {
+    transform: translate(4px, -8px);
+  }
+}
+.tg-service .tg-rainbow {
+  width: fit-content;
+  color: #ffd193;
+  padding: 0.04em 0.08em 0.08em;
+  margin: -0.04em -0.08em -0.08em;
+  background-image: linear-gradient(
+    115deg,
+    #ff899f 10%,
+    #ffd087 29%,
+    #ffe681 40%,
+    #86efc0 55%,
+    #79d9ff 70%,
+    #c9a7ff 84%,
+    #ffaddc 95%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@media (forced-colors: active) {
+  .tg-service .tg-rainbow {
+    -webkit-text-fill-color: currentColor;
+  }
+}
+.tg-links,
+.tg-watch,
+.tg-film-title,
+.tg-film-title button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tg-links {
+  gap: clamp(14px, 2.4vw, 36px);
+  padding-top: 6px;
+}
+.tg-watch {
+  min-height: 44px;
+  gap: 8px;
+  color: #a8dcff;
+  font-weight: 650;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.tg-links:has(.tg-more) .tg-watch::after {
+  content: '';
+  width: 1px;
+  height: 13px;
+  background: #dee4ff44;
+  transform: translateX(clamp(7px, 1.2vw, 18px));
+  margin-left: -8px;
+}
+.tg-book + .tg-links .tg-watch {
+  color: #ffdc9e;
+}
+.tg-watch svg {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 0 5px #ffc87b50);
+}
+.tg-watch span {
+  font: 500 13px/1.1 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.together nav b span {
+  text-wrap: balance;
+}
+.together nav b svg {
+  flex-shrink: 0;
+}
+.tg-cinema {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(95vw, 1024px, calc(159dvh - 96px));
+  max-width: none;
+  max-height: 95dvh;
+  background: #081229;
+  border-radius: 20px;
+  border: 1px solid #ffe7b659;
+  color: var(--paper);
+  box-shadow: 0 25px 95px #010315ac;
+  padding: 0;
+}
+.tg-cinema::backdrop {
+  background: #01071cdb;
+  backdrop-filter: blur(10px);
+}
+body:has(.tg-cinema[open]) {
+  overflow: hidden;
+}
+.tg-film-title {
+  justify-content: space-between;
+  padding: 6px 10px 6px 21px;
+  background: linear-gradient(105deg, #192b4f, #151930);
+  font-size: 16px;
+}
+.tg-film-title button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #ffffff0d;
+}
+.tg-film-title svg {
+  width: 20px;
+}
+.tg-cinema video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #030714;
+}
+.tg-cinema p {
+  padding: 15px;
+  font-size: 14px;
+}
+.tg-cinema p a {
+  justify-content: center;
+  color: var(--gold);
+  text-decoration: underline;
+}
+@media (min-width: 671px) and (max-width: 1020px) {
+  .together nav b {
+    font-size: 14px;
+    gap: 6px;
+    text-align: center;
+  }
+  .tg-links,
+  .tg-more,
+  .tg-watch {
+    font-size: 13px;
+  }
+  .tg-links {
+    gap: 18px;
+  }
+  .tg-watch {
+    gap: 5px;
+  }
+  .tg-watch svg {
+    width: 18px;
+  }
+  .tg-watch span {
+    font-size: 12px;
+  }
+  .tg-links:has(.tg-more) .tg-watch::after {
+    transform: translateX(9px);
+    margin-left: -5px;
+  }
+}
+@media (max-width: 670px) {
+  .tg-links {
+    flex-direction: column;
+    gap: 0;
+    padding-top: 7px;
+  }
+  .tg-links:has(.tg-more) .tg-watch::after {
+    display: none;
+  }
+  .tg-watch {
+    min-height: 41px;
+    font-size: 14px;
+  }
+  .tg-watch svg {
+    width: 20px;
+    height: 20px;
+  }
+  .tg-watch span {
+    font-size: 12px;
+  }
+  .together nav .tg-more {
+    min-height: 38px;
+  }
+  .together nav b {
+    font-size: 14px;
+    min-height: 42px;
+    text-align: center;
+    gap: 5px;
+    line-height: 1.45;
+  }
+  .together nav b svg {
+    width: 16px;
+  }
+  .tg-landscape text {
+    font-size: 111px;
+  }
+  .tg-cinema {
+    border-radius: 14px;
+  }
+}
+@media (max-width: 370px) {
+  .together nav b {
+    font-size: 13px;
+  }
+  .tg-watch {
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+
 .together nav {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -270,8 +499,8 @@
 }
 .together nav b {
   margin-left: auto;
-  gap: 12px;
-  font-size: clamp(15px, 1.32vw, 18px);
+  gap: clamp(5px, 1vw, 12px);
+  font-size: clamp(14px, 1.27vw, 18px);
   font-weight: 650;
 }
 .together nav b svg,
@@ -297,7 +526,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px 24px;
-  margin: clamp(8px, 2svh, 25px) auto 0;
+  margin: clamp(4px, 1.1svh, 18px) auto 0;
   padding-inline: 12px;
   font-size: 15px;
   color: #bfcae3;
@@ -423,11 +652,11 @@
     gap: 12px;
   }
   .together nav :is(.tg-sky, .tg-book) {
-    display: grid;
-    grid-template-columns: 32px auto;
+    display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    padding: 18px 7px;
-    gap: 13px 8px;
+    padding: 15px 7px 10px;
+    gap: 7px 8px;
     border-radius: 19px;
   }
   .together nav :is(.tg-sky, .tg-book) > svg {
@@ -441,10 +670,9 @@
     font-size: 24px;
   }
   .together nav b {
-    grid-column: 1/-1;
+    flex-basis: 100%;
     justify-content: center;
     margin: auto;
-    font-size: 15px;
   }
   .tg-more {
     font-size: 13px;
@@ -511,8 +739,26 @@
     font-size: 13px;
   }
 }
+@media (max-width: 370px) and (max-height: 620px) {
+  .tg-main {
+    padding: 0 0 6px;
+  }
+  .tg-landscape {
+    margin-top: 0;
+  }
+  .together header {
+    height: 52px;
+  }
+  .together nav :is(.tg-sky, .tg-book) {
+    padding-top: 10px;
+  }
+  .tg-parent {
+    margin-top: 3px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .tg-landscape svg {
+  .tg-echo,
+  .tg-sparks {
     display: none;
   }
   .together nav :is(.tg-sky, .tg-book) {

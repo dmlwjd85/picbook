@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { wordverseHome } from '../lib/trial'
+import { reviewDeviceStudy } from '../lib/deviceStudy'
 import SchoolFrame from '../components/SchoolFrame'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { LOGIN_ID_HINT, NICKNAME_HINT, PASSWORD_HINT } from '../lib/accountRules'
@@ -24,7 +25,7 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
-  if (sessionKey) return <Navigate to={from} replace />
+  if (sessionKey && !loading) return <Navigate to={from} replace />
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -42,7 +43,8 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
       setLoading(false)
       if (!result.ok) setError(result.error)
       else if (fromUniverse) window.location.assign(wordverseHome + '?start=1')
-      else navigate(from, { replace: true })
+      else if (!reviewDeviceStudy(from, useUserAccountStore.getState().sessionKey))
+        navigate(from, { replace: true })
     })
   }
 
