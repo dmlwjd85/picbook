@@ -381,6 +381,7 @@ export default function AdminEditorPage() {
             >
               {isFirebaseEnabled() ? (isAdmin ? '관리자 · 배포 가능' : '관리자 계정 아님 · 이 기기에만 저장') : '체험 모드 · 이 기기에만 저장'}
             </span>
+            {isAdmin && <Link className="font-bold text-indigo-700" to="/members">회원 관리</Link>}
             {isAdmin ? (
               <button
                 type="button"

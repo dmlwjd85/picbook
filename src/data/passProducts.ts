@@ -8,19 +8,16 @@ export type PassProduct = {
   id: PassId
   label: string
   description: string
-  /** 화면에 보일 가격. null이면 "가격 준비 중"으로 표시한다 — 판매가를 정한 뒤 채운다 */
-  priceLabel: string | null
 }
 
-/** 판매 단위 = 분류. 가격은 여기 한곳에서만 바꾼다. */
+/** 코드 등록용 분류. 결제 가격은 서버에서만 관리한다. */
 export const PASS_PRODUCTS: PassProduct[] = [
   ...PICBOOK_CATEGORIES.filter((c) => c.id !== 'etc' && c.id !== 'history').map((c) => ({
     id: c.id as PassId,
     label: `${c.label} 이용권`,
     description: c.description,
-    priceLabel: null,
   })),
-  { id: PASS_ALL, label: '전체 이용권', description: '모든 분류의 픽북을 이용해요', priceLabel: null },
+  { id: PASS_ALL, label: '전체 이용권', description: '모든 분류의 픽북을 이용해요' },
 ]
 
 export function passLabel(id: string): string {

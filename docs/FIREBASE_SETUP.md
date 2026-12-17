@@ -54,10 +54,7 @@ npx firebase-tools deploy --only firestore:rules,storage
 
 ## 6. 결제 연동 지점
 
-이용권은 `users/{uid}/passes/{분류 id}` 문서가 있느냐로 판단합니다(`all`은 전체 이용권).
-카드 결제를 붙일 때는 결제대행사(PG)의 결제 완료 알림을 **서버**(Cloud Functions 등)에서 검증한 뒤, Admin SDK로 이 문서를 만들면 됩니다.
-브라우저에서는 이 문서를 직접 만들 수 없습니다 — 이용권 코드 등록(코드 사용 횟수 차감과 한 묶음)만 예외입니다.
-가격 표시는 `src/data/passProducts.ts`의 `priceLabel`에서 정합니다.
+통합 이용권, 기존 코드 등록, 관리자 초대권, 구매 내역 및 실판매 전 설정은 [가족 이용권과 회원 관리](COMMERCE.md)를 확인하세요. 결제 승인은 서버에서만 처리합니다.
 
 ## 7. 예전 데이터
 

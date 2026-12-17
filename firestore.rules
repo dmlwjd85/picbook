@@ -53,12 +53,18 @@ service cloud.firestore {
         allow update, delete: if false;
       }
 
-      // 이용권 — 문서가 있으면 그 분류가 열린다.
+      // 결제 서버가 기록한 주문 요약만 본인과 관리자가 볼 수 있다.
+      match /orders/{orderId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if false;
+      }
+
+      // 결제 전용 문서는 Admin SDK만 수정할 수 있다.
       // 회원은 "이용권 코드 1회 차감"과 한 묶음(트랜잭션)일 때만 만들 수 있다.
       // 결제 서버(Admin SDK)는 규칙을 거치지 않고 직접 쓴다.
       match /passes/{category} {
         allow read: if isOwner(uid) || isAdmin();
-        allow create: if isOwner(uid)
+        allow create: if isOwner(uid) && !(category in ['family30','familyGift'])
           && request.resource.data.keys().hasOnly(['category', 'source', 'key', 'grantedAt'])
           && request.resource.data.category == category
           && request.resource.data.source == 'key'
@@ -66,7 +72,7 @@ service cloud.firestore {
           && get(keyPath(request.resource.data.key)).data.category == category
           && getAfter(keyPath(request.resource.data.key)).data.uses
              == get(keyPath(request.resource.data.key)).data.uses + 1;
-        allow create, update, delete: if isAdmin();
+        allow create, update, delete: if isAdmin() && category != 'family30';
       }
     }
 

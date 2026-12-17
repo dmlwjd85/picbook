@@ -47,12 +47,24 @@ ok('일반 회원 코드 목록 못 봄', (await listPassKeys()).length === 0)
 await denied('책 수정본 쓰기 거부', setDoc(doc(db, 'picbook_book_edits', 'elementary-proverbs'), { panels: {}, texts: { 0: 'x' } }))
 ok('일반 회원 배포 실패', (await publishBookEdit('elementary-proverbs', { panels: {}, texts: { 0: 'x' }, updatedAt: '' })) === false)
 
+await denied('회원 목록 조회 거부', getDocs(collection(db, 'users')))
+await denied('가족 초대권 자가 발급 거부',setDoc(doc(db,'users',a.uid,'passes','familyGift'), {source:'gift',state:'active'}))
+await denied('결제 내역 자가 생성 거부',setDoc(doc(db,'users',a.uid,'orders','test'),{status:'paid'}))
+await denied('비공개 승인 정보 접근 거부',getDoc(doc(db,'_checkout','test')))
+await adminRest('users/'+a.uid+'/orders/test',{status:{stringValue:'paid'}})
+ok('본인 주문 읽기',(await getDoc(doc(db,'users',a.uid,'orders','test'))).exists())
+
 // --- 관리자 B
 await signOut(auth)
 const b = (await createUserWithEmailAndPassword(auth, loginIdToEmail('teacher1'), 'password1')).user
 await createCloudUser(b.uid, { loginId: 'teacher1', nickname: '선생님', createdAt: now })
 await adminRest(`admins/${b.uid}`, { v: { integerValue: 1 } })
 ok('관리자 확인', await fetchIsAdmin(b.uid))
+ok('관리자 주문 조회',(await getDoc(doc(db,'users',a.uid,'orders','test'))).exists())
+await denied('관리자 결제 내역 위조 거부',updateDoc(doc(db,'users',a.uid,'orders','test'),{status:'cancelled'}))
+await denied('관리자 결제 이용권 위조 거부',setDoc(doc(db,'users',a.uid,'passes','family30'),{source:'toss',state:'active'}))
+await denied('관리자 원문 기록 조회 거부',getDocs(collection(db,'users',a.uid,'records')))
+await denied('관리자 승인 정보 조회 거부',getDoc(doc(db,'_checkout','test')))
 const key1 = await createPassKey('proverb', 1, '1회용')
 const key2 = await createPassKey('all', 2, '학급용')
 ok('관리자 코드 발급', Boolean(key1 && key2))
@@ -88,11 +100,13 @@ ok('같은 이용권 재등록 거절', !(await redeemPassKey(c.uid, key2!)).ok)
 ok('사용 횟수 1 차감', (await getDoc(doc(db, 'pass_keys', normalizePassKey(key2!)))).data()?.uses === 1)
 await denied('남의 회원 문서 읽기 거부', getDoc(doc(db, 'users', a.uid)))
 
+await denied('다른 회원 주문 읽기 거부',getDoc(doc(db,'users',a.uid,'orders','test')))
 // --- 기록·랭킹
 const rec = { bookId: 'elementary-proverbs', bookTitle: '속담', sentence: '가는 말이 고와야 오는 말이 곱다', chars: 17, at: now }
 await saveRecordToCloud(c.uid, '캐럴', { ...rec, cpm: 300, accuracy: 95 })
 await saveRecordToCloud(c.uid, '캐럴', { ...rec, cpm: 200, accuracy: 99, at: new Date(Date.now() + 1000).toISOString() })
 await saveRecordToCloud(c.uid, '캐럴', { ...rec, cpm: 900, accuracy: 50, at: new Date(Date.now() + 2000).toISOString() })
+ok('픽북 가족 합계 저장',(await getDoc(doc(db,'users',c.uid))).get('typingSummary.family.written')===3)
 const rank = await fetchRanking('elementary-proverbs')
 ok('랭킹: 최고 기록만, 정확도 낮은 기록 제외', rank?.length === 1 && rank[0].bestCpm === 300)
 ok('내 기록 3건', (await fetchMyRecords(c.uid))?.length === 3)

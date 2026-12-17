@@ -294,3 +294,6 @@
     font-size: 31px;
   }
 }
+.tg-parent {display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:20px}
+.tg-parent a {display:inline-flex;font-size:15px;color:#fff3c7;font-weight:700;border:1px solid #ffe5a546;background:#ffffff0a;border-radius:25px;padding:9px 18px}
+.tg-parent a:hover{background:#ffffff24}

@@ -3,10 +3,12 @@ import {
   doc,
   getDocs,
   orderBy,
+  onSnapshot,
   query,
   runTransaction,
   setDoc,
 } from 'firebase/firestore'
+import { asPass, isActive, openPasses, type PassInfo } from './membership'
 import { PASS_PRODUCTS, type PassId } from '../data/passProducts'
 import { getPicbookFirestore } from './firebase'
 
@@ -36,7 +38,7 @@ export async function fetchPasses(uid: string): Promise<string[]> {
   if (!db) return []
   try {
     const snap = await getDocs(collection(db, 'users', uid, 'passes'))
-    return snap.docs.map((d) => d.id)
+    return openPasses(snap.docs.map(d => asPass(d.id,d.data())))
   } catch (e) {
     console.warn('[PicBook] 이용권 불러오기 실패', e)
     return []
@@ -114,4 +116,21 @@ export async function listPassKeys(): Promise<(PassKeyDoc & { key: string })[]> 
     console.warn('[PicBook] 이용권 코드 목록 실패', e)
     return []
   }
+}
+
+export async function watchPasses(uid: string, push: (items:string[])=>void) {
+  const db=await getPicbookFirestore()
+  if(!db)return ()=>{}
+  let alarm:ReturnType<typeof setTimeout> | undefined
+  function update(items:PassInfo[]){
+    clearTimeout(alarm)
+    const now=Date.now()
+    push(openPasses(items,now))
+    const next=Math.min(...items.filter(p=>isActive(p,now)&&p.expiresAt).map(p=>Date.parse(p.expiresAt)))
+    if(Number.isFinite(next))alarm=setTimeout(()=>update(items),Math.min(next-now+30,2_000_000_000))
+  }
+  const stop=onSnapshot(collection(db,'users',uid,'passes'), snap=>{
+    update(snap.docs.map(d=>asPass(d.id,d.data())))
+  },()=>update([]))
+  return ()=>{clearTimeout(alarm);stop()}
 }

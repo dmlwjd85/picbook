@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
 import { getEditableCatalogItems, type PicbookCatalogItem } from '../data/picbookCatalog'
+import { FAMILY_PASS, GIFT } from './membership'
+import { isFirebaseEnabled } from './firebase'
 import { PASS_ALL } from '../data/passProducts'
 import { useCustomPicbookStore } from '../state/customPicbookStore'
 import { useMasterAuthStore } from '../state/masterAuthStore'
@@ -24,7 +26,7 @@ export function canOpenBook(book: Pick<PicbookCatalogItem, 'category' | 'free'>,
   if (ctx.staff) return true
   if (!ctx.loggedIn) return false
   if (book.free) return true
-  return ctx.passes.includes(book.category) || ctx.passes.includes(PASS_ALL)
+  return ctx.passes.includes(book.category) || [PASS_ALL,FAMILY_PASS,GIFT].some(id=>ctx.passes.includes(id))
 }
 
 export function useAccessContext(): AccessContext {
@@ -32,7 +34,7 @@ export function useAccessContext(): AccessContext {
   const passes = useUserAccountStore((s) => s.passes)
   const isAdmin = useUserAccountStore((s) => s.isAdmin)
   const master = useMasterAuthStore((s) => s.isLoggedIn)
-  return useMemo(() => ({ loggedIn, passes, staff: isAdmin || master }), [loggedIn, passes, isAdmin, master])
+  return useMemo(() => ({ loggedIn, passes, staff: isAdmin || (master && !isFirebaseEnabled()) }), [loggedIn, passes, isAdmin, master])
 }
 
 /** 관리자·마스터로 모든 책을 미리 보는 중인지 */

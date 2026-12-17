@@ -1,5 +1,6 @@
 import {
-  addDoc,
+  increment,
+  writeBatch,
   startAt,
   endAt,
   collection,
@@ -58,7 +59,15 @@ export async function saveRecordToCloud(uid: string, nickname: string, record: T
     // 'at' index for family records only, including old clients and existing rows.
     const {at,...rest}=record
     const data = record.childId ? {...rest, childAt:record.childId+':'+at} : record
-    await addDoc(collection(db, 'users', uid, 'records'), data)
+    const batch = writeBatch(db)
+    batch.set(doc(collection(db, 'users', uid, 'records')), data)
+    const reader = record.childId ?? 'family'
+    batch.set(doc(db, 'users', uid), {
+      typingSummary: { [reader]: {
+        written: increment(1), correct: increment(record.accuracy), last: Date.now(),
+      } },
+    }, { merge: true })
+    await batch.commit()
     if (!isRankable(record)) return
     const ref = doc(db, 'rankings', record.bookId, 'entries', uid)
     const prev = await getDoc(ref)

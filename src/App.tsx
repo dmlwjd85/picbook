@@ -15,6 +15,8 @@ import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import RankingPage from './pages/RankingPage'
 import MyPage from './pages/MyPage'
+import CheckoutPage from './pages/CheckoutPage'
+import MembersPage from './pages/MembersPage'
 import PassesPage from './pages/PassesPage'
 import AdminEditorPage from './pages/AdminEditorPage'
 import { RequireAdmin } from './components/RequireAdmin'
@@ -33,6 +35,8 @@ export default function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/setup" element={<Navigate to="/signup" replace />} />
         <Route path="/ranking" element={<RankingPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/members" element={<MembersPage />} />
         <Route path="/passes" element={<PassesPage />} />
         <Route
           path="/mypage"

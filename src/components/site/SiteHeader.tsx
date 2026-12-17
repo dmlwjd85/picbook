@@ -21,6 +21,7 @@ export function SiteHeader() {
   const account = useUserAccountStore((s) => s.getActiveAccount())
   const logout = useUserAccountStore((s) => s.logout)
   const clearSession = usePlaySessionStore((s) => s.clearSession)
+  const canManage = useUserAccountStore(s => s.isAdmin)
   const canEdit = useCanEdit()
   const [open, setOpen] = useState(false)
 
@@ -43,6 +44,7 @@ export function SiteHeader() {
       ))}
       <button type="button" onClick={() => { setOpen(false); openSchool('', true) }}
         className="rounded-lg px-3 py-2 text-left text-sm font-bold text-orange-700 hover:bg-orange-50">교과 사전</button>
+      {canManage && <NavLink to="/members" className={linkClass} onClick={()=>setOpen(false)}>회원 관리</NavLink>}
       {canEdit ? (
         <NavLink to="/admin" className={linkClass} onClick={() => setOpen(false)}>
           편집 · 검수
@@ -57,7 +59,7 @@ export function SiteHeader() {
         <Link to="/" className="font-display text-2xl leading-none text-orange-600">
           PicBook
         </Link>
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="주 메뉴">
+        <nav className="hidden items-center gap-1 xl:flex" aria-label="주 메뉴">
           {menu}
         </nav>
         <div className="flex items-center gap-1 whitespace-nowrap sm:gap-2">
@@ -84,7 +86,7 @@ export function SiteHeader() {
           )}
           <button
             type="button"
-            className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm font-bold text-stone-700 lg:hidden"
+            className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm font-bold text-stone-700 xl:hidden"
             aria-expanded={open}
             aria-label="메뉴 열기"
             onClick={() => setOpen((o) => !o)}
@@ -94,7 +96,7 @@ export function SiteHeader() {
         </div>
       </div>
       {open ? (
-        <nav className="flex flex-col gap-1 border-t border-stone-200 px-4 py-2 lg:hidden" aria-label="주 메뉴">
+        <nav className="flex flex-col gap-1 border-t border-stone-200 px-4 py-2 xl:hidden" aria-label="주 메뉴">
           {menu}
         </nav>
       ) : null}

@@ -3,7 +3,7 @@ import { readerKey, readerLabel, activeChild } from '../lib/familyProfile'
 import { DiscoveryCollection } from '../components/DiscoveryCollection'
 import { Link } from 'react-router-dom'
 import { SiteLayout } from '../components/site/SiteHeader'
-import { passLabel } from '../data/passProducts'
+import { passName } from '../lib/membership'
 import { fetchMyRecords, type TypingRecord } from '../lib/typingRecords'
 import { useTypingRecordStore } from '../state/typingRecordStore'
 import { useUserAccountStore } from '../state/userAccountStore'
@@ -75,7 +75,7 @@ export default function MyPage() {
             <ul className="mt-2 flex flex-wrap gap-2">
               {passes.map((p) => (
                 <li key={p} className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-800">
-                  {passLabel(p)}
+                  {passName(p)}
                 </li>
               ))}
             </ul>

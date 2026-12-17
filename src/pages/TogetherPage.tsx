@@ -149,6 +149,7 @@ function Family({ uid }: { uid: string }) {
 
 export default function TogetherPage() {
   const account = useUserAccountStore((s) => s.getActiveAccount())
+  const admin = useUserAccountStore(s => s.isAdmin)
   const logout = useUserAccountStore((s) => s.logout)
   useEffect(() => {
     const old = document.title
@@ -197,7 +198,7 @@ export default function TogetherPage() {
           </p>
         )}
         <nav aria-label="서비스 선택">
-          <a href="/wordverse/" className="tg-sky">
+          <a href={location.hostname.endsWith('.web.app') || location.hostname.endsWith('.firebaseapp.com') ? 'https://dmlwjd85.github.io/wordverse/':'/wordverse/'} className="tg-sky">
             <span className="tg-label">WORDVERSE</span>
             <strong>말빛</strong>
             <span>낱말을 이으며 별을 모아요.</span>
@@ -214,6 +215,10 @@ export default function TogetherPage() {
             </b>
           </Link>
         </nav>
+        <div className="tg-parent">
+          <Link to="/passes">가족 이용권 · 구매 내역</Link>
+          {account && admin && <Link to="/members">회원 관리 →</Link>}
+        </div>
         {!account && <p className="tg-help">로그인 없이도 두 곳을 둘러볼 수 있어요.</p>}
       </div>
     </main>

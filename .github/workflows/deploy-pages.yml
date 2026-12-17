@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       # Firebase 설정은 src/lib/firebase.ts의 PicBook 전용 프로젝트를 쓴다(예전 Secrets는 쓰지 않는다)
       - run: npm run build
+        env:
+          VITE_STORE_ORIGIN: ${{ vars.VITE_STORE_ORIGIN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

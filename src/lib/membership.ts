@@ -1,0 +1,130 @@
+import { readers } from './familyProfile'
+import { passLabel } from '../data/passProducts'
+
+export const FAMILY_PASS = 'family30'
+export const GIFT = 'familyGift'
+export const DAY = 86400000
+
+export type PassInfo = {
+  id: string
+  source: string
+  grantedAt: string
+  expiresAt: string
+  state: string
+  orderId: string
+  amount: number
+}
+type Row = Record<string, unknown>
+export function row(value: unknown): Row {
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Row) : {}
+}
+function txt(v: unknown) {
+  return typeof v === 'string' ? v.slice(0, 120) : ''
+}
+export function numeric(v: unknown) {
+  return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0
+}
+export function asPass(id: string, data: Row): PassInfo {
+  return {
+    id,
+    source: txt(data.source),
+    grantedAt: txt(data.grantedAt),
+    expiresAt: txt(data.expiresAt),
+    state: txt(data.state),
+    amount: numeric(data.amount),
+    orderId: txt(data.orderId),
+  }
+}
+export function isActive(p: PassInfo, now = Date.now()) {
+  if (p.state && p.state !== 'active') return false
+  if (p.id === FAMILY_PASS && (p.source !== 'toss' || p.state !== 'active')) return false
+  if (p.id === GIFT && (p.source !== 'gift' || p.state !== 'active')) return false
+  return (p.id !== GIFT && p.id !== FAMILY_PASS && !p.expiresAt) || Date.parse(p.expiresAt) > now
+}
+export function openPasses(items: PassInfo[], now = Date.now()) {
+  return items.filter((p) => isActive(p, now)).map((p) => p.id)
+}
+export function passName(id: string) {
+  return id === FAMILY_PASS ? '가족 통합 30일권' : id === GIFT ? '가족 초대권' : passLabel(id)
+}
+export function sourceName(p: PassInfo) {
+  return p.source === 'key'
+    ? '코드 등록'
+    : p.source === 'gift'
+      ? '관리자 지급'
+      : p.source === 'toss'
+        ? '카드 결제'
+        : '기존 이용권'
+}
+export function passStatus(p: PassInfo) {
+  return isActive(p)
+    ? '이용 중'
+    : p.state === 'revoked'
+      ? '회수'
+      : p.state === 'cancelled'
+        ? '결제 취소'
+        : '만료'
+}
+export function when(value: string | number, long = false) {
+  const date = new Date(value)
+  if (!value || !Number.isFinite(+date)) return '—'
+  return date.toLocaleString('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    ...(long ? { hour: '2-digit', minute: '2-digit' } : {}),
+  })
+}
+export function money(n: number) {
+  return n.toLocaleString('ko-KR') + '원'
+}
+export function summarizeFamily(uid: string, doc: Row) {
+  const family = row(doc.wordverseV1)
+  const typing = row(doc.typingSummary)
+  const people = readers(family).map((child) => {
+    const data = row(family[child.id])
+    const book = row(Object.hasOwn(data, 'bookV2') ? data.bookV2 : data.book)
+    const { steps } = row(book.week)
+    // Wordverse stores exactly six steps for each of the 365 core days.
+    const days = Array.isArray(steps) ? steps.slice(0, 365).filter((v) => v === 6).length : 0
+    return {
+      id: child.id,
+      name: child.name,
+      days,
+      percent: percent(days, 365),
+      updated: numeric(book.updatedAt),
+      ...reading(typing[child.id]),
+    }
+  })
+  const shared = reading(typing.family)
+  const last = Math.max(0, shared.last, ...people.map((p) => Math.max(p.updated, p.last)))
+  const completed = people.reduce((sum, p) => sum + p.days, 0)
+  return {
+    uid,
+    backfilled: doc.typingSummaryVersion === 1,
+    name: txt(doc.nickname),
+    login: txt(doc.loginId),
+    joined: txt(doc.createdAt),
+    people,
+    shared,
+    last,
+    percent: percent(completed, 365 * people.length),
+    completed,
+    written: shared.written + people.reduce((s, p) => s + p.written, 0),
+  }
+}
+export function percent(n: number, total: number) {
+  if (!total) return 0
+  return n >= total ? 100 : Math.min(99.9, Math.round((n * 1000) / total) / 10)
+}
+function reading(value: unknown) {
+  const summary = row(value)
+  const written = numeric(summary.written)
+  return {
+    written,
+    last: numeric(summary.last),
+    accuracy: written ? Math.min(100, Math.round(numeric(summary.correct) / written)) : 0,
+  }
+}
+export type FamilySummary = ReturnType<typeof summarizeFamily>

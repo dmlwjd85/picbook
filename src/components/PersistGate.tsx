@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
+import { watchPasses } from '../lib/passes'
 import { getPicbookAuth } from '../lib/firebase'
 import { chooseReader } from '../lib/familyProfile'
 import { usePlaySessionStore } from '../state/playSessionStore'
@@ -35,6 +36,16 @@ function waitForHydration(store: PersistStore): Promise<void> {
 /** localStorage·Firebase 로그인 복원 전에 로그인 화면으로 튕기지 않도록 대기 */
 export function PersistGate({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
+  const uid = useUserAccountStore(s=>s.sessionKey)
+  useEffect(()=>{
+    if(!ready || !uid || uid.startsWith('local:'))return
+    let live=true
+    const listener=watchPasses(uid,passes=>{
+      if(live && getPicbookAuth()?.currentUser?.uid===uid && useUserAccountStore.getState().sessionKey===uid)
+        useUserAccountStore.setState({passes})
+    })
+    return ()=>{live=false;void listener.then(close=>close())}
+  },[ready,uid])
 
   useEffect(() => {
     let cancelled = false

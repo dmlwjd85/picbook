@@ -1,0 +1,207 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { collection, doc, getDocFromServer, getDocsFromServer } from 'firebase/firestore'
+import { useUserAccountStore } from '../state/userAccountStore'
+import {
+  FAMILY_PASS,
+  GIFT,
+  asPass,
+  isActive,
+  passName,
+  sourceName,
+  money,
+  when,
+  summarizeFamily,
+  type PassInfo,
+  type FamilySummary,
+} from '../lib/membership'
+import { getPicbookFirestore } from '../lib/firebase'
+import { loadOffer, onShop, purchase, shop, type Offer } from '../lib/store'
+import OrderList from './OrderList'
+import '../pages/Commerce.css'
+
+function FamilyReport({ uid }: { uid: string }) {
+  const [info, setInfo] = useState<FamilySummary>()
+  useEffect(() => {
+    let live = true
+    void getPicbookFirestore()
+      .then(async (db) => {
+        if (!db) return
+        const profile = await getDocFromServer(doc(db, 'users', uid))
+        if (live) setInfo(summarizeFamily(uid, profile.data() || {}))
+      })
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [uid])
+  if (!info) return null
+  return (
+    <section className="my-5 rounded-2xl border bg-white p-5">
+      <h2 className="font-bold">우리 가족 학습 기록</h2>
+      {info.people.map((p) => (
+        <div key={p.id} className="my-3 border-t pt-3 text-sm">
+          <strong>{p.name}</strong> · 말빛 {p.days} / 365일 · 픽북 {p.written}문장
+          <div className="mm-meter">
+            <progress aria-label={p.name + '의 진도'} max={100} value={p.percent} />
+            <b>{p.percent}%</b>
+          </div>
+        </div>
+      ))}
+      <p className="text-sm">
+        가족 공용 픽북 기록 {info.shared.written}문장 ·{' '}
+        {info.backfilled ? '이전 기록 포함' : '집계 시작 이후 기준'}
+      </p>
+    </section>
+  )
+}
+
+export default function FamilyOffer({ uid }: { uid: string | null }) {
+  const [offer, setOffer] = useState<Offer | null>()
+  const [consent, setConsent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [details, setDetails] = useState<PassInfo[]>([])
+  const passes = useUserAccountStore((s) => s.passes)
+  const isAdmin = useUserAccountStore((s) => s.isAdmin)
+  const owns = passes.some((id) => [FAMILY_PASS, GIFT, 'all'].includes(id))
+  const local = uid?.startsWith('local:')
+  useEffect(() => {
+    let live = true
+    loadOffer()
+      .then((o) => {
+        if (live) setOffer(o)
+      })
+      .catch(() => {
+        if (live) setOffer(null)
+      })
+    return () => {
+      live = false
+    }
+  }, [])
+  useEffect(() => {
+    let live = true
+    if (uid && !local)
+      void getPicbookFirestore()
+        .then(async (db) => {
+          if (!db) return
+          const list = await getDocsFromServer(collection(db, 'users', uid, 'passes'))
+          if (live) setDetails(list.docs.map((d) => asPass(d.id, d.data())).filter((p) => isActive(p)))
+        })
+        .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [uid, local, passes])
+  const buy = async () => {
+    if (!offer || !consent || !uid || busy || owns) return
+    setBusy(true)
+    setMessage('')
+    try {
+      await purchase(offer, uid)
+    } catch (e) {
+      setBusy(false)
+      setMessage(
+        e instanceof Error && /[가-힣]/.test(e.message)
+          ? e.message
+          : '결제를 마치지 못했어요. 주문 내역을 확인해 주세요.',
+      )
+    }
+  }
+  const available =
+    offer && (offer.mode === 'live' || isAdmin || import.meta.env.VITE_FIREBASE_EMULATOR === '1')
+  return (
+    <div className="store">
+      <h1>가족 이용권</h1>
+      <section className="offer">
+        <div className="offer-head">
+          <small>말빛 × 픽북</small>
+          <h2>한 가족, 두 개의 책장</h2>
+          <p>
+            아이마다 말빛에서 배운 낱말을
+            <br />
+            픽북의 이야기 속에서 다시 만나요.
+          </p>
+        </div>
+        <div className="offer-body">
+          <div className="mm-between">
+            <h3>가족 통합 30일권</h3>
+            {owns ? (
+              <b>이용 중</b>
+            ) : available ? (
+              <strong>{money(offer!.amount)}</strong>
+            ) : (
+              <span>카드 판매 전</span>
+            )}
+          </div>
+          <ul>
+            <li>픽북 전 분류와 가족 학습 리포트</li>
+            <li>말빛 365일 과정은 기존처럼 순서대로 학습</li>
+            <li>보호자 계정의 모든 아이가 함께 이용</li>
+          </ul>
+          {!owns && <p>승인 시점부터 30일 · 1회 결제 · 자동 갱신 없음</p>}
+          {details.map((p) => (
+            <p className="mt-2 font-bold" key={p.id}>
+              {passName(p.id)} · {sourceName(p)}{' '}
+              {p.expiresAt && ' · ' + when(p.expiresAt, true) + '까지'}
+            </p>
+          ))}
+          {!owns &&
+            (available && offer ? (
+              <>
+                {offer.mode === 'test' && (
+                  <p className="test-notice">테스트 결제 · 실제 청구와 실서비스 이용권 지급은 없어요.</p>
+                )}
+                {!onShop ? (
+                  <>
+                    <a className="buy" href={shop + '/picbook/passes/'}>
+                      결제 전용 페이지 열기 →
+                    </a>
+                    <p className="mt-2">결제 페이지에서 같은 픽북 아이디로 로그인해 주세요.</p>
+                  </>
+                ) : !uid ? (
+                  <Link className="buy" to="/login" state={{ from: '/passes' }}>
+                    로그인하고 구매하기
+                  </Link>
+                ) : local ? (
+                  <p>온라인 계정으로 로그인해 주세요.</p>
+                ) : (
+                  <>
+                    <div className="seller">
+                      판매자 {offer.seller} · 문의 {offer.support}
+                      <br />
+                      <a rel="noopener noreferrer" target="_blank" href={offer.policy}>
+                        이용 조건 · 환불 규정 · 개인정보 처리 안내 ↗
+                      </a>
+                    </div>
+                    <label className="consent">
+                      <input
+                        type="checkbox"
+                        checked={consent}
+                        onChange={(e) => setConsent(e.target.checked)}
+                      />{' '}
+                      보호자로서 총 결제 금액과 이용 기간, 환불 규정을 확인하고 즉시 이용에 동의합니다.
+                    </label>
+                    <button disabled={!consent || busy} className="buy" onClick={buy}>
+                      {busy
+                        ? '결제창을 열고 있어요…'
+                        : money(offer.amount) + (offer.mode === 'test' ? ' 테스트 결제' : ' 카드 결제')}
+                    </button>
+                  </>
+                )}
+              </>
+            ) : (
+              <p className="seller">
+                {offer === undefined
+                  ? '판매 정보를 확인하고 있어요.'
+                  : '카드 판매 시작 전이에요. 가지고 있는 이용권 코드는 아래에서 등록할 수 있어요.'}
+              </p>
+            ))}
+          {message && <p role="alert">{message}</p>}
+        </div>
+      </section>
+      {uid && owns && <FamilyReport uid={uid} />}
+      {uid && !local && shop && <OrderList uid={uid} />}
+    </div>
+  )
+}
