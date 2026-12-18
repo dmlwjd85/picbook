@@ -153,5 +153,18 @@ export async function claimCoupon(uid: string, raw: string) {
     tx.update(ref, { uses: 1 })
     tx.set(receipt, { category, source: 'key', key, grantedAt: serverTimestamp() })
     return coupon.days
+  }).catch(async (error: unknown) => {
+    // A competing registration may commit between the read and security-rule
+    // evaluation. Recheck the ledger without attempting a second write.
+    if (
+      getPicbookAuth()?.currentUser?.uid === uid &&
+      (error as { code?: string })?.code === 'permission-denied'
+    ) {
+      const current = await lookupCoupon(key).catch(() => null)
+      if (current?.state === 'revoked') throw Error('회수된 쿠폰이에요.')
+      if (current?.state === 'expired') throw Error('이용 기간이 지난 쿠폰이에요.')
+      if (current?.state === 'active') throw Error('이미 등록된 쿠폰이에요.')
+    }
+    throw error
   })
 }
