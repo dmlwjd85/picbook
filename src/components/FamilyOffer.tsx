@@ -1,3 +1,4 @@
+import SmartStorePlans from './SmartStorePlans'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { collection, doc, getDocFromServer, getDocsFromServer } from 'firebase/firestore'
@@ -5,7 +6,6 @@ import { useUserAccountStore } from '../state/userAccountStore'
 import {
   FAMILY_PASS,
   GIFT,
-  asPass,
   isActive,
   passName,
   sourceName,
@@ -15,6 +15,7 @@ import {
   type PassInfo,
   type FamilySummary,
 } from '../lib/membership'
+import { verifiedPass } from '../lib/familyCoupons'
 import { getPicbookFirestore } from '../lib/firebase'
 import { loadOffer, onShop, purchase, shop, type Offer } from '../lib/store'
 import { useSchoolAccess } from '../hooks/useSchoolAccess'
@@ -94,7 +95,8 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
           const profile = await getDocFromServer(doc(db, 'users', uid))
           if (live) setReady(readyForDay100(profile.data() ?? {}))
           const list = await getDocsFromServer(collection(db, 'users', uid, 'passes'))
-          if (live) setDetails(list.docs.map((d) => asPass(d.id, d.data())).filter((p) => isActive(p)))
+          const checked = await Promise.all(list.docs.map(verifiedPass))
+          if (live) setDetails(checked.filter((p) => isActive(p)))
         })
         .catch(() => {})
     return () => {
@@ -152,13 +154,13 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
         </div>
         <div className="offer-body">
           <div className="mm-between">
-            <h3>가족 통합 30일권</h3>
+            <h3>{owns || !available ? '가족 통합 이용권' : '가족 통합 30일권'}</h3>
             {owns ? (
               <b>이용 중</b>
             ) : available ? (
               <strong>{money(offer!.amount)}</strong>
             ) : (
-              <span>카드 판매 전</span>
+              <span>자동 갱신 없음</span>
             )}
           </div>
           <ul>
@@ -166,10 +168,10 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
             <li>비춤 어휘 100~365일 차까지 순서대로 학습</li>
             <li>보호자 계정의 모든 아이가 함께 이용</li>
           </ul>
-          {!owns && <p>승인 시점부터 30일 · 1회 결제 · 자동 갱신 없음</p>}
-          {details.map((p) => (
+          {!owns && available && <p>결제 시점부터 30일 · 1회 결제 · 자동 갱신 없음</p>}
+          {details.filter(p => !p.id.startsWith('voucher_') || owns).map((p) => (
             <p className="mt-2 font-bold" key={p.id}>
-              {passName(p.id)} · {sourceName(p)}{' '}
+              {passName(p.id, p.days)} · {sourceName(p)}{' '}
               {p.expiresAt && ' · ' + when(p.expiresAt, true) + '까지'}
             </p>
           ))}
@@ -218,11 +220,7 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
                 )}
               </>
             ) : (
-              <p className="seller">
-                {offer === undefined
-                  ? '판매 정보를 확인하고 있어요.'
-                  : '카드 판매 시작 전이에요. 가지고 있는 이용권 코드는 아래에서 등록할 수 있어요.'}
-              </p>
+              <SmartStorePlans />
             ))}
           {message && <p role="alert">{message}</p>}
         </div>

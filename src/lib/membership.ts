@@ -7,6 +7,7 @@ export const DAY = 86400000
 
 export type PassInfo = {
   id: string
+  days?: number
   source: string
   grantedAt: string
   expiresAt: string
@@ -36,18 +37,25 @@ export function asPass(id: string, data: Row): PassInfo {
   }
 }
 export function isActive(p: PassInfo, now = Date.now()) {
+  if (p.id.startsWith('voucher_'))
+    return (p.source === 'masterCoupon' || p.source === 'smartstore') &&
+      p.state === 'active' && Date.parse(p.expiresAt) > now
   if (p.state && p.state !== 'active') return false
   if (p.id === FAMILY_PASS && (p.source !== 'toss' || p.state !== 'active')) return false
   if (p.id === GIFT && (p.source !== 'gift' || p.state !== 'active')) return false
   return (p.id !== GIFT && p.id !== FAMILY_PASS && !p.expiresAt) || Date.parse(p.expiresAt) > now
 }
 export function openPasses(items: PassInfo[], now = Date.now()) {
-  return items.filter((p) => isActive(p, now)).map((p) => p.id)
+  return [...new Set(items.filter((p) => isActive(p, now)).map((p) => p.id.startsWith('voucher_') ? FAMILY_PASS : p.id))]
 }
-export function passName(id: string) {
+export function passName(id: string, days?: number) {
+  if (id.startsWith('voucher_')) return days ? '가족 통합 ' + days + '일권' : '가족 통합 이용권'
   return id === FAMILY_PASS ? '가족 통합 30일권' : id === GIFT ? '가족 초대권' : passLabel(id)
 }
 export function sourceName(p: PassInfo) {
+  if (p.source === 'masterCoupon') return '마스터 쿠폰'
+  if (p.source === 'smartstore') return '스마트스토어 구매'
+  if (p.state === 'unverified') return '인증 대기'
   return p.source === 'key'
     ? '코드 등록'
     : p.source === 'gift'
@@ -57,6 +65,7 @@ export function sourceName(p: PassInfo) {
         : '기존 이용권'
 }
 export function passStatus(p: PassInfo) {
+  if (p.state === 'unverified') return '확인 필요'
   return isActive(p)
     ? '이용 중'
     : p.state === 'revoked'

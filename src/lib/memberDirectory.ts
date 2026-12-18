@@ -11,6 +11,7 @@ import {
   startAfter,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore'
+import { verifiedPass } from './familyCoupons'
 import { getPicbookAuth, getPicbookFirestore } from './firebase'
 import {
   DAY,
@@ -48,7 +49,7 @@ export async function members(uid: string, after?: QueryDocumentSnapshot) {
       found.docs.slice(i, i + 8).map(async (user) => {
         const profile = summarizeFamily(user.id, user.data())
         const passes = await getDocsFromServer(collection(user.ref, 'passes'))
-          .then((items) => items.docs.map((p) => asPass(p.id, p.data())))
+          .then((items) => Promise.all(items.docs.map(verifiedPass)))
           .catch(() => null)
         return { ...profile, passes }
       }),

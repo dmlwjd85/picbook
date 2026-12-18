@@ -65,6 +65,15 @@ await denied('관리자 결제 내역 위조 거부',updateDoc(doc(db,'users',a.
 await denied('관리자 결제 이용권 위조 거부',setDoc(doc(db,'users',a.uid,'passes','family30'),{source:'toss',state:'active'}))
 await denied('관리자 원문 기록 조회 거부',getDocs(collection(db,'users',a.uid,'records')))
 await denied('관리자 승인 정보 조회 거부',getDoc(doc(db,'_checkout','test')))
+const smartId = 'NPABCDEFGH23456789'
+const masterId = 'BMABCDEFGH23456789'
+const gift = { category: 'voucher_' + masterId, channel: 'BM', createdAt: now, couponIndex: 'BM:' + now, uses: 0, maxUses: 1, days: 90 }
+await denied('관리자 구매 쿠폰 임의 발급 거부', setDoc(doc(db, 'pass_keys', smartId), { ...gift, channel: 'NP', category: 'voucher_' + smartId }))
+await denied('관리자 주문 원장 열람 거부', getDoc(doc(db, '_smartOrders', '123456789123')))
+await denied('관리자 쿠폰 권한 직접 부여 거부', setDoc(doc(db, 'users', a.uid, 'passes', gift.category), { source: 'key', key: masterId }))
+await setDoc(doc(db, 'pass_keys', masterId), gift)
+await denied('선물 쿠폰 기간 변조 거부', updateDoc(doc(db, 'pass_keys', masterId), { days: 365 }))
+await denied('선물 쿠폰 삭제 거부', deleteDoc(doc(db, 'pass_keys', masterId)))
 const key1 = await createPassKey('proverb', 1, '1회용')
 const key2 = await createPassKey('all', 2, '학급용')
 ok('관리자 코드 발급', Boolean(key1 && key2))
@@ -74,6 +83,7 @@ ok('관리자 배포', await publishBookEdit('elementary-proverbs', { panels: {}
 // --- 회원 A 코드 등록
 await signOut(auth)
 await signInWithEmailAndPassword(auth, loginIdToEmail('alice01'), 'password1')
+await denied('일반 회원 선물 쿠폰 발급 거부', setDoc(doc(db,'pass_keys','BMABCDEFGH23456782'), { ...gift, category:'voucher_BMABCDEFGH23456782' }))
 ok('배포본 읽기', (await fetchAllBookEdits())['elementary-proverbs']?.texts[0] === '고친 문장')
 ok('없는 코드', (await redeemPassKey(a.uid, 'PB-AAAA-AAAA-AAAA-AAAA')).ok === false)
 const r1 = await redeemPassKey(a.uid, key1!)

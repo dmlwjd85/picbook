@@ -8,7 +8,8 @@ import {
   runTransaction,
   setDoc,
 } from 'firebase/firestore'
-import { asPass, isActive, openPasses, type PassInfo } from './membership'
+import { verifiedPass } from './familyCoupons'
+import { isActive, openPasses, type PassInfo } from './membership'
 import { PASS_PRODUCTS, type PassId } from '../data/passProducts'
 import { getPicbookFirestore } from './firebase'
 
@@ -38,7 +39,7 @@ export async function fetchPasses(uid: string): Promise<string[]> {
   if (!db) return []
   try {
     const snap = await getDocs(collection(db, 'users', uid, 'passes'))
-    return openPasses(snap.docs.map(d => asPass(d.id,d.data())))
+    return openPasses(await Promise.all(snap.docs.map(verifiedPass)))
   } catch (e) {
     console.warn('[비춤 픽쳐북] 이용권 불러오기 실패', e)
     return []
@@ -59,6 +60,7 @@ export async function redeemPassKey(uid: string, rawKey: string): Promise<Redeem
       const keySnap = await tx.get(keyRef)
       if (!keySnap.exists()) return { ok: false, error: '없는 코드예요. 다시 확인해 주세요.' }
       const data = keySnap.data() as PassKeyDoc
+      if (data.category.startsWith('voucher_')) return { ok: false, error: '가족 쿠폰은 이용권 화면 위쪽에서 등록해 주세요.' }
       if (data.uses >= data.maxUses) return { ok: false, error: '이미 모두 사용된 코드예요.' }
       const passRef = doc(db, 'users', uid, 'passes', data.category)
       if ((await tx.get(passRef)).exists()) return { ok: false, error: '이미 가지고 있는 이용권이에요.' }
@@ -111,7 +113,7 @@ export async function listPassKeys(): Promise<(PassKeyDoc & { key: string })[]> 
   if (!db) return []
   try {
     const snap = await getDocs(query(collection(db, KEYS_COL), orderBy('createdAt', 'desc')))
-    return snap.docs.map((d) => ({ ...(d.data() as PassKeyDoc), key: d.id }))
+    return snap.docs.filter(d => !d.get('couponIndex')).map((d) => ({ ...(d.data() as PassKeyDoc), key: d.id }))
   } catch (e) {
     console.warn('[비춤 픽쳐북] 이용권 코드 목록 실패', e)
     return []
@@ -129,8 +131,31 @@ export async function watchPasses(uid: string, push: (items:string[])=>void) {
     const next=Math.min(...items.filter(p=>isActive(p,now)&&p.expiresAt).map(p=>Date.parse(p.expiresAt)))
     if(Number.isFinite(next))alarm=setTimeout(()=>update(items),Math.min(next-now+30,2_000_000_000))
   }
-  const stop=onSnapshot(collection(db,'users',uid,'passes'), snap=>{
-    update(snap.docs.map(d=>asPass(d.id,d.data())))
-  },()=>update([]))
-  return ()=>{clearTimeout(alarm);stop()}
+  let generation = 0
+  let sub: (() => void)[] = []
+  function reset() {
+    generation++
+    clearTimeout(alarm)
+    sub.forEach(cancel => cancel())
+    sub = []
+  }
+  const stop = onSnapshot(collection(db, 'users', uid, 'passes'), snap => {
+    reset()
+    const all = snap.docs
+    const refresh = () => {
+      const version = ++generation
+      void Promise.all(all.map(verifiedPass)).then(items => {
+        if (version === generation) update(items)
+      })
+    }
+    refresh()
+    for (const d of all) {
+      if (!/^voucher_(BM|NP)[A-HJ-NP-Z2-9]{16}$/.test(d.id)) continue
+      const key = doc(db, KEYS_COL, d.id.slice(8))
+      sub.push(onSnapshot(key, state => {
+        if (!state.exists() || state.get('revokedAt')) refresh()
+      }, refresh))
+    }
+  }, () => { reset(); update([]) })
+  return () => { reset(); stop() }
 }

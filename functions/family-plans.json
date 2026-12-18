@@ -1,0 +1,9 @@
+{
+  "promotionDays": 30,
+  "plans": [
+    { "days": 30, "regular": 9900, "launch": 9900 },
+    { "days": 90, "regular": 26900, "launch": 24000 },
+    { "days": 180, "regular": 49900, "launch": 44900 },
+    { "days": 365, "regular": 89000, "launch": 79900 }
+  ]
+}

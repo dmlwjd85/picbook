@@ -1,3 +1,4 @@
+import { smartstoreHandler } from './smartstore.mjs'
 import { initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
@@ -58,4 +59,16 @@ export const commerce = onRequest(
         })
     }
   },
+)
+
+const bridge = defineSecret('SMARTSTORE_BRIDGE_SECRET')
+export const smartstoreCoupon = onRequest(
+  {
+    region: 'asia-northeast3',
+    maxInstances: 3,
+    timeoutSeconds: 30,
+    invoker: 'public',
+    secrets: [bridge],
+  },
+  smartstoreHandler(getFirestore, () => bridge.value(), process.env),
 )

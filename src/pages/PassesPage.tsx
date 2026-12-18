@@ -1,3 +1,4 @@
+import CouponEntry from '../components/CouponEntry'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import FamilyOffer from '../components/FamilyOffer'
@@ -33,13 +34,8 @@ export default function PassesPage() {
   return (
     <SiteLayout>
       <div className="mx-auto max-w-4xl px-4 py-10">
+        <CouponEntry key={'coupon-' + (uid ?? 'guest')} uid={uid} />
         <FamilyOffer key={uid ?? 'guest'} uid={uid} />
-        <Link
-          className="mt-4 inline-block rounded-xl bg-teal-800 px-5 py-3 font-bold text-white"
-          to="/school/"
-        >
-          학교 코드 등록
-        </Link>
         {!loggedIn ? (
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-4">
             <p className="text-sm font-semibold text-stone-800">

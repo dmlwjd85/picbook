@@ -219,7 +219,7 @@ export default function TogetherPage() {
         </Link>
         <div className="tg-controls">
           <InstallApp />
-          <Link className="tg-code" to="/school/">
+          <Link className="tg-code" to={classroom ? "/school/" : "/passes/"}>
             <Mark kind="code" />
             {classroom ? '우리 교실' : '코드 등록'}
           </Link>

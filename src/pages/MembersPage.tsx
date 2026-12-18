@@ -1,3 +1,4 @@
+import { CouponDesk } from '../components/CouponDesk'
 import SchoolAdmin from '../components/SchoolAdmin'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -95,7 +96,7 @@ function Detail({
         {m.passes?.map((p) => (
           <article key={p.id}>
             <div className="mm-between">
-              <strong>{passName(p.id)}</strong>
+              <strong>{passName(p.id, p.days)}{p.id.startsWith('voucher_') && ' · ' + p.id.slice(-4)}</strong>
               <b>{passStatus(p)}</b>
             </div>
             <p>
@@ -152,6 +153,8 @@ function Detail({
 }
 const filters = [
   '전체',
+  '스마트스토어 구매',
+  '마스터 쿠폰',
   '카드 결제',
   '코드 등록',
   '초대권',
@@ -202,11 +205,13 @@ function Directory({ admin }: { admin: string }) {
     const active = m.passes
       ?.filter((p) => isActive(p, now))
       .sort((a, b) => Number(b.source === 'toss') - Number(a.source === 'toss'))
-    const paid = active?.some((p) => p.source === 'toss')
+    const paid = active?.some((p) => p.source === 'toss' || p.source === 'smartstore')
     const soon = active?.some((p) => Date.parse(p.expiresAt) < now + 7 * DAY)
     const visible = [
       true,
-      paid,
+      active?.some((p) => p.source === 'smartstore'),
+      active?.some((p) => p.source === 'masterCoupon'),
+      active?.some((p) => p.source === 'toss'),
       active?.some((p) => p.source === 'key'),
       active?.some((p) => p.source === 'gift'),
       active?.length === 0,
@@ -244,6 +249,7 @@ function Directory({ admin }: { admin: string }) {
         <p role="alert">회원 정보를 불러오지 못했어요. 관리자 권한과 네트워크를 확인해 주세요.</p>
       )}
       {notice && <p role="status">{notice}</p>}
+      <CouponDesk uid={admin} onChange={() => void load()} />
       <SchoolAdmin uid={admin} />
       <div className="mm-stats">
         {[
@@ -299,7 +305,7 @@ function Directory({ admin }: { admin: string }) {
                     {sourceName(active[0])}
                     {active.length > 1 ? ' 외 ' + (active.length - 1) : ''}
                   </b>
-                  <small>{soon ? '7일 내 만료' : passName(active[0].id)}</small>
+                  <small>{soon ? '7일 내 만료' : passName(active[0].id, active[0].days)}</small>
                 </>
               ) : active ? (
                 '무료'

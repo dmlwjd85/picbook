@@ -1,0 +1,321 @@
+.vc-entry,
+.vc-desk {
+  color: #172e50;
+  background: white;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid #d8e2ee;
+  border-radius: 22px;
+  margin: 20px 0;
+  box-shadow: 0 6px 26px #20375609;
+  word-break: keep-all;
+  text-align: left;
+  line-height: 1.58;
+}
+.vc-entry {
+  margin-top: 0;
+  background: linear-gradient(115deg, #f2f6ff, #fbfffe);
+}
+.vc-heading,
+.vc-times,
+.vc-filters,
+.vc-tabs,
+.vc-dates,
+.vc-field,
+.vc-new {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.vc-heading {
+  justify-content: space-between;
+}
+.vc-heading h2 {
+  font-size: clamp(18px, 3vw, 23px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.vc-heading span,
+.vc-entry p,
+.vc-dates,
+.vc-help,
+.vc-entry a,
+.vc-times {
+  font-size: 14px;
+}
+.vc-entry p {
+  margin-top: 6px;
+}
+.vc-entry a {
+  color: #10586e;
+  font-weight: 750;
+  display: inline-block;
+}
+.vc-entry .vc-login {
+  margin-top: 14px;
+  background: #233b75;
+  color: #fff;
+  padding: 11px 16px;
+  border-radius: 12px;
+}
+.vc-times {
+  margin: 18px 0 4px;
+  gap: 6px 22px;
+}
+.vc-times b,
+.vc-tabs small {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.vc-times b {
+  color: #5b49a7;
+}
+.vc-times span + span b {
+  color: #00714a;
+}
+.vc-field {
+  margin: 14px 0 8px;
+}
+.vc-field input,
+.vc-filters input {
+  flex: 1;
+  min-width: min(185px, 100%);
+  border: 1px solid #b2c1d6;
+  border-radius: 11px;
+  background: white;
+  color: #122548;
+  padding: 11px;
+  font-size: 16px;
+}
+.vc-desk button,
+.vc-entry button {
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 42px;
+  padding: 9px 15px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.vc-desk button:disabled,
+.vc-entry button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.vc-desk .vc-primary,
+.vc-entry .vc-primary {
+  background: #263d79;
+  color: white;
+}
+.vc-entry .vc-primary {
+  min-height: 49px;
+  flex: auto;
+}
+.vc-tabs {
+  margin: 15px 0;
+  background: #edf2fa;
+  padding: 4px;
+  border-radius: 14px;
+  gap: 4px;
+}
+.vc-tabs button {
+  flex: 1;
+  padding: 8px 3px;
+  color: #47516c;
+}
+.vc-tabs button[aria-pressed='true'] {
+  background: #384388;
+  color: white;
+}
+.vc-tabs button + button[aria-pressed='true'] {
+  background: #00664e;
+}
+.vc-tabs small {
+  display: inline-block;
+  margin-left: 4px;
+  color: inherit;
+  font-size: 12px;
+}
+.vc-desk .vc-secondary,
+.vc-desk .vc-cancel {
+  background: #f1f5fb;
+  color: #304772;
+}
+.vc-desk .vc-cancel {
+  background: #fff0f1;
+  color: #9c303f;
+}
+.vc-heading button + button,
+.vc-confirm button + button {
+  margin-left: 7px;
+}
+.vc-confirm,
+.vc-new,
+.vc-message,
+.vc-warning {
+  margin: 12px 0;
+  padding: 13px;
+  border-radius: 12px;
+  background: #e1f7ef;
+  color: #005b49;
+  font-size: 14px;
+}
+.vc-new {
+  justify-content: space-between;
+}
+.vc-confirm,
+.vc-entry .vc-warning {
+  background: #fff3df;
+  color: #794813;
+}
+.vc-confirm p {
+  margin-bottom: 10px;
+}
+.vc-filters {
+  border-top: 1px solid #e1e6ef;
+  margin-top: 16px;
+  padding: 15px 0;
+  gap: 4px;
+}
+.vc-filters button {
+  padding: 6px 9px;
+  color: #4d5778;
+}
+.vc-filters button[aria-pressed='true'] {
+  background: #e7edff;
+  color: #243f8e;
+}
+.vc-line {
+  border-top: 1px solid #e2e8f0;
+  padding: 14px 0;
+}
+.vc-line small,
+.vc-desk > small,
+.vc-dates {
+  font-size: 13px;
+  color: #566680;
+}
+.vc-line small,
+.vc-desk > small {
+  display: block;
+  margin-top: 7px;
+}
+.vc-dates {
+  margin-top: 6px;
+  gap: 2px 16px;
+}
+.vc-status {
+  padding: 4px 8px;
+  font-size: 13px;
+  display: inline-block;
+  background: #eff2f6;
+  color: #4a5870;
+  border-radius: 8px;
+  margin: 0 10px 6px 0;
+}
+.vc-status.issued {
+  background: #eeebff;
+  color: #554687;
+}
+.vc-status.active {
+  background: #def6ef;
+  color: #046342;
+}
+.vc-desk code {
+  font-size: clamp(13px, 2.8vw, 16px);
+  font-weight: 650;
+  user-select: all;
+  white-space: nowrap;
+  display: inline-block;
+}
+.vc-empty {
+  text-align: center;
+  padding: 24px 2px;
+  color: #485673;
+  font-size: 14px;
+}
+@media (max-width: 420px) {
+  .vc-field input,
+  .vc-filters input {
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .vc-heading h2 {
+    font-size: 18px;
+  }
+  .vc-tabs small {
+    display: block;
+  }
+  .vc-tabs button {
+    font-size: 13px;
+  }
+}
+
+.vc-desk select {
+  min-height: 42px;
+  border: 1px solid #b2c1d6;
+  border-radius: 11px;
+  padding: 6px 8px;
+  color: #203365;
+  background: white;
+  font-size: 16px;
+}
+.vc-help > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vc-plans {
+  padding: 18px 14px;
+  border: 1px solid #cddfea;
+  border-radius: 18px;
+  background: #f5fcfa;
+  color: #1b384a;
+  text-align: left;
+  margin-top: 14px;
+  word-break: keep-all;
+}
+.vc-plans h4 {
+  font-size: 17px;
+  font-weight: 800;
+  margin: 0 0 5px;
+}
+.vc-plans p {
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 9px 0;
+}
+.vc-plan {
+  display: grid;
+  grid-template-columns: 1fr minmax(66px, 29%) minmax(74px, 29%);
+  align-items: center;
+  gap: 5px;
+  border-bottom: 1px solid #cfdee8;
+  padding: 12px 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.vc-plan > :first-child {
+  text-align: left;
+}
+.vc-plan b {
+  font-size: 15px;
+}
+.vc-plan span {
+  color: #516473;
+  font-size: 13px;
+}
+.vc-caption {
+  padding: 4px 0;
+}
+.vc-plan strong {
+  grid-column: 3;
+  color: #00604b;
+  font-size: 16px;
+}
+.vc-plan a {
+  grid-column: 1 / -1;
+  font-weight: 700;
+  color: #074998;
+}
