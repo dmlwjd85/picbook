@@ -17,10 +17,10 @@ const entry = app
   )
 const home = entry.replace(
   /<title>.*?<\/title>/,
-  `<title>비춤 · 같은 글자, 비춰 보면 다른 색.</title>
-    <meta name="description" content="비춤에서 낱말을 배우고 픽쳐북에서 문장을 따라 쓰며 그림책을 완성해요." />
-    <meta property="og:title" content="비춤 · 비춤 픽쳐북" />
-    <meta property="og:description" content="같은 글자, 비춰 보면 다른 색. 한 계정으로 비춤과 픽쳐북을 함께 만나요." />`,
+  `<title>비춤 어휘 · 비춤 픽쳐북 | 같은 글자, 비춰 보면 다른 색.</title>
+    <meta name="description" content="비춤 어휘에서 글자 색을 보고 낱말의 뜻을 맞혀요. 비춤 픽쳐북에서 문장을 따라 쓰며 그림책을 완성해요." />
+    <meta property="og:title" content="비춤 어휘 · 비춤 픽쳐북" />
+    <meta property="og:description" content="글자 색을 보고 낱말의 뜻을 맞혀요. 배운 낱말이 담긴 문장을 따라 쓰며 그림책을 완성해요." />`,
 )
 await mkdir(new URL('together/', dir), { recursive: true })
 await writeFile(new URL('together/index.html', dir), home)
@@ -55,7 +55,7 @@ for (const slug of [
       /<title>.*?<\/title>/,
       '<title>' +
         title +
-        ' · 비춤 · 비춤 픽쳐북</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">',
+        ' · 비춤 어휘 · 비춤 픽쳐북</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">',
     ),
   )
 }

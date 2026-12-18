@@ -452,11 +452,14 @@ body:has(.tg-cinema[open]) {
 
 .together nav {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(16px, 3vw, 40px);
   position: relative;
   margin: clamp(-82px, -8svh, -36px) auto 0;
   width: min(90%, 1080px, 128svh);
+}
+.together nav > div {
+  container-type: inline-size;
 }
 .together nav :is(.tg-sky, .tg-book) {
   position: relative;
@@ -495,13 +498,17 @@ body:has(.tg-cinema[open]) {
   gap: 4px;
 }
 .tg-service strong {
-  font: 700 clamp(26px, 2.5vw, 36px)/1.22 var(--serif);
+  font: 700 clamp(24px, 6.6cqi, 35px)/1.22 var(--serif);
   letter-spacing: -0.04em;
+  white-space: nowrap;
 }
 .tg-service small {
   color: #c0e8ff;
-  letter-spacing: 0.22em;
-  font: 700 10px/1.55 system-ui;
+  letter-spacing: -0.018em;
+  font-size: clamp(13px, 3cqi, 16px);
+  font-weight: 550;
+  line-height: 1.45;
+  white-space: nowrap;
 }
 .tg-book .tg-service small {
   color: #ffda9e;
@@ -671,13 +678,6 @@ body:has(.tg-cinema[open]) {
   .together nav :is(.tg-sky, .tg-book) > svg {
     width: 32px;
   }
-  .tg-service small {
-    font-size: 8.5px;
-    letter-spacing: 0.16em;
-  }
-  .tg-service strong {
-    font-size: 24px;
-  }
   .together nav b {
     flex-basis: 100%;
     justify-content: center;
@@ -833,11 +833,36 @@ body:has(.tg-cinema[open]) {
 @media (prefers-reduced-motion: no-preference) {
   .lens-text button span, .lens-text button i { transition: color .45s, transform .4s, opacity .33s }
 }
-.tg-service strong { white-space: nowrap }
-.tg-book .tg-service strong { font-size: clamp(23px, 2.25vw, 34px) }
-@media (min-width: 671px) and (max-width: 1150px) {
-  .together nav .tg-book > svg { display: none }
-  .together nav b { font-size: 13px }
+@container (min-width: 420px) {
+  .together nav :is(.tg-sky, .tg-book) {
+    gap: 3cqi;
+    padding-inline: 5cqi;
+  }
+  .together nav :is(.tg-sky, .tg-book) > svg { width: 10cqi }
+  .together nav b { font-size: 3.15cqi; gap: 1.6cqi }
+}
+@container (max-width: 419.99px) {
+  .together nav :is(.tg-sky, .tg-book) {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 5px;
+    gap: 4px 4cqi;
+  }
+  .tg-service { display: contents }
+  .tg-service strong { font-size: clamp(17px, 12.6cqi, 27px) }
+  .together nav :is(.tg-sky, .tg-book) > svg {
+    justify-self: end;
+    width: min(16cqi, 35px);
+  }
+  .tg-service small, .together nav b {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .tg-service small { font-size: clamp(12px, 7.8cqi, 15px) }
+  .together nav b { margin: 5px 0 0; min-height: 26px; font-size: clamp(11px, 7.5cqi, 15px); gap: 3px }
+  .together nav b svg { width: 1em }
 }
 @media (max-width: 670px) {
   .tg-brand img { width: clamp(74px, 22vw, 104px) }
@@ -845,11 +870,6 @@ body:has(.tg-cinema[open]) {
   .tg-main h1:before, .tg-main h1:after { margin-inline: 5px }
   .tg-intro { padding: 0 7px }
   .tg-try { font-size: 13px; padding: 7px 13px }
-  .tg-service { min-height: 46px; align-content: center }
-  .tg-book .tg-service strong { font-size: clamp(17px, 5vw, 23px) }
-  .together nav b { font-size: min(3.3vw, 14px); gap: 3px }
-  .together nav b svg { width: 1em }
-  .together nav :is(.tg-sky, .tg-book) > svg { width: min(7vw, 30px) }
 }
 .lens-text button:last-of-type { margin-inline: .1em .31em }
 .lens-text button:first-child { margin-right: .13em }

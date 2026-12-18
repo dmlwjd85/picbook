@@ -54,7 +54,7 @@ export default function CheckoutPage() {
   return (
     <SiteLayout>
       <section className="store mx-auto max-w-xl px-5 py-14">
-        <small>비춤 · 비춤 픽쳐북</small>
+        <small>비춤 어휘 · 비춤 픽쳐북</small>
         <h1>
           {{
             checking: '결제를 확인하고 있어요',

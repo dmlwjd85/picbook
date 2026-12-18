@@ -19,7 +19,7 @@
   flex-wrap: wrap;
 }
 .sc-top {
-  height: 60px;
+  min-height: 60px;
   max-width: 1080px;
   padding: 0 18px;
   margin: auto;
@@ -272,5 +272,17 @@
   }
   .sc-top a {
     gap: 5px;
+  }
+  .sc-top {
+    font-size: 14px;
+    gap: 6px;
+    padding: 8px 12px;
+  }
+  .sc-top b {
+    font-size: clamp(14px, 4.2vw, 18px);
+  }
+  .sc-top span {
+    font-size: 12px;
+    padding: 4px 7px;
   }
 }

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 
 const films = {
-  wordverse: { label: '비춤', time: '1:37', version: 'bichum1' },
+  wordverse: { label: '비춤 어휘', time: '1:37', version: 'bichum1' },
   picbook: { label: '비춤 픽쳐북', time: '1:10', version: 'bichum2' },
 }
 

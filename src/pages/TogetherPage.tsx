@@ -151,7 +151,7 @@ function Family({ uid }: { uid: string }) {
         <p>
           {selected
             ? '두 곳에서 같은 아이로 이어가요.'
-            : '픽쳐북은 가족 기록으로, 비춤은 입장 후 아이를 골라요.'}
+            : '비춤 픽쳐북은 가족 기록으로 남아요. 비춤 어휘는 들어가서 아이를 골라요.'}
         </p>
       )}
     </section>
@@ -198,7 +198,7 @@ export default function TogetherPage() {
   const logout = useUserAccountStore((s) => s.logout)
   useEffect(() => {
     const old = document.title
-    document.title = '비춤 · 같은 글자, 비춰 보면 다른 색.'
+    document.title = '비춤 어휘 · 비춤 픽쳐북 | 같은 글자, 비춰 보면 다른 색.'
     return () => {
       document.title = old
     }
@@ -256,7 +256,7 @@ export default function TogetherPage() {
             <p className="tg-note">
               {local
                 ? '두 곳을 연결하려면 통합 온라인 계정으로 로그인해 주세요.'
-                : '비춤에서 만난 낱말이 픽쳐북에서 이야기로 피어나요.'}
+                : '새로 배운 낱말을 그림책 속에서 다시 만나요.'}
             </p>
           )}
           <BichumLens />
@@ -267,13 +267,13 @@ export default function TogetherPage() {
             <a
               href={account ? wordverseHome : wordverseTrial}
               className="tg-sky"
-              aria-label={account ? undefined : '비춤 바로 체험하기 · 내 안에 우주로'}
             >
               <Mark kind="planet" />
               <span className="tg-service">
-                <small>BICHUM</small>
-                <strong className="tg-rainbow">비춤</strong>
+                <strong className="tg-rainbow">비춤 어휘</strong>
+                <small>색으로 낱말 뜻 맞히기</small>
               </span>
+              {!account && <span className="sr-only">바로 체험하기</span>}
               <b>
                 <span>내 안에 우주로</span> <Mark kind="arrow" />
               </b>
@@ -291,13 +291,13 @@ export default function TogetherPage() {
             <Link
               to={account ? '/' : picbookTrial}
               className="tg-book"
-              aria-label={account ? undefined : '비춤 픽쳐북 바로 체험하기 · 손끝에서 피어나는 이야기'}
             >
               <Mark kind="pages" />
               <span className="tg-service">
-                <small>PICTUREBOOK</small>
                 <strong>비춤 픽쳐북</strong>
+                <small>따라 쓰며 그림책 만들기</small>
               </span>
+              {!account && <span className="sr-only">바로 체험하기</span>}
               <b>
                 <span>손끝에서 피어나는 이야기</span> <Mark kind="arrow" />
               </b>
@@ -306,7 +306,7 @@ export default function TogetherPage() {
               <IntroFilm name="picbook" />
               {!account && (
                 <Link className="tg-more" to="/">
-                  픽쳐북 책장 둘러보기 <Mark kind="arrow" />
+                  그림책 둘러보기 <Mark kind="arrow" />
                 </Link>
               )}
             </div>
@@ -315,7 +315,7 @@ export default function TogetherPage() {
         <div className="tg-parent">
           {!account && (
             <>
-              <p>회원가입 없이 비춤 99일 차까지 무료로 탐험해요.</p>
+              <p>비춤 어휘는 가입 없이 99일 차까지 무료예요.</p>
               <Link to="/signup" state={next}>
                 회원가입하고 나만의 우주를 완성해 볼래? <Mark kind="arrow" />
               </Link>

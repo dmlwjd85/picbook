@@ -189,7 +189,7 @@ export default function TrialPage({ school = false }: { school?: boolean }) {
           </div>
           <p>색깔이 있는 낱말을 누르면 뜻을 볼 수 있어요.</p>
           <a className="lake-primary" href={school ? wordverseTrial + '&school=1' : wordverseTrial}>
-            비춤에서 낱말 맞히기 →
+            비춤 어휘에서 낱말 뜻 맞히기 →
           </a>
           <div className="lake-links">
             <button onClick={() => setIndex(0)}>다시 해 보기</button>

@@ -18,7 +18,7 @@ export default function SchoolFrame({
     <main className="sc-page">
       <header className="sc-top">
         <Link to="/school/">
-          <b>✦ 비춤 · 비춤 픽쳐북</b>
+          <b>✦ 비춤 어휘 · 비춤 픽쳐북</b>
           <span>학교용</span>
         </Link>
         {account ? (

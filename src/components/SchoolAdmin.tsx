@@ -208,10 +208,10 @@ export default function SchoolAdmin({ uid }: { uid: string }) {
               </b>
             </div>
             <div>
-              비춤 정답<b>{info.word}명</b>
+              비춤 어휘 정답<b>{info.word}명</b>
             </div>
             <div>
-              픽쳐북 문장 완성<b>{info.book}명</b>
+              비춤 픽쳐북 문장 완성<b>{info.book}명</b>
             </div>
           </div>
           <p>

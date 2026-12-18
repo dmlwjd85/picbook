@@ -44,7 +44,7 @@ function FamilyReport({ uid }: { uid: string }) {
       <h2 className="font-bold">우리 가족 학습 기록</h2>
       {info.people.map((p) => (
         <div key={p.id} className="my-3 border-t pt-3 text-sm">
-          <strong>{p.name}</strong> · 비춤 {p.days} / 365일 · 픽쳐북 {p.written}문장
+          <strong>{p.name}</strong> · 비춤 어휘 {p.days} / 365일 · 비춤 픽쳐북 {p.written}문장
           <div className="mm-meter">
             <progress aria-label={p.name + '의 진도'} max={100} value={p.percent} />
             <b>{p.percent}%</b>
@@ -122,8 +122,8 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
         <h1>{classroom ? '학교 코드로 무료 이용 중이에요' : '나만의 우주를 완성해 볼래?'}</h1>
         <p className="mt-4">
           {classroom
-            ? '비춤과 픽쳐북을 모두 이용할 수 있어요.'
-            : '비춤은 99일 차까지 가입 없이 무료로 탐험해요. 회원가입하면 다른 기기에서도 내 별을 이어서 모을 수 있어요.'}
+            ? '비춤 어휘와 비춤 픽쳐북을 모두 이용할 수 있어요.'
+            : '비춤 어휘는 99일 차까지 가입 없이 무료로 탐험해요. 회원가입하면 다른 기기에서도 내 별을 이어서 모을 수 있어요.'}
         </p>
         <a
           className="mt-4 inline-block rounded-2xl bg-amber-100 px-5 py-3 font-bold"
@@ -142,12 +142,12 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
       <h1>가족 이용권</h1>
       <section className="offer">
         <div className="offer-head">
-          <small>비춤 · 비춤 픽쳐북</small>
+          <small>비춤 어휘 · 비춤 픽쳐북</small>
           <h2>한 가족, 두 개의 책장</h2>
           <p>
-            아이마다 비춤에서 배운 낱말을
+            비춤 어휘에서 배운 낱말을
             <br />
-            픽쳐북의 이야기 속에서 다시 만나요.
+            비춤 픽쳐북 속 이야기로 다시 만나요.
           </p>
         </div>
         <div className="offer-body">
@@ -163,7 +163,7 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
           </div>
           <ul>
             <li>픽쳐북의 비춤 동화와 가족 학습 리포트</li>
-            <li>비춤 100~365일 차까지 순서대로 학습</li>
+            <li>비춤 어휘 100~365일 차까지 순서대로 학습</li>
             <li>보호자 계정의 모든 아이가 함께 이용</li>
           </ul>
           {!owns && <p>승인 시점부터 30일 · 1회 결제 · 자동 갱신 없음</p>}
