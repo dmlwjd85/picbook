@@ -9,6 +9,7 @@ import { useSchoolAccess } from '../hooks/useSchoolAccess'
 import { WordStream } from '../components/WordStream'
 import { IntroFilm } from '../components/IntroFilm'
 import { BichumLens } from '../components/BichumLens'
+import { InstallApp } from '../components/InstallApp'
 import './Together.css'
 
 function Family({ uid }: { uid: string }) {
@@ -199,6 +200,7 @@ export default function TogetherPage() {
   useEffect(() => {
     const old = document.title
     document.title = '비춤 어휘 · 비춤 픽쳐북 | 같은 글자, 비춰 보면 다른 색.'
+    window.dispatchEvent(new Event('bichum:home'))
     return () => {
       document.title = old
     }
@@ -216,6 +218,7 @@ export default function TogetherPage() {
           <img alt="비춤" width="118" height="40" src={import.meta.env.BASE_URL + 'bichum-logo.svg'} />
         </Link>
         <div className="tg-controls">
+          <InstallApp />
           <Link className="tg-code" to="/school/">
             <Mark kind="code" />
             {classroom ? '우리 교실' : '코드 등록'}

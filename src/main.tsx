@@ -4,7 +4,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { startUpdates } from './lib/appUpdates'
 
+startUpdates(() => !!document.querySelector('main.together'))
 void startFeed()
 const study = new URLSearchParams(location.search).get('study')
 if (study === 'context' || study === 'browse') openSchool('', study === 'browse')

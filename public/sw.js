@@ -1,16 +1,24 @@
-/* 앱 설치용 최소 서비스 워커.
-   아무것도 저장(캐시)하지 않습니다. 페이지 이동(주소 열기)만 네트워크에서 그대로 받아 오고,
-   그 밖의 요청(그림, 스크립트, Firebase 로그인·실시간 연결 등)은 손대지 않고 브라우저에 맡깁니다. */
-const OFFLINE_HTML = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>연결 없음</title><body style="font-family:sans-serif;padding:2rem;text-align:center"><h1 style="font-size:1.3rem">인터넷에 연결되어 있지 않아요</h1><p>연결을 확인한 뒤 다시 열어 주세요.</p></body>';
-
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
-
-self.addEventListener('fetch', (event) => {
-    if (event.request.mode !== 'navigate') return;
-    event.respondWith(
-        fetch(event.request).catch(
-            () => new Response(OFFLINE_HTML, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }),
-        ),
-    );
-});
+// The two Pages projects share an app icon, not a service-worker scope.
+// Always revalidate documents. Never put accounts, progress or payments in a cache.
+const scope = self.registration.scope
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()))
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))
+self.addEventListener('fetch', event => {
+  const request = event.request
+  if (request.method !== 'GET' || request.mode !== 'navigate' ||
+      !request.url.startsWith(scope) || request.url.startsWith(scope + 'engine/')) return
+  event.respondWith(
+    fetch(request, { cache: 'no-store' }).catch(() => new Response(
+      `<!doctype html><html lang="ko"><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>비춤 · 인터넷 연결 확인</title>
+      <body style="margin:0;background:#060f26;color:#fffbf2;font:17px/1.6 system-ui;text-align:center">
+      <main style="padding:22vh 24px 24px;word-break:keep-all">
+      <h1 style="color:#ffe3a0;font-size:26px">비춤에 연결할 수 없어요</h1>
+      <p>인터넷 연결을 확인한 뒤 다시 열어 주세요.</p>
+      <button style="padding:12px 24px;border-radius:24px;border:0;font:inherit;font-weight:700;background:#ffe3a0;color:#152045" onclick="location.reload()">다시 열기</button>
+      </main></body></html>`,
+      { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
+    )),
+  )
+})

@@ -1,14 +1,18 @@
 {
   "id": "/picbook/",
-  "name": "비춤 픽쳐북",
-  "short_name": "비춤 픽쳐북",
-  "description": "장면 그림과 함께 읽고 타자로 따라 쓰는 독서 팩",
+  "name": "비춤 어휘 · 비춤 픽쳐북",
+  "short_name": "비춤",
+  "description": "색으로 낱말 뜻을 맞히고, 문장을 따라 쓰며 그림책을 만들어요.",
   "lang": "ko",
-  "start_url": "/picbook/",
-  "scope": "/picbook/",
+  "start_url": "/picbook/together/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#FFF7E6",
-  "theme_color": "#F0612B",
+  "background_color": "#060f26",
+  "theme_color": "#060f26",
+  "shortcuts": [
+    { "name": "비춤 어휘", "url": "/wordverse/" },
+    { "name": "비춤 픽쳐북", "url": "/picbook/" }
+  ],
   "icons": [
     {
       "src": "pwa-192.png",
