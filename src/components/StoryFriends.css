@@ -1,0 +1,117 @@
+.tg-note .tg-names {
+  color: #fff2cb;
+  font-weight: 700;
+}
+.tg-landscape .tg-friend {
+  position: absolute;
+  display: block;
+  padding: 0;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 48%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: translate(-50%, -50%);
+  -webkit-tap-highlight-color: transparent;
+}
+.tg-landscape .tg-friend:hover {
+  filter: none;
+}
+.tg-bandi {
+  left: 24.6%;
+  top: 49%;
+  width: 10.4%;
+  height: 23.5%;
+  --bubble: #d7fff8;
+}
+.tg-bomi {
+  left: 37.45%;
+  top: 60.4%;
+  width: 15%;
+  height: 44%;
+  --bubble: #fff0c7;
+}
+.tg-hello {
+  position: absolute;
+  pointer-events: none;
+  display: block;
+  padding: .56em .89em;
+  border-radius: 1.3em;
+  background: var(--bubble);
+  color: #22233d;
+  font: 700 clamp(13px, 1.3vw, 20px)/1.3 var(--serif);
+  white-space: nowrap;
+  letter-spacing: -.025em;
+  box-shadow: 0 4px 14px #050c29a1, 0 0 0 2px #171c3a80;
+}
+.tg-hello::before {
+  content: '';
+  position: absolute;
+  width: .86em;
+  height: .86em;
+  background: var(--bubble);
+  transform: rotate(45deg);
+}
+.tg-landscape .tg-hello svg {
+  position: static;
+  display: inline-block;
+  width: 1.02em;
+  height: 1.02em;
+  vertical-align: -.13em;
+  margin-right: .3em;
+}
+.tg-bandi .tg-hello {
+  right: 2%;
+  top: 100%;
+  transform-origin: 74% top;
+}
+.tg-bandi .tg-hello::before {
+  top: -.29em;
+  right: 22%;
+}
+.tg-bomi .tg-hello {
+  left: 100%;
+  top: 44%;
+  transform-origin: left center;
+}
+.tg-bomi .tg-hello::before {
+  top: calc(50% - .43em);
+  left: -.28em;
+}
+@media (max-width: 420px) {
+  .tg-bandi .tg-hello {
+    right: -5%;
+    padding-inline: .6em;
+  }
+  .tg-hello { font-size: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tg-hello {
+    animation: tg-greet .24s cubic-bezier(.24, .86, .37, 1.26) both;
+  }
+}
+@keyframes tg-greet {
+  from { opacity: 0; transform: scale(.7) }
+  to { opacity: 1; transform: scale(1) }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tg-robot {
+    transform-origin: 462px 401px;
+    animation: tg-hover-lens 5.6s ease-in-out infinite;
+  }
+  .tg-glass-glint, .tg-finger-glint {
+    animation: tg-catch-light 3.4s ease-in-out infinite;
+  }
+  .tg-finger-glint { animation-delay: -1.7s }
+}
+@keyframes tg-hover-lens {
+  0%, 100% { transform: translate(-3px,5px) rotate(-2deg) }
+  50% { transform: translate(2px,-11px) rotate(1.8deg) }
+}
+@keyframes tg-catch-light {
+  0%,100% { opacity: .68; transform: scale(.56) rotate(-8deg) }
+  44%,53% { opacity: 1; transform: scale(1.09) rotate(9deg) }
+}

@@ -259,7 +259,11 @@ export default function TogetherPage() {
             <p className="tg-note">
               {local
                 ? '두 곳을 연결하려면 통합 온라인 계정으로 로그인해 주세요.'
-                : '새로 배운 낱말을 그림책 속에서 다시 만나요.'}
+                : (
+                  <>
+                    <span className="tg-names">봄이와 반디</span>가 찾은 낱말, 그림책에서 다시 만나요.
+                  </>
+                )}
             </p>
           )}
           <BichumLens />

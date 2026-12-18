@@ -1,3 +1,4 @@
+import { MeetFriends, StoryFriends } from './StoryFriends'
 import river from '../assets/together/river.webp'
 
 // Positions in the original 1860 × 846 illustration. A second, smaller glyph
@@ -51,7 +52,7 @@ export function WordStream() {
     <div className="tg-landscape">
       <img
         src={river}
-        alt="비춤 어휘의 별에서 수, 상, 공, 중, 해, 류 여섯 글자가 무지갯빛을 따라 비춤 픽쳐북의 펼쳐진 그림책으로 쏟아져요."
+        alt="비춤 어휘의 별에서 수, 상, 공, 중, 해, 류 여섯 글자가 무지갯빛을 따라 비춤 픽쳐북의 펼쳐진 그림책으로 쏟아져요. 봄이가 손가락으로 가리키는 빛을 반디가 돋보기로 살펴봐요."
         width="1860"
         height="846"
         fetchPriority="high"
@@ -68,6 +69,7 @@ export function WordStream() {
             <stop offset="1" stopColor="#ffc44d" stopOpacity="0" />
           </radialGradient>
         </defs>
+        <StoryFriends />
         <g className="tg-sparks">
           {Array.from({ length: 14 }, (_, i) => (
             <circle key={i} fill="url(#tg-dust)" cy={Math.sin(i * 2.1) * 21} r={i % 3 === 0 ? 12 : 7}>
@@ -124,6 +126,7 @@ export function WordStream() {
           )
         })}
       </svg>
+      <MeetFriends />
     </div>
   )
 }
