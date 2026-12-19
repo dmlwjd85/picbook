@@ -20,7 +20,7 @@ const denied = async (name: string, p: Promise<unknown>) => {
   try { await p; ok(name + ' (should be denied)', false) } catch (e) { ok(name, (e as { code?: string }).code === 'permission-denied') }
 }
 const adminRest = (path: string, fields: Record<string, unknown>) =>
-  fetch(`http://127.0.0.1:8080/v1/projects/demo-picbook/databases/(default)/documents/${path}`, {
+  fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8790'}/v1/projects/demo-picbook/databases/(default)/documents/${path}`, {
     method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
     body: JSON.stringify({ fields }),
   }).then((r) => { if (!r.ok) throw new Error('rest ' + r.status) })
