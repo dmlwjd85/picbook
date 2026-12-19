@@ -10,6 +10,7 @@ import { WordStream } from '../components/WordStream'
 import { IntroFilm } from '../components/IntroFilm'
 import { BichumLens } from '../components/BichumLens'
 import { InstallApp } from '../components/InstallApp'
+import { HomeQr } from '../components/HomeQr'
 import './Together.css'
 
 function Family({ uid }: { uid: string }) {
@@ -267,6 +268,7 @@ export default function TogetherPage() {
             </p>
           )}
           <BichumLens />
+          <HomeQr />
         </div>
         <WordStream />
         <nav aria-label="서비스 선택">
