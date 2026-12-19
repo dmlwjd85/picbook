@@ -4,9 +4,23 @@ import { stopWelcome, subscribeWelcome, welcomeState } from '../lib/picbookWelco
 
 const setting = 'bichum.picbook.readAlong.v1'
 
-export function useWordVoice(id: string, sentence: string, target: string) {
+type Narration = {
+  school: boolean
+  complete: boolean
+  closing?: string
+  paused?: boolean
+  follow?: (position: number | null) => void
+}
+
+export function useWordVoice(id: string, sentence: string, target: string, options: Narration) {
+  const { complete, closing, paused = false, follow, school } = options
+  const line = complete ? closing ?? target : ''
+  const track = closing ? undefined : follow
   const [enabled, setEnabled] = useState(() => {
-    try { return localStorage.getItem(setting) === '1' } catch { return false }
+    try {
+      const saved = localStorage.getItem(setting)
+      return saved === null ? !school : saved === '1'
+    } catch { return !school }
   })
   const [unavailable, setUnavailable] = useState(false)
   const previous = useRef(0)
@@ -32,6 +46,26 @@ export function useWordVoice(id: string, sentence: string, target: string) {
     player.current?.stop()
     setUnavailable(false)
   }, [id, sentence, target])
+
+  useEffect(() => {
+    player.current?.setPaused(paused)
+  }, [paused, enabled, id])
+
+  useEffect(() => {
+    const voice = player.current
+    if (!voice || !line) return
+    // Queue behind the final typed word. Opening a lesson replaces the story.
+    voice.narrate(line, track)
+    return () => voice.stop()
+  }, [line, track, enabled, id, sentence])
+
+  function repeat() {
+    const voice = player.current
+    if (!line || !voice) return
+    stopWelcome()
+    voice.stop()
+    voice.narrate(line, track)
+  }
 
   function onMatch(length: number) {
     const before = previous.current
@@ -63,5 +97,17 @@ export function useWordVoice(id: string, sentence: string, target: string) {
       <span>{unavailable ? '음성 오류' : '따라 읽기'}</span>
     </button>
   )
-  return { onMatch, button }
+  const listen = enabled && line && !paused ? (
+    <button type="button" className="repeat-voice" onClick={repeat}
+      aria-label={closing ? '설명 다시 듣기' : '문장 다시 듣기'}
+      title={closing ? '설명 다시 듣기' : '문장 다시 듣기'}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none"
+        stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 4v6h6M4 10a8 8 0 1 1 2 8" />
+        <path d="M11 10l4 3-4 3z" fill="currentColor" />
+      </svg>
+      <span>다시 듣기</span>
+    </button>
+  ) : null
+  return { onMatch, button, listen }
 }

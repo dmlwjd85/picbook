@@ -27,11 +27,13 @@ function Sentence({ page, length }: { page: (typeof pages)[number]; length: numb
 }
 
 function Spread({
+  school,
   index,
   mode,
   setMode,
   next,
 }: {
+  school: boolean
   index: number
   mode: Mode
   setMode: (mode: Mode) => void
@@ -49,13 +51,13 @@ function Spread({
     ))
   }
   const [miss, setMiss] = useState(false)
-  const voice = useWordVoice('lake-trial', page.word, page.text)
-  const { field, draft, typed, composing, complete, writePrefix } = useTypingInput(page.text, voice.onMatch)
+  const { field, draft, typed, composing, complete, writePrefix } = useTypingInput(page.text, length => voice.onMatch(length))
   const tiles = mode === 'tiles'
   const length = typed.length
   const ends = words.map((_, i) => words.slice(0, i + 1).join(' ').length)
   const count = ends.filter((end) => end <= length).length
   const done = tiles ? count === words.length : complete
+  const voice = useWordVoice('lake-trial', page.word, page.text, { school, complete: done })
   const progress = (done ? 100 : 19 + (81 * length) / page.text.length) + '%'
   const mismatch = !tiles && !composing && draft.length !== typed.length
   const pen = useRef<HTMLTextAreaElement>(null)
@@ -98,6 +100,7 @@ function Spread({
                 ? '물 위에 배가 동동! 이번엔 물속으로 가 볼까요?'
                 : '물속에 물고기가 짠! 두 문장을 다 썼어요.'}
             </p>
+            {voice.listen}
             <button ref={onward} className="lake-primary" onClick={next}>
               {index === 0 ? '다음 쪽으로' : '완성한 그림책 보기'} →
             </button>
@@ -213,6 +216,7 @@ export default function TrialPage({ school = false }: { school?: boolean }) {
       ) : (
         <Spread
           key={index}
+          school={school}
           index={index}
           mode={mode}
           setMode={setMode}

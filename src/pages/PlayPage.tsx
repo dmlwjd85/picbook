@@ -279,7 +279,6 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   }, [])
   const line = readingLine(bookId, target, dictionary?.schoolLine)
   const discovery = useDiscoveries()
-  const voice = useWordVoice(bookId ?? '', [sentence?.id, focusToken].join(':'), target)
   const { typed, draft: typingDraft, composing, complete, field, resetInput } = useTypingInput(target, length => {
     voice.onMatch(length)
     if (line && length) discovery.find(line.terms, length)
@@ -303,7 +302,11 @@ export default function PlayPage({school=false}:{school?:boolean}) {
     : bookId === 'elementary-proverbs' ? '속담 고르기' : '문장 고르기'
   const epilogueLabel = historyMode ? '이야기 더 보기' : conceptMode ? '개념 정리'
     : storyMode ? '대화 보기' : '교훈 보기'
-  const replay = usePanelReplay(sentence, complete && guidedMode)
+  const replay = usePanelReplay(sentence, complete && (guidedMode || bookId === 'elementary-proverbs'), epilogueShown)
+  const voice = useWordVoice(bookId ?? '', [sentence?.id, focusToken].join(':'), target, {
+    school, complete, paused: replay?.paused, follow: replay?.follow,
+    closing: epilogueShown ? sentence?.closingLine?.trim() : undefined,
+  })
   const { layers: timelineLayers, stageFx } = useTimelinePlayback(
     bookId,
     sentence,
@@ -791,6 +794,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
                     />
                   )}
                   <div className="play-typing-actions mt-0.5 flex items-center justify-center gap-2">
+                    {voice.listen}
                     {replay && (
                       <button
                         type="button"
