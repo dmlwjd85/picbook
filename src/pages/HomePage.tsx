@@ -1,3 +1,4 @@
+import { PicbookWelcome } from '../components/PicbookWelcome'
 import { Link } from 'react-router-dom'
 import { picbookTrial } from '../lib/trial'
 import sail from '../assets/trial/sail.webp'
@@ -27,7 +28,10 @@ export default function HomePage() {
   return (
     <SiteLayout>
       <section className="mx-auto max-w-6xl px-3 pb-5 pt-3 sm:px-4">
-        <h1 className="sr-only">픽쳐북 고르기</h1>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h1 className="font-display text-xl text-slate-900 sm:text-2xl">어떤 책을 써 볼까요?</h1>
+          <PicbookWelcome />
+        </div>
         {!account && (
           <Link to={picbookTrial} className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-2 pr-4 text-sm font-bold text-amber-950 hover:bg-amber-100 sm:text-base">
             <img src={sail} alt="" className="h-12 w-16 rounded-xl object-cover sm:h-14 sm:w-28" />

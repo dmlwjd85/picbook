@@ -1,3 +1,4 @@
+import { useWordVoice } from '../hooks/useWordVoice'
 import { subscribeFeed, feedVersion } from '../malbitFeed'
 import { openSchool } from '../school/open'
 import { ink, readingLine } from '../lib/malbit'
@@ -278,7 +279,9 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   }, [])
   const line = readingLine(bookId, target, dictionary?.schoolLine)
   const discovery = useDiscoveries()
+  const voice = useWordVoice(bookId ?? '', [sentence?.id, focusToken].join(':'), target)
   const { typed, draft: typingDraft, composing, complete, field, resetInput } = useTypingInput(target, length => {
+    voice.onMatch(length)
     if (line && length) discovery.find(line.terms, length)
   })
 
@@ -547,6 +550,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            {voice.button}
             <button
               type="button"
               className="screen-toggle"

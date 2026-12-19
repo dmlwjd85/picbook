@@ -1,3 +1,4 @@
+import { PicbookWelcome } from '../components/PicbookWelcome'
 import { Link, useNavigate } from 'react-router-dom'
 import { MagazineShelf } from '../components/bookshelf/MagazineShelf'
 import { SiteHeader } from '../components/site/SiteHeader'
@@ -28,6 +29,7 @@ export default function BookshelfPage() {
                   : '지금 바로 읽을 수 있는 그림책을 모았어요.'}
               </p>
             </div>
+            <PicbookWelcome dark />
             <Link
               to="/school/"
               className="shrink-0 rounded-lg bg-orange-600 px-3 py-2 text-xs sm:text-sm font-bold text-white shadow hover:bg-orange-500"

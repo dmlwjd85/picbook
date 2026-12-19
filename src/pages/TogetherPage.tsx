@@ -1,3 +1,4 @@
+import { enterPicbook } from '../lib/picbookWelcome'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { useUserAccountStore } from '../state/userAccountStore'
@@ -306,6 +307,7 @@ export default function TogetherPage() {
             <Link
               to={account ? '/' : picbookTrial}
               className="tg-book"
+              onClick={enterPicbook}
             >
               <Mark kind="pages" />
               <span className="tg-service">
@@ -320,7 +322,7 @@ export default function TogetherPage() {
             <div className="tg-links">
               <IntroFilm name="picbook" />
               {!account && (
-                <Link className="tg-more" to="/">
+                <Link className="tg-more" to="/" onClick={enterPicbook}>
                   그림책 둘러보기 <Mark kind="arrow" />
                 </Link>
               )}

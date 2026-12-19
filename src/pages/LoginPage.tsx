@@ -49,17 +49,17 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
     <Frame>
       <div className="mx-auto w-full max-w-md px-4 py-12">
         <h1 className="font-display text-3xl text-stone-900">
-          {school ? '우리 교실 로그인' : from === '/together' ? '비춤 통합 로그인' : '로그인'}
+          {school ? '우리 교실 로그인' : '비춤 통합 로그인'}
         </h1>
-        {from === '/together' && (
-          <p className="mt-2 text-stone-600">기존 통합 아이디와 비밀번호를 사용하세요.</p>
+        {!school && (
+          <p className="mt-2 text-stone-600">비춤 어휘와 픽쳐북은 같은 아이디로 로그인해요.</p>
         )}
         <form
           onSubmit={onSubmit}
           className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"
         >
           <label className="block text-sm font-semibold text-stone-700">
-            아이디
+            {school ? '아이디' : '비춤 통합 아이디'}
             <input
               value={loginId}
               onChange={(e) => setLoginId(e.target.value)}

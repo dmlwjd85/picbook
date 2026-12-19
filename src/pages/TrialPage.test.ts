@@ -25,6 +25,7 @@ it('uses the same water meanings in both activities and leaves the particle unco
 it('lets a guest retry, switch keyboards, complete the story and start over without writing records', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('scrollTo', vi.fn())
+  vi.stubGlobal('Audio', class { play = async () => {}; pause = vi.fn() })
   const host = document.body.appendChild(document.createElement('div'))
   const root = createRoot(host)
   const stored = JSON.stringify(localStorage)

@@ -55,14 +55,14 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
         <p className="mt-2 text-sm text-stone-600">
           {school
             ? '가입 후 선생님이 준 코드를 등록해 주세요. 실명 대신 별명을 써요.'
-            : '나만의 우주를 만들고, 모은 별을 다른 기기에서도 이어 가요.'}
+            : '하나의 아이디로 비춤 어휘와 픽쳐북을 이용하고 학습 기록을 이어 가요.'}
         </p>
         <form
           onSubmit={onSubmit}
           className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"
         >
           <label className="block text-sm font-semibold text-stone-700">
-            아이디 <span className="font-normal text-stone-500">· {LOGIN_ID_HINT}</span>
+            {school ? '아이디' : '비춤 통합 아이디'} <span className="font-normal text-stone-500">· {LOGIN_ID_HINT}</span>
             <input
               value={loginId}
               onChange={(e) => setLoginId(e.target.value)}
