@@ -409,3 +409,39 @@ button.mm-columns > span:last-child {
     font-size: 13px;
   }
 }
+
+.mm-funnel {
+  margin: 22px 0 8px;
+  padding: 20px 22px;
+  border: 1px solid #dde2ea;
+  border-radius: 18px;
+  background: white;
+}
+.mm-funnel h2 {
+  font-size: 18px;
+  font-weight: 800;
+}
+.mm-funnel table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.mm-funnel th,
+.mm-funnel td {
+  padding: 9px 8px;
+  border-top: 1px solid #edf0f5;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.mm-funnel thead th {
+  border-top: 0;
+  color: #5b6478;
+  font-size: 12px;
+}
+.mm-funnel tbody th {
+  font-weight: 650;
+}
+.mm-funnel .mm-caption {
+  margin-top: 10px;
+}
