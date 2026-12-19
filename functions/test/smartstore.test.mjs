@@ -40,7 +40,7 @@ test('only fresh signatures of the exact UTF-8 bytes are accepted', () => {
   assert.throws(() => authenticate(raw, stamp, mac, secret, now + 301000), status(401))
   assert.throws(() => authenticate(raw, stamp, '', secret, now), status(401))
 })
-test('four terms use the actual payment time including exact end of promotion', () => {
+test('four terms price by the actual payment time and stay registrable for a year', () => {
   for (const [days, launch, regular] of [
     [30, 9900, 9900],
     [90, 24000, 26900],
@@ -57,7 +57,8 @@ test('four terms use the actual payment time including exact end of promotion', 
       }
       const result = validate(order, env, now)
       assert.equal(result.days, days)
-      assert.equal(Date.parse(result.expiresAt), t + days * day)
+      assert.equal(Date.parse(result.registerBy), t + 365 * day)
+      assert.equal(result.expiresAt, undefined)
       assert.throws(() => validate({ ...order, amount: order.amount + 1 }, env, now), status(422))
       if (launch !== regular)
         assert.throws(
@@ -97,9 +98,11 @@ test(
     assert.equal(new Set(replies.map((r) => r.code)).size, 1)
     const reply = replies[0]
     assert.match(reply.code, /^NP(-[A-HJ-NP-Z2-9]{4}){4}$/)
-    assert.equal(Date.parse(reply.expiresAt), start + 90 * day)
+    assert.equal(Date.parse(reply.registerBy), start + 365 * day)
+    assert.equal(reply.expiresAt, undefined)
     const ref = db.collection('pass_keys').doc(reply.code.replaceAll('-', ''))
     const data = (await ref.get()).data()
+    assert.equal(data.validUntil.toMillis(), start + 365 * day)
     assert.equal(data.maxUses, 1)
     assert.equal(data.uses, 0)
     assert.equal(data.orderTail, event.productOrderId.slice(-4))
@@ -114,9 +117,20 @@ test(
     const productOrderId = String(Number(event.productOrderId) + 1)
     assert.deepEqual(await apply({ productOrderId, event: 'cancelled' }), { status: 'cancelled' })
     assert.deepEqual(await apply({ productOrderId }), { status: 'cancelled' })
+    // A 30-day coupon bought 31 days ago is still waiting to be registered.
+    const waiting = { productOrderId: productOrderId + '9', productId: '111111', amount: 9900 }
+    const late = await apply(waiting)
+    assert.equal(late.status, 'issued')
+    assert.equal(Date.parse(late.registerBy), start + 365 * day)
+    // After the registration deadline an unused coupon is no longer delivered.
+    const after = (patch) => processOrder(db, { ...event, ...patch }, env, start + 365 * day)
+    assert.deepEqual(await after(waiting), { status: 'expired' })
     assert.deepEqual(
-      await apply({ productOrderId: productOrderId + '9', productId: '111111', amount: 9900 }),
+      await after({ productOrderId: productOrderId + '8', productId: '111111', amount: 9900 }),
       { status: 'expired' },
     )
+    // A coupon registered in time stays "used" for the seller even after the deadline.
+    await db.collection('pass_keys').doc(late.code.replaceAll('-', '')).update({ uses: 1 })
+    assert.deepEqual(await after(waiting), { status: 'used' })
   },
 )

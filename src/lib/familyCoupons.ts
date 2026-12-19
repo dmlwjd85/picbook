@@ -45,7 +45,7 @@ export async function verifiedPass(d: QueryDocumentSnapshot): Promise<PassInfo> 
     amount: c.amount,
     days: c.days,
     state: c.state,
-    grantedAt: c.paidAt || c.usedAt,
+    grantedAt: c.usedAt,
     expiresAt: c.expiresAt,
     orderId: '',
   }
@@ -147,7 +147,7 @@ export async function claimCoupon(uid: string, raw: string) {
     if (snapshot.get('uses') !== 0) throw Error('이미 등록된 쿠폰이에요.')
     const coupon = parseCoupon(key, snapshot.data(), '')
     if (!coupon) throw Error('쿠폰 정보를 확인해 주세요.')
-    if (coupon.state === 'expired') throw Error('이용 기간이 지난 쿠폰이에요.')
+    if (coupon.state === 'expired') throw Error('등록 기한이 지난 쿠폰이에요.')
     if ((await tx.get(receipt)).exists()) throw Error('내 계정에 이미 등록된 쿠폰이에요.')
     if (getPicbookAuth()?.currentUser?.uid !== uid) throw Error('다시 로그인해 주세요.')
     tx.update(ref, { uses: 1 })
@@ -162,7 +162,8 @@ export async function claimCoupon(uid: string, raw: string) {
     ) {
       const current = await lookupCoupon(key).catch(() => null)
       if (current?.state === 'revoked') throw Error('회수된 쿠폰이에요.')
-      if (current?.state === 'expired') throw Error('이용 기간이 지난 쿠폰이에요.')
+      if (current?.state === 'expired')
+        throw Error(current.usedAt ? '이용 기간이 지난 쿠폰이에요.' : '등록 기한이 지난 쿠폰이에요.')
       if (current?.state === 'active') throw Error('이미 등록된 쿠폰이에요.')
     }
     throw error

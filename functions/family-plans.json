@@ -1,5 +1,6 @@
 {
   "promotionDays": 30,
+  "registerDays": 365,
   "plans": [
     { "days": 30, "regular": 9900, "launch": 9900 },
     { "days": 90, "regular": 26900, "launch": 24000 },
