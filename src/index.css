@@ -755,3 +755,30 @@ html.play-fullscreen .play-shell[data-fixed-panels] .play-immersive-main { max-w
   .writing-tools { gap: .12rem; }
   .writing-tools button { font-size: .8rem; padding:.3rem; }
 }
+
+button.read-along,
+html.play-immersive .play-shell header button.read-along {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  border: 1px solid #a5b8da;
+  border-radius: 1rem;
+  background: #182948;
+  color: #f0f5ff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 5px 11px;
+}
+button.read-along[aria-pressed=true],
+html.play-immersive .play-shell header button.read-along[aria-pressed=true] {
+  border-color: #75ebc4;
+  color: #092e32;
+  background: #9ff4d3;
+}
+@media (max-width: 767px) {
+  .play-shell header:has(a.bg-orange-600) button.read-along span { display: none; }
+  .play-shell header button.read-along,
+  html.play-immersive .play-shell header button.read-along { padding-inline: 8px; }
+}

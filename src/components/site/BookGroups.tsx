@@ -82,8 +82,8 @@ export function BookGroups({ books, dark = false, render }: Props) {
   const activeStyle = dark ? 'border-amber-300 text-amber-200' : 'border-orange-600 text-orange-700'
   const inactiveStyle = dark ? 'border-transparent text-amber-100/80 hover:text-white' : 'border-transparent text-stone-600 hover:text-orange-700'
   return (
-    <div id="books" ref={root} className="scroll-mt-14">
-      <div className={'sticky top-14 z-20 pb-3 pt-1 ' + (dark ? 'bg-stone-950' : 'bg-stone-50')}>
+    <div id="books" ref={root} className="scroll-mt-16 sm:scroll-mt-20">
+      <div className={'sticky top-16 sm:top-20 z-20 pb-3 pt-1 ' + (dark ? 'bg-stone-950' : 'bg-stone-50')}>
         <div role="tablist" aria-label="카테고리"
           className={'flex gap-1 overflow-x-auto border-b ' + (dark ? 'border-white/15' : 'border-stone-200')}>
           {tabs.map((g, index) => {

@@ -1,3 +1,5 @@
+import { useWordVoice } from '../hooks/useWordVoice'
+import { PicbookWelcome } from '../components/PicbookWelcome'
 import { BichumHome } from '../components/site/BichumHome'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
@@ -47,7 +49,8 @@ function Spread({
     ))
   }
   const [miss, setMiss] = useState(false)
-  const { field, draft, typed, composing, complete, writePrefix } = useTypingInput(page.text)
+  const voice = useWordVoice('lake-trial', page.word, page.text)
+  const { field, draft, typed, composing, complete, writePrefix } = useTypingInput(page.text, voice.onMatch)
   const tiles = mode === 'tiles'
   const length = typed.length
   const ends = words.map((_, i) => words.slice(0, i + 1).join(' ').length)
@@ -70,7 +73,10 @@ function Spread({
 
   return (
     <section className="lake-spread">
-      <h1>별빛 호수</h1>
+      <div className="lake-reading">
+        <h1>별빛 호수</h1>
+        {voice.button}
+      </div>
       <div className="lake-scene">
         <img src={page.image} alt="" className="lake-sketch" />
         <img
@@ -175,7 +181,10 @@ export default function TrialPage({ school = false }: { school?: boolean }) {
             <strong>비춤 픽쳐북 체험</strong>
           </>
         ) : <BichumHome trial />}
-        <span>{finished ? '완성!' : index + 1 + ' / ' + pages.length}</span>
+        <div className="flex items-center justify-end gap-2 sm:gap-4">
+          {!school && <PicbookWelcome dark />}
+          <span>{finished ? '완성!' : index + 1 + ' / ' + pages.length}</span>
+        </div>
       </header>
       {finished ? (
         <section className="lake-end">

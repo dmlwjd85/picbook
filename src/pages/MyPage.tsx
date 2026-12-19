@@ -61,7 +61,7 @@ export default function MyPage({ school = false }: { school?: boolean }) {
     <Frame>
       <div className="mx-auto max-w-3xl px-4 py-10">
         <h1 className="font-display text-3xl text-stone-900">{readerLabel(uid) ?? account.name}님의 기록</h1>
-        <p className="mt-1 text-sm text-stone-500">아이디 {account.loginId}</p>
+        <p className="mt-1 text-sm text-stone-500">{school || account.uid.startsWith('local:') ? '아이디' : '비춤 통합 아이디'} {account.loginId}</p>
 
         <div className="mt-5 grid grid-cols-3 gap-3">
           <Stat label="최근 쓴 문장" value={`${records.length}개`} />
