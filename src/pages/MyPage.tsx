@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { readerKey, readerLabel, activeChild } from '../lib/familyProfile'
 import { DiscoveryCollection } from '../components/DiscoveryCollection'
+import PasswordChange from '../components/PasswordChange'
 import { Link } from 'react-router-dom'
 import SchoolFrame from '../components/SchoolFrame'
 import { SiteLayout } from '../components/site/SiteHeader'
@@ -117,6 +118,8 @@ export default function MyPage({ school = false }: { school?: boolean }) {
             </ul>
           )}
         </section>
+
+        {!account.uid.startsWith('local:') && <PasswordChange key={account.uid} uid={account.uid} />}
       </div>
     </Frame>
   )

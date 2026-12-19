@@ -11,13 +11,18 @@ mkdirSync(cache, { recursive: true })
 writeFileSync(
   config,
   JSON.stringify({
-    emulators: { firestore: { port: 8790 }, ui: { enabled: false }, singleProjectMode: true },
+    emulators: {
+      auth: { port: 9099 },
+      firestore: { port: 8790 },
+      ui: { enabled: false },
+      singleProjectMode: true,
+    },
   }),
 )
 
 execFileSync(
   'npx',
-  ['--yes', 'firebase-tools@15', 'emulators:exec', '--config', config, '--only', 'firestore',
+  ['--yes', 'firebase-tools@15', 'emulators:exec', '--config', config, '--only', 'auth,firestore',
     '--project', 'demo-wordverse', 'npm --prefix ' + JSON.stringify(resolve('functions')) + ' test'],
   { stdio: 'inherit', env: { ...process.env, NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost' } },
 )
