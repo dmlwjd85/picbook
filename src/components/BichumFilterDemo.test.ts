@@ -2,7 +2,7 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
-import { BichumLens } from './BichumLens'
+import { BichumFilterDemo } from './BichumFilterDemo'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -17,10 +17,12 @@ it.each([false, true])('reveals the two readings of 수상 in context (reduced m
   const host = document.body.appendChild(document.createElement('div'))
   const root = createRoot(host)
   try {
-    await act(() => root.render(createElement(BichumLens)))
+    await act(() => root.render(createElement(BichumFilterDemo)))
+    expect(host.querySelector('button')?.textContent).toContain('비춤 필터로 보기')
+    expect(host.textContent).not.toContain('비춤 렌즈')
     const dialog = host.querySelector('dialog')!
     dialog.showModal = () => { dialog.open = true }
-    const sentence = host.querySelector('.lens-text')!
+    const sentence = host.querySelector('.filter-demo-text')!
     const [first, second] = sentence.querySelectorAll('button')
     const colors = () => Array.from(sentence.querySelectorAll('span'), (el) => el.style.color)
     await act(() => host.querySelector('button')!.click())

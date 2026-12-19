@@ -6,7 +6,7 @@ const meanings = [
   { roots: '受賞', grades: [5, 9], text: '대회에서 상을 받았어요.' },
 ]
 
-export function BichumLens() {
+export function BichumFilterDemo() {
   const dialog = useRef<HTMLDialogElement>(null)
   const timers = useRef<number[]>([])
   const [selected, select] = useState(-1)
@@ -58,12 +58,12 @@ export function BichumLens() {
         </svg>
         비춤 필터로 보기
       </button>
-      <dialog ref={dialog} className="tg-lens" aria-labelledby="lens-title" onClose={stop}
+      <dialog ref={dialog} className="tg-filter-demo" aria-labelledby="filter-demo-title" onClose={stop}
         onClick={(e) => { if (e.currentTarget === e.target) dialog.current?.close() }}>
         <section>
-          <button type="button" aria-label="닫기" className="lens-close" onClick={() => dialog.current?.close()}>×</button>
-          <h2 id="lens-title">두 번 나온 ‘수상’, 같은 뜻일까?</h2>
-          <div className="lens-text">{word(0)} 스키 대회에서 {word(1)}했어요.</div>
+          <button type="button" aria-label="닫기" className="filter-demo-close" onClick={() => dialog.current?.close()}>×</button>
+          <h2 id="filter-demo-title">두 번 나온 ‘수상’, 같은 뜻일까?</h2>
+          <div className="filter-demo-text">{word(0)} 스키 대회에서 {word(1)}했어요.</div>
           <p aria-live="polite">{meanings[selected]?.text ?? '‘수상’을 하나씩 눌러 봐요.'}</p>
           <button className="tg-try" onClick={show}>처음부터 다시 보기</button>
         </section>

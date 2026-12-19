@@ -271,13 +271,13 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   const target = sentence?.text ?? ''
   useSyncExternalStore(subscribeFeed, feedVersion)
   // The target is resolved before any input, including on a cold offline start.
-  const [dictionary, setDictionary] = useState<typeof import('../school')>()
+  const [dictionary, setDictionary] = useState<typeof import('../school/recommend')>()
   useEffect(() => {
     let active = true
-    void import('../school').then(data => { if (active) setDictionary(data) }).catch(() => {})
+    void import('../school/recommend').then(data => { if (active) setDictionary(data) }).catch(() => {})
     return () => { active = false }
   }, [])
-  const line = readingLine(bookId, target, dictionary?.schoolLine)
+  const line = readingLine(bookId, target, dictionary?.recommendedLine)
   const discovery = useDiscoveries()
   const { typed, draft: typingDraft, composing, complete, field, resetInput } = useTypingInput(target, length => {
     voice.onMatch(length)
@@ -481,11 +481,11 @@ export default function PlayPage({school=false}:{school?:boolean}) {
     isStacked && epilogueShown ? sentence.closingLine?.trim() || null : null
   const schoolButton = (
     <button type="button" className="shrink-0 rounded-lg px-2 text-sm font-bold text-amber-200"
-      aria-label="이 문장 교과 사전에서 분석" onClick={() => openSchool((epilogueShown && closingCaption) || target)}>
+      aria-label="이 문장 비춤 사전에서 분석" onClick={() => openSchool((epilogueShown && closingCaption) || target)}>
       사전
     </button>
   )
-  const lesson = closingCaption ? readingLine(bookId, closingCaption, dictionary?.schoolLine) : undefined
+  const lesson = closingCaption ? readingLine(bookId, closingCaption, dictionary?.recommendedLine) : undefined
   const showMobileEpilogueFullscreen =
     isStacked && !fixedPanels && epilogueShown && Boolean(closingCaption)
   const karaokeProps = fixedPanels || !epilogueShown

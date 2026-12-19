@@ -31,3 +31,15 @@ it('applies collocations only as suggestions on unreviewed lines',async()=>{
   expect(rareReadings(terms)).toEqual([])
   expect(readingLine('new','부상',schoolLine)).toBeUndefined()
 })
+
+it('keeps 2.1 recommendations out of reviewed text and discovery rewards',async()=>{
+  const {recommendedLine}=await import('../../school/recommend')
+  const spy=vi.fn(recommendedLine)
+  const text=Object.keys(reviewed['science-6'])[0]
+  expect(readingLine('science-6',text,spy)).toEqual(malbitLine('science-6',text))
+  expect(spy).not.toHaveBeenCalled()
+  const sample=readingLine('new','증시',spy)!
+  expect(sample.terms[0]).toMatchObject({word:'증시',suggested:true,provisional:true})
+  expect(sample.terms[0].parts.map(p=>p?.key)).toEqual(['증證','시市'])
+  expect(rareReadings(sample.terms)).toEqual([])
+})
