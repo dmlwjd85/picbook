@@ -43,7 +43,7 @@ export function SiteHeader() {
         </NavLink>
       ))}
       <button type="button" onClick={() => { setOpen(false); openSchool('', true) }}
-        className="whitespace-nowrap rounded-full px-3 py-2 text-left text-[15px] font-bold text-[#ffdf9d] hover:bg-white/10">교과 사전</button>
+        className="whitespace-nowrap rounded-full px-3 py-2 text-left text-[15px] font-bold text-[#ffdf9d] hover:bg-white/10">비춤 사전</button>
       {canManage && <NavLink to="/members" className={linkClass} onClick={()=>setOpen(false)}>회원 관리</NavLink>}
       {canEdit ? (
         <NavLink to="/admin" className={linkClass} onClick={() => setOpen(false)}>

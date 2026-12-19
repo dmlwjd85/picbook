@@ -83,7 +83,7 @@ export function malbitLine(bookId: string | undefined, text: string) {
 }
 
 type Reviewed = NonNullable<ReturnType<typeof malbitLine>>
-type ReadingTerm = Reviewed['terms'][number] & { suggested?: boolean }
+type ReadingTerm = Reviewed['terms'][number] & { suggested?: boolean; provisional?: boolean }
 export type MalbitLine = { marks: Map<number,string>; terms: ReadingTerm[] }
 
 // A published line is authoritative, including intentional omissions. For other

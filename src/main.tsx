@@ -9,7 +9,7 @@ import { startUpdates } from './lib/appUpdates'
 startUpdates(() => !!document.querySelector('main.together'))
 void startFeed()
 const study = new URLSearchParams(location.search).get('study')
-if (study === 'context' || study === 'browse') openSchool('', study === 'browse')
+if (study === 'context' || study === 'browse' || study === 'lens') openSchool('', study === 'browse')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

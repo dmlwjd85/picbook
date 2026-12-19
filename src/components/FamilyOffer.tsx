@@ -62,7 +62,7 @@ function FamilyReport({ uid, showStatus = false }: { uid: string; showStatus?: b
         </div>
       ))}
       <p className="text-sm">
-        가족 공용 픽쳐북 기록 {info.shared.written}문장 ·{' '}
+        가족 공용 비춤 픽쳐북 기록 {info.shared.written}문장 ·{' '}
         {info.backfilled ? '이전 기록 포함' : '집계 시작 이후 기준'}
       </p>
     </section>
@@ -147,7 +147,7 @@ export default function FamilyOffer({ uid, usage = false }: { uid: string | null
             <p className="mt-2">{passes.length ? passes.map((id) => passName(id)).join(' · ') : '현재 표시할 이용권이 없어요.'}</p>
           )}
           <div className="mt-4 flex flex-wrap gap-4 font-bold text-blue-800">
-            <Link to="/mypage">픽쳐북 학습 기록 →</Link>
+            <Link to="/mypage">비춤 픽쳐북 학습 기록 →</Link>
             <Link to="/passes/">이용권 및 코드 등록 →</Link>
           </div>
         </section>
@@ -201,7 +201,7 @@ export default function FamilyOffer({ uid, usage = false }: { uid: string | null
             )}
           </div>
           <ul>
-            <li>픽쳐북의 비춤 동화와 가족 학습 리포트</li>
+            <li>비춤 픽쳐북의 비춤 동화와 가족 학습 리포트</li>
             <li>비춤 어휘 100~365일 차까지 순서대로 학습</li>
             <li>보호자 계정의 모든 아이가 함께 이용</li>
           </ul>

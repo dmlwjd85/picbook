@@ -20,7 +20,8 @@ export function MalbitText({ line, children, onOpen }: { line: MalbitLine; child
         type="button"
         className="malbit-word pointer-events-auto"
         key={at}
-        aria-label={word + ' 뜻 보기'}
+        aria-label={word + (term.provisional ? ' 추천 뜻 보기' : ' 뜻 보기')}
+        style={term.provisional ? { textDecoration: 'underline dotted', textUnderlineOffset: '0.25em', borderBottom: 'none' } : undefined}
         aria-haspopup="dialog"
         onClick={() => {
           setSelected(at)
@@ -48,7 +49,7 @@ export function MalbitText({ line, children, onOpen }: { line: MalbitLine; child
             <h3 className="mb-2 text-2xl font-bold">
               {Array.from(selected.word, (ch, i) => <span key={i} style={ink(selected.parts[i]?.color)}>{ch}</span>)}
             </h3>
-            {selected.suggested && <small className="text-amber-200">교과 사전 · 문맥으로 찾은 뜻</small>}
+            {selected.suggested && <small className="text-amber-200">비춤 사전 · {selected.provisional ? '먼저 추천한 뜻' : '문맥으로 찾은 뜻'}</small>}
             <p>{selected.definition}</p>
             {selected.parts.map((part, i) => part && (
               <div key={i} className="mt-3 border-t border-white/15 pt-2">

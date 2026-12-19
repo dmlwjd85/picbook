@@ -9,7 +9,7 @@ import { picbookTrial, wordverseHome, wordverseTrial } from '../lib/trial'
 import { useSchoolAccess } from '../hooks/useSchoolAccess'
 import { WordStream } from '../components/WordStream'
 import { IntroFilm } from '../components/IntroFilm'
-import { BichumLens } from '../components/BichumLens'
+import { BichumFilterDemo } from '../components/BichumFilterDemo'
 import { InstallApp } from '../components/InstallApp'
 import { HomeQr } from '../components/HomeQr'
 import './Together.css'
@@ -274,7 +274,7 @@ export default function TogetherPage() {
                 )}
             </p>
           )}
-          <BichumLens />
+          <BichumFilterDemo />
           <HomeQr />
         </div>
         <WordStream />

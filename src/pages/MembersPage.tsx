@@ -81,13 +81,13 @@ function Detail({
         ))}
         {!m.people.length && <p>아직 아이 프로필이 없어요.</p>}
         <p>
-          가족 공용 기록 · 픽쳐북 {m.shared.written}문장
+          가족 공용 기록 · 비춤 픽쳐북 {m.shared.written}문장
           {m.shared.written > 0 ? ' · 정확도 ' + m.shared.accuracy + '%' : ''}
         </p>
         <small>
           {m.backfilled
-            ? '픽쳐북은 이전 기록까지 포함했어요.'
-            : '픽쳐북은 집계를 시작한 뒤 완료한 횟수예요.'}{' '}
+            ? '비춤 픽쳐북은 이전 기록까지 포함했어요.'
+            : '비춤 픽쳐북은 집계를 시작한 뒤 완료한 횟수예요.'}{' '}
           반복 연습도 포함해요.
         </small>
       </section>
