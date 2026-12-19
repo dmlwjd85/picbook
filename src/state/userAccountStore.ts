@@ -245,9 +245,10 @@ export const useUserAccountStore = create<UserAccountStore>()(
               createdAt: local?.createdAt ?? now,
               lastLoginAt: now,
             }
+        const [isAdmin, passes] = await Promise.all([fetchIsAdmin(uid), fetchPasses(uid)])
+        if (auth.currentUser?.uid !== uid) return { ok: false, error: '로그인 계정이 변경되었어요.' }
         if (cloud) importCloudMasterData(cloud)
-        set((s) => ({ accounts: { ...s.accounts, [uid]: account }, sessionKey: uid }))
-        set({ isAdmin: await fetchIsAdmin(uid), passes: await fetchPasses(uid) })
+        set((s) => ({ accounts: { ...s.accounts, [uid]: account }, sessionKey: uid, isAdmin, passes }))
         await get().pushCloudSnapshot()
         return { ok: true }
       },
@@ -272,18 +273,25 @@ export const useUserAccountStore = create<UserAccountStore>()(
           if (sessionKey && !isLocalUid(sessionKey)) set({ sessionKey: null, isAdmin: false, passes: [] })
           return
         }
-        set({ isAdmin: await fetchIsAdmin(user.uid), passes: await fetchPasses(user.uid) })
-        if (sessionKey === user.uid && get().accounts[user.uid]) return
+        // 이전 계정의 화면에 새 계정의 권한이나 이용권이 노출되지 않게 함께 반영한다.
+        if (sessionKey !== user.uid) set({ sessionKey: null, isAdmin: false, passes: [] })
+        const [isAdmin, passes] = await Promise.all([fetchIsAdmin(user.uid), fetchPasses(user.uid)])
+        if (auth.currentUser?.uid !== user.uid) return
+        if (get().sessionKey === user.uid && get().accounts[user.uid]) {
+          set({ isAdmin, passes })
+          return
+        }
         const now = new Date().toISOString()
         const cloud = await fetchCloudUser(user.uid).catch(() => null)
+        if (auth.currentUser?.uid !== user.uid) return
         if (!cloud) {
-          set({ sessionKey: null })
+          set({ sessionKey: null, isAdmin: false, passes: [] })
           await signOut(auth).catch(() => {})
           return
         }
         importCloudMasterData(cloud)
         const account = accountFromCloud(user.uid, cloud, get().accounts[user.uid], now)
-        set((s) => ({ accounts: { ...s.accounts, [user.uid]: account }, sessionKey: user.uid }))
+        set((s) => ({ accounts: { ...s.accounts, [user.uid]: account }, sessionKey: user.uid, isAdmin, passes }))
       },
 
       redeemPass: async (rawKey) => {

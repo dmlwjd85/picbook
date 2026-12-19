@@ -218,6 +218,12 @@ export default function TogetherPage() {
         <Link to="/together" aria-label="비춤 통합 홈" className="tg-brand">
           <img alt="비춤" width="118" height="40" src={import.meta.env.BASE_URL + 'bichum-logo.svg'} />
         </Link>
+        {account && (
+          <div className="tg-account-links">
+            <Link to="/passes/?view=usage">내 이용내역</Link>
+            {admin && !local && <Link to="/members/" className="tg-manage">회원관리</Link>}
+          </div>
+        )}
         <div className="tg-controls">
           <InstallApp />
           <Link className="tg-code" to={classroom ? "/school/" : "/passes/"}>
@@ -321,18 +327,14 @@ export default function TogetherPage() {
             </div>
           </div>
         </nav>
-        <div className="tg-parent">
-          {!account && (
-            <>
-              <p>비춤 어휘는 가입 없이 99일 차까지 무료예요.</p>
-              <Link to="/signup" state={next}>
-                회원가입하고 나만의 우주를 완성해 볼래? <Mark kind="arrow" />
-              </Link>
-            </>
-          )}
-          {account && <Link to="/passes">내 이용 내역</Link>}
-          {account && admin && <Link to="/members">회원 관리 →</Link>}
-        </div>
+        {!account && (
+          <div className="tg-parent">
+            <p>비춤 어휘는 가입 없이 99일 차까지 무료예요.</p>
+            <Link to="/signup" state={next}>
+              회원가입하고 나만의 우주를 완성해 볼래? <Mark kind="arrow" />
+            </Link>
+          </div>
+        )}
       </div>
     </main>
   )

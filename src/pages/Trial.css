@@ -17,6 +17,10 @@
   padding: 12px 0;
   font-size: 15px;
 }
+.lake-demo .lake-trial-nav a {
+  grid-column: 1 / 3;
+  padding: 0;
+}
 .lake-demo header a {
   justify-self: start;
   padding: 10px 6px;

@@ -1,6 +1,6 @@
 import CouponEntry from '../components/CouponEntry'
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import FamilyOffer from '../components/FamilyOffer'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { passLabel } from '../data/passProducts'
@@ -8,6 +8,7 @@ import { useUserAccountStore } from '../state/userAccountStore'
 
 export default function PassesPage() {
   const uid = useUserAccountStore((s) => s.sessionKey)
+  const [params] = useSearchParams()
   const loggedIn = !!uid
   const redeemPass = useUserAccountStore((s) => s.redeemPass)
 
@@ -29,6 +30,16 @@ export default function PassesPage() {
         })
       } else setMessage({ ok: false, text: r.error })
     })
+  }
+
+  if (uid && params.get('view') === 'usage') {
+    return (
+      <SiteLayout>
+        <div className="mx-auto max-w-4xl px-4 py-8">
+          <FamilyOffer key={uid} uid={uid} usage />
+        </div>
+      </SiteLayout>
+    )
   }
 
   return (
