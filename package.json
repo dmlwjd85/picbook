@@ -21,6 +21,8 @@
     "prebuild": "node scripts/sync-editor-workspace.mjs && node scripts/fix-proverb-panels-3x2.mjs && node scripts/verify-proverbs-pack.mjs && node scripts/verify-picbooks.mjs",
     "verify:picbooks": "node scripts/verify-picbooks.mjs",
     "test:rules": "node scripts/run-rules-test.mjs",
+    "test:functions": "node scripts/run-functions-test.mjs",
+    "check:shared": "node scripts/check-shared.mjs",
     "test": "vitest run",
     "typecheck": "tsc -b"
   },

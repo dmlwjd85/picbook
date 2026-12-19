@@ -8,6 +8,7 @@ import { useUserAccountStore } from '../state/userAccountStore'
 import { members, manageGift, type DirectoryEntry } from '../lib/memberDirectory'
 import { GIFT, DAY, isActive, passName, passStatus, sourceName, when, money } from '../lib/membership'
 import OrderList from '../components/OrderList'
+import ProgressFunnel from '../components/ProgressFunnel'
 import './Commerce.css'
 
 function Meter({ value }: { value: number }) {
@@ -268,6 +269,7 @@ function Directory({ admin }: { admin: string }) {
         전체 가족 외 집계와 검색은 불러온 {data.length}가족 기준이에요. 비춤 어휘 진도는 아이별 365일 과정의
         평균이에요.
       </p>
+      <ProgressFunnel admin={admin} />
       <div className="mm-search">
         <input
           type="search"
