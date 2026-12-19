@@ -782,3 +782,26 @@ html.play-immersive .play-shell header button.read-along[aria-pressed=true] {
   .play-shell header button.read-along,
   html.play-immersive .play-shell header button.read-along { padding-inline: 8px; }
 }
+
+.repeat-voice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  vertical-align: middle;
+  min-height: 40px;
+  margin-top: .25rem;
+  padding-inline: .75rem;
+  border: 1px solid #bcdbff80;
+  border-radius: .75rem;
+  color: #c6e5ff;
+  font-size: .875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.repeat-voice:hover { background: #ffffff14; }
+.lake-controls .repeat-voice { margin: 0 .5rem 0 0; }
+@media (max-width: 639px) {
+  .repeat-voice span { display: none; }
+  .repeat-voice { min-width: 36px; padding-inline: .4rem; }
+}

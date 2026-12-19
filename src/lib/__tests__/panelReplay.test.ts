@@ -14,13 +14,14 @@ let root: ReturnType<typeof createRoot>
 let replay: ReturnType<typeof usePanelReplay>
 let stats: ReturnType<typeof useTypingStats>
 
-function Player({ sentence, draft, composing }: {
+function Player({ sentence, draft, composing, closing }: {
   sentence: SentenceBlock
   draft: string
+  closing?: boolean
   composing: boolean
 }) {
   const target = sentence.text
-  replay = usePanelReplay(sentence, isSentenceComplete(draft, target, composing))
+  replay = usePanelReplay(sentence, isSentenceComplete(draft, target, composing), closing)
   stats = useTypingStats({
     target, draft, typed: draft, composing, resetKey: sentence.id, finished: Boolean(replay),
   })
@@ -86,6 +87,23 @@ describe('교과·동화 그림 반복', () => {
     render(second)
     tick(2000)
     expect(replay?.charIndex).toBe(second.cues[1].charIndex)
+  })
+
+  it('낭독을 따라 그림을 바꾸고 설명을 열면 일시 정지를 해제한다', () => {
+    render(first)
+    const position = first.cues[2].charIndex
+    act(() => replay!.follow(position))
+    tick(6000)
+    expect(replay?.charIndex).toBe(position)
+    act(() => replay!.toggle())
+    expect(replay?.paused).toBe(true)
+    act(() => root.render(createElement(Player, {
+      sentence: first, draft: first.text, composing: false, closing: true,
+    })))
+    expect(replay?.paused).toBe(false)
+    expect(replay?.charIndex).toBe(0)
+    tick(2000)
+    expect(replay?.charIndex).toBe(first.cues[1].charIndex)
   })
 
   it('동화도 한 문장의 네 장면을 순서대로 반복한다', () => {

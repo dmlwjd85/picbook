@@ -16,15 +16,23 @@ it('only reads newly completed words, without punctuation, including the final w
   expect(completedWord(line, 0, line.length)).toBe('떠요')
 })
 
-it('has ordered audio cues for every word in the published and trial sentences', () => {
-  const indexes = import.meta.glob<Record<string, [number, number]>>('../../assets/readings/*.json', { eager: true, import: 'default' })
+it('has ordered audio cues for every word, sentence and closing line in the published and trial sentences', () => {
+  const indexes = import.meta.glob<Record<string, [number, number, number[]?]>>('../../assets/readings/*.json', { eager: true, import: 'default' })
   const files = import.meta.glob('../../assets/readings/*.mp3')
   const packs = PICBOOK_CATALOG.filter(b => !b.comingSoon).map(b => b.loadPack())
   for (const { id, sentences } of [...packs, { id: 'lake-trial', sentences: pages }]) {
     const base = '../../assets/readings/' + id
     expect(files[base + '.mp3'], id).toBeDefined()
     const cues = indexes[base + '.json']
-    for (const { text } of sentences) {
+    for (const sentence of sentences) {
+      const { text } = sentence
+      const [, length, starts] = cues[text]
+      expect(starts, id + ' ' + text).toHaveLength(text.trim().split(/\s+/u).length)
+      expect(starts?.[0]).toBe(0)
+      expect(starts?.every((ms, i) => ms < length && (!i || ms > starts[i - 1]))).toBe(true)
+      if ('closingLine' in sentence && typeof sentence.closingLine === 'string' && sentence.closingLine.trim()) {
+        expect(cues[sentence.closingLine.trim()]?.[1], id + ' closing').toBeGreaterThan(0)
+      }
       for (const word of text.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []) {
         expect(cues[word]?.[1], id + ' ' + word).toBeGreaterThan(0)
       }
@@ -58,12 +66,21 @@ it('queues quick words once and stops on reset, including late downloads', async
   voice.read('수중에')
   voice.read('물고기가')
   voice.read('살아요')
+  voice.narrate(pages[1].text)
   await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(1))
   expect(play.mock.calls[0][1]).toBeGreaterThan(0)
   sources[0].onended?.()
   await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(2))
+  sources[1].onended?.()
+  await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(3))
+  sources[2].onended?.()
+  await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(4))
+  const cues = (await import('../../assets/readings/lake-trial.json')).default
+  expect(play.mock.calls.map(c => c[1])).toEqual([
+    cues.수중에[0], cues.물고기가[0], cues.살아요[0], cues['수중에 물고기가 살아요'][0],
+  ].map(ms => Number(ms) / 1000))
   voice.dispose()
-  expect(sources[1].stop).toHaveBeenCalledOnce()
-  expect(sources[1].onended).toBeNull()
+  expect(sources[3].stop).toHaveBeenCalledOnce()
+  expect(sources[3].onended).toBeNull()
   expect(fail).not.toHaveBeenCalled()
 })
