@@ -1,6 +1,6 @@
 // Firestore 규칙 시험 본문 — scripts/run-rules-test.mjs가 에뮬레이터 안에서 실행한다 (npm run test:rules)
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import { doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc } from 'firebase/firestore'
+import { doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../src/lib/firebase'
 import { createCloudUser, fetchCloudUser, pushCloudUser, fetchIsAdmin } from '../src/lib/accountCloudSync'
 import { createPassKey, fetchPasses, listPassKeys, redeemPassKey, normalizePassKey } from '../src/lib/passes'
@@ -8,6 +8,7 @@ import { saveRecordToCloud, fetchRanking, fetchMyRecords } from '../src/lib/typi
 import { publishBookEdit, fetchAllBookEdits } from '../src/lib/bookEditFirebase'
 import { discover, syncCollection, type Discovery } from '../src/lib/discoveries'
 import { loginIdToEmail } from '../src/lib/accountRules'
+import { claimCoupon } from '../src/lib/familyCoupons'
 
 let pass = 0, fail = 0
 const ok = (name: string, cond: boolean) => {
@@ -122,6 +123,33 @@ ok('랭킹: 최고 기록만, 정확도 낮은 기록 제외', rank?.length === 
 ok('내 기록 3건', (await fetchMyRecords(c.uid))?.length === 3)
 await denied('랭킹 조작(낮추기/남의 것) 거부', setDoc(doc(db, 'rankings', 'elementary-proverbs', 'entries', a.uid), { uid: a.uid, nickname: 'x', bestCpm: 999, accuracy: 100, updatedAt: now }))
 await denied('랭킹 비정상 타수 거부', setDoc(doc(db, 'rankings', 'elementary-proverbs', 'entries', c.uid), { uid: c.uid, nickname: '캐럴', bestCpm: 99999, accuracy: 100, updatedAt: now }))
+// --- 구매(NP) 쿠폰: 등록한 때부터 기간이 시작되고, 등록 기한은 규칙이 지킨다
+const DAY = 86400000
+const text = (stringValue: string) => ({ stringValue })
+const int = (n: number) => ({ integerValue: String(n) })
+const sold = (id: string, validUntil: number) =>
+  adminRest('pass_keys/' + id, {
+    channel: text('NP'), category: text('voucher_' + id), createdAt: text(now), couponIndex: text('NP:' + now),
+    uses: int(0), maxUses: int(1), orderTail: text('1234'), days: int(30), amount: int(9900),
+    paidAt: text(new Date(Date.now() - 40 * DAY).toISOString()),
+    validUntil: { timestampValue: new Date(validUntil).toISOString() },
+  })
+const waiting = 'NPABCDEFGH2345678A'
+const overdue = 'NPABCDEFGH2345678B'
+await sold(waiting, Date.now() + 325 * DAY)
+await sold(overdue, Date.now() - 1000)
+ok('결제 40일 뒤에도 30일 구매 쿠폰 등록', (await claimCoupon(c.uid, waiting)) === 30)
+ok('등록한 구매 쿠폰은 한 번만 사용 처리',
+  (await getDoc(doc(db, 'pass_keys', waiting))).get('uses') === 1
+    && (await getDoc(doc(db, 'users', c.uid, 'passes', 'voucher_' + waiting))).get('key') === waiting)
+ok('같은 구매 쿠폰 재등록 거절', await claimCoupon(c.uid, waiting).then(() => false, () => true))
+ok('등록 기한이 지난 구매 쿠폰 안내',
+  await claimCoupon(c.uid, overdue).then(() => false, (e: unknown) => /등록 기한/.test(String((e as Error)?.message))))
+const late = writeBatch(db)
+late.update(doc(db, 'pass_keys', overdue), { uses: 1 })
+late.set(doc(db, 'users', c.uid, 'passes', 'voucher_' + overdue), { category: 'voucher_' + overdue, source: 'key', key: overdue, grantedAt: serverTimestamp() })
+await denied('등록 기한이 지난 구매 쿠폰은 규칙이 거부', late.commit())
+
 await signOut(auth)
 ok('비로그인 랭킹 읽기', (await fetchRanking('elementary-proverbs'))?.length === 1)
 
