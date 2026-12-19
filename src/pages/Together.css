@@ -873,3 +873,39 @@ body:has(.tg-cinema[open]) {
 }
 .lens-text button:last-of-type { margin-inline: .1em .31em }
 .lens-text button:first-child { margin-right: .13em }
+
+.tg-account-links {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+  margin-right: 24px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.tg-account-links a {
+  padding: 9px 16px;
+  border-radius: 24px;
+  background: #92baff17;
+  border: 1px solid #bcd9ff4d;
+  white-space: nowrap;
+}
+.tg-account-links .tg-manage {
+  color: var(--gold);
+  border-color: #ffdf9d66;
+}
+@media (max-width: 1050px) {
+  .together:not(.tg-guest) header {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 12px;
+    row-gap: 10px;
+  }
+  .tg-account-links {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: flex-end;
+    margin: 0;
+    font-size: 14px;
+  }
+  .tg-account-links a { padding: 7px 14px }
+}

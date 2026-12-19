@@ -1,3 +1,4 @@
+import { BichumHome } from '../components/site/BichumHome'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { MalbitText } from '../components/MalbitText'
@@ -167,9 +168,13 @@ export default function TrialPage({ school = false }: { school?: boolean }) {
   }, [index, finished])
   return (
     <main className="lake-demo">
-      <header>
-        <Link to={school ? '/school/' : '/together/'}>‹ {school ? '우리 교실' : '통합 홈'}</Link>
-        <strong>비춤 픽쳐북 체험</strong>
+      <header className={school ? undefined : "lake-trial-nav"}>
+        {school ? (
+          <>
+            <Link to="/school/">‹ 우리 교실</Link>
+            <strong>비춤 픽쳐북 체험</strong>
+          </>
+        ) : <BichumHome trial />}
         <span>{finished ? '완성!' : index + 1 + ' / ' + pages.length}</span>
       </header>
       {finished ? (

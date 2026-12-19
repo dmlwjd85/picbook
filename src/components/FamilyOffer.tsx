@@ -24,22 +24,31 @@ import { wordverseHome } from '../lib/trial'
 import OrderList from './OrderList'
 import '../pages/Commerce.css'
 
-function FamilyReport({ uid }: { uid: string }) {
-  const [info, setInfo] = useState<FamilySummary>()
+function FamilyReport({ uid, showStatus = false }: { uid: string; showStatus?: boolean }) {
+  const [info, setInfo] = useState<FamilySummary | null>()
   useEffect(() => {
     let live = true
     void getPicbookFirestore()
       .then(async (db) => {
-        if (!db) return
+        if (!db) {
+          if (live) setInfo(null)
+          return
+        }
         const profile = await getDocFromServer(doc(db, 'users', uid))
         if (live) setInfo(summarizeFamily(uid, profile.data() || {}))
       })
-      .catch(() => {})
+      .catch(() => {
+        if (live) setInfo(null)
+      })
     return () => {
       live = false
     }
   }, [uid])
-  if (!info) return null
+  if (!info) return showStatus ? (
+    <p role="status" className="my-5 text-sm">
+      {info === null ? '가족 학습 기록을 불러오지 못했어요. 연결을 확인하고 새로고침해 주세요.' : '가족 학습 기록을 불러오고 있어요.'}
+    </p>
+  ) : null
   return (
     <section className="my-5 rounded-2xl border bg-white p-5">
       <h2 className="font-bold">우리 가족 학습 기록</h2>
@@ -60,7 +69,7 @@ function FamilyReport({ uid }: { uid: string }) {
   )
 }
 
-export default function FamilyOffer({ uid }: { uid: string | null }) {
+export default function FamilyOffer({ uid, usage = false }: { uid: string | null; usage?: boolean }) {
   const [offer, setOffer] = useState<Offer | null>()
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -74,7 +83,7 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
   const local = uid?.startsWith('local:')
   useEffect(() => {
     let live = true
-    if (!ready || owns || classroom) return
+    if (usage || !ready || owns || classroom) return
     loadOffer()
       .then((o) => {
         if (live) setOffer(o)
@@ -85,7 +94,7 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
     return () => {
       live = false
     }
-  }, [ready, owns, classroom])
+  }, [usage, ready, owns, classroom])
   useEffect(() => {
     let live = true
     if (uid && !local)
@@ -117,6 +126,34 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
           : '결제를 마치지 못했어요. 주문 내역을 확인해 주세요.',
       )
     }
+  }
+  const passDetails = details
+    .filter((p) => !p.id.startsWith('voucher_') || owns)
+    .map((p) => (
+      <p className="mt-2 font-bold" key={p.id}>
+        {passName(p.id, p.days)} · {sourceName(p)}{' '}
+        {p.expiresAt && ' · ' + when(p.expiresAt, true) + '까지'}
+      </p>
+    ))
+  if (usage && uid) {
+    return (
+      <div className="store">
+        <h1>내 이용내역</h1>
+        {!local && <FamilyReport uid={uid} showStatus />}
+        <section className="my-5 rounded-2xl border bg-white p-5">
+          <h2 className="font-bold">내 이용권</h2>
+          {classroom && <p>학교 코드로 무료 이용 중이에요.</p>}
+          {passDetails.length ? passDetails : (
+            <p className="mt-2">{passes.length ? passes.map((id) => passName(id)).join(' · ') : '현재 표시할 이용권이 없어요.'}</p>
+          )}
+          <div className="mt-4 flex flex-wrap gap-4 font-bold text-blue-800">
+            <Link to="/mypage">픽쳐북 학습 기록 →</Link>
+            <Link to="/passes/">이용권 및 코드 등록 →</Link>
+          </div>
+        </section>
+        {!local && shop && <OrderList uid={uid} />}
+      </div>
+    )
   }
   if (classroom || (!ready && !owns))
     return (
@@ -169,12 +206,7 @@ export default function FamilyOffer({ uid }: { uid: string | null }) {
             <li>보호자 계정의 모든 아이가 함께 이용</li>
           </ul>
           {!owns && available && <p>결제 시점부터 30일 · 1회 결제 · 자동 갱신 없음</p>}
-          {details.filter(p => !p.id.startsWith('voucher_') || owns).map((p) => (
-            <p className="mt-2 font-bold" key={p.id}>
-              {passName(p.id, p.days)} · {sourceName(p)}{' '}
-              {p.expiresAt && ' · ' + when(p.expiresAt, true) + '까지'}
-            </p>
-          ))}
+          {passDetails}
           {!owns &&
             (available && offer ? (
               <>
