@@ -23,6 +23,7 @@ npm run test:rules        # Firestore 규칙 테스트
 - 속담 30편의 새 삽화는 `public/demo/proverbs/v44/`에 3:2 WebP로 저장합니다. 검수 화면과 재생 화면에서 같은 그림을 사용합니다. `npm run verify:proverbs`로 파일 누락, 비율, 디코딩 오류와 중복을 검사합니다. 기존 PNG 원본과 편집 키는 유지하고, `npm run build`가 구버전 주소용 호환본도 만듭니다.
 - **웹앱 배포**: `main`에 푸시하면 `.github/workflows/deploy-pages.yml`이 빌드 후 GitHub Pages로 배포합니다. `vite.config.ts`의 `base`는 `/picbook/`입니다.
 - Firebase 프로젝트 준비와 관리자 지정은 `docs/FIREBASE_SETUP.md`, 새 책 대량 제작은 `docs/CONTENT_PIPELINE.md`, 시각 사전은 `docs/VISUAL_DICTIONARY.md`를 참고하세요.
+- 비밀번호를 잊은 회원 처리는 `docs/ACCOUNT-RECOVERY.md`, 판매 전에 채워야 하는 약관·개인정보 처리방침·환불 안내 초안은 `docs/legal/`에 있습니다.
 
 개발 서버(`npm run dev`)는 환경 변수가 없으면 Firebase를 쓰지 않고 이 기기에만 저장합니다. 배포 빌드(`npm run build`)는 환경 변수가 없어도 비춤 픽쳐북 전용 Firebase 프로젝트에 연결됩니다.
 

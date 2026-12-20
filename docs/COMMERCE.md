@@ -58,10 +58,11 @@ GCLOUD_PROJECT=picbook-app-f0ce0 node functions/tools/summarize.mjs
 GCLOUD_PROJECT=picbook-app-f0ce0 node functions/tools/summarize.mjs --apply
 ```
 
-로컬에서는 `npm test`, `npm run test:rules`를 사용한다. 주문 통합 시험은 에뮬레이터에서만 실행된다.
+로컬에서는 `npm test`, `npm run test:rules`, `npm run test:functions`를 사용한다. 주문·쿠폰·비밀번호 재설정 통합 시험은 에뮬레이터에서만 실행되며, `npm run test:functions`가 에뮬레이터(인증 9099, Firestore 8790)를 띄워 건너뛰는 시험 없이 돌린다. PR을 올리면 GitHub Actions(`.github/workflows/ci.yml`)가 같은 시험을 자동으로 돌린다.
 
 ```sh
-firebase emulators:exec --project demo-wordverse --only firestore 'npm test --prefix functions'
+npm ci --prefix functions
+npm run test:functions
 ```
 
 [토스페이먼츠 결제창 SDK](https://docs.tosspayments.com/sdk/v2/js) · [결제 승인과 조회 API](https://docs.tosspayments.com/reference)

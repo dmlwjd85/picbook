@@ -24,6 +24,8 @@ jobs:
           node-version: '20'
           cache: npm
       - run: npm ci
+      # 시험이 깨진 채로는 배포하지 않는다
+      - run: npm test
       # Firebase 설정은 src/lib/firebase.ts의 PicBook 전용 프로젝트를 쓴다(예전 Secrets는 쓰지 않는다)
       - run: npm run build
         env:
