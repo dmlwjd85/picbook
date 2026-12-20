@@ -12,6 +12,7 @@ import { IntroFilm } from '../components/IntroFilm'
 import { BichumFilterDemo } from '../components/BichumFilterDemo'
 import { InstallApp } from '../components/InstallApp'
 import { HomeQr } from '../components/HomeQr'
+import { CatchHunter } from '../components/CatchHunter'
 import './Together.css'
 
 function Family({ uid }: { uid: string }) {
@@ -201,7 +202,7 @@ export default function TogetherPage() {
   const logout = useUserAccountStore((s) => s.logout)
   useEffect(() => {
     const old = document.title
-    document.title = '비춤 어휘 · 비춤 픽쳐북 | 같은 글자, 비춰 보면 다른 색.'
+    document.title = '비춤 어휘 · 비춤 픽쳐북 · 캐치헌터 | 같은 글자, 비춰 보면 다른 색.'
     window.dispatchEvent(new Event('bichum:home'))
     return () => {
       document.title = old
@@ -275,6 +276,12 @@ export default function TogetherPage() {
             </p>
           )}
           <BichumFilterDemo />
+          <a className="ch-jump" href="#catchhunter">
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 8h2l2-3h6l2 3h2a3 3 0 0 1 3 3v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7a3 3 0 0 1 3-3Z"/><circle cx="12" cy="13" r="3.4"/>
+            </svg>
+            캐치헌터<span>설치</span>
+          </a>
           <HomeQr />
         </div>
         <WordStream />
@@ -329,6 +336,7 @@ export default function TogetherPage() {
             </div>
           </div>
         </nav>
+        <CatchHunter />
         {!account && (
           <div className="tg-parent">
             <p>비춤 어휘는 가입 없이 99일 차까지 무료예요.</p>

@@ -17,10 +17,10 @@ const entry = app
   )
 const home = entry.replace(
   /<title>.*?<\/title>/,
-  `<title>비춤 어휘 · 비춤 픽쳐북 | 같은 글자, 비춰 보면 다른 색.</title>
-    <meta name="description" content="비춤 어휘에서 글자 색을 보고 낱말의 뜻을 맞혀요. 비춤 픽쳐북에서 문장을 따라 쓰며 그림책을 완성해요." />
-    <meta property="og:title" content="비춤 어휘 · 비춤 픽쳐북" />
-    <meta property="og:description" content="글자 색을 보고 낱말의 뜻을 맞혀요. 배운 낱말이 담긴 문장을 따라 쓰며 그림책을 완성해요." />`,
+  `<title>비춤 어휘 · 비춤 픽쳐북 · 캐치헌터 | 같은 글자, 비춰 보면 다른 색.</title>
+    <meta name="description" content="비춤 어휘에서 글자 색을 보고 낱말의 뜻을 맞혀요. 비춤 픽쳐북에서 문장을 따라 쓰며 그림책을 완성해요. 캐치헌터로 책 속 뜻별을 잡아 보세요." />
+    <meta property="og:title" content="비춤 어휘 · 비춤 픽쳐북 · 캐치헌터" />
+    <meta property="og:description" content="글자 색을 보고 낱말의 뜻을 맞혀요. 배운 낱말이 담긴 문장을 따라 쓰며 그림책을 완성해요. 캐치헌터로 책 속 뜻별을 잡아 보세요." />`,
 )
 await mkdir(new URL('together/', dir), { recursive: true })
 await writeFile(new URL('together/index.html', dir), home)
