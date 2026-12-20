@@ -69,7 +69,7 @@ await writeFile(
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>비춤 어휘 · 비춤 픽쳐북</title>
+    <title>비춤 어휘 · 비춤 픽쳐북 · 캐치헌터</title>
     <link rel="canonical" href="https://bichum.net/" />
     <link rel="manifest" href="/picbook/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/picbook/apple-touch-icon.png" />

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   applyGuestRecords,
@@ -7,6 +7,7 @@ import {
   decodeGuestFragment,
   encodeGuestFragment,
   GUEST_MIGRATE_KEYS,
+  guestLabels,
   parseGuestPayload,
   type GuestMigratePayload,
 } from '../lib/guestMigrate'
@@ -33,6 +34,12 @@ export default function MigratePage() {
   const [payload, setPayload] = useState<GuestMigratePayload | null>(fragment)
   const [message, setMessage] = useState('')
   const keys = Object.keys(collected)
+  useEffect(() => {
+    if (location.hash.startsWith('#bichum-migrate=')) {
+      history.replaceState(history.state, '', location.pathname + location.search)
+      if (!fragment) setMessage('옮길 기록을 읽지 못했어요. 이전 주소에서 다시 내보내 주세요.')
+    }
+  }, [fragment])
 
   function exportFile() {
     if (!consentExport) return
@@ -55,6 +62,9 @@ export default function MigratePage() {
   }
 
   async function importFile(file: File | undefined) {
+    setPayload(null)
+    setConsentImport(false)
+    setOverwrite(false)
     if (!file) return
     try {
       const parsed = parseGuestPayload(JSON.parse(await file.text()))
@@ -68,7 +78,15 @@ export default function MigratePage() {
 
   function importNow() {
     if (!consentImport || !payload) return
-    const result = applyGuestRecords(payload.items, localStorage, overwrite)
+    let result
+    try {
+      result = applyGuestRecords(payload.items, localStorage, overwrite)
+    } catch {
+      setMessage('저장 공간과 브라우저 설정을 확인한 뒤 다시 시도해 주세요. 원래 기기의 기록은 그대로예요.')
+      return
+    }
+    setConsentImport(false)
+    setOverwrite(false)
     setMessage(
       result.written.length
         ? `기록 ${result.written.length}개를 이 기기에 저장했습니다. 서버로는 보내지 않았고, 원래 사이트의 기록도 그대로 둡니다.`
@@ -89,7 +107,7 @@ export default function MigratePage() {
       <ul>
         {GUEST_MIGRATE_KEYS.map((key) => (
           <li key={key}>
-            {key}: {collected[key] ? '이 기기에 있음' : '없음'}
+            {guestLabels[key]} · {collected[key] ? '이 기기에 있음' : '없음'}
           </li>
         ))}
       </ul>
@@ -109,16 +127,16 @@ export default function MigratePage() {
             <button type="button" disabled={!consentExport || !keys.length} onClick={exportFile}>
               JSON 파일로 저장
             </button>
-            <button type="button" disabled={!consentExport || !keys.length} onClick={openOfficial}>
+            {pages && <button type="button" disabled={!consentExport || !keys.length} onClick={openOfficial}>
               새 주소에서 이어받기
-            </button>
+            </button>}
           </div>
         </section>
       )}
 
       <section>
         <h2>새 주소에서 가져오기</h2>
-        <p>주소에 담긴 기록이나 JSON 파일은 서버를 거치지 않습니다.</p>
+        <p>옮겨 온 기록을 확인하고 저장해 주세요. 기존 기록은 덮어쓰기를 선택할 때만 바뀌어요.</p>
         <label>
           JSON 파일
           <input type="file" accept="application/json,.json" onChange={(e) => void importFile(e.target.files?.[0])} />

@@ -2,11 +2,30 @@ export const GUEST_MIGRATE_KEYS = [
   'malbit:week:1',
   'malbit:discovery:v1',
   'malbit:treasures:1',
-  'picbook.typing-records.v1',
   'picbook.discoveries.v1.guest',
 ] as const
 
 export type GuestMigrateKey = (typeof GUEST_MIGRATE_KEYS)[number]
+
+// The typing store is keyed by member and child IDs. It never contains guest results.
+export const guestLabels: Record<GuestMigrateKey, string> = {
+  'malbit:week:1': '비춤 어휘 탐험 진도',
+  'malbit:discovery:v1': '비춤 어휘 별 도감',
+  'malbit:treasures:1': '비춤 어휘 보물',
+  'picbook.discoveries.v1.guest': '비춤 픽쳐북에서 발견한 낱말',
+}
+
+function validRecord(key: GuestMigrateKey, value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  try {
+    const item = JSON.parse(value)
+    if (key === 'malbit:treasures:1') return Array.isArray(item) && item.every(id => typeof id === 'string')
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return false
+    if (key === 'malbit:week:1') return Array.isArray(item.steps)
+    if (key === 'malbit:discovery:v1') return Array.isArray(item.found)
+    return true
+  } catch { return false }
+}
 
 export type GuestMigratePayload = {
   v: 1
@@ -21,9 +40,11 @@ export function collectGuestRecords(
   storage: Pick<Storage, 'getItem'> = localStorage,
 ): GuestMigratePayload['items'] {
   const items: GuestMigratePayload['items'] = {}
+  const linked = storage.getItem('malbit:guest-linked:1')
   for (const key of GUEST_MIGRATE_KEYS) {
+    if (linked && key.startsWith('malbit:')) continue
     const value = storage.getItem(key)
-    if (value != null) items[key] = value
+    if (validRecord(key, value)) items[key] = value
   }
   return items
 }
@@ -66,8 +87,11 @@ export function parseGuestPayload(raw: unknown): GuestMigratePayload | null {
   const items: GuestMigratePayload['items'] = {}
   for (const key of GUEST_MIGRATE_KEYS) {
     const value = data.items[key]
-    if (typeof value === 'string') items[key] = value
+    if (value === undefined) continue
+    if (!validRecord(key, value)) return null
+    items[key] = value
   }
+  if (!Object.keys(items).length) return null
   return { v: 1, from: data.from, exportedAt: data.exportedAt, items }
 }
 
@@ -80,7 +104,7 @@ export function applyGuestRecords(
   const skipped: GuestMigrateKey[] = []
   for (const key of GUEST_MIGRATE_KEYS) {
     const value = items[key]
-    if (typeof value !== 'string') continue
+    if (!validRecord(key, value)) continue
     if (!overwrite && storage.getItem(key) != null) {
       skipped.push(key)
       continue

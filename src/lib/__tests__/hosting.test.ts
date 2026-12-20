@@ -52,6 +52,19 @@ describe('large film media origin', () => {
 })
 
 describe('guest record bridge', () => {
+  it('keeps member typing history and linked journals out of guest transfers', () => {
+    const saved = new Map([
+      ['picbook.typing-records.v1', JSON.stringify({ state: { byUser: { private: [] } } })],
+      ['malbit:guest-linked:1', '1'],
+      ['malbit:week:1', '{"steps":[6]}'],
+      ['picbook.discoveries.v1.guest', '{}'],
+    ])
+    const items = collectGuestRecords({ getItem: key => saved.get(key) ?? null })
+    expect(items).toEqual({ 'picbook.discoveries.v1.guest': '{}' })
+    const bad = buildGuestPayload({ 'malbit:week:1': 'not json' })
+    expect(decodeGuestFragment(encodeGuestFragment(bad))).toBeNull()
+  })
+
   it('round-trips allowlisted keys and never writes other accounts', () => {
     const memory = new Map<string, string>([
       ['malbit:week:1', '{"steps":[6]}'],
