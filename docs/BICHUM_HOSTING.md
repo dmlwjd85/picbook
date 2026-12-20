@@ -75,7 +75,7 @@ npx firebase-tools emulators:start --only hosting
 
 그래서 배포 워크플로는 `scripts/prepare-firebase-hosting.mjs`로 `firebase.deploy.json`을 만듭니다.
 
-- 기본값: `/api/commerce/**` 리라이트를 빼고 Hosting만 배포합니다. `firebase deploy --only hosting`과 `hosting:channel:deploy`가 함수 미배포 상태에서도 성공하도록 합니다.
+- 기본값: `/api/commerce/**` 리라이트를 빼고 Hosting만 배포합니다. 프로덕션은 `firebase deploy --only hosting --config firebase.deploy.json`을 사용합니다. 미리보기 채널은 `hosting:channel:deploy --config firebase.deploy.json`을 사용하며, 이 명령의 `--only`는 사이트/타깃 이름이므로 단일 기본 사이트에서는 붙이지 않습니다.
 - `commerce` 함수를 배포한 뒤에만 GitHub Variable `VITE_COMMERCE_REWRITE=true`로 바꿉니다. 그때 `firebase.json`의 리라이트가 배포 설정에 다시 들어갑니다.
 
 로컬에서 같은 설정을 만들 때:

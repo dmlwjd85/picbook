@@ -99,7 +99,7 @@ jobs:
         run: node scripts/prepare-firebase-hosting.mjs
       - name: 미리보기 채널 배포
         if: steps.creds.outputs.ready == 'true'
-        run: npx --yes firebase-tools@13 hosting:channel:deploy "pr-${{ github.event.pull_request.number || github.run_id }}" --expires 7d --project "${{ vars.FIREBASE_PROJECT_ID || 'picbook-app-f0ce0' }}" --only hosting --config firebase.deploy.json
+        run: npx --yes firebase-tools@13 hosting:channel:deploy "pr-${{ github.event.pull_request.number || github.run_id }}" --expires 7d --project "${{ vars.FIREBASE_PROJECT_ID || 'picbook-app-f0ce0' }}" --config firebase.deploy.json
 
   production:
     name: Firebase Hosting 프로덕션

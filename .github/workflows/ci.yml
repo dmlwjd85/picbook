@@ -125,6 +125,10 @@ jobs:
           assert "github.event_name == 'repository_dispatch'" in text
           assert "github.ref == 'refs/heads/main'" in text
           assert "inputs.target == 'preview'" in text
+          assert 'hosting:channel:deploy' in text
+          assert '--only hosting --config firebase.deploy.json' not in text.split('hosting:channel:deploy', 1)[1].splitlines()[0]
+          assert 'deploy --only hosting --project' in text
+          assert '--config firebase.deploy.json' in text
           PY
           VITE_COMMERCE_REWRITE=true node scripts/prepare-firebase-hosting.mjs
           python3 - <<'PY'
