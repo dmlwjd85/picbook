@@ -19,3 +19,38 @@ jobs:
             curl --fail --location --max-time 20 -sS -o /dev/null -w 'HTTP %{http_code} verify=%{ssl_verify_result}\n' "https://$host/picbook/together/" || result=1
           done
           exit "$result"
+  status:
+    name: Firebase Hosting certificate status
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/workflows
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PICBOOK }}
+          project_id: picbook-app-f0ce0
+      - name: Read only the two public domain states
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request as req,urllib.error,json,subprocess
+          token=subprocess.check_output(['gcloud','auth','application-default','print-access-token','--scopes=https://www.googleapis.com/auth/firebase.readonly'],text=True).strip()
+          for host in ['bichum.net','www.bichum.net']:
+            url='https://firebasehosting.googleapis.com/v1beta1/projects/picbook-app-f0ce0/sites/picbook-app-f0ce0/customDomains/'+host
+            try:
+              with req.urlopen(req.Request(url,headers={'Authorization':'Bearer '+token}),timeout=15) as resp:
+                data=json.load(resp)
+            except urllib.error.HTTPError as e:
+              print(host, 'HTTP',e.code,json.load(e).get('error',{}).get('status'))
+              continue
+            cert=data.get('cert',{})
+            print('Domain status',host,data.get('ownershipState'),data.get('hostState'),cert.get('state'),cert.get('type'),cert.get('createTime'),cert.get('expireTime'))
+            for obj in [data,cert]:
+              for issue in obj.get('issues',[]):print('Domain issue',issue.get('code'),issue.get('message','')[:240])
+            print('DNS changes requested',bool(data.get('requiredDnsUpdates')))
+          PY
