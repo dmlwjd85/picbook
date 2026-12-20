@@ -13,7 +13,7 @@
 | `/wordverse/`, `/wordverse/**` | 비춤 어휘 |
 | `/admin/` | `/picbook/members/` 회원 관리로 이동 |
 | `/picbook/migrate/` | 비회원 학습 기록 동의 이전 |
-| `/api/commerce/**` | 기존 `commerce` Cloud Function (`asia-northeast3`) |
+| `/api/commerce/**` | `commerce` Cloud Function (`asia-northeast3`). 함수가 배포된 뒤에만 Hosting 리라이트에 포함 |
 | `/lens/`, `/hunter/` | 공개하지 않음 |
 
 Firebase 프로젝트는 기존 `picbook-app-f0ce0`을 유지합니다. Auth·Firestore 데이터를 삭제하거나 초기화하지 않습니다.
@@ -34,6 +34,7 @@ Firebase 프로젝트는 기존 `picbook-app-f0ce0`을 유지합니다. Auth·Fi
 | `VITE_STORE_ORIGIN` | Variable | 결제 Hosting origin. 비우면 카드 결제를 열지 않음 |
 | `VITE_MEDIA_ORIGIN` | Variable | 예: `https://media.bichum.net`. 있으면 1080p 원본 2개를 Hosting에서 제외 |
 | `VITE_PAGES_CUTOVER` | Variable | Pages 전환. 기본 비활성. `banner` 또는 `redirect` |
+| `VITE_COMMERCE_REWRITE` | Variable | `true`일 때만 Hosting에 `/api/commerce/**` 리라이트를 넣음. Spark 기본값은 비움 |
 
 Cloudflare R2 업로드용 키는 이 저장소에 두지 않습니다. R2 버킷에 아래 두 파일을 올린 뒤 공개 도메인만 `VITE_MEDIA_ORIGIN`에 넣습니다.
 
@@ -61,6 +62,74 @@ npx firebase-tools emulators:start --only hosting
 ```
 
 실서비스 배포는 소유자가 `main`에 반영한 뒤에만 진행합니다. 이 작업 브랜치에서는 프로덕션 배포를 하지 않습니다.
+
+## Spark 무료 프로젝트와 commerce 리라이트
+
+현재 `picbook-app-f0ce0`는 Spark 무료 요금제이며 `commerce` Cloud Function이 아직 배포되어 있지 않습니다. Functions 배포에는 Blaze 요금제가 필요합니다. 이 저장소는 요금제를 바꾸거나 함수를 배포하지 않습니다. `STORE_MODE=test`, `STORE_LIVE_APPROVED=no`, `SMARTSTORE_ENABLED=no`도 유지합니다.
+
+확인한 Firebase CLI 동작(`firebase-tools` 15.40.0):
+
+- Hosting 리라이트가 아직 없는 함수를 가리키면 `Unable to find a valid endpoint for function commerce, but still including it in the config` 경고를 내고 배포는 계속합니다.
+- 다만 CLI 11.4.0처럼 같은 상황에서 배포를 실패로 끝낸 버전이 있었고, 함수가 다른 리전에만 있으면 `Unable to find a valid endpoint for function. Functions matching the rewrite are present but in the wrong region.` 오류가 납니다.
+- Spark에서는 Functions API 조회가 거부될 수도 있습니다.
+
+그래서 배포 워크플로는 `scripts/prepare-firebase-hosting.mjs`로 `firebase.deploy.json`을 만듭니다.
+
+- 기본값: `/api/commerce/**` 리라이트를 빼고 Hosting만 배포합니다. `firebase deploy --only hosting`과 `hosting:channel:deploy`가 함수 미배포 상태에서도 성공하도록 합니다.
+- `commerce` 함수를 배포한 뒤에만 GitHub Variable `VITE_COMMERCE_REWRITE=true`로 바꿉니다. 그때 `firebase.json`의 리라이트가 배포 설정에 다시 들어갑니다.
+
+로컬에서 같은 설정을 만들 때:
+
+```sh
+node scripts/prepare-firebase-hosting.mjs
+npx firebase-tools emulators:start --only hosting --config firebase.deploy.json
+```
+
+## wordverse-updated 연동
+
+`wordverse` 저장소 PR #23의 `notify-hosting.yml`은 `main`에 어휘가 반영되면 picbook으로 `repository_dispatch`를 보냅니다.
+
+- 이벤트 이름: `wordverse-updated`
+- payload: `repo`, `sha`, `ref`
+- picbook 워크플로 `.github/workflows/deploy-firebase-hosting.yml`이 이 이벤트를 받아 picbook `main`과 해당 wordverse `sha`를 함께 빌드한 뒤 프로덕션 Hosting에 재배포합니다.
+
+GitHub는 `repository_dispatch`를 **기본 브랜치(`main`)에 워크플로 파일이 있을 때만** 실행합니다. 이 PR이 머지되기 전에는 어휘 쪽 dispatch가 picbook 워크플로를 시작하지 않습니다.
+
+### wordverse에 넣을 `PICBOOK_DISPATCH_TOKEN`
+
+Fine-grained PAT 기준 최소 권한:
+
+1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token
+2. Resource owner: `dmlwjd85`
+3. Repository access: **Only select repositories** → `picbook`만 선택. `wordverse`는 넣지 않습니다.
+4. Repository permissions:
+   - **Contents: Read and write**  
+     `POST /repos/dmlwjd85/picbook/dispatches`에 필요합니다.
+   - Metadata: Read-only 는 토큰 생성 시 자동으로 포함됩니다.
+5. 다른 권한(Actions, Administration, Workflows, Secrets 등)은 주지 않습니다.
+6. 만든 토큰을 **wordverse** 저장소 Secret `PICBOOK_DISPATCH_TOKEN`에 넣습니다. picbook 저장소에는 이 토큰을 넣지 않습니다.
+
+Classic PAT를 쓴다면 `repo` 범위가 필요하지만, 가능하면 위 Fine-grained PAT를 사용합니다.
+
+### 어휘만 갱신했을 때 두 서비스가 함께 재배포되는지 확인
+
+이 확인은 picbook PR #33과 wordverse PR #23이 각각 `main`에 반영된 뒤에만 할 수 있습니다. 그 전에는 아래 “머지 전 검수”를 사용합니다.
+
+1. picbook `main`에 `deploy-firebase-hosting.yml`이 있고, `on.repository_dispatch.types`에 `wordverse-updated`가 있는지 확인합니다.
+2. wordverse Secret `PICBOOK_DISPATCH_TOKEN`이 설정되어 있는지 확인합니다.
+3. wordverse `main`에 어휘만 반영하거나, wordverse Actions에서 `Notify integrated hosting`을 수동 실행합니다.
+4. wordverse 워크플로 로그에 `Request picbook integrated hosting rebuild`가 성공했는지 확인합니다. 토큰이 없으면 건너뛰고 성공으로 끝납니다.
+5. picbook Actions에서 `Deploy Bichum to Firebase Hosting`이 `repository_dispatch`로 시작됐는지 확인합니다.
+6. 빌드 로그에서 picbook과 `.wordverse`를 모두 checkout·빌드했는지, 프로덕션 작업이 실행됐는지 확인합니다. 미리보기 작업은 이 이벤트에서 실행되지 않아야 합니다.
+7. `FIREBASE_SERVICE_ACCOUNT_PICBOOK`이 있으면 `https://bichum.net/picbook/release.json`과 `https://bichum.net/wordverse/release.json`의 `builtAt`이 이번 배포 시각으로 바뀌었는지 확인합니다.
+8. 기존 GitHub Pages(`https://dmlwjd85.github.io/picbook/`, `/wordverse/`)는 그대로인지 확인합니다.
+
+### 머지 전 검수
+
+- picbook PR에서는 통합 빌드와 CI가 실행됩니다. 미리보기 배포는 `FIREBASE_SERVICE_ACCOUNT_PICBOOK`이 있을 때만 수행됩니다.
+- 브랜치에서 미리보기 채널을 시험하려면 picbook Actions → `Deploy Bichum to Firebase Hosting` → Run workflow → 해당 브랜치 선택 → `target=preview`를 사용합니다. 필요하면 `wordverse_ref`에 검수할 어휘 브랜치를 넣습니다.
+- 같은 화면에서 `target=production`을 골라도, 실행 브랜치가 `main`이 아니면 프로덕션 작업이 실패하고 배포하지 않습니다.
+- `wordverse-updated` 수신과 프로덕션 재배포는 picbook 워크플로가 `main`에 들어간 뒤에만 동작합니다.
 
 ## 장애 복구와 롤백
 

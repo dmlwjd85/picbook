@@ -1,13 +1,15 @@
 name: Deploy Bichum to Firebase Hosting
 
 # GitHub Pages 배포(deploy-pages.yml)는 그대로 둔다.
-# 이 워크플로는 picbook + wordverse 통합 산출물을 미리보기 채널 또는 프로덕션 Hosting에 올린다.
-# main 병합 전에는 프로덕션 배포가 실행되지 않는다.
+# picbook + wordverse 통합 산출물을 미리보기 채널 또는 프로덕션 Hosting에 올린다.
+# repository_dispatch(wordverse-updated)는 이 파일이 main에 반영된 뒤에만 수신된다.
 
 on:
   pull_request:
   push:
     branches: [main]
+  repository_dispatch:
+    types: [wordverse-updated]
   workflow_dispatch:
     inputs:
       target:
@@ -15,6 +17,10 @@ on:
         type: choice
         options: [preview, production]
         default: preview
+      wordverse_ref:
+        description: 함께 빌드할 wordverse ref. 비우면 main
+        type: string
+        default: main
 
 permissions:
   contents: read
@@ -22,8 +28,8 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: firebase-hosting-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: firebase-hosting-${{ github.event.pull_request.number || github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -35,6 +41,7 @@ jobs:
         with:
           repository: dmlwjd85/wordverse
           path: .wordverse
+          ref: ${{ github.event.client_payload.sha || inputs.wordverse_ref || 'main' }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -85,19 +92,32 @@ jobs:
         if: steps.creds.outputs.ready == 'true'
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PICBOOK }}
+      - name: Spark 호환 Hosting 설정
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          VITE_COMMERCE_REWRITE: ${{ vars.VITE_COMMERCE_REWRITE }}
+        run: node scripts/prepare-firebase-hosting.mjs
       - name: 미리보기 채널 배포
         if: steps.creds.outputs.ready == 'true'
-        run: npx --yes firebase-tools@13 hosting:channel:deploy "pr-${{ github.event.pull_request.number || github.run_id }}" --expires 7d --project "${{ vars.FIREBASE_PROJECT_ID || 'picbook-app-f0ce0' }}" --only hosting
+        run: npx --yes firebase-tools@13 hosting:channel:deploy "pr-${{ github.event.pull_request.number || github.run_id }}" --expires 7d --project "${{ vars.FIREBASE_PROJECT_ID || 'picbook-app-f0ce0' }}" --only hosting --config firebase.deploy.json
 
   production:
     name: Firebase Hosting 프로덕션
-    # 실서비스 반영은 main 병합 또는 수동 production 선택 때만 수행한다.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.target == 'production')
+    # main 푸시, wordverse-updated, 또는 main에서 수동 production 선택 때만 실행한다.
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      || github.event_name == 'repository_dispatch'
+      || (github.event_name == 'workflow_dispatch' && inputs.target == 'production')
     needs: build
     runs-on: ubuntu-latest
     environment: firebase-hosting-production
     steps:
       - uses: actions/checkout@v4
+      - name: 프로덕션은 main만 허용
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::프로덕션 배포는 main에서만 실행합니다. 브랜치 검수는 workflow_dispatch preview를 사용하세요."
+          exit 1
       - uses: actions/download-artifact@v4
         with:
           name: dist-store
@@ -113,5 +133,9 @@ jobs:
       - uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PICBOOK }}
+      - name: Spark 호환 Hosting 설정
+        env:
+          VITE_COMMERCE_REWRITE: ${{ vars.VITE_COMMERCE_REWRITE }}
+        run: node scripts/prepare-firebase-hosting.mjs
       - name: 프로덕션 Hosting 배포
-        run: npx --yes firebase-tools@13 deploy --only hosting --project "${{ vars.FIREBASE_PROJECT_ID || 'picbook-app-f0ce0' }}" --non-interactive
+        run: npx --yes firebase-tools@13 deploy --only hosting --project "${{ vars.FIREBASE_PROJECT_ID || 'picbook-app-f0ce0' }}" --config firebase.deploy.json --non-interactive

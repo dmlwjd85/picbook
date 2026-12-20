@@ -112,3 +112,24 @@ jobs:
           test ! -e dist-store/lens
           test ! -e dist-store/hunter
           grep -q '/picbook/together/' dist-store/index.html
+      - name: Spark Hosting 설정과 워크플로 조건 확인
+        run: |
+          node scripts/prepare-firebase-hosting.mjs
+          python3 - <<'PY'
+          import json, pathlib
+          spark = json.loads(pathlib.Path('firebase.deploy.json').read_text())
+          ids = [r.get('function', {}).get('functionId') for r in spark['hosting']['rewrites']]
+          assert 'commerce' not in ids, ids
+          text = pathlib.Path('.github/workflows/deploy-firebase-hosting.yml').read_text()
+          assert 'wordverse-updated' in text
+          assert "github.event_name == 'repository_dispatch'" in text
+          assert "github.ref == 'refs/heads/main'" in text
+          assert "inputs.target == 'preview'" in text
+          PY
+          VITE_COMMERCE_REWRITE=true node scripts/prepare-firebase-hosting.mjs
+          python3 - <<'PY'
+          import json, pathlib
+          full = json.loads(pathlib.Path('firebase.deploy.json').read_text())
+          ids = [r.get('function', {}).get('functionId') for r in full['hosting']['rewrites']]
+          assert 'commerce' in ids, ids
+          PY
