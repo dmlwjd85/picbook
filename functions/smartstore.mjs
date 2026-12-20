@@ -2,7 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { assert, Problem } from './commerce.mjs'
 
-const { plans, promotionDays } = JSON.parse(
+const { plans, promotionDays, registerDays } = JSON.parse(
   readFileSync(new URL('./family-plans.json', import.meta.url), 'utf8'),
 )
 const day = 86400000
@@ -68,7 +68,9 @@ export function validate(event, env, now) {
     days: plan.days,
     amount,
     paidAt: new Date(paid).toISOString(),
-    expiresAt: new Date(paid + day * plan.days).toISOString(),
+    // The period starts when the buyer registers the coupon. Payment time only
+    // sets the last moment it may be registered.
+    registerBy: new Date(paid + day * registerDays).toISOString(),
   }
 }
 
@@ -82,7 +84,7 @@ export async function processOrder(db, event, env, now = Date.now()) {
     code: 'NP-' + id.slice(2).match(/.{4}/g).join('-'),
     days: terms.days,
     paidAt: terms.paidAt,
-    expiresAt: terms.expiresAt,
+    registerBy: terms.registerBy,
   })
   return db.runTransaction(async (tx) => {
     const order = (await tx.get(ref)).data()
@@ -111,12 +113,12 @@ export async function processOrder(db, event, env, now = Date.now()) {
         return { status: 'cancelled' }
       }
       if (record.get('revokedAt') || record.get('maxUses') !== 1) return { status: 'revoked' }
-      if (Date.parse(terms.expiresAt) <= now) return { status: 'expired' }
       if (record.get('uses') !== 0) return { status: 'used' }
+      if (Date.parse(terms.registerBy) <= now) return { status: 'expired' }
       return send(order.key, true)
     }
     // Record an out-of-order refund before any delayed payment notification.
-    if (action === 'cancelled' || Date.parse(terms.expiresAt) <= now) {
+    if (action === 'cancelled' || Date.parse(terms.registerBy) <= now) {
       const status = action === 'cancelled' ? 'cancelled' : 'expired'
       tx.create(ref, { ...terms, status, createdAt })
       return { status }
@@ -132,7 +134,7 @@ export async function processOrder(db, event, env, now = Date.now()) {
       orderTail: productOrderId.slice(-4),
       days: terms.days,
       paidAt: terms.paidAt,
-      validUntil: new Date(terms.expiresAt),
+      validUntil: new Date(terms.registerBy),
       amount: terms.amount,
     })
     tx.create(ref, { ...terms, status: 'issued', key, createdAt })

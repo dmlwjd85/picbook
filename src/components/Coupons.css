@@ -170,6 +170,17 @@
 .vc-confirm p {
   margin-bottom: 10px;
 }
+.vc-entry .vc-confirm p {
+  color: inherit;
+}
+.vc-entry .vc-confirm button {
+  background: #f1f5fb;
+  color: #304772;
+}
+.vc-entry .vc-confirm button:first-of-type {
+  background: #263d79;
+  color: white;
+}
 .vc-filters {
   border-top: 1px solid #e1e6ef;
   margin-top: 16px;

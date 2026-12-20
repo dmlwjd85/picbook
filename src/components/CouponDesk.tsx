@@ -116,7 +116,7 @@ function CouponList({ uid, tab, onChange }: { uid: string; tab: Source; onChange
         <p>
           {tab === 'BM'
             ? '선물용 쿠폰은 처음 등록한 시각부터 선택한 기간 동안 유효해요.'
-            : '구매 쿠폰은 결제 시각부터 시작해요. 승인된 스마트스토어 주문으로만 발급돼요.'}
+            : '구매 쿠폰도 처음 등록한 시각부터 시작해요. 결제 후 등록 기한 안에 등록해야 하고, 승인된 스마트스토어 주문으로만 발급돼요.'}
         </p>
         <div>
           <button
@@ -225,6 +225,7 @@ function CouponList({ uid, tab, onChange }: { uid: string; tab: Source; onChange
             </strong>
             <span>발급 {when(c.createdAt, true)}</span>
             {c.paidAt && <span>결제 {when(c.paidAt, true)}</span>}
+            {c.registerBy && !c.usedAt && <span>등록 기한 {when(c.registerBy, true)}</span>}
             {c.usedAt && <span>등록 {when(c.usedAt, true)}</span>}
             {c.expiresAt && <span>만료 {when(c.expiresAt, true)}</span>}
           </div>
