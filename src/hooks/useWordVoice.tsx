@@ -5,7 +5,6 @@ import { stopWelcome, subscribeWelcome, welcomeState } from '../lib/picbookWelco
 const setting = 'bichum.picbook.readAlong.v1'
 
 type Narration = {
-  school: boolean
   complete: boolean
   closing?: string
   paused?: boolean
@@ -13,14 +12,12 @@ type Narration = {
 }
 
 export function useWordVoice(id: string, sentence: string, target: string, options: Narration) {
-  const { complete, closing, paused = false, follow, school } = options
+  const { complete, closing, paused = false, follow } = options
   const line = complete ? closing ?? target : ''
   const track = closing ? undefined : follow
   const [enabled, setEnabled] = useState(() => {
-    try {
-      const saved = localStorage.getItem(setting)
-      return saved === null ? !school : saved === '1'
-    } catch { return !school }
+    try { return localStorage.getItem(setting) !== '0' }
+    catch { return true }
   })
   const [unavailable, setUnavailable] = useState(false)
   const previous = useRef(0)

@@ -27,13 +27,11 @@ function Sentence({ page, length }: { page: (typeof pages)[number]; length: numb
 }
 
 function Spread({
-  school,
   index,
   mode,
   setMode,
   next,
 }: {
-  school: boolean
   index: number
   mode: Mode
   setMode: (mode: Mode) => void
@@ -57,7 +55,7 @@ function Spread({
   const ends = words.map((_, i) => words.slice(0, i + 1).join(' ').length)
   const count = ends.filter((end) => end <= length).length
   const done = tiles ? count === words.length : complete
-  const voice = useWordVoice('lake-trial', page.word, page.text, { school, complete: done })
+  const voice = useWordVoice('lake-trial', page.word, page.text, { complete: done })
   const progress = (done ? 100 : 19 + (81 * length) / page.text.length) + '%'
   const mismatch = !tiles && !composing && draft.length !== typed.length
   const pen = useRef<HTMLTextAreaElement>(null)
@@ -216,7 +214,6 @@ export default function TrialPage({ school = false }: { school?: boolean }) {
       ) : (
         <Spread
           key={index}
-          school={school}
           index={index}
           mode={mode}
           setMode={setMode}
