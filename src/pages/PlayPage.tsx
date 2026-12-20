@@ -45,7 +45,8 @@ import { canOpenBook, useAccessContext } from '../lib/bookAccess'
 import { TRIAL_SENTENCE_COUNT } from '../data/passProducts'
 import { useTypingRecordStore } from '../state/typingRecordStore'
 import { useFullscreen } from '../hooks/useFullscreen'
-import { readerLabel } from '../lib/familyProfile'
+import { activeChild, readerLabel } from '../lib/familyProfile'
+import { studyPulse } from '../lib/studyPulse'
 import { useUserAccountStore } from '../state/userAccountStore'
 import type { LayerState, ReadingPack } from '../types/pack'
 
@@ -291,6 +292,22 @@ export default function PlayPage({school=false}:{school?:boolean}) {
     setFocusToken((t) => t + 1)
     lastPlayLayersRef.current = []
   }, [safeSentenceIndex, sentence?.id, resetInput])
+
+  const study = useRef<ReturnType<typeof studyPulse> | null>(null)
+  const uid = activeAccount?.uid
+  const reader = uid && activeChild(uid)
+  useEffect(() => {
+    if (trial || !uid || uid.startsWith('local:') || !pack || epilogueShown) return
+    const signal = studyPulse(uid, reader ?? 'family')
+    study.current = signal
+    return () => {
+      study.current = null
+      signal.dispose()
+    }
+  }, [uid, reader, trial, pack, epilogueShown])
+  useEffect(() => {
+    if (typingDraft) study.current?.touch()
+  }, [typingDraft])
 
   const { visualTyped, visualTypedLen } = usePlaybackTyping(target, typed, typingDraft)
 

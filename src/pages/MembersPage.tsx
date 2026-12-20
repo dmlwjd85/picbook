@@ -1,16 +1,19 @@
 import { CouponDesk } from '../components/CouponDesk'
 import SchoolAdmin from '../components/SchoolAdmin'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import type { QueryDocumentSnapshot } from 'firebase/firestore'
+import { studying } from '../lib/studyStatus'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { useUserAccountStore } from '../state/userAccountStore'
-import { members, manageGift, type DirectoryEntry } from '../lib/memberDirectory'
+import { PAGE, watchMembers, manageGift, type DirectoryEntry, type DirectoryState } from '../lib/memberDirectory'
 import { GIFT, DAY, isActive, passName, passStatus, sourceName, when, money } from '../lib/membership'
 import OrderList from '../components/OrderList'
 import ProgressFunnel from '../components/ProgressFunnel'
 import './Commerce.css'
 
+function StudyLight({ label }: { label: string }) {
+  return label ? <span className="mm-light"><i aria-hidden="true" />{label} 학습 중</span> : null
+}
 function Meter({ value }: { value: number }) {
   return (
     <div className="mm-meter">
@@ -22,10 +25,12 @@ function Meter({ value }: { value: number }) {
 function Detail({
   admin,
   entry: m,
+  clock,
   close,
   refresh,
 }: {
   admin: string
+  clock: number
   entry: DirectoryEntry
   close: () => void
   refresh: () => void
@@ -70,7 +75,7 @@ function Detail({
         {m.people.map((c) => (
           <article key={c.id}>
             <div className="mm-between">
-              <strong>{c.name}</strong>
+              <div><strong>{c.name}</strong> <StudyLight label={studying(m.signals, clock, c.id)} /></div>
               <small>최근 학습 {when(Math.max(c.updated, c.last))}</small>
             </div>
             <Meter value={c.percent} />
@@ -82,7 +87,7 @@ function Detail({
         ))}
         {!m.people.length && <p>아직 아이 프로필이 없어요.</p>}
         <p>
-          가족 공용 기록 · 비춤 픽쳐북 {m.shared.written}문장
+          <StudyLight label={studying(m.signals, clock, 'family')} /> 가족 공용 기록 · 비춤 픽쳐북 {m.shared.written}문장
           {m.shared.written > 0 ? ' · 정확도 ' + m.shared.accuracy + '%' : ''}
         </p>
         <small>
@@ -111,7 +116,7 @@ function Detail({
           </article>
         ))}
         {!m.passes?.length && (
-          <p>{m.passes ? '등록한 이용권이 없어요.' : '조회 실패 · 새로고침 후 다시 시도해 주세요.'}</p>
+          <p>{m.passes === undefined ? '이용권 확인 중…' : m.passes ? '등록한 이용권이 없어요.' : '조회 실패 · 새로고침 후 다시 시도해 주세요.'}</p>
         )}
         {m.passes && (
           <div className="mm-action">
@@ -162,52 +167,66 @@ const filters = [
   '이용권 없음',
   '만료 임박',
   '14일 이상 미학습',
+  '지금 학습 중',
 ]
 function Directory({ admin }: { admin: string }) {
-  const [data, setData] = useState<DirectoryEntry[]>([])
-  const [total, setTotal] = useState<number>()
-  const [cursor, setCursor] = useState<QueryDocumentSnapshot>()
+  const [view, setView] = useState<DirectoryState>({ rows: [], more: false })
+  const [shown, setShown] = useState(PAGE)
+  const [aggregate, setAggregate] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const [state, setState] = useState<'loading' | 'live' | 'reconnecting' | 'error'>('loading')
   const [filter, setFilter] = useState('전체')
   const [search, setSearch] = useState('')
-  const [error, setError] = useState(false)
-  const [busy, setBusy] = useState(true)
-  const [detail, setDetail] = useState<DirectoryEntry>()
+  const [detailId, setDetail] = useState<string>()
   const [notice, setNotice] = useState('')
-  const sequence = useRef(0)
-  const load = useCallback(
-    async (after?: QueryDocumentSnapshot) => {
-      const id = ++sequence.current
-      setBusy(true)
-      setError(false)
-      try {
-        const result = await members(admin, after)
-        if (sequence.current !== id) return
-        setTotal(result.total)
-        setCursor(result.more ? result.cursor : undefined)
-        setData((old) => (after ? [...old, ...result.rows] : result.rows))
-      } catch {
-        if (sequence.current === id) {
-          setError(true)
-          setData([])
-          setTotal(undefined)
-          setCursor(undefined)
-        }
-      } finally {
-        if (sequence.current === id) setBusy(false)
-      }
-    },
-    [admin],
-  )
+  const [now, setNow] = useState(Date.now)
+  const cache = useRef(new Map<string, NonNullable<DirectoryEntry['passes']> | null>())
+  const { rows: data, total } = view
+  const detail = data.find(m => m.uid === detailId)
+  const error = state === 'error'
+  const busy = state === 'loading'
+  const clock = state === 'live' ? now : 0
+  const load = () => {
+    cache.current.clear()
+    setRevision(v => v + 1)
+  }
   useEffect(() => {
-    void load()
-  }, [load])
-  const now = Date.now()
+    setState('loading')
+    return watchMembers(admin, shown, aggregate, cache.current, result => {
+      setNow(Date.now())
+      setView(result)
+    }, mode => {
+      setState(mode)
+      if (mode === 'error') {
+        setView({ rows: [], more: false })
+        setDetail(undefined)
+        cache.current.clear()
+      }
+    })
+  }, [admin, shown, revision, aggregate])
+  useEffect(() => {
+    // No network polling. Sweep expired lamps locally, even with no new writes.
+    const tick = () => setNow(Date.now())
+    const timer = window.setInterval(tick, 3000)
+    const online = () => setRevision(n => n + 1)
+    const offline = () => setState('reconnecting')
+    window.addEventListener('online', online)
+    window.addEventListener('offline', offline)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('online', online)
+      window.removeEventListener('offline', offline)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [])
   const list = data.map((m) => {
     const active = m.passes
       ?.filter((p) => isActive(p, now))
       .sort((a, b) => Number(b.source === 'toss') - Number(a.source === 'toss'))
     const paid = active?.some((p) => p.source === 'toss' || p.source === 'smartstore')
     const soon = active?.some((p) => Date.parse(p.expiresAt) < now + 7 * DAY)
+    const lamp = studying(m.signals, clock)
     const visible = [
       true,
       active?.some((p) => p.source === 'smartstore'),
@@ -217,9 +236,10 @@ function Directory({ admin }: { admin: string }) {
       active?.some((p) => p.source === 'gift'),
       active?.length === 0,
       soon,
-      (m.last || Date.parse(m.joined)) < now - 14 * DAY,
+      !lamp && (m.last || Date.parse(m.joined)) < now - 14 * DAY,
+      !!lamp,
     ]
-    return { m, active, paid, soon, visible }
+    return { m, active, paid, soon, visible, lamp }
   })
   const found = list.filter(
     ({ m, visible }) =>
@@ -246,6 +266,13 @@ function Directory({ admin }: { admin: string }) {
           {busy ? '불러오는 중…' : '새로고침'}
         </button>
       </div>
+      <div className="mm-livebar">
+        <span role="status">{state === 'live' ? '진도 실시간 반영 중' : error ? '연결 끊김' : busy ? '회원 정보 확인 중…' : '다시 연결 중 · 학습 상태 확인 대기'}</span>
+        <button type="button" onClick={() => setFilter(filter === '지금 학습 중' ? '전체' : '지금 학습 중')}
+          aria-pressed={filter === '지금 학습 중'} disabled={state !== 'live'}>
+          <i aria-hidden="true" />지금 학습 중 <b>{state === 'live' ? list.filter(item => item.lamp).length : '—'}가족</b>
+        </button>
+      </div>
       {error && (
         <p role="alert">회원 정보를 불러오지 못했어요. 관리자 권한과 네트워크를 확인해 주세요.</p>
       )}
@@ -266,10 +293,10 @@ function Directory({ admin }: { admin: string }) {
         ))}
       </div>
       <p className="mm-caption">
-        전체 가족 외 집계와 검색은 불러온 {data.length}가족 기준이에요. 비춤 어휘 진도는 아이별 365일 과정의
-        평균이에요.
+        학습을 시작하면 가입 순서와 관계없이 목록에 나타나요. 초록불은 어휘 수업이나 픽쳐북 타자 활동이 90초간 없으면 꺼져요.
+        검색과 이용 현황은 불러온 {data.length}가족 기준이고, 어휘 진도는 아이별 365일 과정의 평균이에요.
       </p>
-      <ProgressFunnel admin={admin} />
+      <ProgressFunnel result={view.funnel} expanded={aggregate} connected={state === 'live'} toggle={() => setAggregate(v => !v)} />
       <div className="mm-search">
         <input
           type="search"
@@ -292,10 +319,10 @@ function Directory({ admin }: { admin: string }) {
           <span>비춤 픽쳐북 연습</span>
           <span>최근 학습</span>
         </div>
-        {found.map(({ m, active, soon }) => (
-          <button key={m.uid} className="mm-columns" onClick={() => setDetail(m)}>
+        {found.map(({ m, active, soon, lamp }) => (
+          <button key={m.uid} className="mm-columns" onClick={() => setDetail(m.uid)}>
             <span>
-              <strong>{m.name}</strong>
+              <strong>{m.name}</strong> <StudyLight label={lamp} />
               <small>
                 {m.login} · 아이 {m.people.length}명
               </small>
@@ -312,7 +339,7 @@ function Directory({ admin }: { admin: string }) {
               ) : active ? (
                 '무료'
               ) : (
-                '조회 실패'
+                m.passes === undefined ? '확인 중…' : '조회 실패'
               )}
             </span>
             <span>
@@ -336,8 +363,8 @@ function Directory({ admin }: { admin: string }) {
           </p>
         )}
       </div>
-      {cursor && data.length !== (total ?? 0) && (
-        <button className="mm-refresh mt-4" onClick={() => void load(cursor)} disabled={busy}>
+      {view.more && (
+        <button className="mm-refresh mt-4" onClick={() => setShown(n => n + PAGE)} disabled={busy}>
           다음 회원 불러오기
         </button>
       )}
@@ -345,6 +372,7 @@ function Directory({ admin }: { admin: string }) {
         <Detail
           admin={admin}
           entry={detail}
+          clock={clock}
           close={() => setDetail(undefined)}
           refresh={() => {
             setDetail(undefined)

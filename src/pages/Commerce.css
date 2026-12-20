@@ -445,3 +445,46 @@ button.mm-columns > span:last-child {
 .mm-funnel .mm-caption {
   margin-top: 10px;
 }
+
+.mm-livebar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  font-size: 14px;
+  color: #435780;
+  font-weight: 650;
+}
+.mm-livebar button, .mm-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 40px;
+  background: #e0f8ec;
+  color: #09643b;
+  font-size: 12px;
+  font-weight: 720;
+  line-height: 1.5;
+  padding: 3px 9px;
+  vertical-align: middle;
+}
+.mm-livebar button {
+  font-size: 14px;
+  padding: 10px 16px;
+  background: white;
+  border: 1px solid #b3d9ca;
+}
+.mm-livebar button[aria-pressed=true] { background: #d2f6e6; border-color: #008354 }
+.mm-light i, .mm-livebar button i {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  background: #079351;
+  border-radius: 100%;
+  box-shadow: 0 0 0 3px #22c47c22;
+}
+.mm-livebar button:disabled i { background: #8591a2; box-shadow: none }
+.mm-columns .mm-light { margin-block: 3px }
