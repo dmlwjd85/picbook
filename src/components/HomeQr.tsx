@@ -1,12 +1,19 @@
 import { useRef, useState } from 'react'
+import { useOfficialHome } from '../hooks/useOfficialHome'
+import { isGithubPagesHost, LEGACY_PAGES_ORIGIN, OFFICIAL_ORIGIN } from '../lib/hosts'
+import legacyQR from '../assets/together/legacy-home.png'
+import firebaseQR from '../assets/together/firebase-home.png'
 import './HomeQr.css'
 
 // Keep sharing on the public entrance, even when the current URL has account or trial parameters.
 // Older promo videos still encode the GitHub Pages together URL; that path remains available.
-const home = 'https://bichum.net'
-const qr = import.meta.env.BASE_URL + 'bichum-home-qr.png'
+const fallback = isGithubPagesHost()
+  ? { home: LEGACY_PAGES_ORIGIN + '/picbook/together/', qr: legacyQR }
+  : { home: 'https://picbook-app-f0ce0.web.app/picbook/together/', qr: firebaseQR }
+const official = { home: OFFICIAL_ORIGIN, qr: import.meta.env.BASE_URL + 'bichum-home-qr.png' }
 
 export function HomeQr() {
+  const { home, qr } = useOfficialHome() ? official : fallback
   const dialog = useRef<HTMLDialogElement>(null)
   const [copy, setCopy] = useState<'ready' | 'copied' | 'manual'>('ready')
 

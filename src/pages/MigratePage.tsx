@@ -12,6 +12,7 @@ import {
   type GuestMigratePayload,
 } from '../lib/guestMigrate'
 import { isGithubPagesHost, OFFICIAL_ORIGIN } from '../lib/hosts'
+import { useOfficialHome } from '../hooks/useOfficialHome'
 import './MigratePage.css'
 
 function downloadJson(payload: GuestMigratePayload) {
@@ -26,6 +27,7 @@ function downloadJson(payload: GuestMigratePayload) {
 
 export default function MigratePage() {
   const pages = isGithubPagesHost()
+  const ready = useOfficialHome()
   const collected = useMemo(() => collectGuestRecords(), [])
   const fragment = useMemo(() => decodeGuestFragment(location.hash), [])
   const [consentExport, setConsentExport] = useState(false)
@@ -49,7 +51,7 @@ export default function MigratePage() {
   }
 
   function openOfficial() {
-    if (!consentExport) return
+    if (!consentExport || !ready) return
     const next = buildGuestPayload(collected)
     const encoded = encodeGuestFragment(next)
     const target = OFFICIAL_ORIGIN + '/picbook/migrate/#' + encoded
@@ -127,10 +129,13 @@ export default function MigratePage() {
             <button type="button" disabled={!consentExport || !keys.length} onClick={exportFile}>
               JSON 파일로 저장
             </button>
-            {pages && <button type="button" disabled={!consentExport || !keys.length} onClick={openOfficial}>
+            {pages && ready && <button type="button" disabled={!consentExport || !keys.length} onClick={openOfficial}>
               새 주소에서 이어받기
             </button>}
           </div>
+          {pages && !ready && (
+            <p role="status">새 주소 연결을 확인하고 있어요. 지금은 여기에서 계속 학습하거나 기록을 파일로 보관할 수 있어요.</p>
+          )}
         </section>
       )}
 
