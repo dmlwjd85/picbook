@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { filmAssetUrl } from '../lib/media'
 
 const films = {
   wordverse: { label: '비춤 어휘', time: '1:51', filename: 'Bichum-111s', version: '723fa1c4' },
@@ -91,7 +92,7 @@ export function IntroFilm({ name }: { name: keyof typeof films }) {
           </video>
           <div className="tg-film-files" role="group" aria-label="영상 다운로드">
             <a href={mp4} download={filename + '-720p.mp4'}>720p 저장</a>
-            <a href={folder + filename + '-1080p.mp4?v=' + version} download>1080p 원본</a>
+            <a href={filmAssetUrl(filename + '-1080p.mp4', version)} download>1080p 원본</a>
             <a href={folder + filename + '.zip?v=' + version} download>ZIP 저장</a>
           </div>
           {failed && (

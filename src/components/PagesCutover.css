@@ -1,0 +1,26 @@
+.pages-cutover {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #152045;
+  color: #fff8eb;
+  font-size: 14px;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.pages-cutover p { margin: 0; }
+.pages-cutover a { color: #ffe3a0; font-weight: 700; }
+.pages-cutover div { display: flex; gap: 10px; }
+.pages-cutover div a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffe3a0;
+  color: #152045;
+  text-decoration: none;
+}

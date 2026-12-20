@@ -1,4 +1,5 @@
 import { getPicbookAuth } from './firebase'
+import { allowsStorefront } from './hosts'
 
 export type Offer = {
   name: string
@@ -32,7 +33,7 @@ export const shop = (import.meta.env.VITE_STORE_ORIGIN as string | undefined)?.r
 export const onShop =
   !!shop &&
   shop === window.location.origin &&
-  !window.location.hostname.endsWith('.github.io') &&
+  allowsStorefront(window.location.hostname, import.meta.env.VITE_FIREBASE_EMULATOR === '1') &&
   (shop.startsWith('https://') || import.meta.env.VITE_FIREBASE_EMULATOR === '1')
 export async function loadOffer(): Promise<Offer> {
   if (!shop) throw Error()

@@ -79,3 +79,36 @@ jobs:
             scripts
       # 어긋나도 막지는 않는다. 두 저장소를 동시에 합칠 수 없어서, 실행 요약에 경고로만 남긴다.
       - run: node scripts/check-shared.mjs .wordverse --warn
+
+  hosting:
+    name: 통합 Hosting 산출물 확인
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: dmlwjd85/wordverse
+          path: .wordverse
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm ci
+        working-directory: .wordverse
+      - run: npm run build
+      - run: npm run build
+        working-directory: .wordverse
+      - run: npm run build:hosting
+        env:
+          WORDVERSE_DIST: .wordverse/dist
+      - run: |
+          test -f dist-store/index.html
+          test -f dist-store/picbook/index.html
+          test -f dist-store/picbook/together/index.html
+          test -f dist-store/picbook/release.json
+          test -f dist-store/picbook/sw.js
+          test -f dist-store/wordverse/index.html
+          test ! -e dist-store/lens
+          test ! -e dist-store/hunter
+          grep -q '/picbook/together/' dist-store/index.html

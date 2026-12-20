@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import { parseCutoverFlag, officialUrl } from '../cutover'
+import {
+  applyGuestRecords,
+  buildGuestPayload,
+  collectGuestRecords,
+  decodeGuestFragment,
+  encodeGuestFragment,
+} from '../guestMigrate'
+import { allowsStorefront, usesSameOriginWordverse } from '../hosts'
+import { filmAssetUrl, mediaOrigin } from '../media'
+import { wordverseHome } from '../trial'
+
+describe('host routing', () => {
+  it('keeps wordverse on the same origin for official and preview hosts', () => {
+    for (const host of [
+      'bichum.net',
+      'www.bichum.net',
+      'picbook-app-f0ce0.web.app',
+      'picbook-app-f0ce0.firebaseapp.com',
+      'dmlwjd85.github.io',
+    ]) {
+      expect(usesSameOriginWordverse(host)).toBe(true)
+    }
+    expect(wordverseHome === '/wordverse/' || wordverseHome === 'https://bichum.net/wordverse/').toBe(true)
+  })
+
+  it('does not open the storefront on GitHub Pages', () => {
+    expect(allowsStorefront('dmlwjd85.github.io')).toBe(false)
+    expect(allowsStorefront('bichum.net')).toBe(true)
+    expect(allowsStorefront('www.bichum.net')).toBe(true)
+    expect(allowsStorefront('picbook-app-f0ce0.web.app')).toBe(true)
+  })
+})
+
+describe('large film media origin', () => {
+  it('falls back to the local picbook path when R2 is unset', () => {
+    expect(mediaOrigin('')).toBe('')
+    expect(filmAssetUrl('Bichum-111s-1080p.mp4', 'abc', '/picbook/', '')).toBe(
+      '/picbook/films/Bichum-111s-1080p.mp4?v=abc',
+    )
+  })
+
+  it('uses the R2 origin only for the two large originals', () => {
+    expect(filmAssetUrl('Bichum-111s-1080p.mp4', 'abc', '/picbook/', 'https://media.bichum.net')).toBe(
+      'https://media.bichum.net/films/Bichum-111s-1080p.mp4?v=abc',
+    )
+    expect(filmAssetUrl('picbook.mp4', 'abc', '/picbook/', 'https://media.bichum.net')).toBe(
+      '/picbook/films/picbook.mp4?v=abc',
+    )
+  })
+})
+
+describe('guest record bridge', () => {
+  it('round-trips allowlisted keys and never writes other accounts', () => {
+    const memory = new Map<string, string>([
+      ['malbit:week:1', '{"steps":[6]}'],
+      ['picbook.accounts.v2', '{"secret":true}'],
+    ])
+    const storage = {
+      getItem: (key: string) => memory.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        memory.set(key, value)
+      },
+    }
+    const items = collectGuestRecords(storage)
+    expect(items['malbit:week:1']).toBe('{"steps":[6]}')
+    expect(items['picbook.accounts.v2' as never]).toBeUndefined()
+    const encoded = encodeGuestFragment(buildGuestPayload(items, 'https://dmlwjd85.github.io', '2026-12-20T00:00:00.000Z'))
+    const decoded = decodeGuestFragment('#' + encoded)
+    expect(decoded?.items['malbit:week:1']).toBe('{"steps":[6]}')
+    const dest = new Map<string, string>([['malbit:week:1', '{"steps":[1]}']])
+    const destStorage = {
+      getItem: (key: string) => dest.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        dest.set(key, value)
+      },
+    }
+    expect(applyGuestRecords(decoded!.items, destStorage, false).skipped).toContain('malbit:week:1')
+    expect(dest.get('malbit:week:1')).toBe('{"steps":[1]}')
+    applyGuestRecords(decoded!.items, destStorage, true)
+    expect(dest.get('malbit:week:1')).toBe('{"steps":[6]}')
+    expect(memory.get('picbook.accounts.v2')).toBe('{"secret":true}')
+  })
+})
+
+describe('pages cutover flag', () => {
+  it('stays off unless the flag is explicitly enabled', () => {
+    expect(parseCutoverFlag({ enabled: false }, '')).toEqual({
+      enabled: false,
+      redirect: false,
+      origin: 'https://bichum.net',
+    })
+    expect(parseCutoverFlag(null, 'banner').enabled).toBe(true)
+    expect(parseCutoverFlag(null, 'redirect').redirect).toBe(true)
+    expect(officialUrl('/picbook/together/', '', '', 'https://bichum.net')).toBe(
+      'https://bichum.net/picbook/together/',
+    )
+  })
+})
