@@ -1,17 +1,41 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 
-export type VisualViewportLayout = {
-  /** 가상 키보드로 가려지는 하단 높이(px) */
-  inset: number
-  /** 보이는 뷰포트 높이(px) */
+type VirtualKeyboard = EventTarget & { boundingRect: DOMRectReadOnly }
+type Viewport = {
+  width: number
   height: number
-  /** visualViewport 상단 오프셋(px) — iOS 키보드 시 레이아웃 보정 */
+  visibleHeight: number
   offsetTop: number
+  keyboardTop?: number
+  editing: boolean
 }
 
-/**
- * visualViewport 기반 레이아웃 — 모바일 키보드·보이는 영역에 맞춘 CSS 변수 설정.
- */
+export type VisualViewportLayout = {
+  inset: number
+  height: number
+  offsetTop: number
+  keyboard?: 'portrait' | 'landscape'
+}
+
+// The visible rectangle can be wider than tall on a portrait phone with
+// the keyboard open. Decide the split using the *unobscured* window size.
+export function measureTypingViewport(view: Viewport, restingHeight: number): VisualViewportLayout {
+  const { width, height, visibleHeight, offsetTop, keyboardTop, editing } = view
+  const fullHeight = editing ? Math.max(restingHeight, height) : height
+  const top = Math.max(0, offsetTop)
+  const available = Math.max(0, Math.min(visibleHeight, (keyboardTop ?? height) - top))
+  // iOS can pan the viewport up the page. That pan changes the origin of
+  // the fixed shell, not how much space the keyboard occupies.
+  const inset = Math.max(0, fullHeight - available)
+  const open = editing && (keyboardTop !== undefined || inset >= 100)
+  return {
+    height: Math.round(available),
+    offsetTop: Math.round(top),
+    inset: open ? Math.round(inset) : 0,
+    keyboard: open ? (width > fullHeight ? 'landscape' : 'portrait') : undefined,
+  }
+}
+
 export function useVisualViewportLayout(): VisualViewportLayout {
   const [layout, setLayout] = useState<VisualViewportLayout>(() => ({
     inset: 0,
@@ -19,45 +43,52 @@ export function useVisualViewportLayout(): VisualViewportLayout {
     offsetTop: 0,
   }))
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const vv = window.visualViewport
-    if (!vv) return
+    const vk = (navigator as Navigator & { virtualKeyboard?: VirtualKeyboard }).virtualKeyboard
+    const root = document.documentElement
+    let width = window.innerWidth
+    let restingHeight = window.innerHeight
+    let frame = 0
 
     const update = () => {
-      const inset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
-      const height = Math.round(vv.height)
-      const offsetTop = Math.round(vv.offsetTop)
-      setLayout({ inset, height, offsetTop })
-
-      const root = document.documentElement
-      root.style.setProperty('--keyboard-inset', `${inset}px`)
-      root.style.setProperty('--vv-height', `${height}px`)
-      root.style.setProperty('--vv-offset-top', `${offsetTop}px`)
+      const editing = document.activeElement instanceof HTMLTextAreaElement
+      const height = window.innerHeight
+      // Some WebViews resize both viewports. Keep the height measured before
+      // focus, resetting it on rotation and when the keyboard is dismissed.
+      if (!editing || width !== window.innerWidth) restingHeight = height
+      width = window.innerWidth
+      const rect = vk?.boundingRect
+      const next = measureTypingViewport({
+        width, height, editing,
+        visibleHeight: vv?.height ?? height,
+        offsetTop: vv?.offsetTop ?? 0,
+        keyboardTop: rect && rect.height > 0 ? rect.top : undefined,
+      }, restingHeight)
+      root.style.setProperty('--vv-height', next.height + 'px')
+      root.style.setProperty('--vv-offset-top', next.offsetTop + 'px')
+      setLayout(previous =>
+        previous.height === next.height && previous.offsetTop === next.offsetTop &&
+        previous.inset === next.inset && previous.keyboard === next.keyboard ? previous : next)
     }
-
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(update)
+    }
     update()
-    vv.addEventListener('resize', update)
-    vv.addEventListener('scroll', update)
-    window.addEventListener('orientationchange', update)
-
+    const events: [EventTarget | undefined | null, string][] = [
+      [vv, 'resize'], [vv, 'scroll'], [vk, 'geometrychange'],
+      [window, 'resize'], [window, 'orientationchange'], [document, 'fullscreenchange'],
+      [document, 'focusin'], [document, 'focusout'],
+    ]
+    events.forEach(([target, name]) => target?.addEventListener(name, schedule))
     return () => {
-      vv.removeEventListener('resize', update)
-      vv.removeEventListener('scroll', update)
-      window.removeEventListener('orientationchange', update)
-      const root = document.documentElement
-      root.style.removeProperty('--keyboard-inset')
+      cancelAnimationFrame(frame)
+      events.forEach(([target, name]) => target?.removeEventListener(name, schedule))
       root.style.removeProperty('--vv-height')
       root.style.removeProperty('--vv-offset-top')
     }
   }, [])
 
   return layout
-}
-
-/**
- * 가상 키보드가 올라올 때 하단 여백(px).
- * visualViewport로 계산해 연출 고정 레이아웃에서 입력창이 가려지지 않게 한다.
- */
-export function useKeyboardInset(): number {
-  return useVisualViewportLayout().inset
 }

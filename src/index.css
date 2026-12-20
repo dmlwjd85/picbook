@@ -72,13 +72,6 @@ html.play-active #root {
     max-height: var(--play-overlay-stage-h, 44dvh);
   }
 
-  /* 전체화면 — 태블릿·모바일 주소창 영역까지 연출에 사용 */
-  html.play-fullscreen.play-active .play-shell {
-    top: 0;
-    height: var(--vv-height, 100dvh);
-    max-height: var(--vv-height, 100dvh);
-  }
-
   html.play-fullscreen .play-stage-stacked {
     height: var(--play-stacked-stage-h, min(52dvh, calc(100vw * 2 / 3)));
     max-height: var(--play-stacked-stage-h, min(52dvh, calc(100vw * 2 / 3)));
@@ -92,30 +85,6 @@ html.play-active #root {
   html.play-fullscreen .play-stage-mobile img {
     object-fit: contain;
     object-position: center top;
-  }
-
-  /* 가상 키보드 — 보이는 화면 상단 절반에 연출·문장·입력 배치 */
-  html.play-keyboard-open.play-active .play-immersive-main {
-    flex: 0 1 auto;
-    max-height: calc(var(--vv-height, 100dvh) * 0.5);
-    overflow: hidden;
-  }
-
-  html.play-keyboard-open .play-canvas-shell {
-    max-height: calc(var(--vv-height, 100dvh) * 0.46);
-  }
-
-  html.play-keyboard-open .play-stage-stacked {
-    height: min(var(--play-stacked-stage-h), calc(var(--vv-height, 100dvh) * 0.34));
-    max-height: min(var(--play-stacked-stage-h), calc(var(--vv-height, 100dvh) * 0.34));
-  }
-
-  html.play-keyboard-open .play-typing-overlay {
-    max-height: 42%;
-  }
-
-  html.play-keyboard-open .play-epilogue-bar {
-    max-height: min(46%, calc(var(--vv-height, 100dvh) * 0.42));
   }
 }
 
@@ -470,7 +439,7 @@ html.play-immersive .play-shell[data-fixed-panels] .play-stage-stacked {
   position: relative;
 }
 
-.play-shell .screen-toggle,
+.screen-toggle,
 html.play-immersive .play-shell[data-fixed-panels] header .screen-toggle {
   display: inline-flex;
   justify-content: center;
@@ -550,6 +519,7 @@ html.play-immersive .play-shell[data-fixed-panels] .play-target-sentence--stage 
   grid-template-rows: var(--tools) var(--writing) 3.25rem;
   align-items: center;
   margin: 0 auto auto;
+  padding-bottom: max(.5rem, env(safe-area-inset-bottom));
   width: min(100%, 78rem);
   padding-top: 0;
   max-height: none;
@@ -690,9 +660,9 @@ html.play-immersive .play-shell[data-fixed-panels] .play-target-sentence--stage 
   .play-shell[data-fixed-panels] .writing-tools { font-size: .8rem; }
 }
 @container reading (max-height: 310px) {
-  .play-shell[data-fixed-panels] .panel-art { flex: none; height: 0; }
+  .play-shell[data-fixed-panels]:not([data-keyboard]) .panel-art { flex: none; height: 0; }
   .play-stage-stacked { --type-size: 1rem; --tools: 2.2rem; }
-  .play-shell[data-fixed-panels] .play-stage-stacked { overflow-y: auto; }
+  .play-shell[data-fixed-panels]:not([data-keyboard]) .play-stage-stacked { overflow-y: auto; }
 }
 .discovery-notice {
   position: absolute;
@@ -804,4 +774,125 @@ html.play-immersive .play-shell header button.read-along[aria-pressed=true] {
 @media (max-width: 639px) {
   .repeat-voice span { display: none; }
   .repeat-voice { min-width: 36px; padding-inline: .4rem; }
+}
+
+/* The visual viewport already excludes the keyboard. Use all of it, including
+   on wide tablets, without reserving the keyboard height a second time. */
+html.play-active .play-shell[data-keyboard],
+.lake-demo[data-keyboard] {
+  position: fixed;
+  inset: var(--vv-offset-top, 0px) 0 auto;
+  height: var(--vv-height, 100dvh);
+  min-height: 0;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+.play-shell[data-fixed-panels][data-keyboard] header {
+  padding-block: .22rem;
+}
+.play-shell[data-fixed-panels][data-keyboard] header > div > div:first-child > div,
+.play-shell[data-fixed-panels][data-keyboard] header a.bg-orange-600,
+.play-shell[data-keyboard] .play-typing-overlay:not([data-complete]) .play-typing-actions {
+  display: none;
+}
+.play-shell[data-fixed-panels][data-keyboard] .play-stage-stacked {
+  --type-size: clamp(1rem, min(5.1vw, 4.8cqh), 1.65rem);
+  --writing: clamp(3.65rem, 20cqh, 7.25rem);
+  --tools: 2.4rem;
+  --actions: 0px;
+}
+.play-shell[data-fixed-panels][data-keyboard] .panel-art {
+  margin: auto;
+}
+.play-shell[data-fixed-panels][data-keyboard] .panel-art img {
+  object-position: center;
+}
+.play-shell[data-fixed-panels][data-keyboard] .play-typing-overlay {
+  grid-template-rows: var(--tools) var(--writing) var(--actions);
+  margin: 0 auto;
+  padding: 0 .35rem .45rem;
+}
+.play-shell[data-fixed-panels][data-keyboard] .play-typing-overlay[data-complete] {
+  --actions: 2.95rem;
+}
+.play-shell[data-fixed-panels][data-keyboard] .play-target-sentence--stage {
+  min-height: 0;
+  max-height: 34cqh;
+  display: grid;
+  align-items: center;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.play-shell[data-fixed-panels][data-keyboard] .play-target-sentence--stage > div {
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+.play-shell[data-fixed-panels][data-keyboard] .play-target-sentence--stage .inline-flex {
+  min-height: 0;
+  padding-block: .2rem;
+}
+.play-shell[data-fixed-panels][data-keyboard] .writing-tools [aria-live] > span:last-child {
+  display: none;
+}
+.play-shell[data-keyboard][data-fixed-panels] .play-typing-field-immersive {
+  padding-block: .3rem;
+}
+.play-shell[data-keyboard][data-fixed-panels] textarea:placeholder-shown {
+  padding-top: calc((var(--writing) - var(--type-size) * 1.4) / 2);
+}
+@media (max-width: 369px) {
+  .play-shell[data-fixed-panels] header button.read-along span { display: none; }
+}
+
+/* Keep the same textarea mounted while turning the device or composing Hangul. */
+html.play-immersive .play-shell[data-fixed-panels][data-keyboard="landscape"] .play-stage-stacked {
+  --type-size: clamp(1rem, min(2.75vw, 8.8cqh), 1.6rem);
+  --writing: clamp(calc(var(--type-size) * 2.8 + .7rem), 28cqh, 7rem);
+  display: grid;
+  grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: .4rem;
+}
+.play-shell[data-fixed-panels][data-keyboard="landscape"] .panel-art {
+  grid-area: 1 / 1 / 3 / 2;
+  height: 100%;
+  max-height: none;
+}
+.play-shell[data-fixed-panels][data-keyboard="landscape"] .play-target-sentence--stage {
+  max-height: 100%;
+  align-self: stretch;
+}
+.play-shell[data-keyboard="landscape"] .writing-caption,
+.play-shell[data-keyboard="landscape"] .writing-tools button span {
+  display: none;
+}
+@container reading (max-height: 260px) {
+  .play-shell[data-fixed-panels][data-keyboard] .play-stage-stacked { --tools: 0px; }
+  .play-shell[data-keyboard] .writing-tools,
+  .play-shell[data-keyboard] .play-typing-overlay > button { display: none; }
+  .play-shell[data-fixed-panels][data-keyboard] .play-typing-overlay { padding: 0 3px 4px; }
+  .play-shell[data-keyboard] .play-typing-actions span { display: none; }
+  .play-shell[data-fixed-panels][data-keyboard] .play-typing-actions :is(button, a) {
+    font-size: .78rem;
+    min-height: 34px;
+    height: 34px;
+    padding: .3rem .5rem;
+  }
+  .play-shell[data-fixed-panels][data-keyboard] .play-typing-overlay[data-complete] {
+    --actions: 2.45rem;
+  }
+}
+@container reading (max-height: 210px) {
+  .play-shell[data-fixed-panels][data-keyboard="landscape"] .play-stage-stacked {
+    --type-size: 1rem;
+  }
+  .play-shell[data-fixed-panels][data-keyboard="landscape"] .play-target-sentence--stage .inline-flex {
+    padding-block: 0;
+  }
+}
+@container reading (max-height: 185px) {
+  .play-shell[data-fixed-panels][data-keyboard] header { display: none; }
 }

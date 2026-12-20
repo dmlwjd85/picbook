@@ -80,3 +80,23 @@ it('enables school read-along by default and remembers an explicit mute', async 
     localStorage.removeItem('bichum.picbook.readAlong.v1')
   }
 })
+
+it('offers fullscreen in the classroom and exits window fit when fullscreen is unavailable', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('scrollTo', vi.fn())
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+  try {
+    await act(() => root.render(createElement(MemoryRouter, null, createElement(TrialPage, { school: true }))))
+    const button = host.querySelector<HTMLButtonElement>('button.screen-toggle')!
+    expect(button.getAttribute('aria-label')).toBe('전체화면')
+    await act(() => button.click())
+    expect(button.getAttribute('aria-label')).toBe('전체화면 닫기')
+    expect(document.documentElement.classList.contains('window-fit')).toBe(true)
+    await act(() => button.click())
+    expect(document.documentElement.classList.contains('window-fit')).toBe(false)
+  } finally {
+    await act(() => root.unmount())
+    localStorage.removeItem('picbook.screen-guide')
+  }
+})

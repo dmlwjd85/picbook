@@ -1,6 +1,6 @@
 import { MalbitText, type OpenMeaning } from './MalbitText'
 import { ink, type MalbitLine } from '../lib/malbit'
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 
 export type SentencePrompt = {
   line?: MalbitLine
@@ -16,7 +16,7 @@ type Props = SentencePrompt & {
   className?: string
 }
 
-/** 따라 쓸 목표 문장 — 연출 상단, 배경 없이 한 줄 가로 스크롤 */
+/** 따라 쓸 목표 문장 — 입력 위치와 보이는 영역에 맞춰 현재 글자를 표시 */
 export function PlayTargetSentence({
   target,
   line,
@@ -31,18 +31,26 @@ export function PlayTargetSentence({
   const scrollRef = useRef<HTMLDivElement>(null)
   const caretRef = useRef<HTMLSpanElement>(null)
 
-  useEffect(() => {
-    if (!isStage || !scrollRef.current || !caretRef.current) return
+  useLayoutEffect(() => {
     const row = scrollRef.current
-    const caret = caretRef.current
-    const pad = 12
-    const caretLeft = caret.offsetLeft
-    const caretRight = caretLeft + caret.offsetWidth
-    if (caretLeft < row.scrollLeft + pad) {
-      row.scrollLeft = Math.max(0, caretLeft - pad)
-    } else if (caretRight > row.scrollLeft + row.clientWidth - pad) {
-      row.scrollLeft = caretRight - row.clientWidth + pad
+    if (!isStage || !row) return
+    // Keep the current syllable visible without scrolling the whole page
+    // (which would pan the keyboard and the illustration on iOS).
+    const reveal = () => {
+      const caret = caretRef.current
+      if (!caret) return
+      const box = row.getBoundingClientRect()
+      const mark = caret.getBoundingClientRect()
+      if (mark.left < box.left + 12) row.scrollLeft -= box.left + 12 - mark.left
+      else if (mark.right > box.right - 12) row.scrollLeft += mark.right - box.right + 12
+      if (mark.top < box.top) row.scrollTop -= box.top - mark.top + 3
+      else if (mark.bottom > box.bottom - 3) row.scrollTop += mark.bottom - box.bottom + 3
     }
+    reveal()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(reveal)
+    observer.observe(row)
+    return () => observer.disconnect()
   }, [display.length, isStage, target])
 
   const textCls = isStage
