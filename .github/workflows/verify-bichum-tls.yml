@@ -54,7 +54,9 @@ jobs:
               for issue in obj.get('issues',[]):print('Domain issue',issue.get('code'),issue.get('message','')[:240])
               for problem in obj.get('issues',[]):
                 for detail in problem.get('details',[]):
-                  print('Issue type', detail.get('@type'),list(detail.keys()),detail.get('reason'),detail.get('domain'))
+                  meta=detail.get('metadata',{})
+                  allowed={'A','AAAA','TXT','CNAME','CAA','NS','DS','SOA','DNSKEY','CNAME_CHECK','TYPE_CAA','TYPE_A','TYPE_AAAA','TYPE_CNAME','TYPE_TXT','DNS_SERVFAIL','bichum.net','www.bichum.net'}
+                  print('DNS error',host,detail.get('reason'),[(k,v if v in allowed or str(v).isdigit() or str(v).endswith('.bichum.net') else 'omitted') for k,v in meta.items()])
             challenge=cert.get('verification',{}).get('dns',{})
             for name in challenge.get('desired',[]):
               print('ACME check',name.get('domainName'),[(entry.get('type'),entry.get('requiredAction')) for entry in name.get('records',[])])
