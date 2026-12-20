@@ -52,18 +52,13 @@ jobs:
             print('Domain status',host,data.get('ownershipState'),data.get('hostState'),cert.get('state'),cert.get('type'),cert.get('createTime'),cert.get('expireTime'))
             for obj in [data,cert]:
               for issue in obj.get('issues',[]):print('Domain issue',issue.get('code'),issue.get('message','')[:240])
-            print('DNS changes requested',bool(data.get('requiredDnsUpdates')))
-          PY
-      - name: Domain records seen by Hosting
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import urllib.request as req,json,subprocess
-          token=subprocess.check_output(['gcloud','auth','application-default','print-access-token','--scopes=https://www.googleapis.com/auth/firebase.readonly'],text=True).strip()
-          for host in ['bichum.net','www.bichum.net']:
-            url='https://firebasehosting.googleapis.com/v1beta1/projects/picbook-app-f0ce0/sites/picbook-app-f0ce0/customDomains/'+host
-            with req.urlopen(req.Request(url,headers={'Authorization':'Bearer '+token}),timeout=15) as resp:
-              data=json.load(resp)
+              for problem in obj.get('issues',[]):
+                for detail in problem.get('details',[]):
+                  print('Issue type', detail.get('@type'),list(detail.keys()),detail.get('reason'),detail.get('domain'))
+            challenge=cert.get('verification',{}).get('dns',{})
+            for name in challenge.get('desired',[]):
+              print('ACME check',name.get('domainName'),[(entry.get('type'),entry.get('requiredAction')) for entry in name.get('records',[])])
+            print('ACME requests',host,len(challenge.get('desired',[])), 'reconciling',data.get('reconciling'))
             dns=data.get('requiredDnsUpdates',{})
             print('DNS status',host,data.get('createTime'),data.get('updateTime'),dns.get('checkTime'))
             for phase in ['desired','discovered']:
@@ -74,11 +69,3 @@ jobs:
                   if rr.get('type') in ['TXT','TYPE_TXT'] and 'hosting-site=' not in val:val='[omitted]'
                   print('DNS record',phase,rr.get('domainName'),rr.get('type'),rr.get('requiredAction'),val[:80])
           PY
-      - name: Confirm public hosting records with Gabia
-        run: |
-          for ns in ns.gabia.co.kr ns1.gabia.co.kr ns.gabia.net; do
-            for rr in 'bichum.net A' 'bichum.net AAAA' 'bichum.net CAA' 'www.bichum.net CNAME' 'www.bichum.net CAA'; do
-              echo "DNS authoritative $ns $rr"
-              dig @"$ns" $rr +timeout=2 +tries=1 +noall +comments +answer | grep -E 'status:|^bichum.net|^www.bichum.net|timed out' || true
-            done
-          done
