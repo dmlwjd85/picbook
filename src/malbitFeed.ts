@@ -16,6 +16,7 @@ export function subscribeFeed(listener: () => void) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
 }
+export const dictionaryEntries = () => Object.entries(current.entries);
 export const feedVersion = () => current.version;
 const variants: Record<string, string> = { 牀: '床', 為: '爲', 敎: '教', 强: '強', 眞: '真' };
 export function approved(sound: string, root: string): Entry | undefined {

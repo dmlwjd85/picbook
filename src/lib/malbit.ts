@@ -1,3 +1,4 @@
+import {wordHun} from '../school/wordHun'
 import base from '../data/malbitBase.json'
 import { lines, senses, words } from '../data/socialMalbit'
 import { reviewed, terms as bookTerms } from '../data/bookRoots'
@@ -46,7 +47,7 @@ const classroom: Record<string, string> = {
   모模: '본뜰', 문文: '글', 발發: '낼', 방方: '방향', 배配: '나누어 맡길',
   보報: '알릴', 보補: '도울', 비備: '갖출', 비祕: '숨길', 산山: '산', 산酸: '실',
   선扇: '부채', 성盛: '성할', 성誠: '정성', 세稅: '세금', 소素: '바탕', 시市: '시장',
-  액液: '액체', 약約: '약속할', 연然: '그러할', 예豫: '미리', 용溶: '녹을', 우郵: '우편',
+  액液: '액체', 약約: '약속할', 연然: '그럴', 예豫: '미리', 용溶: '녹을', 우郵: '우편',
   원院: '집', 위位: '자리', 유遺: '남길', 자者: '사람', 전轉: '돌', 전電: '전기',
   점占: '차지할', 접接: '이을', 정頂: '꼭대기', 제制: '정할', 제濟: '도울', 족足: '넉넉할',
   준準: '기준', 지指: '가리킬', 지支: '받칠', 직職: '맡은 일', 처處: '곳',
@@ -71,7 +72,7 @@ export function malbitLine(bookId: string | undefined, text: string) {
       const entry = editorial(key, word)
       const update = approved(ch, root)
       if (!entry && !update) return null
-      const meaning = classroom[key] ?? update?.hun ?? entry![0]
+      const meaning = wordHun(key, classroom[key] ?? update?.hun ?? entry![0], roots.replace(/ /g,''))
       const color = update?.color ?? palette[entry![1] - 1]
       const links = (entry?.[2] ?? []).filter(link => link !== word).slice(0, 4)
       marks.set(at + index, color)
