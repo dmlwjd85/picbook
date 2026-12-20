@@ -1,3 +1,6 @@
+import { FullscreenButton, FullscreenGuide } from '../components/Fullscreen'
+import { useFullscreen } from '../hooks/useFullscreen'
+import { useVisualViewportLayout } from '../hooks/useKeyboardInset'
 import { useWordVoice } from '../hooks/useWordVoice'
 import { PicbookWelcome } from '../components/PicbookWelcome'
 import { BichumHome } from '../components/site/BichumHome'
@@ -157,6 +160,8 @@ function Spread({
 
 // Keep the entire visit in memory, independent of account, library and saved progress.
 export default function TrialPage({ school = false }: { school?: boolean }) {
+  const screen = useFullscreen()
+  const { keyboard } = useVisualViewportLayout()
   const [index, setIndex] = useState(0)
   const [mode, setMode] = useState<Mode>('tiles')
   const finished = index === pages.length
@@ -174,7 +179,7 @@ export default function TrialPage({ school = false }: { school?: boolean }) {
     window.scrollTo(0, 0)
   }, [index, finished])
   return (
-    <main className="lake-demo">
+    <main className="lake-demo" data-keyboard={keyboard}>
       <header className={school ? undefined : "lake-trial-nav"}>
         {school ? (
           <>
@@ -184,9 +189,11 @@ export default function TrialPage({ school = false }: { school?: boolean }) {
         ) : <BichumHome trial />}
         <div className="flex items-center justify-end gap-2 sm:gap-4">
           {!school && <PicbookWelcome dark />}
+          <FullscreenButton screen={screen} />
           <span>{finished ? '완성!' : index + 1 + ' / ' + pages.length}</span>
         </div>
       </header>
+      {!keyboard && !finished && <FullscreenGuide screen={screen} />}
       {finished ? (
         <section className="lake-end">
           <h1 tabIndex={-1} ref={heading}>

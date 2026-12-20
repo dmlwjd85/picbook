@@ -44,6 +44,7 @@ import { usePlaySessionStore } from '../state/playSessionStore'
 import { canOpenBook, useAccessContext } from '../lib/bookAccess'
 import { TRIAL_SENTENCE_COUNT } from '../data/passProducts'
 import { useTypingRecordStore } from '../state/typingRecordStore'
+import { FullscreenButton, FullscreenGuide } from '../components/Fullscreen'
 import { useFullscreen } from '../hooks/useFullscreen'
 import { activeChild, readerLabel } from '../lib/familyProfile'
 import { studyPulse } from '../lib/studyPulse'
@@ -152,7 +153,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   const screen = useFullscreen()
   const fullscreenActive = screen.active
   const setSession = usePlaySessionStore((s) => s.setSession)
-  const { inset: keyboardInset, height: vvHeight } = useVisualViewportLayout()
+  const { inset: keyboardInset, height: vvHeight, keyboard } = useVisualViewportLayout()
 
   const [pack, setPack] = useState<ReadingPack | null>(null)
   const [sentenceIndex, setSentenceIndex] = useState(0)
@@ -164,7 +165,6 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   const lastPlayLayersRef = useRef<LayerState[]>([])
 
   const overlayStageRatio = pack?.typingStyle === 'minimal' ? 0.4 : 0.34
-  const keyboardOpen = keyboardInset > 48
   const stackedRatio = fullscreenActive ? 0.46 : 0.38
   const mobileStackedStagePx = useMobileStageHeight(vvHeight, keyboardInset, true, stackedRatio)
   const mobileOverlayStagePx = useMobileStageHeight(
@@ -457,11 +457,6 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   }, [playImmersive])
 
   useEffect(() => {
-    document.documentElement.classList.toggle('play-keyboard-open', keyboardOpen)
-    return () => document.documentElement.classList.remove('play-keyboard-open')
-  }, [keyboardOpen])
-
-  useEffect(() => {
     if (!pack || !bookId) return
     return preloadPlayImages(pack, bookId, safeSentenceIndex)
   }, [pack, bookId, safeSentenceIndex])
@@ -528,6 +523,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
     <div
       data-fixed-panels={fixedPanels || undefined}
       data-guided={guidedMode || undefined}
+      data-keyboard={keyboard}
       className="play-shell flex h-[100dvh] flex-col overflow-hidden bg-stone-100 lg:min-h-full lg:h-auto lg:overflow-visible"
       {...swipeHandlers}
     >
@@ -571,18 +567,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {voice.button}
-            <button
-              type="button"
-              className="screen-toggle"
-              onClick={() => void screen.toggle()}
-              aria-label={fullscreenActive ? '전체화면 닫기' : '전체화면'}
-              aria-pressed={fullscreenActive}
-            >
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" fill="none">
-                <path d={fullscreenActive ? 'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6' : 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6'} />
-              </svg>
-              {fullscreenActive ? '축소' : '전체화면'}
-            </button>
+            <FullscreenButton screen={screen} />
             {isStacked ? (
               <button
                 type="button"
@@ -607,15 +592,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
         </div>
         {fixedPanels && <div className="reading-progress" aria-hidden="true"><div style={{ width: progressPct + '%' }} /></div>}
       </header>
-      {screen.guide && !fullscreenActive && !keyboardOpen && (
-        <aside className="screen-tip">
-          <button type="button" aria-label="전체화면으로 시작하기" onClick={() => void screen.toggle()}>
-            <b>전체화면</b>을 눌러 그림과 글자를 더 크게 봐요
-          </button>
-          <button type="button" aria-label="전체화면 안내 닫기" onClick={screen.dismiss}>×</button>
-        </aside>
-      )}
-      {screen.fallback && <p className="screen-fallback" role="status">이 브라우저에서는 창 크기에 맞춰 보여 드려요.</p>}
+      {!keyboard && <FullscreenGuide screen={screen} />}
 
       {showMobileEpilogueFullscreen ? (
         <div
@@ -756,10 +733,9 @@ export default function PlayPage({school=false}:{school?:boolean}) {
                 </div>
               ) : (
                 <div
+                  data-complete={complete || undefined}
                   className="play-typing-overlay absolute inset-x-0 bottom-0 z-[80] px-2 pt-8 sm:px-4"
-                  style={{
-                    paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
-                  }}
+                  style={fixedPanels ? undefined : { paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
                 >
                   {fixedPanels ? (
                     <>

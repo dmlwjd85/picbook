@@ -41,7 +41,7 @@ export function TypingInline({
 
   useEffect(() => {
     if (disabled) return
-    const t = window.setTimeout(() => inputRef.current?.focus(), 50)
+    const t = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 50)
     return () => window.clearTimeout(t)
   }, [focusToken, disabled, target])
 
