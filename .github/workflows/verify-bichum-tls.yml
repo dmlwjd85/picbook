@@ -1,0 +1,21 @@
+name: Verify Bichum HTTPS
+on:
+  push:
+    branches: [codex/bichum-tls-check]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public certificates and landing pages
+        shell: bash
+        run: |
+          result=0
+          for host in bichum.net www.bichum.net picbook-app-f0ce0.web.app; do
+            echo "Checking $host"
+            openssl s_client -connect "$host:443" -servername "$host" -verify_hostname "$host" </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName || result=1
+            curl --fail --location --max-time 20 -sS -o /dev/null -w 'HTTP %{http_code} verify=%{ssl_verify_result}\n' "https://$host/picbook/together/" || result=1
+          done
+          exit "$result"
