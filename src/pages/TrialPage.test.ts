@@ -59,3 +59,24 @@ it('lets a guest retry, switch keyboards, complete the story and start over with
     await act(() => root.unmount())
   }
 })
+
+it('enables school read-along by default and remembers an explicit mute', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('scrollTo', vi.fn())
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+  const renderSchool = (key: number) => act(() => root.render(
+    createElement(MemoryRouter, { key }, createElement(TrialPage, { school: true })),
+  ))
+  const toggle = () => host.querySelector<HTMLButtonElement>('button.read-along')!
+  try {
+    await renderSchool(1)
+    expect(toggle().getAttribute('aria-pressed')).toBe('true')
+    await act(() => toggle().click())
+    await renderSchool(2)
+    expect(toggle().getAttribute('aria-pressed')).toBe('false')
+  } finally {
+    await act(() => root.unmount())
+    localStorage.removeItem('bichum.picbook.readAlong.v1')
+  }
+})

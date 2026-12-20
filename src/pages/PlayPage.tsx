@@ -304,7 +304,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
     : storyMode ? '대화 보기' : '교훈 보기'
   const replay = usePanelReplay(sentence, complete && (guidedMode || bookId === 'elementary-proverbs'), epilogueShown)
   const voice = useWordVoice(bookId ?? '', [sentence?.id, focusToken].join(':'), target, {
-    school, complete, paused: replay?.paused, follow: replay?.follow,
+    complete, paused: replay?.paused, follow: replay?.follow,
     closing: epilogueShown ? sentence?.closingLine?.trim() : undefined,
   })
   const { layers: timelineLayers, stageFx } = useTimelinePlayback(
