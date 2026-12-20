@@ -1,3 +1,4 @@
+import { applyCors } from './cors.mjs'
 import { smartstoreHandler } from './smartstore.mjs'
 import { initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
@@ -17,13 +18,13 @@ export const commerce = onRequest(
   },
   async (req, res) => {
     res.set('Cache-Control', 'private, no-store')
+    applyCors(req, res)
+    if (req.method === 'OPTIONS') return res.status(204).send('')
     try {
       const action = req.path.replace(/^\/api\/commerce\//, '')
-      const origin = req.get('origin')
       const settings = config(process.env, key.value())
       const store = createStore(getFirestore(), settings, toss(key.value()))
       if (req.method === 'GET' && action === 'offer') {
-        if (origin === 'https://dmlwjd85.github.io') res.set('Access-Control-Allow-Origin', origin)
         return res.json(settings)
       }
       assert(req.method === 'POST' && req.is('application/json') && req.rawBody.length < 120000, 400)

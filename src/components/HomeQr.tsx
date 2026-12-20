@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import './HomeQr.css'
 
 // Keep sharing on the public entrance, even when the current URL has account or trial parameters.
-const home = 'https://dmlwjd85.github.io/picbook/together/'
+// Older promo videos still encode the GitHub Pages together URL; that path remains available.
+const home = 'https://bichum.net'
 const qr = import.meta.env.BASE_URL + 'bichum-home-qr.png'
 
 export function HomeQr() {

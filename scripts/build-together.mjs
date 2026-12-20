@@ -30,6 +30,7 @@ for (const slug of [
   'passes',
   'checkout',
   'trial',
+  'migrate',
   'family',
   'school',
   'school/login',
@@ -46,9 +47,11 @@ for (const slug of [
         ? '우리 반 별빛 교실'
         : slug === 'trial'
           ? '별빛 호수 체험'
-          : slug === 'members'
+            : slug === 'members'
             ? '회원 관리'
-            : '가족 이용권'
+            : slug === 'migrate'
+              ? '학습 기록 옮기기'
+              : '가족 이용권'
   await writeFile(
     new URL(slug + '/index.html', dir),
     (slug === 'family' ? entry : app).replace(

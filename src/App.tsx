@@ -9,6 +9,8 @@ import BookshelfPage from './pages/BookshelfPage'
 import EditorPage from './pages/EditorPage'
 import TogetherPage from './pages/TogetherPage'
 import TrialPage from './pages/TrialPage'
+import MigratePage from './pages/MigratePage'
+import { PagesCutover } from './components/PagesCutover'
 import HomePage from './pages/HomePage'
 import MasterLoginPage from './pages/MasterLoginPage'
 import MasterSetupPage from './pages/MasterSetupPage'
@@ -55,9 +57,11 @@ function Library() {
 export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <PagesCutover />
       <Routes>
         <Route path="/trial" element={<TrialPage />} />
         <Route path="/school/trial" element={<TrialPage school />} />
+        <Route path="/migrate" element={<MigratePage />} />
         <Route element={<Library />}>
           <Route path="/together" element={<TogetherPage />} />
           <Route path="/family" element={<TogetherPage />} />

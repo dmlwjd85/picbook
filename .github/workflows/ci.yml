@@ -79,3 +79,61 @@ jobs:
             scripts
       # 어긋나도 막지는 않는다. 두 저장소를 동시에 합칠 수 없어서, 실행 요약에 경고로만 남긴다.
       - run: node scripts/check-shared.mjs .wordverse --warn
+
+  hosting:
+    name: 통합 Hosting 산출물 확인
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: dmlwjd85/wordverse
+          path: .wordverse
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm ci
+        working-directory: .wordverse
+      - run: npm run build
+      - run: npm run build
+        working-directory: .wordverse
+      - run: npm run build:hosting
+        env:
+          WORDVERSE_DIST: .wordverse/dist
+      - run: |
+          test -f dist-store/index.html
+          test -f dist-store/picbook/index.html
+          test -f dist-store/picbook/together/index.html
+          test -f dist-store/picbook/release.json
+          test -f dist-store/picbook/sw.js
+          test -f dist-store/wordverse/index.html
+          test ! -e dist-store/lens
+          test ! -e dist-store/hunter
+          grep -q '/picbook/together/' dist-store/index.html
+      - name: Spark Hosting 설정과 워크플로 조건 확인
+        run: |
+          node scripts/prepare-firebase-hosting.mjs
+          python3 - <<'PY'
+          import json, pathlib
+          spark = json.loads(pathlib.Path('firebase.deploy.json').read_text())
+          ids = [r.get('function', {}).get('functionId') for r in spark['hosting']['rewrites']]
+          assert 'commerce' not in ids, ids
+          text = pathlib.Path('.github/workflows/deploy-firebase-hosting.yml').read_text()
+          assert 'wordverse-updated' in text
+          assert "github.event_name == 'repository_dispatch'" in text
+          assert "github.ref == 'refs/heads/main'" in text
+          assert "inputs.target == 'preview'" in text
+          assert 'hosting:channel:deploy' in text
+          assert '--only hosting --config firebase.deploy.json' not in text.split('hosting:channel:deploy', 1)[1].splitlines()[0]
+          assert 'deploy --only hosting --project' in text
+          assert '--config firebase.deploy.json' in text
+          PY
+          VITE_COMMERCE_REWRITE=true node scripts/prepare-firebase-hosting.mjs
+          python3 - <<'PY'
+          import json, pathlib
+          full = json.loads(pathlib.Path('firebase.deploy.json').read_text())
+          ids = [r.get('function', {}).get('functionId') for r in full['hosting']['rewrites']]
+          assert 'commerce' in ids, ids
+          PY

@@ -1,6 +1,8 @@
-// Both projects share an origin on Pages. Firebase hosting serves 비춤 픽쳐북 alone.
-export const wordverseHome = /\.(web\.app|firebaseapp\.com)$/.test(globalThis.location?.hostname ?? '')
-  ? 'https://dmlwjd85.github.io/wordverse/'
-  : '/wordverse/'
+import { usesSameOriginWordverse } from './hosts'
+
+// GitHub Pages와 bichum.net·Firebase Hosting 모두 같은 출처의 /wordverse/ 로 연결한다.
+export const wordverseHome = usesSameOriginWordverse()
+  ? '/wordverse/'
+  : 'https://bichum.net/wordverse/'
 export const wordverseTrial = wordverseHome + '?trial=1'
 export const picbookTrial = '/trial/'
