@@ -42,3 +42,7 @@
 .migrate-page .migrate-actions { align-items: center; }
 .migrate-page input[type='file'] { max-width: 100%; min-width: 0; }
 .migrate-page [role='status'] { padding: 12px; background: #edf7ff; border-radius: 12px; }
+
+.migrate-page .move-recovery { margin-top: 24px; padding: 14px 0; border-top: 1px solid #c7d1e2; }
+.migrate-page .move-recovery summary { cursor: pointer; font-weight: 700; }
+.migrate-page .move-recovery p { margin-top: 10px; }

@@ -117,7 +117,7 @@ export default function MigratePage() {
         <section className="move-intro">
           <strong>비춤이 bichum.net으로 이사했어요</strong>
           <p>회원은 새 주소에서 같은 아이디로 로그인하고 같은 아이를 골라 주세요. 비회원으로 공부한 기록은 아래에서 옮겨 주세요.</p>
-          <a href={destination} rel="noreferrer">기록을 옮기지 않고 비춤넷으로 이동 →</a>
+          <a href={destination} rel="noreferrer">{keys.length ? '기록을 옮기지 않고 비춤넷으로 이동 →' : '비춤넷으로 이동 →'}</a>
         </section>
       ) : <p><Link to="/together/">통합 홈으로</Link></p>}
       <h1>비회원 학습 기록 옮기기</h1>
@@ -133,7 +133,10 @@ export default function MigratePage() {
         ))}
       </ul>
 
-      {(pages || (keys.length > 0 && !payload)) && (
+      {pages && !keys.length && (
+        <p role="status">이 브라우저에서 옮길 비회원 기록을 찾지 못했어요. 공부했던 기기와 브라우저에서 이 페이지를 열어 주세요.</p>
+      )}
+      {keys.length > 0 && (pages || !payload) && (
         <section>
           <h2>이 기기에서 내보내기</h2>
           <label>
@@ -163,6 +166,14 @@ export default function MigratePage() {
         </section>
       )}
 
+      {pages && (
+        <details className="move-recovery">
+          <summary>예전 픽쳐북의 타자 기록이나 편집 중인 책이 안 보이나요?</summary>
+          <p>이 기기에만 남은 회원 자료와 작업 중인 책은 비회원 기록에 포함되지 않아요. 이전 화면에 로그인해 확인해 주세요. 편집 중인 책은 편집기에서 백업할 수 있어요.</p>
+          <p><Link to="/mypage">이전 픽쳐북에서 내 기록 확인하기 →</Link></p>
+          <p><Link to="/admin">관리자용 편집 자료 확인하기 →</Link></p>
+        </details>
+      )}
       {!pages && <section>
         <h2>새 주소에서 가져오기</h2>
         <p>옮겨 온 기록을 확인하고 저장해 주세요. 기존 기록은 덮어쓰기를 선택할 때만 바뀌어요.</p>
