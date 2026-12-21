@@ -38,8 +38,8 @@ export default function MigratePage() {
   const ready = useOfficialHome()
   const [destination] = useState(previousDestination)
   const [fileSaved, setFileSaved] = useState(false)
-  const [imported, setImported] = useState(false)
-  const collected = useMemo(() => collectGuestRecords(), [])
+  const [receipt, setReceipt] = useState<ReturnType<typeof applyGuestRecords> | null>(null)
+  const [collected, setCollected] = useState(() => collectGuestRecords())
   const fragment = useMemo(() => decodeGuestFragment(location.hash), [])
   const [consentExport, setConsentExport] = useState(false)
   const [consentImport, setConsentImport] = useState(false)
@@ -77,7 +77,7 @@ export default function MigratePage() {
   }
 
   async function importFile(file: File | undefined) {
-    setImported(false)
+    setReceipt(null)
     setPayload(null)
     setConsentImport(false)
     setOverwrite(false)
@@ -94,6 +94,7 @@ export default function MigratePage() {
 
   function importNow() {
     if (!consentImport || !payload) return
+    setReceipt(null)
     let result
     try {
       result = applyGuestRecords(payload.items, localStorage, overwrite)
@@ -103,13 +104,15 @@ export default function MigratePage() {
     }
     setConsentImport(false)
     setOverwrite(false)
-    setImported(true)
-    setMessage(
-      result.written.length
-        ? `기록 ${result.written.length}개를 이 기기에 저장했습니다. 서버로는 보내지 않았고, 원래 사이트의 기록도 그대로 둡니다.`
-        : '새로 저장한 기록이 없습니다. 이미 있는 기록은 덮어쓰기를 선택해야 바뀝니다.',
-    )
+    setCollected(collectGuestRecords())
+    setReceipt(result)
+    window.scrollTo(0, 0)
+    setMessage('')
   }
+
+  const incoming = GUEST_MIGRATE_KEYS.filter(key => payload?.items[key])
+  const completed = receipt && receipt.skipped.length === 0
+  const hasWordverse = incoming.some(key => key.startsWith('malbit:'))
 
   return (
     <main className="migrate-page">
@@ -121,6 +124,30 @@ export default function MigratePage() {
         </section>
       ) : <p><Link to="/together/">통합 홈으로</Link></p>}
       <h1>비회원 학습 기록 옮기기</h1>
+      {payload ? (
+        <section className="move-summary" role="status">
+          <h2>{completed ? '기록을 저장했어요' : receipt ? '가져온 결과를 확인해 주세요' : '내보낸 기록 ' + incoming.length + '개'}</h2>
+          <ul>
+            {incoming.map(key => (
+              <li key={key}>
+                {guestLabels[key]} · {receipt?.written.includes(key) ? '저장 완료'
+                  : receipt?.skipped.includes(key) ? '기존 기록 유지'
+                  : collected[key] ? '이 기기에도 있음' : '가져올 기록'}
+              </li>
+            ))}
+          </ul>
+          {receipt && (
+            <>
+              <p>{completed ? '원래 기기의 기록도 그대로예요.' : '기존 기록은 덮어쓰기를 선택할 때만 바뀌어요.'}</p>
+              <div className="migrate-actions">
+                {hasWordverse && <a className="move-next" href="/wordverse/?start=1">비춤 어휘 이어서 하기 →</a>}
+                {payload.items['picbook.discoveries.v1.guest'] && <Link className="move-next" to="/">픽쳐북 열기 →</Link>}
+                <Link to="/together/">통합 홈으로</Link>
+              </div>
+            </>
+          )}
+        </section>
+      ) : <>
       <p>
         브라우저에만 저장된 비회원 기록을 새 주소로 옮깁니다. 서버로 전송하지 않으며, 동의하기 전에는
         다른 계정과 합치지 않습니다. 원래 기록도 삭제하지 않습니다.
@@ -132,6 +159,7 @@ export default function MigratePage() {
           </li>
         ))}
       </ul>
+      </>}
 
       {pages && !keys.length && (
         <p role="status">이 브라우저에서 옮길 비회원 기록을 찾지 못했어요. 공부했던 기기와 브라우저에서 이 페이지를 열어 주세요.</p>
@@ -174,18 +202,13 @@ export default function MigratePage() {
           <p><Link to="/admin">관리자용 편집 자료 확인하기 →</Link></p>
         </details>
       )}
-      {!pages && <section>
+      {!pages && !completed && <section>
         <h2>새 주소에서 가져오기</h2>
         <p>옮겨 온 기록을 확인하고 저장해 주세요. 기존 기록은 덮어쓰기를 선택할 때만 바뀌어요.</p>
-        <label>
+        <label className="move-file">
           JSON 파일
           <input type="file" accept="application/json,.json" onChange={(e) => void importFile(e.target.files?.[0])} />
         </label>
-        {payload && (
-          <p>
-            {payload.from}에서 {payload.exportedAt}에 내보낸 기록 {Object.keys(payload.items).length}개
-          </p>
-        )}
         <label>
           <input
             type="checkbox"
@@ -205,10 +228,6 @@ export default function MigratePage() {
         </div>
       </section>}
       {message && <p role="status">{message}</p>}
-      {imported && <div className="migrate-actions">
-        <a className="move-next" href="/wordverse/?start=1">비춤 어휘 이어서 하기 →</a>
-        <Link to="/together/">통합 홈으로</Link>
-      </div>}
     </main>
   )
 }

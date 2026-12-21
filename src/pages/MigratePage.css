@@ -46,3 +46,7 @@
 .migrate-page .move-recovery { margin-top: 24px; padding: 14px 0; border-top: 1px solid #c7d1e2; }
 .migrate-page .move-recovery summary { cursor: pointer; font-weight: 700; }
 .migrate-page .move-recovery p { margin-top: 10px; }
+
+.migrate-page .move-summary { background: #edf7ff; margin-top: 14px; }
+.migrate-page .move-summary ul { padding-left: 0; margin: 10px 0; }
+.migrate-page .move-file { display: block; }
