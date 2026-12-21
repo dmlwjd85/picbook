@@ -2,8 +2,8 @@
 
 그림책을 보며 문장을 따라 읽고 타이핑하는 학습용 웹앱입니다. 첫 고객은 **학교**이며, 수익 모델은 **기본 앱 무료 + 추가팩(이용권) 유료**입니다. 기존 **제품키** 입력은 추가팩 잠금 해제 경로로 계속 유지합니다.
 
-- 배포 주소: https://dmlwjd85.github.io/picbook/ (GitHub Pages, 독립 도메인 전환 전까지 유지)
-- 독립 도메인 준비: https://bichum.net (`docs/BICHUM_HOSTING.md`, Firebase Hosting. 이 저장소 작업만으로 실서비스에 배포하지 않습니다)
+- [통합 홈](https://bichum.net/) · [비춤 픽쳐북](https://bichum.net/picbook/) · [비춤 어휘](https://bichum.net/wordverse/)
+- [이전 주소에서 비회원 학습 기록 옮기기](https://dmlwjd85.github.io/picbook/migrate/) · [호스팅 운영 안내](docs/BICHUM_HOSTING.md)
 - 기술 스택: React 19, TypeScript, Vite 6, Tailwind CSS 3, zustand 5, react-router 7, Firebase(Auth·Firestore·Storage)
 
 회원이 되면 책장·마이페이지·랭킹을 쓸 수 있고, 이용권으로 분류별 책을 엽니다. 관리자는 검수 편집창에서 문장과 그림을 고치고, 편집창에는 되돌리기·다시 실행이 있습니다. 로그인하지 않아도 책의 앞부분 몇 문장은 체험할 수 있습니다.

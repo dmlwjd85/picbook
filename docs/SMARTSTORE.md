@@ -1,6 +1,6 @@
 # 비춤 가족 통합 이용권 판매자 연동
 
-[스마트스토어 상품 등록 요청서](./SMARTSTORE-SELLER.txt) · [가족 쿠폰 등록](https://dmlwjd85.github.io/picbook/passes/) · [회원 관리](https://dmlwjd85.github.io/picbook/members/)
+[스마트스토어 상품 등록 요청서](./SMARTSTORE-SELLER.txt) · [가족 쿠폰 등록](https://bichum.net/picbook/passes/) · [회원 관리](https://bichum.net/admin/)
 
 ## 판매 기준
 

@@ -2,8 +2,8 @@ import { useRef, useState } from 'react'
 import { filmAssetUrl } from '../lib/media'
 
 const films = {
-  wordverse: { label: '비춤 어휘', time: '1:51', filename: 'Bichum-111s', version: '723fa1c4' },
-  picbook: { label: '비춤 픽쳐북', time: '1:14', filename: 'Bichum-Picturebook-74s', version: 'de86135f' },
+  wordverse: { label: '비춤 어휘', time: '1:51', filename: 'Bichum-111s', version: 'eeb20ac5' },
+  picbook: { label: '비춤 픽쳐북', time: '1:14', filename: 'Bichum-Picturebook-74s', version: '09654a17' },
 }
 
 export function IntroFilm({ name }: { name: keyof typeof films }) {

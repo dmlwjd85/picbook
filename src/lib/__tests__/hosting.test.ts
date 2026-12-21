@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseCutoverFlag, officialUrl } from '../cutover'
+import { parseCutoverFlag, officialUrl, recordState } from '../cutover'
 import {
   applyGuestRecords,
   buildGuestPayload,
@@ -109,5 +109,30 @@ describe('pages cutover flag', () => {
     expect(officialUrl('/picbook/together/', '', '', 'https://bichum.net')).toBe(
       'https://bichum.net/picbook/together/',
     )
+  })
+})
+
+describe('기존 주소의 기록 보호', () => {
+  it('전환 대상은 비춤넷에 한정하고 어휘 사전의 검색 조건도 유지한다', () => {
+    expect(parseCutoverFlag({ enabled: true, redirect: true, origin: 'https://other.invalid' }, '').origin).toBe('https://bichum.net')
+    expect(officialUrl('/wordverse/', '?dictionary=sky', '#read')).toBe('https://bichum.net/wordverse/?dictionary=sky#read')
+    expect(officialUrl('//other.invalid/')).toBe('https://bichum.net/')
+  })
+  it('미저장 회원 기록, 비회원 기록, 연동된 기록을 구분한다', () => {
+    const data = new Map<string,string>()
+    const store = {
+      get length() { return data.size },
+      key: (i: number) => [...data.keys()][i] ?? null,
+      getItem: (k: string) => data.get(k) ?? null,
+    } as Storage
+    expect(recordState(store)).toBe('clear')
+    data.set('malbit:week:1','{"steps":[6]}')
+    expect(recordState(store)).toBe('guest')
+    data.set('malbit:guest-linked:1','1')
+    expect(recordState(store)).toBe('clear')
+    data.set('picbook.discoveries.v1.guest','{"수水":{}}')
+    expect(recordState(store)).toBe('guest')
+    data.set('malbit:pending:1:parent:child','{}')
+    expect(recordState(store)).toBe('pending')
   })
 })

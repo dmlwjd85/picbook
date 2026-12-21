@@ -1,5 +1,5 @@
 {
-  "enabled": false,
-  "redirect": false,
+  "enabled": true,
+  "redirect": true,
   "origin": "https://bichum.net"
 }

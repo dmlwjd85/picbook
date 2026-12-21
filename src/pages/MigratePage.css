@@ -34,3 +34,11 @@
   font-weight: 700;
 }
 .migrate-actions button:disabled { opacity: 0.45; }
+
+.migrate-page .move-intro { margin-top: 0; color: #f1f7ff; background: #152045; }
+.migrate-page .move-intro strong { color: #ffdf8f; font-size: 20px; }
+.migrate-page .move-intro a { color: #a7f7ea; }
+.migrate-page .move-next { display: inline-block; padding: 10px 16px; background: #184574; color: white; border-radius: 16px; }
+.migrate-page .migrate-actions { align-items: center; }
+.migrate-page input[type='file'] { max-width: 100%; min-width: 0; }
+.migrate-page [role='status'] { padding: 12px; background: #edf7ff; border-radius: 12px; }

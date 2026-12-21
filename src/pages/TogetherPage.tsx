@@ -13,6 +13,7 @@ import { BichumFilterDemo } from '../components/BichumFilterDemo'
 import { InstallApp } from '../components/InstallApp'
 import { HomeQr } from '../components/HomeQr'
 import { CatchHunter } from '../components/CatchHunter'
+import { LEGACY_PAGES_ORIGIN, OFFICIAL_ORIGIN } from '../lib/hosts'
 import './Together.css'
 
 function Family({ uid }: { uid: string }) {
@@ -344,6 +345,11 @@ export default function TogetherPage() {
               회원가입하고 나만의 우주를 완성해 볼래? <Mark kind="arrow" />
             </Link>
           </div>
+        )}
+        {window.location.origin === OFFICIAL_ORIGIN && (
+          <p className="tg-migration">
+            <a href={LEGACY_PAGES_ORIGIN + '/picbook/migrate/'} rel="noreferrer">이전 주소의 비회원 학습 기록 가져오기 →</a>
+          </p>
         )}
       </div>
     </main>

@@ -2,7 +2,7 @@
 
 이 문서는 `https://bichum.net` 통합 호스팅, 대용량 영상 R2 분리, 장애 복구, ChatGPT Codex와 같이 작업할 때의 주의사항을 정리합니다.
 
-기존 GitHub Pages(`https://dmlwjd85.github.io/picbook/`, `/wordverse/`)는 새 주소를 확인하기 전까지 유지합니다. `public/cutover.json`의 `enabled`는 기본값 `false`입니다.
+공식 주소는 https://bichum.net/ 입니다. 기존 GitHub Pages는 이전 링크와 기기에 남은 기록을 위해 유지합니다. 두 서비스가 함께 읽는 `/picbook/cutover.json`에서 `enabled`와 `redirect`를 켜면 일반 접속은 같은 경로로 이동합니다. 이전 주소의 `/picbook/migrate/`는 항상 열립니다. 아직 동기화되지 않은 회원 기록은 먼저 원래 주소에서 저장하고, 비회원 기록은 동의 후 옮깁니다. 새 주소의 확인 이미지나 전환 설정을 받지 못한 경우 기존 서비스를 엽니다.
 
 ## 경로
 
@@ -33,7 +33,7 @@ Firebase 프로젝트는 기존 `picbook-app-f0ce0`을 유지합니다. Auth·Fi
 | `FIREBASE_PROJECT_ID` | Variable | 기본값 `picbook-app-f0ce0` |
 | `VITE_STORE_ORIGIN` | Variable | 결제 Hosting origin. 비우면 카드 결제를 열지 않음 |
 | `VITE_MEDIA_ORIGIN` | Variable | 예: `https://media.bichum.net`. 있으면 1080p 원본 2개를 Hosting에서 제외 |
-| `VITE_PAGES_CUTOVER` | Variable | Pages 전환. 기본 비활성. `banner` 또는 `redirect` |
+| `VITE_PAGES_CUTOVER` | Variable | Pages 전환. 비워 두면 cutover.json을 따릅니다. `banner` 또는 `redirect` |
 | `VITE_COMMERCE_REWRITE` | Variable | `true`일 때만 Hosting에 `/api/commerce/**` 리라이트를 넣음. Spark 기본값은 비움 |
 
 Cloudflare R2 업로드용 키는 이 저장소에 두지 않습니다. R2 버킷에 아래 두 파일을 올린 뒤 공개 도메인만 `VITE_MEDIA_ORIGIN`에 넣습니다.
@@ -122,7 +122,7 @@ Classic PAT를 쓴다면 `repo` 범위가 필요하지만, 가능하면 위 Fine
 5. picbook Actions에서 `Deploy Bichum to Firebase Hosting`이 `repository_dispatch`로 시작됐는지 확인합니다.
 6. 빌드 로그에서 picbook과 `.wordverse`를 모두 checkout·빌드했는지, 프로덕션 작업이 실행됐는지 확인합니다. 미리보기 작업은 이 이벤트에서 실행되지 않아야 합니다.
 7. `FIREBASE_SERVICE_ACCOUNT_PICBOOK`이 있으면 `https://bichum.net/picbook/release.json`과 `https://bichum.net/wordverse/release.json`의 `builtAt`이 이번 배포 시각으로 바뀌었는지 확인합니다.
-8. 기존 GitHub Pages(`https://dmlwjd85.github.io/picbook/`, `/wordverse/`)는 그대로인지 확인합니다.
+8. 기존 GitHub Pages의 두 서비스 주소에서 비춤넷으로 연결되는지 확인합니다. 기기에 남은 기록이 있으면 동기화 또는 이전 안내가 나타나고, 이전 주소의 `/picbook/migrate/`도 열려야 합니다.
 
 ### 머지 전 검수
 

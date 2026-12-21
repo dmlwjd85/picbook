@@ -15,6 +15,14 @@ import { isGithubPagesHost, OFFICIAL_ORIGIN } from '../lib/hosts'
 import { useOfficialHome } from '../hooks/useOfficialHome'
 import './MigratePage.css'
 
+function previousDestination() {
+  try {
+    const target = new URL(sessionStorage.getItem('bichum:continue') ?? '')
+    if (target.origin === OFFICIAL_ORIGIN && /^\/(picbook|wordverse)\//.test(target.pathname)) return target.href
+  } catch { /* Opening the migration page directly. */ }
+  return OFFICIAL_ORIGIN + '/'
+}
+
 function downloadJson(payload: GuestMigratePayload) {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
@@ -28,6 +36,9 @@ function downloadJson(payload: GuestMigratePayload) {
 export default function MigratePage() {
   const pages = isGithubPagesHost()
   const ready = useOfficialHome()
+  const [destination] = useState(previousDestination)
+  const [fileSaved, setFileSaved] = useState(false)
+  const [imported, setImported] = useState(false)
   const collected = useMemo(() => collectGuestRecords(), [])
   const fragment = useMemo(() => decodeGuestFragment(location.hash), [])
   const [consentExport, setConsentExport] = useState(false)
@@ -47,6 +58,7 @@ export default function MigratePage() {
     if (!consentExport) return
     const next = buildGuestPayload(collected)
     downloadJson(next)
+    setFileSaved(true)
     setMessage('이 기기에 저장된 비회원 기록을 파일로 저장했습니다. 원본은 지우지 않았습니다.')
   }
 
@@ -57,6 +69,7 @@ export default function MigratePage() {
     const target = OFFICIAL_ORIGIN + '/picbook/migrate/#' + encoded
     if (encoded.length > 1800) {
       downloadJson(next)
+      setFileSaved(true)
       setMessage('기록이 길어 주소 대신 파일로 저장했습니다. 새 주소에서 파일을 가져와 주세요.')
       return
     }
@@ -64,6 +77,7 @@ export default function MigratePage() {
   }
 
   async function importFile(file: File | undefined) {
+    setImported(false)
     setPayload(null)
     setConsentImport(false)
     setOverwrite(false)
@@ -89,6 +103,7 @@ export default function MigratePage() {
     }
     setConsentImport(false)
     setOverwrite(false)
+    setImported(true)
     setMessage(
       result.written.length
         ? `기록 ${result.written.length}개를 이 기기에 저장했습니다. 서버로는 보내지 않았고, 원래 사이트의 기록도 그대로 둡니다.`
@@ -98,9 +113,13 @@ export default function MigratePage() {
 
   return (
     <main className="migrate-page">
-      <p>
-        <Link to="/together/">통합 홈으로</Link>
-      </p>
+      {pages ? (
+        <section className="move-intro">
+          <strong>비춤이 bichum.net으로 이사했어요</strong>
+          <p>회원은 새 주소에서 같은 아이디로 로그인하고 같은 아이를 골라 주세요. 비회원으로 공부한 기록은 아래에서 옮겨 주세요.</p>
+          <a href={destination} rel="noreferrer">기록을 옮기지 않고 비춤넷으로 이동 →</a>
+        </section>
+      ) : <p><Link to="/together/">통합 홈으로</Link></p>}
       <h1>비회원 학습 기록 옮기기</h1>
       <p>
         브라우저에만 저장된 비회원 기록을 새 주소로 옮깁니다. 서버로 전송하지 않으며, 동의하기 전에는
@@ -114,7 +133,7 @@ export default function MigratePage() {
         ))}
       </ul>
 
-      {(pages || keys.length > 0) && (
+      {(pages || (keys.length > 0 && !payload)) && (
         <section>
           <h2>이 기기에서 내보내기</h2>
           <label>
@@ -133,13 +152,18 @@ export default function MigratePage() {
               새 주소에서 이어받기
             </button>}
           </div>
+          {pages && ready && fileSaved && (
+            <p><a className="move-next" href={OFFICIAL_ORIGIN + '/picbook/migrate/'} rel="noreferrer">
+              비춤넷에서 저장한 파일 가져오기 →
+            </a></p>
+          )}
           {pages && !ready && (
             <p role="status">새 주소 연결을 확인하고 있어요. 지금은 여기에서 계속 학습하거나 기록을 파일로 보관할 수 있어요.</p>
           )}
         </section>
       )}
 
-      <section>
+      {!pages && <section>
         <h2>새 주소에서 가져오기</h2>
         <p>옮겨 온 기록을 확인하고 저장해 주세요. 기존 기록은 덮어쓰기를 선택할 때만 바뀌어요.</p>
         <label>
@@ -168,8 +192,12 @@ export default function MigratePage() {
             이 기기에 저장
           </button>
         </div>
-      </section>
+      </section>}
       {message && <p role="status">{message}</p>}
+      {imported && <div className="migrate-actions">
+        <a className="move-next" href="/wordverse/?start=1">비춤 어휘 이어서 하기 →</a>
+        <Link to="/together/">통합 홈으로</Link>
+      </div>}
     </main>
   )
 }
