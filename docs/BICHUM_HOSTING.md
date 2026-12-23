@@ -9,6 +9,7 @@
 | 주소 | 내용 |
 | --- | --- |
 | `/` | 비춤 통합 홈(`/picbook/together/`)으로 이동 |
+| `/apps/`, `/apps` | 쨈 쌤의 스마트 문방구 안드로이드 앱 모음 |
 | `/picbook/`, `/picbook/**` | 비춤 픽쳐북 |
 | `/wordverse/`, `/wordverse/**` | 비춤 어휘 |
 | `/admin/` | `/picbook/members/` 회원 관리로 이동 |
