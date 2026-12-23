@@ -12,4 +12,5 @@ export default defineConfig({
     },
   }],
   base: '/picbook/',
+  build: { rollupOptions: { input: { app: 'index.html', lab: 'lab.html' } } },
 })

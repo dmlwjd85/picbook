@@ -22,7 +22,10 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
   const Frame = school ? SchoolFrame : SiteLayout
   const navigate = useNavigate()
   const location = useLocation()
-  const from = school ? '/school/' : ((location.state as { from?: string } | null)?.from ?? '/bookshelf')
+  const fromLab = new URLSearchParams(location.search).get('from') === 'lab'
+  const from = school
+    ? '/school/'
+    : ((location.state as { from?: string } | null)?.from ?? (fromLab ? '/together' : '/bookshelf'))
   const sessionKey = useUserAccountStore((s) => s.sessionKey)
   const login = useUserAccountStore((s) => s.login)
 

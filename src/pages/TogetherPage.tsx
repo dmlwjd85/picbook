@@ -205,6 +205,10 @@ export default function TogetherPage() {
     const old = document.title
     document.title = '비춤 어휘 · 비춤 픽쳐북 · 캐치헌터 | 같은 글자, 비춰 보면 다른 색.'
     window.dispatchEvent(new Event('bichum:home'))
+    // Deep links can arrive before React mounts the install section.
+    if (window.location.hash === '#catchhunter') {
+      document.getElementById('catchhunter')?.scrollIntoView({ block: 'center' })
+    }
     return () => {
       document.title = old
     }
@@ -218,9 +222,9 @@ export default function TogetherPage() {
   return (
     <main className={account ? 'together' : 'together tg-guest'}>
       <header>
-        <Link to="/together" aria-label="비춤 통합 홈" className="tg-brand">
+        <a href={OFFICIAL_ORIGIN + '/'} aria-label="비춤 연구소 홈" className="tg-brand">
           <img alt="비춤" width="118" height="40" src={import.meta.env.BASE_URL + 'bichum-logo.svg'} />
-        </Link>
+        </a>
         {account && (
           <div className="tg-account-links">
             <Link to="/passes/?view=usage">내 이용내역</Link>

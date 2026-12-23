@@ -1,9 +1,10 @@
 // 비춤 픽쳐북과 비춤 어휘를 한 Firebase Hosting 산출물(dist-store)로 모은다.
 // /lens/, /hunter/ 는 만들지 않는다. VITE_MEDIA_ORIGIN이 있으면 25MB 초과 1080p 원본은 올리지 않는다.
-import { cp, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { senses, cases } from '../src/lab/notes.js'
 
 const root = new URL('../', import.meta.url)
 const out = new URL('../dist-store/', import.meta.url)
@@ -62,28 +63,23 @@ if (origin) {
   }
 }
 
-await writeFile(
-  new URL('index.html', out),
-  `<!doctype html>
-<html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>비춤 어휘 · 비춤 픽쳐북 · 캐치헌터</title>
-    <link rel="canonical" href="https://bichum.net/" />
-    <link rel="manifest" href="/picbook/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/picbook/apple-touch-icon.png" />
-    <meta http-equiv="refresh" content="0;url=/picbook/together/" />
-    <script>
-      location.replace('/picbook/together/' + location.search + location.hash)
-    </script>
-  </head>
-  <body>
-    <p><a href="/picbook/together/">비춤 통합 홈으로 이동</a></p>
-  </body>
-</html>
-`,
-)
+// Keep the example order and spelling consistent with the approved ten-colour dictionary.
+const { entries } = JSON.parse(await readFile(new URL('src/data/malbitApproved.json', root), 'utf8'))
+if (senses.length !== 10) throw new Error('비춤 십색 예시가 10개 필요합니다.')
+function checkExample(word, origin) {
+  if (word.length !== origin.length || [...word].some((ch, i) => !entries[ch + origin[i]]))
+    throw new Error('사전에서 예문을 확인하세요. ' + word + ' ' + origin)
+}
+senses.forEach(([meaning, key, word, origin], i) => {
+  if (entries['수' + key]?.grade !== i + 1 || entries['수' + key]?.hun !== meaning || origin[word.indexOf('수')] !== key)
+    throw new Error('십색 순서와 뜻을 확인하세요. ' + meaning + ' 수')
+  checkExample(word, origin)
+})
+for (const scene of cases) for (const root of scene.root) checkExample(scene.word, root)
+
+// Vite emits absolute /picbook/assets/ URLs. The lab is the public front door,
+// while /picbook/together/ keeps installed apps and existing account links working.
+await cp(new URL('lab.html', picbookDist), new URL('index.html', out))
 
 await writeFile(
   new URL('404.html', out),
@@ -96,7 +92,7 @@ await writeFile(
   </head>
   <body>
     <p>요청한 페이지를 찾을 수 없습니다.</p>
-    <p><a href="/picbook/together/">비춤 통합 홈</a></p>
+    <p><a href="/">비춤 연구소</a></p>
   </body>
 </html>
 `,
