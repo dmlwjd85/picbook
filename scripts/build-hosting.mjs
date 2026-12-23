@@ -54,6 +54,11 @@ const appsSrc = new URL('hosting/apps/', root)
 await mustDir(appsSrc, 'apps')
 await cp(appsSrc, new URL('apps/', out), { recursive: true })
 
+// ads.txt는 Hosting 루트 정적 파일로 둔다. Vite public/ 에 두면 /picbook/ads.txt 가 된다.
+const adsTxtSrc = new URL('hosting/ads.txt', root)
+if (!existsSync(adsTxtSrc)) throw new Error('hosting/ads.txt 가 없습니다.')
+await cp(adsTxtSrc, new URL('ads.txt', out))
+
 for (const hidden of ['lens', 'hunter']) {
   await rm(new URL(hidden, out), { recursive: true, force: true })
   await rm(new URL('picbook/' + hidden, out), { recursive: true, force: true })
@@ -130,6 +135,7 @@ const missing = [
     'icons/boardgameworld.webp',
     'icons/starlight-wardrobe.webp',
   ])).map((name) => 'apps/' + name),
+  ...(await listMissing(out, ['index.html', 'ads.txt'])),
 ]
 if (missing.length) throw new Error('호스팅 산출물에 필요한 파일이 없습니다: ' + missing.join(', '))
 
