@@ -36,6 +36,8 @@ export const senses = [
   ],
   ['지킬', '守', '수비', '守備', '골문 앞에서 힘껏 수비해요.', '소중한 것을 빼앗기지 않게 지켜요.', '금빛'],
 ]
+// The TV headline at 00:11 in the Wordverse introduction. Match the on-screen wording.
+export const coldWaveHeadline = '수도권에 이른 한파가 찾아와 많은 가정의 수도가 얼어붙고 있습니다.'
 export const cases = [
   {
     word: '수상',
@@ -47,11 +49,11 @@ export const cases = [
   },
   {
     word: '수도',
-    parts: ['우리나라의 ', '인 서울에서 ', '가 얼었어요.'],
-    text: ['한 나라의 중심이 되는 도시예요.', '깨끗한 물을 집까지 보내 주는 시설이에요.'],
+    parts: coldWaveHeadline.split('수도'),
+    text: ['한 나라의 중심 도시예요. 수도권은 서울과 그 주변을 말해요.', '집집마다 물을 보내 주는 시설이에요.'],
     root: ['首都', '水道'],
     photo: ['capital', 'tap'],
-    hint: ['우리나라의', '얼었어요'],
+    hint: ['수도권', '얼어붙고'],
   },
 ]
 export const icons = {

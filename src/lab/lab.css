@@ -2998,3 +2998,68 @@ body.aurora {
     justify-content: flex-start;
   }
 }
+
+/* The frame contains the original news copy. Keep the controls below the frame. */
+.news-clip {
+  width: 100%;
+  display: block;
+  overflow: hidden;
+  background: #101d3c;
+  color: #fff;
+  border-radius: 19px;
+  box-shadow: 0 14px 35px -17px #12235575;
+  border: solid 1px #93acd044;
+}
+.news-clip img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.news-clip > span {
+  display: flex;
+  align-items: center;
+  padding: 14px 20px;
+  gap: 9px;
+  border-top: 1px solid #ffffff20;
+  font-size: 16px;
+  font-weight: 650;
+}
+.news-clip .icon {
+  color: #ffdf9e;
+  width: 23px;
+  height: 23px;
+}
+.news-clip time {
+  margin-left: auto;
+  letter-spacing: 0;
+  font-size: 14px;
+  color: #d7e6ff;
+}
+.news-clip:hover {
+  background: #1b3058;
+}
+.news-try {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 11px;
+  min-height: 40px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.news-try:hover { text-decoration: underline; text-underline-offset: 4px; }
+.news-transcript {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+}
+@media (max-width: 710px) {
+  .vision {width: 100%}
+  .news-clip {border-radius: 15px}
+  .news-clip > span {font-size: 14px; padding: 11px 14px}
+  .news-try {font-size: 15px}
+}

@@ -8,7 +8,10 @@ import ski from './ski.webp'
 import award from './award.webp'
 import capital from './capital.webp'
 const scenes = { ski, award, capital }
-import { icons, senses, cases } from './notes.js'
+import { icons, senses, cases, coldWaveHeadline } from './notes.js'
+import newsStill from './cold-wave.webp'
+import newsClip from './cold-wave.mp4'
+import newsCaptions from './cold-wave.ko.vtt?url'
 import { roots } from './palette.js'
 import { prism, tap } from './art.js'
 const q = (s) => document.querySelector(s),
@@ -65,12 +68,18 @@ const heroContent = `<div class="wrap hero">
 </div>`
 const paragraph = `<section id="values" class="values"><div class="wrap">
 <div class="vision"><div class="mini">${mark('spark')} 비춤 연구소의 교육철학</div>
-<h2>글자를 읽은 아이가<br>“물고기 춥겠다.” 하고<br>말하는 순간.</h2>
-<p>“수온이 크게 떨어졌습니다.” 뉴스 한 줄을 듣고 아이가 차가워진 물속의 물고기를 떠올립니다. 비춤 연구소가 바라는 읽기는 이렇게 글 너머의 풍경을 상상하는 일입니다.</p></div>
+<h2>두 번 나온 ‘수도’,<br>같은 뜻일까요?</h2>
+<button type="button" class="news-clip" aria-haspopup="dialog" aria-label="비춤 어휘 소개 영상의 한파 뉴스 장면 재생, 18초" aria-describedby="news-line">
+  <img src="${newsStill}" width="1280" height="720" alt="" loading="lazy">
+  <span>${mark('play')} 소개 영상 속 한파 뉴스 <time datetime="PT18S">0:18</time></span>
+</button>
+<p id="news-line" class="news-transcript">${coldWaveHeadline}</p>
+</div>
 <div class="beliefs">
-<article><b>01</b><div><h3>아는 글자에서 출발합니다</h3><p>한글로 ‘수영’을 읽을 수 있는 아이라면 ‘수온’의 뜻도 짐작해 볼 수 있어요. 두 낱말 속 ‘물 수’를 같은 색으로 비춰 그 연결을 보여 줍니다.</p></div></article>
-<article><b>02</b><div><h3>장면으로 뜻을 짐작합니다</h3><p>같은 ‘수상’이라도 스키를 타는 장면과 상장을 받는 장면은 다릅니다. 앞뒤 낱말을 살피고, 왜 그 뜻을 골랐는지 아이의 말로 듣습니다.</p></div></article>
-<article><b>03</b><div><h3>마침내 색 없이도 읽습니다</h3><p>색을 잠시 끄고 처음 보는 글을 읽어 봅니다. 어제 발견한 뜻을 스스로 떠올려 새로운 문장을 이해하는 힘, 우리가 키우고 싶은 문해력입니다.</p></div></article>
+<article><b>01</b><div><h3>아는 말에서 시작합니다</h3><p>“우리나라의 수도는 어디지?” 아이가 서울을 떠올리면, 지도를 펼쳐 서울과 그 주변을 손으로 짚어 봐요. 그곳이 바로 수도권이에요.</p></div></article>
+<article><b>02</b><div><h3>앞뒤 말에서 단서를 찾습니다</h3><p>“그럼 우리 집에서 얼어붙은 수도는 뭘까?” ‘가정’과 ‘얼어붙다’가 단서예요. 이번에는 수도꼭지를 틀어도 물이 나오지 않는 겨울 아침이 떠올라요.</p></div></article>
+<article><b>03</b><div><h3>색을 끄고 다시 읽습니다</h3><p>눈 덮인 서울과 꽁꽁 언 수도관. 같은 두 글자를 읽으며 아이가 서로 다른 두 장면을 그려 내는 것, 비춤이 바라는 읽기예요.</p>
+<button type="button" class="news-try">이 문장 직접 비춰 보기 ${mark('arrow')}</button></div></article>
 </div></div></section>`
 const tryout = `<section class="experiment" id="experiment"><div class="wrap">
 <div class="section-top"><div><div class="mini">${mark('spark')} 문장 실험실</div><h2>같은 글자, 같은 뜻일까요?</h2><p>밑줄 친 두 낱말을 하나씩 눌러 보세요.</p></div>
@@ -287,6 +296,12 @@ qa('[data-case]').forEach(
       drawCase(true)
     }),
 )
+q('.news-try').onclick = () => {
+  const index = cases.findIndex((item) => item.word === '수도')
+  q('[data-case="' + index + '"]').click()
+  q('[data-part="0"]').focus({ preventScroll: true })
+  q('#experiment').scrollIntoView({ block: 'start' })
+}
 q('.original').onclick = () => {
   dark = !dark
   drawCase()
@@ -358,6 +373,17 @@ q('[data-guide]').onclick = () => {
         explain(i)
       }),
   )
+}
+// Clip from the published film, 00:10.867–00:28.867. Only fetch on play.
+q('.news-clip').onclick = () => {
+  popup(
+    `<h2>비춤 어휘 · 한파 뉴스</h2>
+    <video controls playsinline preload="none" poster="${newsStill}" src="${newsClip}" aria-label="한파 뉴스 속 두 가지 수도">
+      <track kind="captions" label="한국어" srclang="ko" src="${newsCaptions}">
+    </video>`,
+    'movie',
+  )
+  q('.movie video').play().catch(() => { /* Native playback controls remain available. */ })
 }
 qa('[data-video]').forEach(
   (b) =>
