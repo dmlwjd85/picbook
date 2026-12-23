@@ -916,25 +916,27 @@ em {
 }
 .values .wrap {
   display: grid;
-  grid-template-columns: 45% 47%;
-  justify-content: space-between;
-  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 4%;
+}
+.values .mini,
+.beliefs {
+  grid-column: 1 / -1;
 }
 .vision h2 {
-  line-height: 1.37;
+  line-height: 1.27;
   margin-bottom: 22px;
 }
-.vision p {
-  max-width: 440px;
-}
-.beliefs article {
-  border-top: 1px solid var(--line);
-  padding: 24px 0;
+.beliefs {
   display: grid;
-  grid-template-columns: 46px auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4%;
+  border-top: 1px solid var(--line);
+  margin-top: 46px;
+  padding-top: 28px;
 }
-.beliefs article:last-child {
-  border-bottom: 1px solid var(--line);
+.beliefs article > div {
+  margin-top: 9px;
 }
 .beliefs article > b {
   font-size: 15px;
@@ -1796,7 +1798,19 @@ dialog.meaning-dialog,
   .beliefs h3 {
     font-size: 18px;
   }
+  .beliefs {
+    display: block;
+    margin-top: 4px;
+    padding-top: 0;
+  }
+  .beliefs article + article {
+    border-top: 1px solid var(--line);
+  }
+  .beliefs article > div {
+    margin-top: 0;
+  }
   .beliefs article {
+    display: grid;
     grid-template-columns: 31px 1fr;
     padding-block: 17px;
   }
@@ -3058,8 +3072,10 @@ body.aurora {
   white-space: nowrap;
 }
 @media (max-width: 710px) {
-  .vision {width: 100%}
+  .vision { width: 100% }
+  .vision h2 { margin: 0 0 16px }
+  #bomi { padding-top: 12px }
   .news-clip {border-radius: 15px}
-  .news-clip > span {font-size: 14px; padding: 11px 14px}
+  .news-clip > span {font-size: clamp(12px, 3.7vw, 14px); padding: 11px 12px; gap: 6px}
   .news-try {font-size: 15px}
 }

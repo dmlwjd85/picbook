@@ -12,6 +12,9 @@ import { icons, senses, cases, coldWaveHeadline } from './notes.js'
 import newsStill from './cold-wave.webp'
 import newsClip from './cold-wave.mp4'
 import newsCaptions from './cold-wave.ko.vtt?url'
+import bomiStill from './bomi-fish.webp'
+import bomiClip from './bomi-fish.mp4'
+import bomiCaptions from './bomi-fish.ko.vtt?url'
 import { roots } from './palette.js'
 import { prism, tap } from './art.js'
 const q = (s) => document.querySelector(s),
@@ -67,19 +70,28 @@ const heroContent = `<div class="wrap hero">
 <div class="instrument">${prism()}<button class="dial" aria-label="돋보기의 빛을 바꾸기"><span class="letter">수</span><span class="inscription"></span></button>${newSample}</div>
 </div>`
 const paragraph = `<section id="values" class="values"><div class="wrap">
-<div class="vision"><div class="mini">${mark('spark')} 비춤 연구소의 교육철학</div>
+<div class="mini">${mark('spark')} 비춤 연구소의 교육철학</div>
+<div class="vision">
 <h2>두 번 나온 ‘수도’,<br>같은 뜻일까요?</h2>
-<button type="button" class="news-clip" aria-haspopup="dialog" aria-label="비춤 어휘 소개 영상의 한파 뉴스 장면 재생, 18초" aria-describedby="news-line">
+<button type="button" class="news-clip" data-clip="cold" aria-haspopup="dialog" aria-label="비춤 어휘 소개 영상의 한파 뉴스 장면 재생, 18초" aria-describedby="news-line">
   <img src="${newsStill}" width="1280" height="720" alt="" loading="lazy">
   <span>${mark('play')} 소개 영상 속 한파 뉴스 <time datetime="PT18S">0:18</time></span>
 </button>
 <p id="news-line" class="news-transcript">${coldWaveHeadline}</p>
 </div>
+<div class="vision" id="bomi">
+<h2>봄이는 왜 물고기를<br>걱정했을까요?</h2>
+<button type="button" class="news-clip" data-clip="bomi" aria-haspopup="dialog" aria-label="한강 수온 뉴스와 봄이의 한마디 재생, 13초" aria-describedby="bomi-line">
+  <img src="${bomiStill}" width="1280" height="720" alt="" loading="lazy">
+  <span>${mark('play')} 한강 수온 뉴스와 봄이의 한마디 <time datetime="PT12.5S">0:13</time></span>
+</button>
+<p id="bomi-line" class="news-transcript">물고기를 그리던 봄이가 TV를 바라보며 걱정스레 말해요. “물고기 춥겠다.”</p>
+</div>
 <div class="beliefs">
-<article><b>01</b><div><h3>아는 말에서 시작합니다</h3><p>“우리나라의 수도는 어디지?” 아이가 서울을 떠올리면, 지도를 펼쳐 서울과 그 주변을 손으로 짚어 봐요. 그곳이 바로 수도권이에요.</p></div></article>
-<article><b>02</b><div><h3>앞뒤 말에서 단서를 찾습니다</h3><p>“그럼 우리 집에서 얼어붙은 수도는 뭘까?” ‘가정’과 ‘얼어붙다’가 단서예요. 이번에는 수도꼭지를 틀어도 물이 나오지 않는 겨울 아침이 떠올라요.</p></div></article>
-<article><b>03</b><div><h3>색을 끄고 다시 읽습니다</h3><p>눈 덮인 서울과 꽁꽁 언 수도관. 같은 두 글자를 읽으며 아이가 서로 다른 두 장면을 그려 내는 것, 비춤이 바라는 읽기예요.</p>
+<article><b>01</b><div><h3>앞뒤 말에서 단서를 찾습니다</h3><p>‘수도권’의 수도는 서울을 가리켜요. 그럼 우리 집에서 얼어붙은 ‘수도’는 뭘까요? 수도꼭지를 틀어도 물이 나오지 않는 겨울 아침을 떠올려 봐요.</p>
 <button type="button" class="news-try">이 문장 직접 비춰 보기 ${mark('arrow')}</button></div></article>
+<article><b>02</b><div><h3>아는 글자로 뜻을 짐작합니다</h3><p>“밤사이 한강의 수온이 큰 폭으로 하강했습니다.”</p><p>수도꼭지에서 만난 ‘물 수’가 수온에도 있어요. ‘온도’의 온과 이어 보니 수온이 물의 온도라는 걸 알겠어요.</p></div></article>
+<article><b>03</b><div><h3>색을 끄고 다시 읽습니다</h3><p>“물고기 춥겠다.”</p><p>뉴스에는 물고기 이야기가 한마디도 없었어요. 차가워진 물속에서 떨고 있을 물고기까지 떠올린 건 봄이예요. 비춤은 아이가 색 없이도 글 너머의 풍경을 그려 내길 바랍니다.</p></div></article>
 </div></div></section>`
 const tryout = `<section class="experiment" id="experiment"><div class="wrap">
 <div class="section-top"><div><div class="mini">${mark('spark')} 문장 실험실</div><h2>같은 글자, 같은 뜻일까요?</h2><p>밑줄 친 두 낱말을 하나씩 눌러 보세요.</p></div>
@@ -374,17 +386,24 @@ q('[data-guide]').onclick = () => {
       }),
   )
 }
-// Clip from the published film, 00:10.867–00:28.867. Only fetch on play.
-q('.news-clip').onclick = () => {
-  popup(
-    `<h2>비춤 어휘 · 한파 뉴스</h2>
-    <video controls playsinline preload="none" poster="${newsStill}" src="${newsClip}" aria-label="한파 뉴스 속 두 가지 수도">
-      <track kind="captions" label="한국어" srclang="ko" src="${newsCaptions}">
-    </video>`,
-    'movie',
-  )
-  q('.movie video').play().catch(() => { /* Native playback controls remain available. */ })
+// The two excerpts are loaded independently, only on play.
+const clips = {
+  cold: { title: '한파 뉴스', still: newsStill, src: newsClip, captions: newsCaptions },
+  bomi: { title: '한강 수온 뉴스와 봄이의 한마디', still: bomiStill, src: bomiClip, captions: bomiCaptions },
 }
+qa('[data-clip]').forEach((button) => {
+  button.onclick = () => {
+    const clip = clips[button.dataset.clip]
+    popup(
+      `<h2>비춤 어휘 · ${clip.title}</h2>
+      <video controls playsinline preload="none" poster="${clip.still}" src="${clip.src}" aria-label="${clip.title}">
+        <track kind="captions" label="한국어" srclang="ko" src="${clip.captions}">
+      </video>`,
+      'movie',
+    )
+    q('.movie video').play().catch(() => { /* Native playback controls remain available. */ })
+  }
+})
 qa('[data-video]').forEach(
   (b) =>
     (b.onclick = () => {
