@@ -10,11 +10,9 @@ import capital from './capital.webp'
 const scenes = { ski, award, capital }
 import { icons, senses, cases, coldWaveHeadline } from './notes.js'
 import newsStill from './cold-wave.webp'
-import newsClip from './cold-wave.mp4'
-import newsCaptions from './cold-wave.ko.vtt?url'
+import storyClip from './news-story.mp4'
+import storyCaptions from './news-story.ko.vtt?url'
 import bomiStill from './bomi-fish.webp'
-import bomiClip from './bomi-fish.mp4'
-import bomiCaptions from './bomi-fish.ko.vtt?url'
 import { roots } from './palette.js'
 import { prism, tap } from './art.js'
 const q = (s) => document.querySelector(s),
@@ -71,21 +69,17 @@ const heroContent = `<div class="wrap hero">
 </div>`
 const paragraph = `<section id="values" class="values"><div class="wrap">
 <div class="mini">${mark('spark')} 비춤 연구소의 교육철학</div>
-<div class="vision">
-<h2>두 번 나온 ‘수도’,<br>같은 뜻일까요?</h2>
-<button type="button" class="news-clip" data-clip="cold" aria-haspopup="dialog" aria-label="비춤 어휘 소개 영상의 한파 뉴스 장면 재생, 18초" aria-describedby="news-line">
-  <img src="${newsStill}" width="1280" height="720" alt="" loading="lazy">
-  <span>${mark('play')} 소개 영상 속 한파 뉴스 <time datetime="PT18S">0:18</time></span>
-</button>
-<p id="news-line" class="news-transcript">${coldWaveHeadline}</p>
-</div>
 <div class="vision" id="bomi">
-<h2>봄이는 왜 물고기를<br>걱정했을까요?</h2>
-<button type="button" class="news-clip" data-clip="bomi" aria-haspopup="dialog" aria-label="한강 수온 뉴스와 봄이의 한마디 재생, 13초" aria-describedby="bomi-line">
-  <img src="${bomiStill}" width="1280" height="720" alt="" loading="lazy">
-  <span>${mark('play')} 한강 수온 뉴스와 봄이의 한마디 <time datetime="PT12.5S">0:13</time></span>
+<h2>봄이는 왜 물고기를 걱정했을까요?</h2>
+<button type="button" class="news-clip" aria-haspopup="dialog" aria-label="한파 뉴스부터 봄이의 한마디까지 한 편으로 보기, 38초" aria-describedby="news-line bomi-line">
+  <span class="story-frames">
+    <img src="${newsStill}" width="1280" height="720" alt="" loading="lazy">
+    <img src="${bomiStill}" width="1280" height="720" alt="" loading="lazy">
+  </span>
+  <span class="story-play">${mark('play')} 한파 뉴스부터 봄이의 한마디까지 <time datetime="PT37.73S">0:38</time></span>
 </button>
-<p id="bomi-line" class="news-transcript">물고기를 그리던 봄이가 TV를 바라보며 걱정스레 말해요. “물고기 춥겠다.”</p>
+<p id="news-line" class="news-transcript">${coldWaveHeadline} 두 번 나온 ‘수도’, 같은 뜻일까요?</p>
+<p id="bomi-line" class="news-transcript">한강의 수온이 큰 폭으로 하강했다는 뉴스를 들은 봄이가 물고기를 그리다 말고 “물고기 춥겠다.” 하고 걱정해요.</p>
 </div>
 <div class="beliefs">
 <article><b>01</b><div><h3>앞뒤 말에서 단서를 찾습니다</h3><p>‘수도권’의 수도는 서울을 가리켜요. 그럼 우리 집에서 얼어붙은 ‘수도’는 뭘까요? 수도꼭지를 틀어도 물이 나오지 않는 겨울 아침을 떠올려 봐요.</p>
@@ -386,24 +380,17 @@ q('[data-guide]').onclick = () => {
       }),
   )
 }
-// The two excerpts are loaded independently, only on play.
-const clips = {
-  cold: { title: '한파 뉴스', still: newsStill, src: newsClip, captions: newsCaptions },
-  bomi: { title: '한강 수온 뉴스와 봄이의 한마디', still: bomiStill, src: bomiClip, captions: bomiCaptions },
+// One continuous edit keeps the same player, captions and user gesture across both news scenes.
+q('.news-clip').onclick = () => {
+  popup(
+    `<h2>한파 뉴스와 봄이의 한마디</h2>
+    <video controls playsinline preload="none" poster="${newsStill}" src="${storyClip}" aria-label="한파 뉴스부터 봄이의 한마디까지">
+      <track kind="captions" label="한국어" srclang="ko" src="${storyCaptions}">
+    </video>`,
+    'movie',
+  )
+  q('.movie video').play().catch(() => { /* Native playback controls remain available. */ })
 }
-qa('[data-clip]').forEach((button) => {
-  button.onclick = () => {
-    const clip = clips[button.dataset.clip]
-    popup(
-      `<h2>비춤 어휘 · ${clip.title}</h2>
-      <video controls playsinline preload="none" poster="${clip.still}" src="${clip.src}" aria-label="${clip.title}">
-        <track kind="captions" label="한국어" srclang="ko" src="${clip.captions}">
-      </video>`,
-      'movie',
-    )
-    q('.movie video').play().catch(() => { /* Native playback controls remain available. */ })
-  }
-})
 qa('[data-video]').forEach(
   (b) =>
     (b.onclick = () => {
