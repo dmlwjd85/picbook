@@ -104,6 +104,10 @@ jobs:
           WORDVERSE_DIST: .wordverse/dist
       - run: |
           test -f dist-store/index.html
+          test -f dist-store/ads.txt
+          test "$(cat dist-store/ads.txt)" = "google.com, pub-4596820159935939, DIRECT, f08c47fec0942fa0"
+          grep -q 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4596820159935939' dist-store/index.html
+          grep -q 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4596820159935939' dist-store/apps/index.html
           test -f dist-store/picbook/index.html
           test -f dist-store/picbook/together/index.html
           test -f dist-store/picbook/release.json
@@ -136,6 +140,10 @@ jobs:
           rewrites = spark['hosting'].get('rewrites', [])
           assert any(r.get('source') == '/apps' and r.get('destination') == '/apps/index.html' for r in rewrites), rewrites
           assert any(r.get('source') == '/apps/' and r.get('destination') == '/apps/index.html' for r in rewrites), rewrites
+          assert not any(str(r.get('source', '')).rstrip('/') in ('', '**', '/**', '/ads.txt') for r in rewrites), rewrites
+          ads_headers = next((h for h in spark['hosting'].get('headers', []) if h.get('source') == '/ads.txt'), None)
+          assert ads_headers, spark['hosting'].get('headers')
+          assert any(item.get('key') == 'Content-Type' and item.get('value', '').startswith('text/plain') for item in ads_headers.get('headers', [])), ads_headers
           text = pathlib.Path('.github/workflows/deploy-firebase-hosting.yml').read_text()
           assert 'wordverse-updated' in text
           assert "github.event_name == 'repository_dispatch'" in text
