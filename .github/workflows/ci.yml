@@ -109,6 +109,19 @@ jobs:
           test -f dist-store/picbook/release.json
           test -f dist-store/picbook/sw.js
           test -f dist-store/wordverse/index.html
+          test -f dist-store/apps/index.html
+          test -f dist-store/apps/apps.css
+          test -f dist-store/apps/og.webp
+          test -f dist-store/apps/icons/chimera-defense.webp
+          test -f dist-store/apps/icons/dongne.webp
+          test -f dist-store/apps/icons/boardgameworld.webp
+          test -f dist-store/apps/icons/starlight-wardrobe.webp
+          grep -q 'https://bichum.net/apps/' dist-store/apps/index.html
+          grep -q 'com.jjaem.chimeradefense' dist-store/apps/index.html
+          grep -q 'com.jjaem.dongne' dist-store/apps/index.html
+          grep -q 'com.jjaem.boardgameworld' dist-store/apps/index.html
+          grep -q 'com.jjaem.shw' dist-store/apps/index.html
+          grep -q '심사 중 · 곧 출시' dist-store/apps/index.html
           test ! -e dist-store/lens
           test ! -e dist-store/hunter
           grep -q '/picbook/together/' dist-store/index.html
@@ -120,6 +133,9 @@ jobs:
           spark = json.loads(pathlib.Path('firebase.deploy.json').read_text())
           ids = [r.get('function', {}).get('functionId') for r in spark['hosting']['rewrites']]
           assert 'commerce' not in ids, ids
+          rewrites = spark['hosting'].get('rewrites', [])
+          assert any(r.get('source') == '/apps' and r.get('destination') == '/apps/index.html' for r in rewrites), rewrites
+          assert any(r.get('source') == '/apps/' and r.get('destination') == '/apps/index.html' for r in rewrites), rewrites
           text = pathlib.Path('.github/workflows/deploy-firebase-hosting.yml').read_text()
           assert 'wordverse-updated' in text
           assert "github.event_name == 'repository_dispatch'" in text

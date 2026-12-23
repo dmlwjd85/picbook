@@ -1,4 +1,4 @@
-// 비춤 픽쳐북과 비춤 어휘를 한 Firebase Hosting 산출물(dist-store)로 모은다.
+// 비춤 픽쳐북, 비춤 어휘, 앱 모음 페이지를 한 Firebase Hosting 산출물(dist-store)로 모은다.
 // /lens/, /hunter/ 는 만들지 않는다. VITE_MEDIA_ORIGIN이 있으면 25MB 초과 1080p 원본은 올리지 않는다.
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -49,6 +49,10 @@ await rm(out, { recursive: true, force: true })
 await mkdir(out)
 await cp(picbookDist, new URL('picbook/', out), { recursive: true })
 await cp(wordverseDist, new URL('wordverse/', out), { recursive: true })
+
+const appsSrc = new URL('hosting/apps/', root)
+await mustDir(appsSrc, 'apps')
+await cp(appsSrc, new URL('apps/', out), { recursive: true })
 
 for (const hidden of ['lens', 'hunter']) {
   await rm(new URL(hidden, out), { recursive: true, force: true })
@@ -117,6 +121,15 @@ const missing = [
   ])).map((name) => 'picbook/' + name),
   ...(await listMissing(wordverseDist, ['index.html'])).map((name) => 'wordverse-src/' + name),
   ...(await listMissing(new URL('wordverse/', out), ['index.html'])).map((name) => 'wordverse/' + name),
+  ...(await listMissing(new URL('apps/', out), [
+    'index.html',
+    'apps.css',
+    'og.webp',
+    'icons/chimera-defense.webp',
+    'icons/dongne.webp',
+    'icons/boardgameworld.webp',
+    'icons/starlight-wardrobe.webp',
+  ])).map((name) => 'apps/' + name),
 ]
 if (missing.length) throw new Error('호스팅 산출물에 필요한 파일이 없습니다: ' + missing.join(', '))
 
@@ -136,7 +149,7 @@ for (const hidden of ['lens', 'hunter', 'picbook/lens', 'picbook/hunter', 'wordv
 
 const films = existsSync(new URL('picbook/films/', out)) ? await readdir(new URL('picbook/films/', out)) : []
 console.log(
-  '통합 호스팅 산출물 준비: dist-store (picbook + wordverse)' +
+  '통합 호스팅 산출물 준비: dist-store (picbook + wordverse + apps)' +
     (origin ? `, 대용량 영상은 ${origin} 사용` : ', 대용량 영상은 로컬 경로 유지') +
     `, films ${films.length}개`,
 )
