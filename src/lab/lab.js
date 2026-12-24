@@ -1,6 +1,6 @@
 import { openSchool } from '../school/open'
 import { startFeed } from '../malbitFeed'
-import markUrl from './mark.svg'
+import { labHeader, logo, mark, setupHeader } from './navigation.js'
 import planet from './p5.webp'
 import pages from './pages.svg'
 import hunter from '../assets/together/hunter-star.webp'
@@ -8,7 +8,7 @@ import ski from './ski.webp'
 import award from './award.webp'
 import capital from './capital.webp'
 const scenes = { ski, award, capital }
-import { icons, senses, cases, coldWaveHeadline } from './notes.js'
+import { senses, cases, coldWaveHeadline } from './notes.js'
 import newsStill from './cold-wave.webp'
 import storyClip from './news-story.mp4'
 import storyCaptions from './news-story.ko.vtt?url'
@@ -17,23 +17,10 @@ import { roots } from './palette.js'
 import { prism, tap } from './art.js'
 const q = (s) => document.querySelector(s),
   qa = (s) => Array.from(document.querySelectorAll(s))
-const mark = (i, cls = '') =>
-  '<svg class="icon ' +
-  cls +
-  '" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-  icons[i] +
-  '</svg>'
 const site = 'https://bichum.net',
   pb = import.meta.env.BASE_URL,
   wv = '/wordverse/'
-const logo = '<img src="' + markUrl + '" alt="" width="44" height="34"><span>비춤 연구소</span>'
 const title = '같은 글자,<br><em>열 가지 빛</em>으로 읽다.'
-const nav =
-  '<a href="#light">십색 체험</a><a href="#dictionary">비춤 사전</a><a href="#values">교육철학</a><a href="' +
-  pb +
-  'together/#catchhunter">캐치헌터 ' +
-  mark('go') +
-  '</a>'
 const demo = '<a class="primary" href="#experiment">' + mark('search') + '문장에 비춰 보기</a>'
 const gloss = (key) => '<span class="lit" style="--pigment:' + roots[key].color + '">' + key[0] + '</span>'
 const paint = (word, root) => [...word].map((v, i) => gloss(v + root[i])).join('')
@@ -103,12 +90,7 @@ const dict = `<section id="dictionary" class="dictionary wrap">
 </div></section>`
 const experiments = `<section class="wrap others"><a href="${pb}together/#catchhunter"><img src="${hunter}" loading="lazy" alt=""><div><h3>캐치헌터 ${mark('go')}</h3><p>책 속 한자어를 비추고 뜻별을 모아요.</p></div></a><a href="${pb}school/"><div class="school">${mark('book')}</div><div><h3>학교에서 비춤 쓰기 ${mark('go')}</h3><p>우리 교실의 학습 공간으로 들어가요.</p></div></a></section>`
 const home = q('#home')
-home.innerHTML = `<header><div class="wrap head">
-<a href="#home" class="logo" aria-label="비춤 연구소 홈">${logo}</a>
-<nav id="topnav">${nav}</nav>
-<div class="links"><a href="${pb}passes/" class="ticket">${mark('ticket')}코드 등록</a><a href="${pb}login?from=lab" class="login">${mark('user')}로그인</a>
-<button id="menu" aria-label="메뉴" aria-controls="topnav" aria-expanded="false">${mark('menu')}</button></div></div>
-<div class="mobile-nav"><a href="${wv}">비춤 어휘 ${mark('go')}</a><a href="${pb}">비춤 픽쳐북 ${mark('go')}</a><a href="#dictionary">비춤 사전 ${mark('search')}</a></div></header>
+home.innerHTML = `${labHeader()}
 <main><section class="first" id="light">${heroContent}${band}</section>
 ${serviceBlock}${tryout}${dict}${paragraph}${experiments}</main>
 <footer><div class="wrap"><div><a href="#home" class="logo">${logo}</a><p>한글로 읽고, 빛으로 뜻을 발견합니다.</p></div>
@@ -421,22 +403,7 @@ q('#qr').onclick = () =>
       '/">bichum.net</a>',
     'qrcode',
   )
-const menu = q('#menu')
-function menuOpen(isOpen) {
-  menu.setAttribute('aria-expanded', isOpen)
-  menu.innerHTML = mark(isOpen ? 'close' : 'menu')
-  q('#topnav').classList.toggle('open', isOpen)
-}
-menu.onclick = () => menuOpen(menu.getAttribute('aria-expanded') !== 'true')
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('#menu')) menuOpen(false)
-})
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && q('#topnav').classList.contains('open')) {
-    menuOpen(false)
-    menu.focus()
-  }
-})
+setupHeader()
 function openDictionary(text, browse) {
   void startFeed()
   openSchool(text, browse)
@@ -454,17 +421,3 @@ qa('[data-query]').forEach(
       openDictionary(b.dataset.query, true)
     }),
 )
-
-// Reuse PicBook's auth session. Names and family information stay inside the account area.
-void import('../lib/firebase')
-  .then(({ getPicbookAuth }) => {
-    getPicbookAuth()?.onAuthStateChanged((user) => {
-      const link = q('.login')
-      link.href = pb + (user ? 'together/' : 'login?from=lab')
-      link.innerHTML = mark('user') + (user ? '내 계정' : '로그인')
-      q('#signup').hidden = !!user
-    })
-  })
-  .catch(() => {
-    /* The ordinary sign-in link is always available. */
-  })

@@ -25,7 +25,6 @@ const hero = q('.hero'),
   sample = q('.sample')
 const bright = '#fdfdff',
   night = '#080f28'
-q('#menu').addEventListener('click', (event) => event.stopPropagation())
 const data = qa('.sense')
 q('.counting').onclick = () => data[0].click()
 q('.water').onclick = () => data[1].click()
