@@ -89,7 +89,8 @@ const dict = `<section id="dictionary" class="dictionary wrap">
 <div class="eg"><span>바로 검색</span>${['수영', '수온', '수도', '부상'].map((word) => '<button type="button" data-query="' + word + '">' + word + '</button>').join('')}</div></div>
 </div></section>`
 const appList = `<section class="wrap app-list" id="apps" aria-labelledby="apps-title">
-<h2 id="apps-title">비춤 앱</h2>
+<div class="app-heading"><h2 id="apps-title">비춤 앱</h2>
+<a href="${siteLink('/apps/')}">설치형 앱 보기 ${mark('arrow')}</a></div>
 <div class="others">${Object.entries(apps).map(([id, app]) => {
   const href = app.labHref ?? app.href
   const art = app.image ? `<img src="${app.image}" loading="lazy" alt="">` : `<div class="school">${mark(app.icon)}</div>`

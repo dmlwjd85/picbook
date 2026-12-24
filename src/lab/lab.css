@@ -3115,6 +3115,10 @@ body.aurora {
 }
 
 .app-list { margin-block: clamp(35px, 5vw, 72px); }
+.app-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.app-heading a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent); font-size: 15px; font-weight: 700; }
+.app-heading a:hover { text-decoration: underline; }
+.app-heading .icon { width: 18px; }
 .app-list .others { margin: 22px 0 0; }
 .app-list .others a { min-width: 0; }
 .app-list .others h3 { font-size: clamp(19px, 1.55vw, 22px); }
