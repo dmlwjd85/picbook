@@ -1,0 +1,32 @@
+    // BEGIN guestStudyV1
+    // One opaque browser key. No names, account identifiers, text or answers.
+    match /guestStudyV1/{key} {
+      function guestRow() {
+        let d = request.resource.data;
+        return request.auth == null && key.matches('^[a-f0-9]{48}$')
+          && d.keys().hasOnly(['firstAt', 'seen', 'day', 'done'])
+          && d.firstAt is timestamp && d.seen == request.time
+          && d.day is int && d.day >= 0 && d.day <= 99
+          && d.done is int && d.done >= 0 && d.done <= d.day;
+      }
+      function advance() {
+        let old = resource.data;
+        let d = request.resource.data;
+        return guestRow() && d.firstAt == old.firstAt
+          && d.day >= old.day && d.done >= old.done
+          && (d.day > old.day || d.done > old.done || request.time >= old.seen + duration.value(30, 's'));
+      }
+      function closeStudy() {
+        let d = request.resource.data;
+        let family = /databases/$(database)/documents/users/$(request.auth.uid);
+        return d.diff(resource.data).affectedKeys().hasOnly(['outcome','ended'])
+          && d.ended == request.time && request.time <= resource.data.seen + duration.value(30, 'd')
+          && ((d.outcome == 'login' && exists(family))
+            || (d.outcome == 'signup' && !exists(family) && existsAfter(family)));
+      }
+      allow read: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      allow create: if guestRow() && request.resource.data.firstAt == request.time;
+      allow update: if !('outcome' in resource.data)
+        && ((request.auth == null && advance()) || (request.auth != null && closeStudy()));
+    }
+    // END guestStudyV1
