@@ -4,6 +4,7 @@ import { reviewDeviceStudy } from '../lib/deviceStudy'
 import SchoolFrame from '../components/SchoolFrame'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { isFirebaseEnabled } from '../lib/firebase'
+import { usePlaygroundReturn } from './usePlaygroundReturn'
 import { useUserAccountStore } from '../state/userAccountStore'
 
 export const fieldClass =
@@ -34,7 +35,8 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
-  if (sessionKey && !loading) return <Navigate to={from} replace />
+  const playground = usePlaygroundReturn(school ? '' : location.search, sessionKey, loading)
+  if (sessionKey && !loading && !playground) return <Navigate to={from} replace />
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -43,7 +45,10 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
     void login(loginId, password).then((result) => {
       setLoading(false)
       if (!result.ok) setError(result.error)
-      else if (!reviewDeviceStudy(from, useUserAccountStore.getState().sessionKey))
+      else if (playground) {
+        if (useUserAccountStore.getState().sessionKey?.startsWith('local:'))
+          setError('놀이터에 들어가려면 비춤 통합 계정으로 로그인해 주세요.')
+      } else if (!reviewDeviceStudy(from, useUserAccountStore.getState().sessionKey))
         navigate(from, { replace: true })
     })
   }
@@ -55,7 +60,7 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
           {school ? '우리 교실 로그인' : '비춤 통합 로그인'}
         </h1>
         {!school && (
-          <p className="mt-2 text-stone-600">비춤 어휘와 픽쳐북은 같은 아이디로 로그인해요.</p>
+          <p className="mt-2 text-stone-600">{playground ? '비춤 아이디로 로그인하면 놀이터로 돌아가요.' : '비춤 어휘와 픽쳐북은 같은 아이디로 로그인해요.'}</p>
         )}
         <form
           onSubmit={onSubmit}
@@ -95,18 +100,18 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
             {loading ? '확인하는 중…' : '로그인'}
           </button>
         </form>
-        <Link
+        {!playground && <Link
           to={school ? '/school/' : '/together'}
           className="mt-3 block rounded-xl border border-stone-300 py-3 text-center text-sm font-bold text-stone-700 hover:bg-stone-50"
         >
           회원가입 없이 체험해 보기
-        </Link>
+        </Link>}
         <LocalModeNotice />
         <p className="mt-6 text-center text-sm text-stone-600">
           처음이신가요?{' '}
           <Link
             state={{ from }}
-            to={school ? '/school/signup' : '/signup'}
+            to={school ? '/school/signup' : '/signup' + (playground?.query ?? '')}
             className="font-bold text-orange-700 hover:underline"
           >
             회원가입

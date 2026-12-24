@@ -31,7 +31,7 @@ export function labHeader(inPlayground = false) {
 <div class="mobile-nav"><a href="${wv}">비춤 어휘 ${mark('go')}</a><a href="${pb}">비춤 픽쳐북 ${mark('go')}</a><a href="${home}#dictionary">비춤 사전 ${mark('search')}</a>${play}</div></header>`
 }
 
-export function setupHeader() {
+export function setupHeader(onSession) {
   const menu = q('#menu')
   function menuOpen(isOpen) {
     menu.setAttribute('aria-expanded', isOpen)
@@ -55,15 +55,18 @@ export function setupHeader() {
   // Reuse PicBook's auth session. Names and family information stay inside the account area.
   void import('../lib/firebase')
     .then(({ getPicbookAuth }) => {
-      getPicbookAuth()?.onAuthStateChanged((user) => {
+      const auth = getPicbookAuth()
+      if (!auth) return onSession?.(null, true)
+      auth.onAuthStateChanged((user) => {
         const link = q('.login')
         link.href = pb + (user ? 'together/' : 'login?from=lab')
         link.innerHTML = mark('user') + (user ? '내 계정' : '로그인')
         const signup = q('#signup')
         if (signup) signup.hidden = !!user
-      })
+        onSession?.(user)
+      }, () => onSession?.(null, true))
     })
     .catch(() => {
-      /* The ordinary sign-in link is always available. */
+      onSession?.(null, true)
     })
 }

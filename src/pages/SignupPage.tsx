@@ -5,6 +5,7 @@ import { reviewDeviceStudy } from '../lib/deviceStudy'
 import SchoolFrame from '../components/SchoolFrame'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { LOGIN_ID_HINT, NICKNAME_HINT, PASSWORD_HINT } from '../lib/accountRules'
+import { usePlaygroundReturn } from './usePlaygroundReturn'
 import { useUserAccountStore } from '../state/userAccountStore'
 import { LocalModeNotice, fieldClass } from './LoginPage'
 
@@ -25,7 +26,8 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
-  if (sessionKey && !loading) return <Navigate to={from} replace />
+  const playground = usePlaygroundReturn(school ? '' : search, sessionKey, loading)
+  if (sessionKey && !loading && !playground) return <Navigate to={from} replace />
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -42,7 +44,10 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
     void register(loginId, nickname, password).then((result) => {
       setLoading(false)
       if (!result.ok) setError(result.error)
-      else if (fromUniverse) window.location.assign(wordverseHome + '?start=1')
+      else if (playground) {
+        if (useUserAccountStore.getState().sessionKey?.startsWith('local:'))
+          setError('놀이터에 들어가려면 비춤 통합 계정으로 로그인해 주세요.')
+      } else if (fromUniverse) window.location.assign(wordverseHome + '?start=1')
       else if (!reviewDeviceStudy(from, useUserAccountStore.getState().sessionKey))
         navigate(from, { replace: true })
     })
@@ -53,7 +58,7 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
       <div className="mx-auto w-full max-w-md px-4 py-12">
         <h1 className="font-display text-3xl text-stone-900">회원가입</h1>
         <p className="mt-2 text-sm text-stone-600">
-          {school
+          {playground ? '가입하면 비춤 놀이터로 돌아가요. 이미 아이디가 있다면 로그인해 주세요.' : school
             ? '가입 후 선생님이 준 코드를 등록해 주세요. 실명 대신 별명을 써요.'
             : '하나의 아이디로 비춤 어휘와 픽쳐북을 이용하고 학습 기록을 이어 가요.'}
         </p>
@@ -148,7 +153,7 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
           이미 계정이 있나요?{' '}
           <Link
             state={{ from }}
-            to={school ? '/school/login' : '/login'}
+            to={school ? '/school/login' : '/login' + (playground?.query ?? '')}
             className="font-bold text-orange-700 hover:underline"
           >
             로그인

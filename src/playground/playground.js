@@ -1,11 +1,11 @@
 import { apps, games, siteLink, shareLink } from '../lab/apps.ts'
-import { labHeader, logo, mark, setupHeader } from '../lab/navigation.js'
+import { mark } from '../lab/navigation.js'
+import { playgroundPath } from '../lib/playgroundEntry.ts'
 
 const q = (s) => document.querySelector(s)
 const plates = import.meta.glob('./places/*.webp', { eager: true, import: 'default' })
-const boards = import.meta.glob('./boards/*.webp', { eager: true, import: 'default' })
-// The id is the game's pack parameter. Both the QR and the start button
-// point to this public game address, never to a lobby or a signed-in session.
+const boards = import.meta.glob('./previews/boards/*.webp', { eager: true, import: 'default' })
+// Only registered region identifiers are sent to the game and the classroom QR.
 const trips = [
   ['gyeongju', '경주', '첨성대', '동궁과 월지'],
   ['dangjin', '당진', '삽교호', '아미미술관'],
@@ -17,9 +17,8 @@ const trips = [
   ['seoul', '서울', '경복궁', '남산서울타워'],
   ['cheonan', '천안', '독립기념관', '천안삼거리'],
 ]
-q('#home').insertAdjacentHTML('afterbegin', labHeader(true))
-q('footer .logo').innerHTML = logo
-setupHeader()
+q('main').append(q('#members').content.cloneNode(true))
+q('#welcome').hidden = true
 const dialog = q('#guide')
 const content = q('#guide-content')
 const places = q('#places')
@@ -31,7 +30,7 @@ for (const [id, app] of games) {
   const { category, description, cover, action } = app.game
   const card = document.createElement('article')
   card.id = id
-  card.className = 'game-card'
+  card.className = app.game.compact ? 'game-card compact' : 'game-card'
   card.setAttribute('aria-labelledby', id + '-title')
   card.innerHTML = `<img class="game-cover" src="${cover}" alt="">
     <div class="game-art" aria-hidden="true"></div>
@@ -47,7 +46,7 @@ for (const [id, app] of games) {
   }
   const link = card.querySelector('a')
   link.setAttribute('aria-label', app.name + ' ' + action)
-  card.querySelector('.show-qr').onclick = () => openQR(id, shareLink(link.getAttribute('href')))
+  card.querySelector('.show-qr').onclick = () => openQR(id, shareLink(playgroundPath(id, id === 'dongne' ? chosen : null)))
   q('#games').append(card)
 }
 const start = q('#dongne .game-actions a')
@@ -79,10 +78,15 @@ function select(id) {
   board.onload = () => {
     if (chosen === id) q('.board').replaceChildren(board)
   }
-  board.src = boards['./boards/' + id + '.webp']
+  board.src = boards['./previews/boards/' + id + '.webp']
 }
-const requested = new URL(location.href).searchParams.get('pack')
+const params = new URL(location.href).searchParams
+const requested = params.get('pack')
 select(trips.some(([id]) => id === requested) ? requested : trips[0][0])
+
+// A shared link carries only a registered game ID and an optional region.
+const target = games.find(([id]) => id === params.get('game'))
+if (target) location.replace(document.getElementById(target[0]).querySelector('a').href)
 
 q('#guide .x').innerHTML = mark('close')
 dialog.addEventListener('close', () => {
@@ -125,7 +129,7 @@ async function openQR(id, url) {
   const gameName = id === 'dongne' ? app.name + ' ' + trips.find(([key]) => key === chosen)[1] + '편' : app.name
   q('#guide-title').textContent = gameName + ' QR 코드'
   content.innerHTML = `<div class="qr-panel">QR 코드 준비 중…</div>
-    <p>${app.game.share}</p>
+    <p>비춤 아이디로 로그인하면 게임이 열려요. ${app.game.share}</p>
     <div class="copy-row"><input readonly aria-label="게임 주소"><button type="button">주소 복사</button></div>`
   const panel = q('.qr-panel')
   const field = q('.copy-row input')

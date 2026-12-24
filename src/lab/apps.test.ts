@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import playground from '../../playground.html?raw'
+import { playgroundPath, playgroundReturn } from '../lib/playgroundEntry'
 import { apps, games, siteLink, shareLink } from './apps.ts'
 
 describe('비춤 연구소 앱 등록', () => {
@@ -6,27 +8,48 @@ describe('비춤 연구소 앱 등록', () => {
     for (const [id, app] of Object.entries(apps)) {
       expect(id).toMatch(/^[a-z][a-z0-9-]*$/)
       expect(app.name && app.summary && (app.image || app.icon)).toBeTruthy()
-      for (const path of [app.href, app.labHref ?? app.href]) {
+      for (const path of [app.href, app.game ? playgroundPath(id) : app.href]) {
         expect(path).toMatch(/^(?:\/(?!\/)|https:\/\/)/)
         const url = new URL(shareLink(path))
         expect(url.protocol).toBe('https:')
-        expect(url.username + url.password + url.search).toBe('')
+        expect(url.username + url.password).toBe('')
+        expect(url.search).toBe(path === app.href ? '' : '?game=' + id)
       }
     }
   })
 
   it('기존 게임을 유지하고 게임마다 시작 화면과 공유 안내를 제공한다', () => {
-    expect(games.map(([id]) => id)).toEqual(expect.arrayContaining(['catchhunter', 'dongne']))
+    expect(games.map(([id]) => id)).toEqual(expect.arrayContaining(['catchhunter', 'dongne', 'chimera', 'boardgame', 'starlight']))
     for (const [, { game }] of games) {
       expect([game.action, game.category, game.cover, game.description, game.share].every(Boolean)).toBe(true)
     }
+  })
+
+  it('게임 주소와 회원용 QR 주소를 구분한다', () => {
+    for (const [id, slug] of [['chimera', 'chimera-defense'], ['boardgame', 'bgw'], ['starlight', 'shw']]) {
+      const url = 'https://dmlwjd85.github.io/' + slug + '/'
+      expect(siteLink(apps[id].href, 'bichum.net')).toBe(url)
+      expect(shareLink(playgroundPath(id))).toBe('https://bichum.net/playground/?game=' + id)
+    }
+  })
+
+  it('로그인 뒤에는 같은 놀이터에서 게임과 여행지만 복원한다', () => {
+    expect(playgroundReturn('?from=playground&game=dongne&pack=seoul&token=test')?.path)
+      .toBe('/playground/?game=dongne&pack=seoul')
+    expect(playgroundReturn('?from=playground&game=//other.example&pack=../../')?.path).toBe('/playground/')
+    expect(playgroundReturn('?from=lab')).toBeNull()
+    expect(playground).not.toMatch(/href="https:\/\/dmlwjd85|href="\/catchhunter\//)
+  })
+
+  it('수업용 놀이터에 광고 스크립트나 광고 단위를 넣지 않는다', () => {
+    expect(playground).not.toMatch(/adsbygoogle|googlesyndication|doubleclick|data-ad-slot/i)
   })
 
   it('캐치헌터는 비춤 세션을 유지하고 QR은 공식 주소만 공유한다', () => {
     const url = 'https://bichum.net/catchhunter/'
     expect(siteLink(apps.catchhunter.href, 'bichum.net')).toBe('/catchhunter/')
     expect(siteLink(apps.catchhunter.href, 'dmlwjd85.github.io')).toBe(url)
-    expect(shareLink(apps.catchhunter.href)).toBe(url)
-    expect(shareLink(apps.dongne.href + '?pack=seoul')).toBe('https://dmlwjd85.github.io/dongne/?pack=seoul')
+    expect(shareLink(playgroundPath('catchhunter'))).toBe('https://bichum.net/playground/?game=catchhunter')
+    expect(shareLink(playgroundPath('dongne', 'seoul'))).toBe('https://bichum.net/playground/?game=dongne&pack=seoul')
   })
 })

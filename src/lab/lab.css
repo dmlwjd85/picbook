@@ -3128,3 +3128,9 @@ body.aurora {
   .app-list .others a { gap: 16px; padding: 22px 16px; }
   .app-list .others img, .app-list .school { width: 60px; height: 60px; }
 }
+
+.app-list :is([data-app="chimera"], [data-app="boardgame"], [data-app="starlight"]) img {
+  border-radius: 22%;
+  height: auto;
+  aspect-ratio: 1;
+}
