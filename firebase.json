@@ -96,6 +96,18 @@
         "destination": "/playground/index.html"
       },
       {
+        "source": "/stories",
+        "destination": "/stories/index.html"
+      },
+      {
+        "source": "/stories/",
+        "destination": "/stories/index.html"
+      },
+      {
+        "source": "/stories/**",
+        "destination": "/stories/index.html"
+      },
+      {
         "source": "/apps",
         "destination": "/apps/index.html"
       },

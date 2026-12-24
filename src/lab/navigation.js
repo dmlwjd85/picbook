@@ -13,10 +13,13 @@ export const mark = (i, cls = '') =>
   '</svg>'
 export const logo = '<img src="' + markUrl + '" alt="" width="44" height="34"><span>비춤 연구소</span>'
 
-export function labHeader(inPlayground = false) {
-  const home = inPlayground ? siteLink('/') : ''
+export function labHeader(inPlayground = false, inStories = false) {
+  const away = inPlayground || inStories
+  const home = away ? siteLink('/') : ''
   const url = siteLink('/playground/')
+  const stories = siteLink('/stories/')
   const play = `<a class="play-link" href="${url}"${inPlayground ? ' aria-current="page"' : ''}>놀이터</a>`
+  const story = `<a class="story-link" href="${stories}"${inStories ? ' aria-current="page"' : ''}>이야기</a>`
   return `<header><div class="wrap head">
 <a href="${home}#home" class="logo" aria-label="비춤 연구소 홈">${logo}</a>
 <nav id="topnav" aria-label="연구소">
@@ -24,11 +27,12 @@ export function labHeader(inPlayground = false) {
   <a href="${home}#dictionary">비춤 사전</a>
   <a href="${home}#values">교육철학</a>
   <a href="${home}#apps">비춤 앱</a>
+  ${story}
   ${play}
 </nav>
 <div class="links"><a href="${pb}passes/" class="ticket">${mark('ticket')}코드 등록</a><a href="${pb}login?from=lab" class="login">${mark('user')}로그인</a>
 <button id="menu" aria-label="메뉴" aria-controls="topnav" aria-expanded="false">${mark('menu')}</button></div></div>
-<div class="mobile-nav"><a href="${wv}">비춤 어휘 ${mark('go')}</a><a href="${pb}">비춤 픽쳐북 ${mark('go')}</a><a href="${home}#dictionary">비춤 사전 ${mark('search')}</a>${play}</div></header>`
+<div class="mobile-nav"><a href="${wv}">비춤 어휘 ${mark('go')}</a><a href="${pb}">비춤 픽쳐북 ${mark('go')}</a><a href="${home}#dictionary">비춤 사전 ${mark('search')}</a>${story}${play}</div></header>`
 }
 
 export function setupHeader() {

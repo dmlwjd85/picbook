@@ -148,3 +148,7 @@ sessionStorage: 마스터 로그인 여부(탭 단위).
 - 지역 선택처럼 준비 화면이 필요한 경우 연구소 카드의 연결 주소만 `labHref`로 지정합니다. 게임 QR은 해당 게임의 공개 주소로 연결합니다. 학생 이름, 계정 정보, 방 번호를 주소에 넣지 않습니다.
 - 등록은 이미 배포된 앱으로 가는 길을 추가합니다. 새 웹앱의 호스팅이 필요하면 해당 프로젝트에서 먼저 배포하고, 통합 사이트 경로를 쓰는 경우 `scripts/build-hosting.mjs`에도 반영합니다.
 - 배포 전 `npx vitest run src/lab/apps.test.ts`를 실행합니다. 배포 후 휴대폰과 태블릿에서 연구소 카드와 게임 시작 버튼을 열고 QR로 같은 게임이 열리는지 확인합니다.
+
+## 비춤 연구소 이야기 추가하기
+
+연구소 글은 [src/lab/stories/posts.ts](src/lab/stories/posts.ts)에 추가합니다. 본문 원고는 같은 폴더의 Markdown으로 두고, 그림은 `public/lab/bichum-story/`에 넣습니다. 새 글 주소는 `/stories/<slug>/`이며, `scripts/build-hosting.mjs`가 해당 경로의 HTML을 만듭니다.
