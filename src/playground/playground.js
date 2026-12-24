@@ -1,3 +1,4 @@
+import { apps, games, siteLink, shareLink } from '../lab/apps.ts'
 import { labHeader, logo, mark, setupHeader } from '../lab/navigation.js'
 
 const q = (s) => document.querySelector(s)
@@ -19,13 +20,37 @@ const trips = [
 q('#home').insertAdjacentHTML('afterbegin', labHeader(true))
 q('footer .logo').innerHTML = logo
 setupHeader()
-const start = q('#start')
 const dialog = q('#guide')
 const content = q('#guide-content')
 const places = q('#places')
-const qrButton = q('.show-qr')
 let chosen
 let qrRoot
+
+const qrIcon = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zM14 21v-7h3m4-1v4h-3v4h4"/></svg>'
+for (const [id, app] of games) {
+  const { category, description, cover, action } = app.game
+  const card = document.createElement('article')
+  card.id = id
+  card.className = 'game-card'
+  card.setAttribute('aria-labelledby', id + '-title')
+  card.innerHTML = `<img class="game-cover" src="${cover}" alt="">
+    <div class="game-art" aria-hidden="true"></div>
+    <div class="game-copy"><span>${category}</span>
+      <h2 id="${id}-title">${app.name}</h2>
+      <p>${description}</p></div>
+    <div class="game-actions">
+      <a href="${siteLink(app.href)}"><span>${action}</span>${mark('arrow')}</a>
+      <button type="button" aria-haspopup="dialog" class="show-qr" aria-label="${app.name} QR 코드">${qrIcon}QR 코드</button>
+    </div>`
+  if (id === 'dongne') {
+    card.querySelector('.game-art').append(q('#board-art').content.cloneNode(true))
+  }
+  const link = card.querySelector('a')
+  link.setAttribute('aria-label', app.name + ' ' + action)
+  card.querySelector('.show-qr').onclick = () => openQR(id, shareLink(link.getAttribute('href')))
+  q('#games').append(card)
+}
+const start = q('#dongne .game-actions a')
 
 for (const [id, name] of trips) {
   const option = document.createElement('button')
@@ -46,8 +71,9 @@ function select(id) {
   chosen = id
   for (const btn of places.children) btn.setAttribute('aria-pressed', String(btn.dataset.pack === id))
   q('#sights').innerHTML = `<b>${name}편</b> ${first} · ${second}`
-  start.href = 'https://dmlwjd85.github.io/dongne/?pack=' + id
-  q('#start span').textContent = name + '편으로 가기'
+  start.href = apps.dongne.href + '?pack=' + id
+  start.querySelector('span').textContent = name + '편으로 가기'
+  start.setAttribute('aria-label', '동네방네 ' + name + '편으로 가기')
   const board = new Image()
   board.alt = ''
   board.onload = () => {
@@ -94,12 +120,12 @@ for (const button of document.querySelectorAll('[data-guide]')) {
     dialog.showModal()
   }
 }
-qrButton.hidden = false
-qrButton.onclick = async () => {
-  const url = start.href
-  q('#guide-title').textContent = trips.find(([id]) => id === chosen)[1] + '편 QR 코드'
+async function openQR(id, url) {
+  const app = apps[id]
+  const gameName = id === 'dongne' ? app.name + ' ' + trips.find(([key]) => key === chosen)[1] + '편' : app.name
+  q('#guide-title').textContent = gameName + ' QR 코드'
   content.innerHTML = `<div class="qr-panel">QR 코드 준비 중…</div>
-    <p>카메라로 비추면 동네방네로 이동해요.<br>함께할 때는 ‘참가하기’에 방 번호를 입력해요.</p>
+    <p>${app.game.share}</p>
     <div class="copy-row"><input readonly aria-label="게임 주소"><button type="button">주소 복사</button></div>`
   const panel = q('.qr-panel')
   const field = q('.copy-row input')
@@ -117,7 +143,7 @@ qrButton.onclick = async () => {
   dialog.showModal()
   try {
     const { showQR } = await import('./qr.js')
-    if (dialog.open && panel.isConnected) qrRoot = showQR(panel, url)
+    if (dialog.open && panel.isConnected) qrRoot = showQR(panel, url, gameName)
   } catch {
     panel.textContent = 'QR 코드를 불러오지 못했어요. 아래 주소를 공유해 주세요.'
   }

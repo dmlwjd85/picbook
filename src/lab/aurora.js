@@ -1,3 +1,4 @@
+import { apps, siteLink } from './apps.ts'
 import river from '../assets/together/river.webp'
 import friends from '../assets/together/stargazers.webp'
 import bomi from '../assets/together/bomi.mp3'
@@ -286,4 +287,4 @@ reduced.addEventListener('change', clear)
 setTimeout(() => {
   if (!frame && scrollY < 25 && !document.hidden && !q('dialog[open]')) shine(active(), false)
 }, 750)
-if (location.hash === '#catchhunter') location.replace(import.meta.env.BASE_URL + 'together/#catchhunter')
+if (location.hash === '#catchhunter') location.replace(siteLink(apps.catchhunter.href))

@@ -1,3 +1,4 @@
+import { siteLink } from './apps.ts'
 import markUrl from './mark.svg'
 import { icons } from './notes.js'
 
@@ -13,8 +14,8 @@ export const mark = (i, cls = '') =>
 export const logo = '<img src="' + markUrl + '" alt="" width="44" height="34"><span>비춤 연구소</span>'
 
 export function labHeader(inPlayground = false) {
-  const home = inPlayground ? '/' : ''
-  const url = location.hostname.endsWith('.github.io') ? 'https://bichum.net/playground/' : '/playground/'
+  const home = inPlayground ? siteLink('/') : ''
+  const url = siteLink('/playground/')
   const play = `<a class="play-link" href="${url}"${inPlayground ? ' aria-current="page"' : ''}>놀이터</a>`
   return `<header><div class="wrap head">
 <a href="${home}#home" class="logo" aria-label="비춤 연구소 홈">${logo}</a>
@@ -22,7 +23,7 @@ export function labHeader(inPlayground = false) {
   <a href="${home}#light">십색 체험</a>
   <a href="${home}#dictionary">비춤 사전</a>
   <a href="${home}#values">교육철학</a>
-  <a class="hunter-link" href="${pb}together/#catchhunter">캐치헌터 ${mark('go')}</a>
+  <a href="${home}#apps">비춤 앱</a>
   ${play}
 </nav>
 <div class="links"><a href="${pb}passes/" class="ticket">${mark('ticket')}코드 등록</a><a href="${pb}login?from=lab" class="login">${mark('user')}로그인</a>

@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
-    <title>비춤 놀이터 · 동네방네</title>
-    <meta name="description" content="역사 인물과 함께 떠나는 우리 고장 보드게임, 동네방네. 여행지를 고르고 친구들과 주사위를 굴려 보세요." />
-    <meta property="og:title" content="비춤 놀이터 · 동네방네" />
-    <meta property="og:description" content="주사위를 굴려 우리 고장 한 바퀴! 설치 없이 친구들과 함께 즐겨요." />
+    <title>비춤 놀이터 · 비춤 연구소</title>
+    <meta name="description" content="캐치헌터로 한자어를 사냥하고 동네방네로 우리 고장을 여행해요. 비춤 연구소의 게임을 설치 없이 시작하세요." />
+    <meta property="og:title" content="비춤 놀이터 · 비춤 연구소" />
+    <meta property="og:description" content="카메라로 뜻별을 모으는 캐치헌터부터 우리 고장 보드게임 동네방네까지, 친구들과 함께 즐겨요." />
     <link rel="canonical" href="https://bichum.net/playground/" />
     <link rel="icon" href="/src/lab/mark.svg" />
     <link rel="preload" as="font" type="font/woff" href="/src/lab/ac-bold.woff" crossorigin />
@@ -19,48 +19,31 @@
     <div id="home">
       <noscript><a href="/">비춤 연구소</a></noscript>
       <main>
-        <section class="first" aria-labelledby="game-title">
-          <div class="skywash"></div>
-          <div class="wrap journey">
-            <div class="intro">
-              <div class="mini"><i></i>BICHUM PLAYGROUND</div>
-              <h1 id="game-title">동네<em>방네</em></h1>
-              <p>주사위를 굴려 우리 고장 한 바퀴!<br />역사 인물과 함께 명소를 모으고 도시를 키워요.</p>
-              <div class="actions">
-                <a class="primary" id="start" href="https://dmlwjd85.github.io/dongne/">
-                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" stroke-linecap="round" d="M8 8h.01M12 12h.01M16 16h.01"/></svg>
-                  <span>게임 시작하기</span>
-                </a>
-                <button class="show-qr" aria-haspopup="dialog" hidden>
-                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zM14 21v-7h3m4-1v4h-3v4h4"/></svg>
-                  QR 코드
-                </button>
-              </div>
+        <section class="wrap arcade" aria-labelledby="game-title">
+          <div class="mini"><i></i>BICHUM PLAYGROUND</div>
+          <h1 id="game-title">비춤 놀이터</h1>
+          <div id="games"></div>
+          <noscript><a href="/catchhunter/">캐치헌터 시작</a> · <a href="https://dmlwjd85.github.io/dongne/">동네방네 시작</a></noscript>
+          <template id="board-art">
+            <div class="game-scene">
+              <div class="board"></div>
+              <img class="king" src="/src/playground/sejong-cheer.webp" alt="" />
+              <img class="student" src="/src/playground/gwansun-cheer.webp" alt="" />
+              <i></i><i></i><i></i>
             </div>
-            <div class="observatory" aria-hidden="true">
-              <div class="art-field">
-                <img class="backdrop" src="/src/assets/together/river.webp" width="1860" height="846" alt="" />
-                <div class="game-scene">
-                  <div class="board"></div>
-                  <img class="king" src="/src/playground/sejong-cheer.webp" alt="" />
-                  <img class="student" src="/src/playground/gwansun-cheer.webp" alt="" />
-                  <i></i><i></i><i></i>
-                </div>
-              </div>
-            </div>
-          </div>
+          </template>
         </section>
         <section class="wrap destinations" aria-labelledby="choose">
           <div class="trip-title">
-            <h2 id="choose">어디로 떠날까요?</h2>
+            <h2 id="choose">동네방네 여행지</h2>
             <p id="sights" aria-live="polite" aria-atomic="true"></p>
           </div>
           <div id="places" role="group" aria-label="여행지 선택"></div>
           <p class="trip-help">게임에서 사는 곳을 고르면 한 지역이 무료로 열려요. 다른 지역은 승리 포인트로 열 수 있어요.</p>
         </section>
-        <section class="wrap game-guides" aria-label="놀이 안내">
+        <section class="wrap game-guides" aria-label="동네방네 놀이 안내">
           <button data-guide="play" aria-haspopup="dialog">
-            <strong>처음이라면</strong>
+            <strong>동네방네가 처음이라면</strong>
             <span>주사위부터 명소 건설까지, 놀이 방법을 살펴봐요.</span>
             <img src="/src/lab/pages.svg" width="154" alt="" />
           </button>
