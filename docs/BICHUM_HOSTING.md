@@ -8,7 +8,8 @@
 
 | 주소 | 내용 |
 | --- | --- |
-| `/` | 비춤 통합 홈(`/picbook/together/`)으로 이동 |
+| `/` | 비춤 연구소 홈 |
+| `/playground/`, `/playground` | 비춤 놀이터. 동네방네에서 지역별 게임을 열거나 같은 링크의 QR 코드를 공유한다. |
 | `/apps/`, `/apps` | 쨈 쌤의 스마트 문방구 안드로이드 앱 모음 |
 | `/picbook/`, `/picbook/**` | 비춤 픽쳐북 |
 | `/wordverse/`, `/wordverse/**` | 비춤 어휘 |

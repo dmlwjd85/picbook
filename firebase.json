@@ -88,6 +88,14 @@
         "destination": "/wordverse/index.html"
       },
       {
+        "source": "/playground",
+        "destination": "/playground/index.html"
+      },
+      {
+        "source": "/playground/",
+        "destination": "/playground/index.html"
+      },
+      {
         "source": "/apps",
         "destination": "/apps/index.html"
       },

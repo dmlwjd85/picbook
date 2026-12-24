@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>비춤 놀이터 · 동네방네</title>
+    <meta name="description" content="역사 인물과 함께 떠나는 우리 고장 보드게임, 동네방네. 여행지를 고르고 친구들과 주사위를 굴려 보세요." />
+    <meta property="og:title" content="비춤 놀이터 · 동네방네" />
+    <meta property="og:description" content="주사위를 굴려 우리 고장 한 바퀴! 설치 없이 친구들과 함께 즐겨요." />
+    <link rel="canonical" href="https://bichum.net/playground/" />
+    <link rel="icon" href="/src/lab/mark.svg" />
+    <link rel="preload" as="font" type="font/woff" href="/src/lab/ac-bold.woff" crossorigin />
+    <link rel="preload" as="font" type="font/woff" href="/src/lab/ac-extrabold.woff" crossorigin />
+    <link rel="stylesheet" href="/src/lab/lab.css" />
+    <link rel="stylesheet" href="/src/playground/playground.css" />
+  </head>
+  <body class="a aurora playground">
+    <div id="home">
+      <noscript><a href="/">비춤 연구소</a></noscript>
+      <main>
+        <section class="first" aria-labelledby="game-title">
+          <div class="skywash"></div>
+          <div class="wrap journey">
+            <div class="intro">
+              <div class="mini"><i></i>BICHUM PLAYGROUND</div>
+              <h1 id="game-title">동네<em>방네</em></h1>
+              <p>주사위를 굴려 우리 고장 한 바퀴!<br />역사 인물과 함께 명소를 모으고 도시를 키워요.</p>
+              <div class="actions">
+                <a class="primary" id="start" href="https://dmlwjd85.github.io/dongne/">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" stroke-linecap="round" d="M8 8h.01M12 12h.01M16 16h.01"/></svg>
+                  <span>게임 시작하기</span>
+                </a>
+                <button class="show-qr" aria-haspopup="dialog" hidden>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zM14 21v-7h3m4-1v4h-3v4h4"/></svg>
+                  QR 코드
+                </button>
+              </div>
+            </div>
+            <div class="observatory" aria-hidden="true">
+              <div class="art-field">
+                <img class="backdrop" src="/src/assets/together/river.webp" width="1860" height="846" alt="" />
+                <div class="game-scene">
+                  <div class="board"></div>
+                  <img class="king" src="/src/playground/sejong-cheer.webp" alt="" />
+                  <img class="student" src="/src/playground/gwansun-cheer.webp" alt="" />
+                  <i></i><i></i><i></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="wrap destinations" aria-labelledby="choose">
+          <div class="trip-title">
+            <h2 id="choose">어디로 떠날까요?</h2>
+            <p id="sights" aria-live="polite" aria-atomic="true"></p>
+          </div>
+          <div id="places" role="group" aria-label="여행지 선택"></div>
+        </section>
+        <section class="wrap game-guides" aria-label="놀이 안내">
+          <button data-guide="play" aria-haspopup="dialog">
+            <strong>처음이라면</strong>
+            <span>주사위부터 명소 건설까지, 놀이 방법을 살펴봐요.</span>
+            <img src="/src/lab/pages.svg" width="154" alt="" />
+          </button>
+          <button data-guide="class" aria-haspopup="dialog">
+            <strong>교실에서 함께하기</strong>
+            <span>큰 화면에 게임판을 띄우고 각자 기기로 참여해요.</span>
+            <img src="/src/assets/together/stargazers.webp" width="186" alt="" />
+          </button>
+        </section>
+      </main>
+      <footer><div class="wrap"><div><a href="/" class="logo" aria-label="비춤 연구소 홈">비춤 연구소</a><p>한글로 읽고, 빛으로 뜻을 발견합니다.</p></div>
+        <div class="footlinks"><a href="/wordverse/">비춤 어휘</a><a href="/picbook/">비춤 픽쳐북</a><a href="/#dictionary">비춤 사전</a></div>
+      </div></footer>
+      <dialog id="guide" aria-labelledby="guide-title">
+        <form method="dialog"><button class="x" aria-label="닫기" autofocus></button></form>
+        <h2 id="guide-title"></h2>
+        <div id="guide-content"></div>
+      </dialog>
+    </div>
+    <script type="module" src="/src/playground/playground.js"></script>
+  </body>
+</html>
