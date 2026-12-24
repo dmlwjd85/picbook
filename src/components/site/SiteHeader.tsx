@@ -2,7 +2,8 @@ import { BichumHome } from './BichumHome'
 import { readerLabel } from '../../lib/familyProfile'
 import { openSchool } from '../../school/open'
 import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { playgroundReturn } from '../../lib/playgroundEntry'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { usePlaySessionStore } from '../../state/playSessionStore'
 import { useUserAccountStore } from '../../state/userAccountStore'
 import { useCanEdit } from '../RequireAdmin'
@@ -17,6 +18,8 @@ const MENU = [
 
 /** 모든 일반 화면 위에 놓이는 상단 메뉴 */
 export function SiteHeader() {
+  const { pathname, search } = useLocation()
+  const entry = pathname === '/login' || pathname === '/signup' ? playgroundReturn(search)?.query ?? '' : ''
   const navigate = useNavigate()
   const account = useUserAccountStore((s) => s.getActiveAccount())
   const logout = useUserAccountStore((s) => s.logout)
@@ -74,10 +77,10 @@ export function SiteHeader() {
             </>
           ) : (
             <>
-              <Link to="/login" className="rounded-full px-1 py-2 text-[13px] font-bold hover:bg-white/10 sm:px-3 sm:text-sm">
+              <Link to={'/login' + entry} className="rounded-full px-1 py-2 text-[13px] font-bold hover:bg-white/10 sm:px-3 sm:text-sm">
                 로그인
               </Link>
-              <Link to="/signup" className="rounded-full border border-amber-200/55 bg-white/10 px-2 py-2 text-[13px] font-bold text-amber-100 hover:bg-white/20 sm:px-4 sm:text-sm">
+              <Link to={'/signup' + entry} className="rounded-full border border-amber-200/55 bg-white/10 px-2 py-2 text-[13px] font-bold text-amber-100 hover:bg-white/20 sm:px-4 sm:text-sm">
                 회원가입
               </Link>
             </>

@@ -22,13 +22,11 @@
         <section class="wrap arcade" aria-labelledby="game-title">
           <div class="mini"><i></i>BICHUM PLAYGROUND</div>
           <h1 id="game-title">비춤 놀이터</h1>
+          <section id="welcome" aria-label="놀이터 입장">
+            <p role="status">로그인 상태를 확인하고 있어요.</p>
+            <noscript>놀이터를 이용하려면 자바스크립트를 켜 주세요.</noscript>
+          </section>
           <div id="games"></div>
-          <noscript>
-            <a href="https://dmlwjd85.github.io/chimera-defense/">키메라 디펜스</a> ·
-            <a href="https://dmlwjd85.github.io/bgw/">보드게임월드</a> ·
-            <a href="https://dmlwjd85.github.io/shw/">별빛 옷장</a> ·
-            <a href="/catchhunter/">캐치헌터</a> · <a href="https://dmlwjd85.github.io/dongne/">동네방네</a>
-          </noscript>
           <template id="board-art">
             <div class="game-scene">
               <div class="board"></div>
@@ -38,6 +36,7 @@
             </div>
           </template>
         </section>
+        <template id="members">
         <section class="wrap destinations" aria-labelledby="choose">
           <div class="trip-title">
             <h2 id="choose">동네방네 여행지</h2>
@@ -58,6 +57,7 @@
             <img src="/src/playground/previews/stargazers.webp" width="186" alt="" />
           </button>
         </section>
+        </template>
       </main>
       <footer><div class="wrap"><div><a href="/" class="logo" aria-label="비춤 연구소 홈">비춤 연구소</a><p>한글로 읽고, 빛으로 뜻을 발견합니다.</p></div>
         <div class="footlinks"><a href="/wordverse/">비춤 어휘</a><a href="/picbook/">비춤 픽쳐북</a><a href="/#dictionary">비춤 사전</a></div>
@@ -68,6 +68,6 @@
         <div id="guide-content"></div>
       </dialog>
     </div>
-    <script type="module" src="/src/playground/playground.js"></script>
+    <script type="module" src="/src/playground/entry.js"></script>
   </body>
 </html>

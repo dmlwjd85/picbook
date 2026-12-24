@@ -21,7 +21,6 @@ type Game = {
 type LabApp = {
   name: string
   href: string
-  labHref?: string
   summary: string
   image?: string
   icon?: string
@@ -73,7 +72,6 @@ export const apps: Record<string, LabApp> = {
   },
   dongne: {
     name: '동네방네', href: 'https://dmlwjd85.github.io/dongne/', image: sejong,
-    labHref: '/playground/#dongne',
     summary: '역사 인물과 우리 고장을 여행해요.',
     game: {
       category: '우리 고장 보드게임', cover: river, action: '여행 시작',

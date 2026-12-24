@@ -3,6 +3,7 @@ import { startFeed } from '../malbitFeed'
 import { labHeader, logo, mark, setupHeader } from './navigation.js'
 import planet from './p5.webp'
 import pages from './pages.svg'
+import { playgroundPath } from '../lib/playgroundEntry.ts'
 import { apps, siteLink } from './apps.ts'
 import ski from './ski.webp'
 import award from './award.webp'
@@ -92,7 +93,7 @@ const appList = `<section class="wrap app-list" id="apps" aria-labelledby="apps-
 <div class="app-heading"><h2 id="apps-title">비춤 앱</h2>
 <a href="${siteLink('/apps/')}">설치형 앱 보기 ${mark('arrow')}</a></div>
 <div class="others">${Object.entries(apps).map(([id, app]) => {
-  const href = app.labHref ?? app.href
+  const href = app.game ? playgroundPath(id) : app.href
   const art = app.image ? `<img src="${app.image}" loading="lazy" alt="">` : `<div class="school">${mark(app.icon)}</div>`
   return `<a href="${siteLink(href)}" data-app="${id}">${art}<div><h3>${app.name} ${mark('go')}</h3><p>${app.summary}</p></div></a>`
 }).join('')}</div></section>`
