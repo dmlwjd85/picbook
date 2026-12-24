@@ -47,7 +47,7 @@ function select(id) {
   for (const btn of places.children) btn.setAttribute('aria-pressed', String(btn.dataset.pack === id))
   q('#sights').innerHTML = `<b>${name}편</b> ${first} · ${second}`
   start.href = 'https://dmlwjd85.github.io/dongne/?pack=' + id
-  q('#start span').textContent = name + '편 시작하기'
+  q('#start span').textContent = name + '편으로 가기'
   const board = new Image()
   board.alt = ''
   board.onload = () => {
@@ -73,14 +73,15 @@ dialog.addEventListener('click', (event) => {
 const guides = {
   play: [
     '놀이 방법',
-    '여행지를 고르고 시작하기를 눌러요. 게임에서 ‘이 기기로’를 선택하고 함께할 사람이나 AI를 정해요.',
+    '게임에서 사는 곳을 고르면 우리 고장이나 가까운 지역 한 곳이 무료로 열려요. 다른 지역은 이겨서 모은 포인트로 열 수 있어요.',
+    '열린 지역판에서 ‘이 기기로’를 누르고 친구나 AI와 함께할 자리를 정해요.',
     '역사 인물을 고르고 주사위를 굴려요. 빈 땅에 도착하면 땅만 사거나 한옥까지 함께 지을 수 있어요.',
     '내 땅과 명소를 키우고 통행료를 받아요. 처음에는 ‘튜토리얼’이나 ‘시티투어’로 한 바퀴 둘러봐도 좋아요.',
   ],
   class: [
     '교실에서 함께하기',
-    '큰 화면에서 게임을 열고 ‘방 만들기’에서 ‘교실 (큰 화면)’을 선택해요.',
-    '방을 만들고 네 자리 방 번호를 알려 주세요. 학생들은 각자 기기에서 동네방네를 열어요.',
+    '큰 화면에서 동네방네를 열어요. 열린 지역판에서 ‘방 만들기’를 누르고 ‘교실 (큰 화면)’을 선택해요.',
+    '방을 만들고 네 자리 방 번호를 알려 주세요. 학생들은 각자 기기에서 동네방네를 열어요. 사는 곳은 나중에 골라도 돼요.',
     '‘참가하기’에 같은 번호를 입력해요. 최대 네 명이 한 판에 참여할 수 있어요.',
   ],
 }
@@ -98,7 +99,7 @@ qrButton.onclick = async () => {
   const url = start.href
   q('#guide-title').textContent = trips.find(([id]) => id === chosen)[1] + '편 QR 코드'
   content.innerHTML = `<div class="qr-panel">QR 코드 준비 중…</div>
-    <p>카메라로 비추면 같은 지역의 게임이 열려요.<br>같이 만든 방에 들어갈 때는 방 번호를 입력해요.</p>
+    <p>카메라로 비추면 동네방네로 이동해요.<br>함께할 때는 ‘참가하기’에 방 번호를 입력해요.</p>
     <div class="copy-row"><input readonly aria-label="게임 주소"><button type="button">주소 복사</button></div>`
   const panel = q('.qr-panel')
   const field = q('.copy-row input')

@@ -85,12 +85,13 @@
 }
 .destinations {
   margin-block: 2px 19px;
-  padding: 22px clamp(18px, 2vw, 31px) 25px;
+  padding: 21px clamp(18px, 2vw, 31px) 17px;
   border: 1px solid var(--line);
   border-radius: var(--round);
   background: var(--sheet);
   box-shadow: 0 12px 36px #25366a0c;
 }
+.trip-help { margin-top: 13px; font-size: 14px; line-height: 1.5; text-wrap: pretty; }
 .trip-title {
   display: flex;
   align-items: baseline;
@@ -190,6 +191,7 @@
   .student { right: 16%; }
   .board { transform: perspective(650px) rotateX(51deg) rotateZ(-17deg); }
   .destinations { margin-block: 12px; padding: 16px; }
+  .trip-help { font-size: 13px; margin-top: 10px; }
   .trip-title { display: block; margin-bottom: 12px; }
   .trip-title p { font-size: 14px; margin-top: 5px; }
   #places { grid-template-columns: repeat(3, 1fr); gap: 7px; }
