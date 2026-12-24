@@ -29,6 +29,24 @@ const auth = getPicbookAuth()!
 const db = (await getPicbookFirestore())!
 const now = new Date().toISOString()
 
+// Guest reporting is write-only to the visitor. The conversion must be in
+// the same commit as a genuinely new family document.
+const visit = doc(db,'guestStudyV1','b'.repeat(48))
+const returning = doc(db,'guestStudyV1','c'.repeat(48))
+const start = () => ({ firstAt:serverTimestamp(), seen:serverTimestamp(), day:0,done:0 })
+await setDoc(visit,start())
+await setDoc(returning,start())
+await denied('비회원 통계 단건 열람 거부', getDoc(visit))
+await denied('비회원 통계 목록 거부', getDocs(collection(db,'guestStudyV1')))
+await denied('이름·원문 추가 거부', setDoc(doc(db,'guestStudyV1','d'.repeat(48)),{...start(),name:'test'}))
+await denied('잘못된 식별자 거부', setDoc(doc(db,'guestStudyV1','x'),start()))
+await denied('잘못된 완료 일차 거부', updateDoc(visit,{seen:serverTimestamp(),day:1,done:2}))
+await denied('유료 일차 기록 거부', updateDoc(visit,{seen:serverTimestamp(),day:100}))
+await updateDoc(visit,{seen:serverTimestamp(),day:1,done:0})
+await updateDoc(visit,{seen:serverTimestamp(),day:1,done:1})
+await denied('진도 역행 거부', updateDoc(visit,{seen:serverTimestamp(),day:0,done:0}))
+await denied('비회원은 가입으로 표시할 수 없음', updateDoc(visit,{outcome:'signup', ended:serverTimestamp()}))
+
 // --- 회원 A 가입
 const a = (await createUserWithEmailAndPassword(auth, loginIdToEmail('alice01'), 'password1')).user
 await createCloudUser(a.uid, { loginId: 'alice01', nickname: '앨리스', createdAt: now })
@@ -55,11 +73,21 @@ await denied('비공개 승인 정보 접근 거부',getDoc(doc(db,'_checkout','
 await adminRest('users/'+a.uid+'/orders/test',{status:{stringValue:'paid'}})
 ok('본인 주문 읽기',(await getDoc(doc(db,'users',a.uid,'orders','test'))).exists())
 
+await denied('회원의 비회원 집계 열람 거부', getDoc(visit))
+await denied('회원의 신규 가입 위장 거부', updateDoc(visit,{outcome:'signup',ended:serverTimestamp()}))
+await updateDoc(returning,{outcome:'login',ended:serverTimestamp()})
+await denied('로그인 중복 집계 거부',updateDoc(returning,{outcome:'login',ended:serverTimestamp()}))
+
 // --- 관리자 B
 await signOut(auth)
 const b = (await createUserWithEmailAndPassword(auth, loginIdToEmail('teacher1'), 'password1')).user
-await createCloudUser(b.uid, { loginId: 'teacher1', nickname: '선생님', createdAt: now })
 await adminRest(`admins/${b.uid}`, { v: { integerValue: 1 } })
+const signup = writeBatch(db)
+signup.set(doc(db,'users',b.uid),{loginId:'teacher1',nickname:'선생님',createdAt:now,updatedAt:now})
+signup.update(visit,{outcome:'signup',ended:serverTimestamp()})
+await signup.commit()
+ok('마스터의 비회원 통계 확인', (await getDocs(collection(db,'guestStudyV1'))).size===2 && (await getDoc(visit)).get('outcome')==='signup')
+await denied('집계 임의 삭제 거부',deleteDoc(visit))
 ok('관리자 확인', await fetchIsAdmin(b.uid))
 ok('관리자 주문 조회',(await getDoc(doc(db,'users',a.uid,'orders','test'))).exists())
 await denied('관리자 결제 내역 위조 거부',updateDoc(doc(db,'users',a.uid,'orders','test'),{status:'cancelled'}))
