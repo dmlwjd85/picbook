@@ -1,3 +1,4 @@
+import { studyDetail } from './memberStudy'
 import { readers } from './familyProfile'
 import { passLabel } from '../data/passProducts'
 
@@ -38,15 +39,22 @@ export function asPass(id: string, data: Row): PassInfo {
 }
 export function isActive(p: PassInfo, now = Date.now()) {
   if (p.id.startsWith('voucher_'))
-    return (p.source === 'masterCoupon' || p.source === 'smartstore') &&
-      p.state === 'active' && Date.parse(p.expiresAt) > now
+    return (
+      (p.source === 'masterCoupon' || p.source === 'smartstore') &&
+      p.state === 'active' &&
+      Date.parse(p.expiresAt) > now
+    )
   if (p.state && p.state !== 'active') return false
   if (p.id === FAMILY_PASS && (p.source !== 'toss' || p.state !== 'active')) return false
   if (p.id === GIFT && (p.source !== 'gift' || p.state !== 'active')) return false
   return (p.id !== GIFT && p.id !== FAMILY_PASS && !p.expiresAt) || Date.parse(p.expiresAt) > now
 }
 export function openPasses(items: PassInfo[], now = Date.now()) {
-  return [...new Set(items.filter((p) => isActive(p, now)).map((p) => p.id.startsWith('voucher_') ? FAMILY_PASS : p.id))]
+  return [
+    ...new Set(
+      items.filter((p) => isActive(p, now)).map((p) => (p.id.startsWith('voucher_') ? FAMILY_PASS : p.id)),
+    ),
+  ]
 }
 export function passName(id: string, days?: number) {
   if (id.startsWith('voucher_')) return days ? '가족 통합 ' + days + '일권' : '가족 통합 이용권'
@@ -108,20 +116,24 @@ export function summarizeFamily(uid: string, doc: Row) {
   const people = readers(family).map((child) => {
     const data = row(family[child.id])
     const book = row(Object.hasOwn(data, 'bookV2') ? data.bookV2 : data.book)
-    const { steps } = row(book.week)
-    // 비춤 stores exactly six steps for each of the 365 core days.
-    const days = Array.isArray(steps) ? steps.slice(0, 365).filter((v) => v === 6).length : 0
+    const progress = studyDetail(book.week)
+    const { days } = progress
+    const typingLog = reading(typing[child.id])
+    const learned = progress.learned || typingLog.written > 0
     return {
       id: child.id,
       name: child.name,
       days,
       percent: percent(days, 365),
       updated: numeric(book.updatedAt),
-      ...reading(typing[child.id]),
+      ...typingLog,
+      progress,
+      learned,
+      lastStudy: Math.max(progress.learned ? numeric(book.updatedAt) : 0, typingLog.last),
     }
   })
   const shared = reading(typing.family)
-  const last = Math.max(0, shared.last, ...people.map((p) => Math.max(p.updated, p.last)))
+  const last = Math.max(0, shared.last, ...people.map((p) => p.lastStudy))
   const completed = people.reduce((sum, p) => sum + p.days, 0)
   return {
     uid,
@@ -151,3 +163,28 @@ function reading(value: unknown) {
   }
 }
 export type FamilySummary = ReturnType<typeof summarizeFamily>
+
+export function normalizeMember(value: string) {
+  return value
+    .normalize('NFKC')
+    .replace(/[\s\u200b-\u200d\ufeff]+/gu, '')
+    .toLowerCase()
+}
+
+export function matchesFamily(m: FamilySummary, term: string) {
+  const query = normalizeMember(term)
+  return (
+    !query ||
+    [m.login, m.name, ...m.people.map((p) => p.name)].some((value) => normalizeMember(value).includes(query))
+  )
+}
+
+export function memberCounts(rows: FamilySummary[], now: number) {
+  const children = rows.flatMap((m) => m.people)
+  return {
+    profiles: children.length,
+    learners: children.filter((c) => c.learned).length,
+    active: children.filter((c) => c.learned && c.lastStudy >= now - 7 * DAY).length,
+    families: rows.filter((m) => m.people.some((c) => c.learned) || m.shared.written > 0).length,
+  }
+}

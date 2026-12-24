@@ -1,0 +1,447 @@
+.mm-wrap {
+  font-variant-numeric: tabular-nums;
+}
+.mm-stats small {
+  font-weight: 500;
+  line-height: 1.4;
+  margin-top: 5px;
+}
+.mm-stats > div:first-child small {
+  color: #dbe5ff;
+}
+.mm-totals,
+.mm-found,
+.mh-heading,
+.mm-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mm-totals,
+.mm-found {
+  font-size: 14px;
+  color: #425271;
+  margin: 10px 0;
+}
+.mm-totals button,
+.mm-found button {
+  color: #4037aa;
+  font-weight: 750;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: #eeecff;
+}
+.mm-wrap > .mm-caption {
+  margin: 10px 0 20px;
+}
+.mm-fold {
+  border-block-start: 1px solid #dfe3ef;
+}
+.mm-fold > summary {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 13px 4px;
+  cursor: pointer;
+  list-style: none;
+}
+.mm-fold > summary::after {
+  content: '＋';
+  color: #6258b3;
+}
+.mm-fold[open] > summary::after {
+  content: '−';
+}
+.mm-fold > summary::-webkit-details-marker,
+.mh-day summary::-webkit-details-marker {
+  display: none;
+}
+.mm-search {
+  margin-top: 10px;
+}
+.mm-search input {
+  flex: 1;
+  width: auto;
+}
+.mm-search :is(input, select):focus,
+.mh-wrap input:focus {
+  outline: 3px solid #6860e52e;
+  border-color: #7267cb;
+}
+.mm-search select {
+  min-width: 168px;
+}
+.mm-wrap button:focus-visible,
+.mm-wrap summary:focus-visible {
+  outline: 3px solid #6257c9;
+  outline-offset: -3px;
+}
+.mm-found b {
+  color: #4037aa;
+}
+.mm-family {
+  border-top: 1px solid #dce2ef;
+  overflow-wrap: anywhere;
+}
+.mm-table > .mm-columns,
+.mm-family button {
+  grid-template-columns: 1.18fr 1fr 1.35fr 0.68fr 0.9fr 15px;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 20px;
+  font-size: 14px;
+}
+.mm-family button {
+  display: grid;
+  width: 100%;
+  text-align: left;
+}
+.mm-summary {
+  background: #f7f8fc;
+}
+.mm-summary > span:first-child strong {
+  font-size: 16px;
+}
+.mm-summary .mm-family-avg {
+  grid-column: span 2;
+  font-size: 13px;
+  color: #566488;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.mm-summary .mm-open {
+  grid-column: span 2;
+  justify-self: end;
+  font-weight: 700;
+  color: #5044ab;
+}
+.mm-reader {
+  border-top: 1px solid #edf0f7;
+  position: relative;
+}
+.mm-reader .mm-child-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  grid-column: span 2;
+}
+.mm-child-name > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e6e3ff;
+  color: #5743bf;
+  font-weight: 800;
+}
+.mm-child-name strong {
+  font-size: 16px;
+}
+.mm-child-name mark {
+  background: #feef9c;
+  color: inherit;
+  border-radius: 5px;
+  padding: 1px 3px;
+}
+.mm-reader.mm-match {
+  background: #f3f1ff;
+  box-shadow: inset 3px 0 #7165dc;
+}
+.mm-family button:hover {
+  background: #eef2ff;
+}
+.mm-reader .mm-lesson small {
+  margin-bottom: 2px;
+}
+.mm-reader .mm-mobile {
+  display: none;
+}
+.mm-reader > span:nth-last-child(2) {
+  color: #4b5872;
+  font-size: 13px;
+}
+.mm-reader > span:last-child {
+  color: #575197;
+  font-size: 22px;
+}
+.mm-family-detail {
+  width: min(95vw, 670px);
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.mm-family-detail header button {
+  flex: none;
+}
+.mh-children,
+.mh-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0;
+}
+.mh-children button,
+.mh-filters button {
+  border: 1px solid #d9dfee;
+  background: white;
+  padding: 9px 14px;
+  border-radius: 13px;
+  font-size: 15px;
+  text-align: left;
+}
+.mh-children button[aria-pressed='true'],
+.mh-filters button[aria-pressed='true'] {
+  color: #4037a8;
+  background: #f1efff;
+  border-color: #7666d8;
+  box-shadow: inset 0 0 0 1px #7666d8;
+}
+.mh-children button small {
+  margin-top: 3px;
+}
+.mh-course {
+  padding: 18px 20px 17px;
+  border-radius: 17px;
+  background: radial-gradient(ellipse at top right, #4c4d9b, transparent 73%), #172643;
+  color: #fff;
+}
+.mh-course strong {
+  font-size: 23px;
+  color: #ffdf86;
+}
+.mh-course progress {
+  height: 10px;
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  accent-color: #66e1c5;
+}
+.mh-course progress::-webkit-progress-bar {
+  background: #ffffff30;
+}
+.mh-course progress::-webkit-progress-value {
+  background: #66e1c5;
+  border-radius: 20px;
+}
+.mm-family-detail .mh-course small {
+  color: #d2dafa;
+  margin-top: 4px;
+}
+.mh-insights {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 12px 0 6px;
+}
+.mh-insights > div {
+  padding: 12px;
+  border: 1px solid #e2e6f1;
+  border-radius: 13px;
+  font-size: 13px;
+  color: #546282;
+}
+.mh-insights b {
+  display: block;
+  font-size: 19px;
+  color: #222c49;
+}
+.mh-extra {
+  padding: 11px 15px;
+  background: #f2f5fc;
+  margin: 14px 0;
+  border-radius: 13px;
+}
+.mm-dialog .mh-extra p {
+  margin-top: 0;
+}
+.mh-heading {
+  margin: 20px 0 10px;
+}
+.mh-heading span {
+  font-size: 14px;
+  color: #526181;
+}
+.mh-wrap input {
+  border-radius: 12px;
+  border: 1px solid #ced4e3;
+  background: white;
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 16px;
+}
+.mh-filters button {
+  font-size: 13px;
+  font-weight: 650;
+  padding: 8px 10px;
+  border-radius: 18px;
+}
+.mh-day {
+  border-block-start: 1px solid #e0e4ed;
+}
+.mh-day summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 13px 1px;
+  font-size: 14px;
+}
+.mh-day summary b {
+  margin-right: 8px;
+  color: #4a489d;
+}
+.mh-day summary:after {
+  content: '⌄';
+  color: #636d86;
+}
+.mh-day[open] summary:after {
+  transform: rotate(180deg);
+}
+.mh-day summary > span + span {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 3px 10px;
+  border-radius: 8px;
+}
+.mh-done {
+  background: #d8f7e8;
+  color: #075c43;
+}
+.mh-current {
+  background: #fff3d7;
+  color: #804910;
+}
+.mh-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.mh-words span {
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  background: #f1f3f8;
+  color: #52607d;
+}
+.mh-words .solved {
+  color: #136853;
+  background: #e2f7f1;
+}
+.mh-data {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 12px 0;
+  font-size: 14px;
+  color: #44516c;
+}
+.mh-data b {
+  text-align: right;
+  color: #1a2c4b;
+}
+.mh-empty {
+  color: #62749a;
+  padding: 15px 0;
+  text-align: center;
+}
+.mh-next {
+  margin-top: 10px;
+  width: 100%;
+}
+@media (max-width: 800px) {
+  .mm-family {
+    border: 1px solid #d9dfed;
+    border-radius: 17px;
+    margin-bottom: 14px;
+    background: white;
+    overflow: hidden;
+  }
+  .mm-family button {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 9px 12px;
+    padding: 14px;
+  }
+  .mm-family .mm-summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .mm-summary span:nth-child(2) {
+    text-align: right;
+    max-width: 136px;
+  }
+  .mm-summary .mm-family-avg,
+  .mm-summary .mm-open {
+    grid-column: span 1;
+    font-size: 13px;
+  }
+  .mm-reader .mm-mobile {
+    display: block;
+  }
+  .mm-reader > span:last-child {
+    position: absolute;
+    right: 15px;
+    top: 9px;
+  }
+  .mm-reader .mm-lesson {
+    grid-column: span 2;
+  }
+  .mm-reader .mm-child-name {
+    padding-right: 15px;
+  }
+  .mm-reader .mm-meter {
+    margin-top: 3px;
+  }
+  .mm-search input {
+    flex: 1 1 100%;
+  }
+  .mm-dialog.mm-family-detail header,
+  .mm-dialog.mm-family-detail section {
+    padding: 15px;
+  }
+  .mm-dialog.mm-family-detail h2 {
+    font-size: 20px;
+  }
+  .mh-course {
+    padding: 14px;
+  }
+  .mh-insights > div {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .mh-insights b {
+    font-size: 16px;
+  }
+  .mh-children button {
+    padding: 8px 10px;
+  }
+}
+.mh-track {
+  border-top: 1px solid #dce2f3;
+  padding-top: 8px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.mh-track summary {
+  cursor: pointer;
+}
+.mh-track > div {
+  max-height: 210px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.mh-track p {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px;
+}
+.mh-track p b {
+  color: #5044ab;
+}

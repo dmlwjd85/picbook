@@ -5,26 +5,41 @@ import { Link, Navigate } from 'react-router-dom'
 import { studying } from '../lib/studyStatus'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { useUserAccountStore } from '../state/userAccountStore'
-import { PAGE, watchMembers, manageGift, type DirectoryEntry, type DirectoryState } from '../lib/memberDirectory'
+import {
+  PAGE,
+  watchMembers,
+  manageGift,
+  type DirectoryEntry,
+  type DirectoryState,
+} from '../lib/memberDirectory'
 import { GIFT, DAY, isActive, passName, passStatus, sourceName, when, money } from '../lib/membership'
 import OrderList from '../components/OrderList'
 import ProgressFunnel from '../components/ProgressFunnel'
+import { MemberHistory } from '../components/MemberHistory'
+import { matchesFamily, memberCounts, normalizeMember } from '../lib/membership'
 import './Commerce.css'
+import './Members.css'
 
 function StudyLight({ label }: { label: string }) {
-  return label ? <span className="mm-light"><i aria-hidden="true" />{label} 학습 중</span> : null
+  return label ? (
+    <span className="mm-light">
+      <i aria-hidden="true" />
+      {label} 학습 중
+    </span>
+  ) : null
 }
 function Meter({ value }: { value: number }) {
   return (
-    <div className="mm-meter">
+    <span className="mm-meter">
       <progress max={100} value={value} aria-label="비춤 어휘 기본 과정 진도율" />
       <b>{value}%</b>
-    </div>
+    </span>
   )
 }
 function Detail({
   admin,
   entry: m,
+  selected,
   clock,
   close,
   refresh,
@@ -32,6 +47,7 @@ function Detail({
   admin: string
   clock: number
   entry: DirectoryEntry
+  selected?: string
   close: () => void
   refresh: () => void
 }) {
@@ -39,6 +55,8 @@ function Detail({
   const [days, setDays] = useState<number>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
+  const [childId, choose] = useState(selected)
+  const child = m.people.find((c) => c.id === childId) ?? m.people[0]
   const gift = m.passes?.find((p) => p.id === GIFT)
   useEffect(() => {
     const el = modal.current!
@@ -58,13 +76,18 @@ function Detail({
     }
   }
   return (
-    <dialog className="mm-dialog" aria-labelledby="member-title" ref={modal} onCancel={close}>
+    <dialog
+      className="mm-dialog mm-family-detail"
+      aria-labelledby="member-title"
+      ref={modal}
+      onCancel={close}
+    >
       <header>
         <div>
           <small>
             {m.login} · {when(m.joined)} 가입
           </small>
-          <h2 id="member-title">{m.name} 가족</h2>
+          <h2 id="member-title">{m.name || m.login || '이름 미등록'} 가족</h2>
         </div>
         <button onClick={close} aria-label="상세 닫기">
           닫기
@@ -72,22 +95,21 @@ function Detail({
       </header>
       <section>
         <h3>아이별 학습</h3>
-        {m.people.map((c) => (
-          <article key={c.id}>
-            <div className="mm-between">
-              <div><strong>{c.name}</strong> <StudyLight label={studying(m.signals, clock, c.id)} /></div>
-              <small>최근 학습 {when(Math.max(c.updated, c.last))}</small>
-            </div>
-            <Meter value={c.percent} />
-            <p>
-              비춤 어휘 {c.days} / 365일 · 비춤 픽쳐북 {c.written}문장
-              {c.written > 0 ? ' · 정확도 ' + c.accuracy + '%' : ''}
-            </p>
-          </article>
-        ))}
+        <div className="mh-children" role="group" aria-label="아이 선택">
+          {m.people.map((c) => (
+            <button type="button" key={c.id} aria-pressed={child?.id === c.id} onClick={() => choose(c.id)}>
+              <strong>{c.name}</strong> <StudyLight label={studying(m.signals, clock, c.id)} />
+              <small>
+                {c.days}일 완료 · {c.percent}%
+              </small>
+            </button>
+          ))}
+        </div>
+        {child && <MemberHistory key={child.id} child={child} />}
         {!m.people.length && <p>아직 아이 프로필이 없어요.</p>}
         <p>
-          <StudyLight label={studying(m.signals, clock, 'family')} /> 가족 공용 기록 · 비춤 픽쳐북 {m.shared.written}문장
+          <StudyLight label={studying(m.signals, clock, 'family')} /> 가족 공용 기록 · 비춤 픽쳐북{' '}
+          {m.shared.written}문장
           {m.shared.written > 0 ? ' · 정확도 ' + m.shared.accuracy + '%' : ''}
         </p>
         <small>
@@ -102,7 +124,10 @@ function Detail({
         {m.passes?.map((p) => (
           <article key={p.id}>
             <div className="mm-between">
-              <strong>{passName(p.id, p.days)}{p.id.startsWith('voucher_') && ' · ' + p.id.slice(-4)}</strong>
+              <strong>
+                {passName(p.id, p.days)}
+                {p.id.startsWith('voucher_') && ' · ' + p.id.slice(-4)}
+              </strong>
               <b>{passStatus(p)}</b>
             </div>
             <p>
@@ -116,7 +141,13 @@ function Detail({
           </article>
         ))}
         {!m.passes?.length && (
-          <p>{m.passes === undefined ? '이용권 확인 중…' : m.passes ? '등록한 이용권이 없어요.' : '조회 실패 · 새로고침 후 다시 시도해 주세요.'}</p>
+          <p>
+            {m.passes === undefined
+              ? '이용권 확인 중…'
+              : m.passes
+                ? '등록한 이용권이 없어요.'
+                : '조회 실패 · 새로고침 후 다시 시도해 주세요.'}
+          </p>
         )}
         {m.passes && (
           <div className="mm-action">
@@ -168,47 +199,59 @@ const filters = [
   '만료 임박',
   '14일 이상 미학습',
   '지금 학습 중',
+  '학습 기록 있음',
+  '학습 기록 없음',
 ]
 function Directory({ admin }: { admin: string }) {
-  const [view, setView] = useState<DirectoryState>({ rows: [], more: false })
+  const [view, setView] = useState<DirectoryState>({ rows: [] })
   const [shown, setShown] = useState(PAGE)
-  const [aggregate, setAggregate] = useState(false)
+  const [allPasses, checkPasses] = useState(false)
   const [revision, setRevision] = useState(0)
   const [state, setState] = useState<'loading' | 'live' | 'reconnecting' | 'error'>('loading')
   const [filter, setFilter] = useState('전체')
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(
+    () => new URLSearchParams(location.hash.slice(1)).get('find')?.slice(0, 80) ?? '',
+  )
+  const [selected, select] = useState<string>()
   const [detailId, setDetail] = useState<string>()
   const [notice, setNotice] = useState('')
   const [now, setNow] = useState(Date.now)
-  const cache = useRef(new Map<string, NonNullable<DirectoryEntry['passes']> | null>())
+  const listener = useRef<ReturnType<typeof watchMembers> | null>(null)
   const { rows: data, total } = view
-  const detail = data.find(m => m.uid === detailId)
+  const detail = data.find((m) => m.uid === detailId)
   const error = state === 'error'
   const busy = state === 'loading'
   const clock = state === 'live' ? now : 0
   const load = () => {
-    cache.current.clear()
-    setRevision(v => v + 1)
+    setRevision((v) => v + 1)
   }
   useEffect(() => {
     setState('loading')
-    return watchMembers(admin, shown, aggregate, cache.current, result => {
-      setNow(Date.now())
-      setView(result)
-    }, mode => {
-      setState(mode)
-      if (mode === 'error') {
-        setView({ rows: [], more: false })
-        setDetail(undefined)
-        cache.current.clear()
-      }
-    })
-  }, [admin, shown, revision, aggregate])
+    const source = watchMembers(
+      admin,
+      (result) => {
+        setNow(Date.now())
+        setView(result)
+      },
+      (mode) => {
+        setState(mode)
+        if (mode === 'error') {
+          setView({ rows: [] })
+          setDetail(undefined)
+        }
+      },
+    )
+    listener.current = source
+    return () => {
+      listener.current = null
+      source.stop()
+    }
+  }, [admin, revision])
   useEffect(() => {
     // No network polling. Sweep expired lamps locally, even with no new writes.
     const tick = () => setNow(Date.now())
     const timer = window.setInterval(tick, 3000)
-    const online = () => setRevision(n => n + 1)
+    const online = () => setRevision((n) => n + 1)
     const offline = () => setState('reconnecting')
     window.addEventListener('online', online)
     window.addEventListener('offline', offline)
@@ -238,21 +281,41 @@ function Directory({ admin }: { admin: string }) {
       soon,
       !lamp && (m.last || Date.parse(m.joined)) < now - 14 * DAY,
       !!lamp,
+      m.people.some((c) => c.learned) || m.shared.written > 0,
+      !m.people.some((c) => c.learned) && !m.shared.written,
     ]
     return { m, active, paid, soon, visible, lamp }
   })
-  const found = list.filter(
-    ({ m, visible }) =>
-      visible[filters.indexOf(filter)] &&
-      [m.login, m.name, ...m.people.map((p) => p.name)].some((s) =>
-        s.toLowerCase().includes(search.trim().toLowerCase()),
-      ),
-  )
+  const stats = memberCounts(data, now)
+  const query = normalizeMember(search)
+  const candidates = list.filter(({ m }) => matchesFamily(m, query))
+  const byPass = filters.indexOf(filter) >= 1 && filters.indexOf(filter) <= 7
+  const found = candidates.filter((item) => item.visible[filters.indexOf(filter)])
+  const visible = found.slice(0, shown)
+  // Live readers are always visible, even on the first page.
+  if (found.length > shown) visible.push(...found.slice(shown).filter((item) => item.lamp))
+  const passTargets = allPasses ? list : byPass ? candidates : visible
+  const needsPasses = passTargets.filter(({ m }) => m.passes === undefined)
+  const failures = passTargets.filter(({ m }) => m.passes === null).length
+  useEffect(() => {
+    if (state === 'live')
+      listener.current?.inspect([...(detail ? [detail.uid] : []), ...needsPasses.map(({ m }) => m.uid)])
+  }, [state, detail, needsPasses])
+  const completePasses = list.every(({ m }) => m.passes != null)
+  const count = (n: number) => (total == null ? '—' : n.toLocaleString('ko-KR'))
+  function changeFilter(next: string) {
+    setFilter(next)
+    setShown(PAGE)
+  }
+  function inspect(m: DirectoryEntry, id?: string) {
+    select(id ?? (query ? m.people.find((c) => normalizeMember(c.name).includes(query))?.id : undefined))
+    setDetail(m.uid)
+  }
   return (
     <div className="mm-wrap">
       <div className="mm-between">
         <div>
-          <small>비춤 어휘 · 비춤 픽쳐북  /  마스터</small>
+          <small>비춤 어휘 · 비춤 픽쳐북 / 마스터</small>
           <h1>회원 관리</h1>
         </div>
         <button
@@ -267,104 +330,209 @@ function Directory({ admin }: { admin: string }) {
         </button>
       </div>
       <div className="mm-livebar">
-        <span role="status">{state === 'live' ? '진도 실시간 반영 중' : error ? '연결 끊김' : busy ? '회원 정보 확인 중…' : '다시 연결 중 · 학습 상태 확인 대기'}</span>
-        <button type="button" onClick={() => setFilter(filter === '지금 학습 중' ? '전체' : '지금 학습 중')}
-          aria-pressed={filter === '지금 학습 중'} disabled={state !== 'live'}>
-          <i aria-hidden="true" />지금 학습 중 <b>{state === 'live' ? list.filter(item => item.lamp).length : '—'}가족</b>
+        <span role="status">
+          {state === 'live'
+            ? '진도 실시간 반영 중'
+            : error
+              ? '연결 끊김'
+              : busy
+                ? '회원 정보 확인 중…'
+                : '다시 연결 중 · 학습 상태 확인 대기'}
+        </span>
+        <button
+          type="button"
+          onClick={() => changeFilter(filter === '지금 학습 중' ? '전체' : '지금 학습 중')}
+          aria-pressed={filter === '지금 학습 중'}
+          disabled={state !== 'live'}
+        >
+          <i aria-hidden="true" />
+          지금 학습 중 <b>{state === 'live' ? list.filter((item) => item.lamp).length : '—'}가족</b>
         </button>
       </div>
-      {error && (
-        <p role="alert">회원 정보를 불러오지 못했어요. 관리자 권한과 네트워크를 확인해 주세요.</p>
-      )}
+      {error && <p role="alert">회원 정보를 불러오지 못했어요. 관리자 권한과 네트워크를 확인해 주세요.</p>}
       {notice && <p role="status">{notice}</p>}
-      <CouponDesk uid={admin} onChange={() => void load()} />
-      <SchoolAdmin uid={admin} />
       <div className="mm-stats">
         {[
-          ['전체 가족', total],
-          ['등록한 아이', data.reduce((s, m) => s + m.people.length, 0)],
-          ['유료 이용 중', list.filter((v) => v.paid).length],
-          ['최근 7일 학습', list.filter(({ m }) => m.last >= now - 7 * DAY).length],
-        ].map(([s, n]) => (
-          <div key={s}>
-            <span>{s}</span>
-            <strong>{total === undefined ? '—' : n}</strong>
+          ['전체 가입 가족', data.length, '학습 기록 보유 ' + stats.families + '가족'],
+          ['등록한 아이', stats.profiles, '가족 공용 기록 제외'],
+          ['학습한 아이', stats.learners, '어휘 또는 픽쳐북 활동'],
+          ['최근 7일 학습', stats.active, '아이별 최근 기록 기준'],
+        ].map(([label, value, caption]) => (
+          <div key={label}>
+            <span>{label}</span>
+            <strong>{count(Number(value))}</strong>
+            <small>{total != null && caption}</small>
           </div>
         ))}
       </div>
+      <div className="mm-totals">
+        <span>
+          유료 이용 중{' '}
+          {completePasses && total != null ? (
+            list.filter((v) => v.paid).length + '가족'
+          ) : allPasses ? (
+            failures ? (
+              '일부 조회 실패'
+            ) : (
+              '확인 중…'
+            )
+          ) : (
+            <button type="button" disabled={state !== 'live'} onClick={() => checkPasses(true)}>
+              전체 확인
+            </button>
+          )}
+        </span>
+        <span>
+          최근 7일 학습 가족 <b>{count(list.filter(({ m }) => m.last >= now - 7 * DAY).length)}</b>
+        </span>
+      </div>
       <p className="mm-caption">
-        학습을 시작하면 가입 순서와 관계없이 목록에 나타나요. 초록불은 어휘 수업이나 픽쳐북 타자 활동이 90초간 없으면 꺼져요.
-        검색과 이용 현황은 불러온 {data.length}가족 기준이고, 어휘 진도는 아이별 365일 과정의 평균이에요.
+        서버에 저장된 기록만 집계해요. 비회원 기기 기록과 저장되지 않는 체험은 포함되지 않아요. 초록불은
+        90초간 활동이 없으면 꺼져요.
       </p>
-      <ProgressFunnel result={view.funnel} expanded={aggregate} connected={state === 'live'} toggle={() => setAggregate(v => !v)} />
+      <details className="mm-fold">
+        <summary>구간별 진도 통계</summary>
+        <ProgressFunnel result={view.funnel} connected={state === 'live'} />
+      </details>
+      <details className="mm-fold">
+        <summary>이용권 코드 · 학교 관리</summary>
+        <CouponDesk uid={admin} onChange={() => void load()} />
+        <SchoolAdmin uid={admin} />
+      </details>
       <div className="mm-search">
         <input
           type="search"
           aria-label="회원 검색"
-          placeholder="아이디, 보호자 또는 아이 별명 검색"
+          placeholder="전체 회원에서 아이 이름, 보호자, 아이디 검색"
+          maxLength={80}
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value)
+            setShown(PAGE)
+          }}
         />
-        <select aria-label="이용 상태" value={filter} onChange={(e) => setFilter(e.target.value)}>
+        <select aria-label="이용 상태" value={filter} onChange={(e) => changeFilter(e.target.value)}>
           {filters.map((f) => (
             <option key={f}>{f}</option>
           ))}
         </select>
       </div>
-      <div className="mm-table">
-        <div className="mm-columns">
-          <span>가족 · 아이디</span>
-          <span>이용권</span>
-          <span>비춤 어휘 진도</span>
-          <span>비춤 픽쳐북 연습</span>
-          <span>최근 학습</span>
-        </div>
-        {found.map(({ m, active, soon, lamp }) => (
-          <button key={m.uid} className="mm-columns" onClick={() => setDetail(m.uid)}>
-            <span>
-              <strong>{m.name}</strong> <StudyLight label={lamp} />
-              <small>
-                {m.login} · 아이 {m.people.length}명
-              </small>
-            </span>
-            <span>
-              {active?.length ? (
-                <>
-                  <b className="mm-badge">
-                    {sourceName(active[0])}
-                    {active.length > 1 ? ' 외 ' + (active.length - 1) : ''}
-                  </b>
-                  <small>{soon ? '7일 내 만료' : passName(active[0].id, active[0].days)}</small>
-                </>
-              ) : active ? (
-                '무료'
-              ) : (
-                m.passes === undefined ? '확인 중…' : '조회 실패'
-              )}
-            </span>
-            <span>
-              <small className="mm-mobile">비춤 어휘</small>
-              {m.people.length ? <Meter value={m.percent} /> : '—'}
-            </span>
-            <span>
-              <small className="mm-mobile">비춤 픽쳐북</small>
-              {m.written}문장
-            </span>
-            <span>
-              <small className="mm-mobile">최근 학습</small>
-              {when(m.last)}
-            </span>
-            <span aria-hidden>›</span>
+      <div className="mm-found">
+        <span role="status">
+          {busy ? (
+            '회원 확인 중…'
+          ) : error ? (
+            '회원 목록을 확인해 주세요.'
+          ) : (
+            <>
+              {query || filter !== '전체' ? '검색 결과' : '전체 목록'} <b>{found.length}가족</b> ·{' '}
+              {visible.length}가족 표시
+              {byPass && needsPasses.length > 0 && ' · 이용권 확인 중…'}
+            </>
+          )}
+        </span>
+        {(query || filter !== '전체') && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearch('')
+              changeFilter('전체')
+            }}
+          >
+            조건 초기화
           </button>
-        ))}
-        {!busy && !found.length && !error && (
-          <p className="p-8 text-center">
-            {data.length ? '조건에 맞는 회원이 없어요.' : '아직 가입한 회원이 없어요.'}
-          </p>
         )}
       </div>
-      {view.more && (
-        <button className="mm-refresh mt-4" onClick={() => setShown(n => n + PAGE)} disabled={busy}>
+      {failures > 0 && (
+        <p role="alert">이용권 {failures}건을 확인하지 못했어요. 새로고침 후 다시 확인해 주세요.</p>
+      )}
+      <div className="mm-table">
+        <div className="mm-columns">
+          <span>가족 · 아이</span>
+          <span>이용권</span>
+          <span>비춤 어휘</span>
+          <span>픽쳐북</span>
+          <span>최근 학습</span>
+          <span />
+        </div>
+        {visible.map(({ m, active, soon, lamp }) => (
+          <div className="mm-family" key={m.uid}>
+            <button className="mm-summary" type="button" onClick={() => inspect(m)}>
+              <span>
+                <strong>{m.name || '이름 미등록'}</strong>
+                <small>
+                  {m.login} · 아이 {m.people.length}명
+                </small>
+              </span>
+              <span>
+                {active?.length ? (
+                  <>
+                    <b className="mm-badge">
+                      {sourceName(active[0])}
+                      {active.length > 1 ? ' 외 ' + (active.length - 1) : ''}
+                    </b>
+                    <small>{soon ? '7일 내 만료' : passName(active[0].id, active[0].days)}</small>
+                  </>
+                ) : active ? (
+                  '무료'
+                ) : m.passes === undefined ? (
+                  '확인 중…'
+                ) : (
+                  '조회 실패'
+                )}
+              </span>
+              <span className="mm-family-avg">
+                {m.people.length ? '가족 평균 ' + m.percent + '%' : '아이 미등록'} · 픽쳐북 {m.written}문장
+                <StudyLight label={lamp} />
+              </span>
+              <span className="mm-open">가족 상세 ›</span>
+            </button>
+            {m.people.map((c) => {
+              const match = !!query && normalizeMember(c.name).includes(query)
+              return (
+                <button
+                  key={c.id}
+                  className={'mm-reader' + (match ? ' mm-match' : '')}
+                  type="button"
+                  onClick={() => inspect(m, c.id)}
+                >
+                  <span className="mm-child-name">
+                    <span aria-hidden="true">{c.name.slice(0, 1)}</span>
+                    <strong>{match ? <mark>{c.name}</mark> : c.name}</strong>
+                    <StudyLight label={studying(m.signals, clock, c.id)} />
+                  </span>
+                  <span className="mm-lesson">
+                    <small>
+                      {c.days} / 365일 · 진행 중 {c.progress.inProgress}일
+                    </small>
+                    <Meter value={c.percent} />
+                  </span>
+                  <span>
+                    <small className="mm-mobile">픽쳐북</small>
+                    {c.written}문장
+                  </span>
+                  <span>
+                    <small className="mm-mobile">최근 학습</small>
+                    {when(c.lastStudy, true)}
+                  </span>
+                  <span aria-hidden="true">›</span>
+                </button>
+              )
+            })}
+          </div>
+        ))}
+        {!busy &&
+          !found.length &&
+          !error &&
+          state === 'live' &&
+          !(byPass && (needsPasses.length || failures)) && (
+            <p className="p-8 text-center">
+              {data.length ? '조건에 맞는 회원이 없어요.' : '아직 가입한 회원이 없어요.'}
+            </p>
+          )}
+      </div>
+      {visible.length < found.length && (
+        <button className="mm-refresh mt-4" onClick={() => setShown((n) => n + PAGE)} disabled={busy}>
           다음 회원 불러오기
         </button>
       )}
@@ -372,6 +540,7 @@ function Directory({ admin }: { admin: string }) {
         <Detail
           admin={admin}
           entry={detail}
+          selected={selected}
           clock={clock}
           close={() => setDetail(undefined)}
           refresh={() => {
@@ -387,7 +556,7 @@ function Directory({ admin }: { admin: string }) {
 export default function MembersPage() {
   const uid = useUserAccountStore((s) => s.sessionKey)
   const admin = useUserAccountStore((s) => s.isAdmin)
-  if (!uid) return <Navigate to="/login" state={{ from: '/members' }} replace />
+  if (!uid) return <Navigate to="/login" state={{ from: '/members' + location.hash }} replace />
   return (
     <SiteLayout>
       {admin && !uid.startsWith('local:') ? (
