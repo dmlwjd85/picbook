@@ -1,3 +1,4 @@
+import { GuestPanel } from './GuestPanel'
 import { CouponDesk } from '../components/CouponDesk'
 import SchoolAdmin from '../components/SchoolAdmin'
 import { useEffect, useRef, useState } from 'react'
@@ -387,9 +388,11 @@ function Directory({ admin }: { admin: string }) {
         </span>
       </div>
       <p className="mm-caption">
-        서버에 저장된 기록만 집계해요. 비회원 기기 기록과 저장되지 않는 체험은 포함되지 않아요. 초록불은
-        90초간 활동이 없으면 꺼져요.
+        위 수치는 가입한 가족 기준이에요. 초록불은 90초간 활동이 없으면 꺼져요.
       </p>
+      {total != null && !error && (
+        <GuestPanel key={revision} admin={admin} now={now} connected={state === 'live'} />
+      )}
       <details className="mm-fold">
         <summary>구간별 진도 통계</summary>
         <ProgressFunnel result={view.funnel} connected={state === 'live'} />

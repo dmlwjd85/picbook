@@ -1,4 +1,5 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore'
+import { closeGuest, guestKey, visits } from './guestKey'
+import { doc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore'
 import type { PanelSceneEdit } from '../types/sceneEdit'
 import type { SentenceTimeline } from '../types/timeline'
 import { getPicbookFirestore, isFirebaseEnabled } from './firebase'
@@ -45,16 +46,44 @@ export async function fetchCloudUser(uid: string): Promise<CloudUserDoc | null> 
 export async function createCloudUser(
   uid: string,
   data: Pick<CloudUserDoc, 'loginId' | 'nickname' | 'createdAt'>,
+  newRegistration = false,
 ): Promise<void> {
   const db = await getPicbookFirestore()
   if (!db) throw new Error('Firebase가 설정되지 않았습니다')
-  await setDoc(doc(db, USERS_COLLECTION, uid), {
+  const ref = doc(db, USERS_COLLECTION, uid)
+  const profile = {
     ...data,
     unlockedIds: [],
     timelines: {},
     sceneEditsByBook: {},
     updatedAt: data.createdAt,
-  } satisfies CloudUserDoc)
+  } satisfies CloudUserDoc
+  // Profile repair on a returning login must never count as a new registration.
+  const guest = newRegistration ? guestKey() : undefined
+  if (guest && !guest.sent) closeGuest(guest.id)
+  if (guest?.sent) {
+    try {
+      const batch = writeBatch(db)
+      batch.set(ref, profile)
+      batch.update(doc(db, visits, guest.id), { outcome: 'signup', ended: serverTimestamp() })
+      await batch.commit()
+      return
+    } catch {
+      // A missing, expired or already closed visit must never prevent registration.
+    } finally {
+      closeGuest(guest.id)
+    }
+  }
+  await setDoc(ref, profile)
+}
+
+export async function noteGuestLogin() {
+  const guest = guestKey()
+  if (!guest) return
+  closeGuest(guest.id)
+  if (!guest.sent) return
+  const db = await getPicbookFirestore()
+  if (db) await updateDoc(doc(db, visits, guest.id), { outcome: 'login', ended: serverTimestamp() })
 }
 
 /** 서재·연출 변경 저장 */

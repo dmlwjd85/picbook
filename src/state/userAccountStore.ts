@@ -10,6 +10,7 @@ import {
 } from 'firebase/auth'
 import {
   createCloudUser,
+  noteGuestLogin,
   fetchCloudUser,
   fetchIsAdmin,
   isCloudSyncEnabled,
@@ -165,7 +166,7 @@ export const useUserAccountStore = create<UserAccountStore>()(
           return { ok: false, error: authErrorMessage(e) }
         }
         try {
-          await createCloudUser(uid, { loginId, nickname, createdAt: now })
+          await createCloudUser(uid, { loginId, nickname, createdAt: now }, true)
         } catch (e) {
           // 계정은 만들어졌으므로 로그인은 유지한다 — 회원 문서는 다음 로그인 때 다시 만든다
           console.warn('[비춤 픽쳐북] 회원 문서 생성 실패', e)
@@ -247,6 +248,7 @@ export const useUserAccountStore = create<UserAccountStore>()(
             }
         const [isAdmin, passes] = await Promise.all([fetchIsAdmin(uid), fetchPasses(uid)])
         if (auth.currentUser?.uid !== uid) return { ok: false, error: '로그인 계정이 변경되었어요.' }
+        void noteGuestLogin().catch(() => {})
         if (cloud) importCloudMasterData(cloud)
         set((s) => ({ accounts: { ...s.accounts, [uid]: account }, sessionKey: uid, isAdmin, passes }))
         await get().pushCloudSnapshot()

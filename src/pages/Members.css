@@ -445,3 +445,33 @@
 .mh-track p b {
   color: #5044ab;
 }
+
+.mm-guests { padding:18px 20px; margin:0 0 16px; border:1px solid #dae4f3; border-radius:20px; background:linear-gradient(145deg,#f1f6ff,#f3fbfa);color:#293957; font-size:14px; word-break:keep-all; line-height:1.55; }
+.mg-head,.mg-head h2,.mg-head [role=group] { display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 }
+.mg-head { justify-content:space-between }
+.mg-head h2 {font-size:18px;font-weight:800}
+.mg-head h2 span {font-size:12px; color:#51637d; font-weight:600}
+.mg-head [role=group] {gap:2px; background:#e3ecf7; padding:3px; border-radius:12px}
+.mm-guests button {padding:6px 13px; border-radius:9px; font-size:14px; font-weight:700; color:#425675; background:transparent}
+.mm-guests button[aria-pressed=true], .mm-guests p button {background:#24436d;color:white}
+.mg-grid {display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}
+.mg-grid>div {background:#fff;border:1px solid #e2eaf3;border-radius:13px;padding:12px;font-weight:650}
+.mg-grid strong {display:block;font-size:24px;line-height:1.45;color:#1b345a;letter-spacing:-.03em}
+.mg-grid>div:last-child strong,.mm-guests .mg-live {color:#007064}
+.mm-guests .mg-live::before {content:'';display:inline-block;border-radius:50%;background:#0aad7b;width:7px;height:7px;margin-right:6px}
+.mm-guests small {font-size:12px;font-weight:500;color:#51637d}
+.mm-guests p {font-size:13px;margin:8px 0;color:#435875}
+.mm-guests summary {padding:4px 0;font-weight:750;color:#294f93;cursor:pointer}
+.mg-list {font-size:13px;max-height:330px;overflow:auto;margin:10px 0;background:#fff;border-radius:10px}
+.mg-list>div {display:grid;grid-template-columns:24% 1fr minmax(90px,25%);align-items:center;padding:8px 12px;border-bottom:1px solid #e5ecf2}
+.mg-list>div:first-child {position:sticky;top:0;z-index:1;background:#e5edf9;font-weight:700}
+.mg-list span {text-align:right;position:relative;isolation:isolate}
+.mg-list span:first-child {text-align:left}
+.mg-list i {background:#c3f1e9;border-radius:5px;position:absolute;inset:0 auto 0 0;z-index:-1}
+@media(max-width:820px){
+  .mg-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mm-guests {padding:12px}
+  .mg-grid>div {padding:10px 8px}
+  .mg-grid strong {font-size:21px}
+  .mg-list>div {padding:8px}
+}
