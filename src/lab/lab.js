@@ -3,7 +3,7 @@ import { startFeed } from '../malbitFeed'
 import { labHeader, logo, mark, setupHeader } from './navigation.js'
 import planet from './p5.webp'
 import pages from './pages.svg'
-import hunter from '../assets/together/hunter-star.webp'
+import { apps, siteLink } from './apps.ts'
 import ski from './ski.webp'
 import award from './award.webp'
 import capital from './capital.webp'
@@ -88,11 +88,17 @@ const dict = `<section id="dictionary" class="dictionary wrap">
 <div class="lookups"><form id="search"><input name="sentence" type="text" maxlength="1200" aria-label="사전에서 비춰 볼 문장" placeholder="낱말이나 문장을 입력하세요" autocomplete="off" required><button class="primary" aria-label="비춤 사전에서 확인">${mark('search')}<span>비추기</span></button></form>
 <div class="eg"><span>바로 검색</span>${['수영', '수온', '수도', '부상'].map((word) => '<button type="button" data-query="' + word + '">' + word + '</button>').join('')}</div></div>
 </div></section>`
-const experiments = `<section class="wrap others"><a href="${pb}together/#catchhunter"><img src="${hunter}" loading="lazy" alt=""><div><h3>캐치헌터 ${mark('go')}</h3><p>책 속 한자어를 비추고 뜻별을 모아요.</p></div></a><a href="${pb}school/"><div class="school">${mark('book')}</div><div><h3>학교에서 비춤 쓰기 ${mark('go')}</h3><p>우리 교실의 학습 공간으로 들어가요.</p></div></a></section>`
+const appList = `<section class="wrap app-list" id="apps" aria-labelledby="apps-title">
+<h2 id="apps-title">비춤 앱</h2>
+<div class="others">${Object.entries(apps).map(([id, app]) => {
+  const href = app.labHref ?? app.href
+  const art = app.image ? `<img src="${app.image}" loading="lazy" alt="">` : `<div class="school">${mark(app.icon)}</div>`
+  return `<a href="${siteLink(href)}" data-app="${id}">${art}<div><h3>${app.name} ${mark('go')}</h3><p>${app.summary}</p></div></a>`
+}).join('')}</div></section>`
 const home = q('#home')
 home.innerHTML = `${labHeader()}
 <main><section class="first" id="light">${heroContent}${band}</section>
-${serviceBlock}${tryout}${dict}${paragraph}${experiments}</main>
+${serviceBlock}${tryout}${dict}${paragraph}${appList}</main>
 <footer><div class="wrap"><div><a href="#home" class="logo">${logo}</a><p>한글로 읽고, 빛으로 뜻을 발견합니다.</p></div>
 <div class="footlinks"><a href="${pb}signup" id="signup">회원가입</a><a href="${pb}passes/">코드 등록</a><a href="${pb}together/">비춤 설치</a><a href="https://dmlwjd85.github.io/picbook/migrate/" rel="noreferrer">이전 기록 가져오기</a><a href="${pb}migrate/">기록 옮기기</a><button id="qr">홈 QR 코드</button></div>
 </div></footer>
