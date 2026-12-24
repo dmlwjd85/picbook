@@ -48,11 +48,6 @@
     ],
     "redirects": [
       {
-        "source": "/catchhunter",
-        "destination": "/catchhunter/",
-        "type": 302
-      },
-      {
         "source": "/admin",
         "destination": "/picbook/members/",
         "type": 302
