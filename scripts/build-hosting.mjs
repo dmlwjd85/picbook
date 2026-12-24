@@ -97,6 +97,13 @@ for (const scene of cases) for (const root of scene.root) checkExample(scene.wor
 await cp(new URL('lab.html', picbookDist), new URL('index.html', out))
 await mkdir(new URL('playground/', out))
 await cp(new URL('playground.html', picbookDist), new URL('playground/index.html', out))
+await mkdir(new URL('stories/read-but-not-understand/', out), { recursive: true })
+await cp(new URL('stories.html', picbookDist), new URL('stories/index.html', out))
+await cp(new URL('stories.html', picbookDist), new URL('stories/read-but-not-understand/index.html', out))
+const storyAssets = new URL('lab/bichum-story/', picbookDist)
+await mustDir(storyAssets, 'lab/bichum-story')
+await mkdir(new URL('lab/', out))
+await cp(storyAssets, new URL('lab/bichum-story/', out), { recursive: true })
 
 await writeFile(
   new URL('404.html', out),
@@ -147,7 +154,22 @@ const missing = [
     'icons/boardgameworld.webp',
     'icons/starlight-wardrobe.webp',
   ])).map((name) => 'apps/' + name),
-  ...(await listMissing(out, ['index.html', 'ads.txt', 'playground/index.html'])),
+  ...(await listMissing(out, [
+    'index.html',
+    'ads.txt',
+    'playground/index.html',
+    'stories/index.html',
+    'stories/read-but-not-understand/index.html',
+    'lab/bichum-story/illus_01_classroom_pause.jpg',
+    'lab/bichum-story/illus_02_dictionary_maze.jpg',
+    'lab/bichum-story/illus_03_water_connected.jpg',
+    'lab/bichum-story/illus_04_prism_ten_lights.jpg',
+    'lab/bichum-story/illus_05_rainbow_to_gold.jpg',
+    'lab/bichum-story/illus_06_reading_journey.jpg',
+    'lab/bichum-story/cap_01_reservoir_engine.png',
+    'lab/bichum-story/cap_02_ten_colors_su.png',
+    'lab/bichum-story/cap_03_bichum_home.png',
+  ])),
 ]
 if (missing.length) throw new Error('호스팅 산출물에 필요한 파일이 없습니다: ' + missing.join(', '))
 

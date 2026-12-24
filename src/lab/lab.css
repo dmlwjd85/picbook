@@ -3071,16 +3071,19 @@ body.aurora {
   .news-try {font-size: 15px}
 }
 
-/* The same navigation is used in the lab and the playground. */
-.aurora .play-link[aria-current] {
+/* The same navigation is used in the lab, the playground, and the story board. */
+.aurora .play-link[aria-current],
+.aurora .story-link[aria-current] {
   color: var(--accent);
   font-weight: 800;
 }
 @media (min-width: 961px) {
-  .head .play-link {
+  .head .play-link,
+  .head .story-link {
     position: relative;
   }
-  .head .play-link[aria-current]::after {
+  .head .play-link[aria-current]::after,
+  .head .story-link[aria-current]::after {
     content: '';
     position: absolute;
     inset: auto 0 7px;

@@ -104,6 +104,13 @@ jobs:
           WORDVERSE_DIST: .wordverse/dist
       - run: |
           test -f dist-store/index.html
+          test -f dist-store/stories/index.html
+          test -f dist-store/stories/read-but-not-understand/index.html
+          test -f dist-store/lab/bichum-story/illus_01_classroom_pause.jpg
+          test -f dist-store/lab/bichum-story/cap_03_bichum_home.png
+          test ! -e dist-store/lab/bichum-story/essay.md
+          test ! -e dist-store/picbook/lab/bichum-story/essay.md
+          grep -q '/stories/' dist-store/index.html
           test -f dist-store/ads.txt
           test "$(cat dist-store/ads.txt)" = "google.com, pub-4596820159935939, DIRECT, f08c47fec0942fa0"
           grep -q 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4596820159935939' dist-store/index.html
@@ -140,6 +147,8 @@ jobs:
           rewrites = spark['hosting'].get('rewrites', [])
           assert any(r.get('source') == '/apps' and r.get('destination') == '/apps/index.html' for r in rewrites), rewrites
           assert any(r.get('source') == '/apps/' and r.get('destination') == '/apps/index.html' for r in rewrites), rewrites
+          assert any(r.get('source') == '/stories/' and r.get('destination') == '/stories/index.html' for r in rewrites), rewrites
+          assert any(r.get('source') == '/stories/**' and r.get('destination') == '/stories/index.html' for r in rewrites), rewrites
           assert not any(str(r.get('source', '')).rstrip('/') in ('', '**', '/**', '/ads.txt') for r in rewrites), rewrites
           ads_headers = next((h for h in spark['hosting'].get('headers', []) if h.get('source') == '/ads.txt'), None)
           assert ads_headers, spark['hosting'].get('headers')
