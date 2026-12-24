@@ -3,7 +3,7 @@ import { labHeader, logo, mark, setupHeader } from '../lab/navigation.js'
 
 const q = (s) => document.querySelector(s)
 const plates = import.meta.glob('./places/*.webp', { eager: true, import: 'default' })
-const boards = import.meta.glob('./boards/*.webp', { eager: true, import: 'default' })
+const boards = import.meta.glob('./previews/boards/*.webp', { eager: true, import: 'default' })
 // The id is the game's pack parameter. Both the QR and the start button
 // point to this public game address, never to a lobby or a signed-in session.
 const trips = [
@@ -31,7 +31,7 @@ for (const [id, app] of games) {
   const { category, description, cover, action } = app.game
   const card = document.createElement('article')
   card.id = id
-  card.className = 'game-card'
+  card.className = app.game.compact ? 'game-card compact' : 'game-card'
   card.setAttribute('aria-labelledby', id + '-title')
   card.innerHTML = `<img class="game-cover" src="${cover}" alt="">
     <div class="game-art" aria-hidden="true"></div>
@@ -79,7 +79,7 @@ function select(id) {
   board.onload = () => {
     if (chosen === id) q('.board').replaceChildren(board)
   }
-  board.src = boards['./boards/' + id + '.webp']
+  board.src = boards['./previews/boards/' + id + '.webp']
 }
 const requested = new URL(location.href).searchParams.get('pack')
 select(trips.some(([id]) => id === requested) ? requested : trips[0][0])

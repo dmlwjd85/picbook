@@ -4,10 +4,14 @@ import planet from './p5.webp'
 import pages from './pages.svg'
 import star from '../assets/together/hunter-star.webp'
 import sejong from '../playground/sejong-cheer.webp'
-import lake from '../../hosting/catchhunter/assets/picturebook/lake.webp'
-import river from '../assets/together/river.webp'
+import lake from '../playground/previews/lake.webp'
+import chimera from '../../hosting/apps/icons/chimera-defense.webp'
+import boardgame from '../../hosting/apps/icons/boardgameworld.webp'
+import starlight from '../../hosting/apps/icons/starlight-wardrobe.webp'
+import river from '../playground/previews/river.webp'
 
 type Game = {
+  compact?: boolean
   category: string
   cover: string
   action: string
@@ -28,6 +32,36 @@ export const apps: Record<string, LabApp> = {
   wordverse: { name: '비춤 어휘', href: '/wordverse/', image: planet, summary: '낱말의 뜻을 익히고 헌터로 성장해요.' },
   picbook: { name: '비춤 픽쳐북', href: '/picbook/', image: pages, summary: '문장을 따라 쓰며 그림책을 완성해요.' },
   dictionary: { name: '비춤 사전', href: '/#dictionary', icon: 'search', summary: '문장 속 한자어의 뜻을 찾아봐요.' },
+  chimera: {
+    name: '키메라 디펜스', href: 'https://dmlwjd85.github.io/chimera-defense/', image: chimera,
+    summary: '동물 친구들을 합쳐 마계 군단을 막아요.',
+    game: {
+      compact: true,
+      category: '전략 디펜스', cover: chimera, action: '전투 시작',
+      description: '동물 친구들을 합쳐서\n몰려오는 적을 막아요.',
+      share: '카메라로 비추면 키메라 디펜스가 열려요. 첫 화면에서 게임 시작을 눌러 보세요.',
+    },
+  },
+  boardgame: {
+    name: '보드게임월드', href: 'https://dmlwjd85.github.io/bgw/', image: boardgame,
+    summary: '혼자서도 친구와도 보드게임을 즐겨요.',
+    game: {
+      compact: true,
+      category: '두뇌 보드게임', cover: boardgame, action: '게임 고르기',
+      description: '체스부터 에어하키까지\n친구와 한 판 겨뤄요.',
+      share: '카메라로 비추고 함께할 게임을 골라요. 인원수에 따라 게임을 찾을 수 있어요.',
+    },
+  },
+  starlight: {
+    name: '별빛 옷장', href: 'https://dmlwjd85.github.io/shw/', image: starlight,
+    summary: '인형과 방을 꾸며 나만의 작품을 만들어요.',
+    game: {
+      compact: true,
+      category: '인형 스티커북', cover: starlight, action: '꾸미기 시작',
+      description: '옷과 소품을 골라서\n나만의 인형을 꾸며요.',
+      share: '작품은 꾸민 기기의 브라우저에 저장돼요. 다른 기기에서 보려면 완성한 그림을 내려받으세요.',
+    },
+  },
   catchhunter: {
     name: '캐치헌터', href: '/catchhunter/', image: star,
     summary: '책 속 한자어를 비추고 뜻별을 모아요.',
