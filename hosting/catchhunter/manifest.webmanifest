@@ -1,0 +1,38 @@
+{
+  "name": "비춤 캐치헌터",
+  "short_name": "캐치헌터",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "description": "카메라로 한자어를 찾아 뜻별을 모으고 비춤 어휘에서 헌터로 성장해요.",
+  "display": "standalone",
+  "background_color": "#091126",
+  "theme_color": "#091126",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

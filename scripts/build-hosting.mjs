@@ -50,6 +50,12 @@ await mkdir(out)
 await cp(picbookDist, new URL('picbook/', out), { recursive: true })
 await cp(wordverseDist, new URL('wordverse/', out), { recursive: true })
 
+// Public client build only. Its service worker is restricted to /catchhunter/.
+// Keep the Android project, upload keys and member data outside hosting.
+const game = new URL('hosting/catchhunter/', root)
+await mustDir(game,'catchhunter')
+await cp(game,new URL('catchhunter/',out),{recursive:true})
+
 const appsSrc = new URL('hosting/apps/', root)
 await mustDir(appsSrc, 'apps')
 await cp(appsSrc, new URL('apps/', out), { recursive: true })
@@ -118,6 +124,10 @@ async function listMissing(dir, names) {
 }
 
 const missing = [
+  ...(await listMissing(new URL('catchhunter/',out),[
+    'index.html','rhythm.html','sw.js','manifest.webmanifest','browser.js','join.png',
+    'passport.js','academy.js','album-sync.js','ocr/worker.min.js','ocr/kor.traineddata.gz',
+  ])).map(name => 'catchhunter/' + name),
   ...(await listMissing(new URL('picbook/', out), [
     'index.html',
     'release.json',
