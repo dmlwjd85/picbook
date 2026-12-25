@@ -317,3 +317,11 @@
   padding:14px 22px; background:#15334b; color:white; font-weight:700; z-index:101;
   text-align:center; border-radius:18px; word-break:keep-all; box-shadow:0 4px 18px #0003;
 }
+.save-status:not([hidden]) {
+  position:fixed; z-index:102; left:50%; top:max(10px,env(safe-area-inset-top));
+  transform:translateX(-50%); color:white; background:#123142ed;
+  border:1px solid #ffffff42; border-radius:14px; padding:10px 16px;
+  width:max-content; max-width:90vw; text-align:center; font:600 14px/1.5 sans-serif;
+  pointer-events:none; word-break:keep-all;
+}
+.save-status.problem { background:#772a25; pointer-events:auto; }

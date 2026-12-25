@@ -58,7 +58,7 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
       <div className="mx-auto w-full max-w-md px-4 py-12">
         <h1 className="font-display text-3xl text-stone-900">회원가입</h1>
         <p className="mt-2 text-sm text-stone-600">
-          {playground ? '가입하면 비춤 놀이터로 돌아가요. 이미 아이디가 있다면 로그인해 주세요.' : school
+          {playground ? '이 창에서 가입하면 방금 마친 게임 기록을 새 계정에 저장해요. 기존 회원은 로그인하면 내 계정의 기록으로 돌아가요.' : school
             ? '가입 후 선생님이 준 코드를 등록해 주세요. 실명 대신 별명을 써요.'
             : '하나의 아이디로 비춤 어휘와 픽쳐북을 이용하고 학습 기록을 이어 가요.'}
         </p>
