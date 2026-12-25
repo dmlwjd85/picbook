@@ -142,12 +142,16 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
             {loading ? '만드는 중…' : school ? '가입하고 코드 등록하기' : '가입하기'}
           </button>
         </form>
-        <Link
+        {playground ? (
+          <a className="mt-3 block rounded-xl border border-stone-300 py-3 text-center text-sm font-bold text-stone-700 hover:bg-stone-50" href="/playground/">
+            다른 게임 맛보기
+          </a>
+        ) : <Link
           to={school ? '/school/' : '/together'}
           className="mt-3 block rounded-xl border border-stone-300 py-3 text-center text-sm font-bold text-stone-700 hover:bg-stone-50"
         >
           회원가입 없이 체험해 보기
-        </Link>
+        </Link>}
         <LocalModeNotice />
         <p className="mt-6 text-center text-sm text-stone-600">
           이미 계정이 있나요?{' '}
