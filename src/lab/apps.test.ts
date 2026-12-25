@@ -53,3 +53,12 @@ describe('비춤 연구소 앱 등록', () => {
     expect(shareLink(playgroundPath('dongne', 'seoul'))).toBe('https://bichum.net/playground/?game=dongne&pack=seoul')
   })
 })
+
+it('보드게임별 초대는 유지하고 외부 경로와 알 수 없는 게임은 제거한다', () => {
+  expect(playgroundReturn('?from=playground&game=boardgame&play=mafia&room=AB12&token=redacted')?.path)
+    .toBe('/playground/?game=boardgame&play=mafia&room=AB12')
+  expect(playgroundReturn('?from=playground&game=boardgame&play=//foo&view=bad')?.path)
+    .toBe('/playground/?game=boardgame')
+  expect(playgroundReturn('?from=playground&game=chimera&play=chess')?.path)
+    .toBe('/playground/?game=chimera')
+})

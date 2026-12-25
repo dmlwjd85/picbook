@@ -1,4 +1,4 @@
-import { apps, games, siteLink, shareLink } from '../lab/apps.ts'
+import { games, shareLink } from '../lab/apps.ts'
 import { mark } from '../lab/navigation.js'
 import { playgroundPath } from '../lib/playgroundEntry.ts'
 
@@ -18,7 +18,7 @@ const trips = [
   ['cheonan', '천안', '독립기념관', '천안삼거리'],
 ]
 q('main').append(q('#members').content.cloneNode(true))
-q('#welcome').hidden = true
+
 const dialog = q('#guide')
 const content = q('#guide-content')
 const places = q('#places')
@@ -38,7 +38,7 @@ for (const [id, app] of games) {
       <h2 id="${id}-title">${app.name}</h2>
       <p>${description}</p></div>
     <div class="game-actions">
-      <a href="${siteLink(app.href)}"><span>${action}</span>${mark('arrow')}</a>
+      <a href="${playgroundPath(id)}"><span>${action}</span>${mark('arrow')}</a>
       <button type="button" aria-haspopup="dialog" class="show-qr" aria-label="${app.name} QR 코드">${qrIcon}QR 코드</button>
     </div>`
   if (id === 'dongne') {
@@ -70,7 +70,7 @@ function select(id) {
   chosen = id
   for (const btn of places.children) btn.setAttribute('aria-pressed', String(btn.dataset.pack === id))
   q('#sights').innerHTML = `<b>${name}편</b> ${first} · ${second}`
-  start.href = apps.dongne.href + '?pack=' + id
+  start.href = playgroundPath('dongne', id)
   start.querySelector('span').textContent = name + '편으로 가기'
   start.setAttribute('aria-label', '동네방네 ' + name + '편으로 가기')
   const board = new Image()
@@ -84,9 +84,6 @@ const params = new URL(location.href).searchParams
 const requested = params.get('pack')
 select(trips.some(([id]) => id === requested) ? requested : trips[0][0])
 
-// A shared link carries only a registered game ID and an optional region.
-const target = games.find(([id]) => id === params.get('game'))
-if (target) location.replace(document.getElementById(target[0]).querySelector('a').href)
 
 q('#guide .x').innerHTML = mark('close')
 dialog.addEventListener('close', () => {
@@ -129,7 +126,7 @@ async function openQR(id, url) {
   const gameName = id === 'dongne' ? app.name + ' ' + trips.find(([key]) => key === chosen)[1] + '편' : app.name
   q('#guide-title').textContent = gameName + ' QR 코드'
   content.innerHTML = `<div class="qr-panel">QR 코드 준비 중…</div>
-    <p>비춤 아이디로 로그인하면 게임이 열려요. ${app.game.share}</p>
+    <p>처음에는 한 판을 바로 즐길 수 있어요. ${app.game.share}</p>
     <div class="copy-row"><input readonly aria-label="게임 주소"><button type="button">주소 복사</button></div>`
   const panel = q('.qr-panel')
   const field = q('.copy-row input')
