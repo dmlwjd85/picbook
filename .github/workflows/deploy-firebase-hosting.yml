@@ -6,17 +6,22 @@ name: Deploy Bichum to Firebase Hosting
 
 on:
   pull_request:
+    paths-ignore: ['.github/workflows/deploy-firebase-hosting.yml', 'scripts/hosting-usage.mjs']
   push:
     branches: [main]
+    paths-ignore: ['.github/workflows/deploy-firebase-hosting.yml', 'scripts/hosting-usage.mjs']
   repository_dispatch:
     types: [wordverse-updated]
   workflow_dispatch:
     inputs:
       target:
-        description: preview 또는 production
+        description: 배포 또는 Hosting 관리
         type: choice
-        options: [preview, production]
+        options: [preview, production, usage, promote]
         default: preview
+      preview_run:
+        description: promote 선택 시 병합된 PR의 성공한 미리보기 실행 번호
+        type: string
       wordverse_ref:
         description: 함께 빌드할 wordverse ref. 비우면 main
         type: string
@@ -32,7 +37,45 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  hosting-usage:
+    name: Hosting 배포본 수 확인
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'usage'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PICBOOK }}
+      - name: Hosting 채널과 버전 수만 확인
+        run: node scripts/hosting-usage.mjs
+
+  promote:
+    name: 검증된 미리보기 버전을 운영에 반영
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.target == 'promote'
+    runs-on: ubuntu-latest
+    environment: firebase-hosting-production
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/hosting-usage.mjs
+          sparse-checkout-cone-mode: false
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PICBOOK }}
+      - name: 현재 main과 배포본 검증 후 동일 버전 사용
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_RUN: ${{ inputs.preview_run }}
+        run: node scripts/hosting-usage.mjs promote
+
   build:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'preview' || inputs.target == 'production'
     name: 통합 Hosting 빌드
     runs-on: ubuntu-latest
     steps:
