@@ -3109,7 +3109,7 @@ var LensFilterCore=(function(e){Object.defineProperty(e,Symbol.toStringTag,{valu
 컴퓨터 노트북 태블릿 모니터 프린터 키보드 마우스 스피커 이어폰 배터리 충전 텔레비전 카메라 게임 인터넷 와이파이 블루투스 디지털 스마트 로봇 드론 레이저 센서 에어컨 히터 보일러 가스 엘리베이터 에스컬레이터 버스 택시 트럭 오토바이 자전거 킥보드 헬멧 타이어 브레이크 터미널 센터 아파트 빌딩 호텔 카페 마트 슈퍼 쇼핑 스토어 백화점
 플라스틱 비닐 스티로폼 페트병 유리병 캔류 종이 종이컵 종이팩 스티커 테이프 볼펜 샤프 사인펜 크레파스 물감 붓펜 색종이 지우개 가위 풀칠 클립 파일 노트 스케치북 앨범 카드 포스터 플래카드 마스크 샴푸 린스 비누 로션 크림빵 물티슈 티슈 수건 걸레 빗자루 쓰레받기 쓰레기 빨래 바구니 주머니 가방 신발 양말 바지 치마 모자 장난감 인형 블록 퍼즐 레고 보드게임 놀이 놀이터 그네 미끄럼틀 시소 줄넘기 농구공 축구공 배드민턴 테니스 스키 스케이트 댄스 피아노 기타 바이올린 리코더 멜로디언 실로폰 탬버린 캐스터네츠 트라이앵글
 고양이 강아지 토끼 거북이 병아리 다람쥐 호랑이 코끼리 기린 원숭이 돌고래 고래 상어 나비 잠자리 개미 벌레 매미 거미 달팽이 개구리 공룡알
-빨간 노란 파란 하얀 까만 초록색 검은 하양 빨강 노랑 파랑 까망 큰글씨 손씻기 물마시기 걷기 달리기 뛰기 만들기 그리기 읽기 쓰기 듣기 말하기 꾸미기 접기 오리기 붙이기 심기 기르기 알아보기 지키기 줄이기 나누기 더하기 빼기 곱하기`.split(/\s+/)),xt=new Set(`우유 두유 음료 음료수 생수 식용유 간장 식초 식품 제과 제약 전자 은행 병원 의원 약국 약품 치과 한의원 학교 초등학교 중학교 고등학교 대학교 유치원 도서관 박물관 미술관 체육관 수영장 운동장 주차장 정류장 승강장 매표소 우체국 경찰서 소방서 보건소 주유소 휴게소 식당 시장 공원 극장 서점 문구 문구점 교회 성당 회관 아동복 사전 교과서 도감 동화 동화책 신문 잡지 화장지 휴지 치약 세제 건전지 전화 냉장고 세탁기 청소기 선풍기 정수기 소화기 계산기 자판기 축구단 농구단 야구단 출판사 신문사 방송국 여행사 운동화 실내화`.split(/\s+/)),St=`저고무재비친`,Ct=`용류품량률형식명원함실기장점관`,wt=/[의가도로과은는이면지]$/,Tt=new Set(`주의 회의 강의 유의 정의 합의 동의 지도 보도 도로 진로 통로 경로 학과 효과 결과 성과 사과 온도 속도 습도 각도 농도 태도 제도 휴지 편지 단지 기지 금지 방지 정지 잡지 표지 국가 평가 물가 작가 화가 휴가 참가 정가 표면 화면 수면 가면`.split(/\s+/)),Et=`(?:은|는|이|가|을|를|에|의|와|과|도|로|으로|에서|에는|만|이다|이지|이고|이며|이면|입니다|처럼|까지|부터|보다)`,Dt=RegExp(`^(?:`+Et+`|(?:하|되|해|된|될|됨|됩|합|한|할|함)[가-힣]{0,4})$`);return e.canRead=(e,t,n,r,i)=>!E.add[e]?.[5]&&ye(e,t,n,r,i),e.part=function(e,t,n){if(!t||t===`·`)return null;let r=tt(e,t);if(!r)return null;let{hun:i,color:a}=r,o=e+t;return{ch:e,key:o,meaning:Ue(o,i,n),color:a}},e.profile=L,e.recommend=function(e,t=!1,n){if(/[\u200B\u2060\uFEFF\u00AD\u00A0\u2009\u202f\u3000]|[가-힣][ \t]+[가-힣]|유리한|인구밀도|세계여러나라/u.test(e)){let{line:r,restore:i}=A(e);if(r!==e)return $(r,t,n).map(i)}return $(e,t,n)},e.split=function(e,t){if(e.length===3&&/^[흰콩쌀꿀새헌큰찬생]/.test(e)&&xt.has(e.slice(1))&&t(e.slice(1)))return[{start:0,end:1,term:!1},{start:1,end:3,term:!0}];if(!/^[가-힣]{4,14}$/.test(e)||e.length%2==0&&e.slice(0,e.length/2)===e.slice(e.length/2))return null;let n=[{cost:0,pieces:[],same:1}],r=(e,t)=>{let r=n[e];!r||t.cost<r.cost-1e-6?n[e]=t:Math.abs(t.cost-r.cost)<1e-6&&(r.same+=t.same)};for(let i=0;i<e.length;i++){let a=n[i];if(!a)continue;let o=(e,t,n)=>r(e,{cost:a.cost+n,pieces:[...a.pieces,{start:i,end:e,term:t}],same:a.same});for(let n=i+2;n<=Math.min(e.length,i+8);n++){let r=e.slice(i,n);(i!==0||n!==e.length)&&(bt.has(r)?o(n,!1,1):t(r)&&(n!==e.length||r.length!==2||!wt.test(r)||Tt.has(r))&&o(n,!0,1.01))}i===0&&St.includes(e[0])&&o(1,!1,1.3);let s=a.pieces.at(-1);s?.term&&Ct.includes(e[i])&&s.end-s.start>=2&&o(i+1,!1,1.3),s&&s.end-s.start>1&&Dt.test(e.slice(i))&&o(e.length,!1,.6)}let i=n[e.length];if(i){let e=i.pieces.filter(e=>e.end-e.start>1);return i.same===1&&e.length>1&&e.some(e=>e.term)?i.pieces:null}let a=e.match(RegExp(`^(.+?)`+Et+`?$`));for(let n of new Set([e,a?.[1]??e]))for(let e=2;e<=n.length-2;e++){let r=n.slice(e);if(xt.has(r)&&t(r))return[{start:0,end:e,term:!1},{start:e,end:e+r.length,term:!0}]}return null},e.terms=X,e})({});
+빨간 노란 파란 하얀 까만 초록색 검은 하양 빨강 노랑 파랑 까망 큰글씨 손씻기 물마시기 걷기 달리기 뛰기 만들기 그리기 읽기 쓰기 듣기 말하기 꾸미기 접기 오리기 붙이기 심기 기르기 알아보기 지키기 줄이기 나누기 더하기 빼기 곱하기`.split(/\s+/)),xt=new Set(`고양이 가위 감자 서리 부채 구두 간장 다발 검정 제기차기 이야기 고구마 다시마 사마귀 도라지 고사리 송아지 망아지 미나리 저고리 항아리 병아리 개나리 보자기 주머니 바구니 사다리 다리미 조개 가지 고개 부추 수제비 가마솥 무지개 소나기 오솔길 시냇물`.split(/\s+/)),St={"가위:可謂":/[가可]위[ ]?(?:라|최|천|명)/,"감자:減資":/자본|주식|주주|증자|유상|무상/,"서리:署理":/총리|장관|총장|직무|임명/,"부채:負債":/빚|자산|채무|상환|가계|기업|금융|이자|재정|경제|은행/,"구두:口頭":/발표|계약|통보|진술|시험|경고|합의|설명/,"간장:肝臟":/신장|장기|간염|질환|해독|심장|소화|위장|혈액/,"다발:多發":/사고|지역|구간|질환/,"검정:檢定":/시험|교과서|고시|능력|자격|교재/,"시원:始原":/역사|민족|문명|시원지/},Ct={"안전:案前":`安全`,"도착:倒錯":`到着`,"명시:名詩":`明示`},wt=[[/(?:보물|세계|한국|나라|동네|마을|관광|교통|등산|지하철|노선|안내)지도/,`지도`,`地圖`],[/정격(?:전압|전류|소비|용량|출력)/,`정격`,`定格`]],Tt=/(?:은|는|이|가|을|를|에|의|와|과|랑|이랑|도|로|으로|에서|에게|한테|만|처럼|까지|부터|보다|야|아|이다|입니다|예요|이에요|들|들이|들은|들을)$/;function Et(e){if(xt.has(e))return!0;for(let t=e,n=0;n<2;n++){let e=t.replace(Tt,``);if(e===t||e.length<2)return!1;if(xt.has(e))return!0;t=e}return!1}var Dt=new Set(`우유 두유 음료 음료수 생수 식용유 간장 식초 식품 제과 제약 전자 은행 병원 의원 약국 약품 치과 한의원 학교 초등학교 중학교 고등학교 대학교 유치원 도서관 박물관 미술관 체육관 수영장 운동장 주차장 정류장 승강장 매표소 우체국 경찰서 소방서 보건소 주유소 휴게소 식당 시장 공원 극장 서점 문구 문구점 교회 성당 회관 아동복 사전 교과서 도감 동화 동화책 신문 잡지 화장지 휴지 치약 세제 건전지 전화 냉장고 세탁기 청소기 선풍기 정수기 소화기 계산기 자판기 축구단 농구단 야구단 출판사 신문사 방송국 여행사 운동화 실내화`.split(/\s+/)),Ot=`명원류실액벨펜집차법함용권표등판팩통값품처석층문`,kt=`저고무재비친`,At=`용류품량률형식명원함실기장점관`,jt=/[의가도로과은는이면지]$/,Mt=new Set(`주의 회의 강의 유의 정의 합의 동의 지도 보도 도로 진로 통로 경로 학과 효과 결과 성과 사과 온도 속도 습도 각도 농도 태도 제도 휴지 편지 단지 기지 금지 방지 정지 잡지 표지 국가 평가 물가 작가 화가 휴가 참가 정가 표면 화면 수면 가면`.split(/\s+/)),Nt=`(?:은|는|이|가|을|를|에|의|와|과|도|로|으로|에서|에는|만|이다|이지|이고|이며|이면|입니다|처럼|까지|부터|보다)`,Pt=RegExp(`^(?:`+Nt+`|(?:하|되|해|된|될|됨|됩|합|한|할|함)[가-힣]{0,4})$`);return e.canRead=(e,t,n,r,i)=>!E.add[e]?.[5]&&ye(e,t,n,r,i),e.evidence=St,e.isNative=Et,e.paired=wt,e.part=function(e,t,n){if(!t||t===`·`)return null;let r=tt(e,t);if(!r)return null;let{hun:i,color:a}=r,o=e+t;return{ch:e,key:o,meaning:Ue(o,i,n),color:a}},e.profile=L,e.recommend=function(e,t=!1,n){if(/[\u200B\u2060\uFEFF\u00AD\u00A0\u2009\u202f\u3000]|[가-힣][ \t]+[가-힣]|유리한|인구밀도|세계여러나라/u.test(e)){let{line:r,restore:i}=A(e);if(r!==e)return $(r,t,n).map(i)}return $(e,t,n)},e.split=function(e,t){if(e.length===3&&e.endsWith(`우유`)||e.length===3&&/^[흰콩쌀꿀새헌큰찬생]/.test(e)&&Dt.has(e.slice(1))&&t(e.slice(1)))return[{start:0,end:1,term:!1},{start:1,end:3,term:!0}];if(e.length>=3&&e.length<=5&&Ot.includes(e.at(-1))&&!Et(e)&&t(e.slice(0,-1)))return[{start:0,end:e.length-1,term:!0},{start:e.length-1,end:e.length,term:!1}];if(!/^[가-힣]{4,14}$/.test(e)||e.length%2==0&&e.slice(0,e.length/2)===e.slice(e.length/2))return null;let n=[{cost:0,pieces:[],same:1}],r=(e,t)=>{let r=n[e];!r||t.cost<r.cost-1e-6?n[e]=t:Math.abs(t.cost-r.cost)<1e-6&&(r.same+=t.same)};for(let i=0;i<e.length;i++){let a=n[i];if(!a)continue;let o=(e,t,n)=>r(e,{cost:a.cost+n,pieces:[...a.pieces,{start:i,end:e,term:t}],same:a.same});for(let n=i+2;n<=Math.min(e.length,i+8);n++){let r=e.slice(i,n);(i!==0||n!==e.length)&&(bt.has(r)?o(n,!1,1):t(r)&&(n!==e.length||r.length!==2||!jt.test(r)||Mt.has(r))&&o(n,!0,1.01))}i===0&&kt.includes(e[0])&&o(1,!1,1.3);let s=a.pieces.at(-1);if(s?.term&&At.includes(e[i])&&s.end-s.start>=2&&o(i+1,!1,1.3),s&&s.end-s.start>1&&Pt.test(e.slice(i))){let t=e.slice(i),n=/^[되된될됨됩]/.test(t)?`되다`:/^[하해합한할함]/.test(t)?`하다`:void 0;r(e.length,{cost:a.cost+.6,pieces:[...a.pieces,{start:i,end:e.length,term:!1,verb:n}],same:a.same})}}let i=n[e.length];if(i){let e=i.pieces.filter(e=>e.end-e.start>1);return i.same===1&&e.length>1&&e.some(e=>e.term)?i.pieces:null}let a=e.match(RegExp(`^(.+?)`+Nt+`?$`));for(let n of new Set([e,a?.[1]??e]))for(let e=2;e<=n.length-2;e++){let r=n.slice(e);if(Dt.has(r)&&t(r))return[{start:0,end:e,term:!1},{start:e,end:e+r.length,term:!0}]}return null},e.terms=X,e.usual=Ct,e})({});
 // CatchHunter 0.5.8. Runs between reader.js and shell.js in the same WebView.
 // No network, image history, identity, entitlement or reward changes.
 function installFilter252(reader,core,symbols){
@@ -3117,7 +3117,7 @@ function installFilter252(reader,core,symbols){
     throw Error('CatchHunter reader/seed missing')
   if (reader.filter252) return
   const scan0=reader.scan, explain0=reader.explain
-  const {terms,recommend,profile,part,canRead,split}=core
+  const {terms,recommend,profile,part,canRead,split,isNative,evidence,usual,paired}=core
   const valid=(w,h)=>w.length===h.length && /^[가-힣]+$/.test(w) &&
     [...w].every((c,i)=>symbols[c+h[i]]&&part(c,h[i]))
   // Use the game's existing verified extra-word channel. shell.js checks
@@ -3186,7 +3186,7 @@ function installFilter252(reader,core,symbols){
     })
     if(parts.some(Boolean))return {word:hit.word,meaning:hit.gloss||'',parts}
   }
-  function analyze(text,context){
+  function analyze(text,context,around=text){
     const hits=recommend(text,false,context).filter(h=>h.origin)
     // Restore a missing space between two classroom nouns only if both are
     // recognised independently and there is exactly one complete split.
@@ -3210,21 +3210,43 @@ function installFilter252(reader,core,symbols){
       if(terms[s]||hits.some(h=>h.start<i+s.length&&h.end>i))continue
       const pieces=split(s,w=>!!terms[w]&&canRead(w,'',w,0,w.length))
       if(!pieces)continue
-      const spaced=pieces.map(p=>s.slice(p.start,p.end)).join(' ')
-      const found=recommend(spaced,false,context).filter(h=>h.origin)
+      // 활용한 말은 기본형으로 바꿔야 뜻을 바르게 고른다. (유지하려는 → 유지하다)
+      const sense=(join)=>recommend(pieces.map(join).join(''),false,context).filter(h=>h.origin)
+      const gap=n=>n?' ':''
+      const found=[...sense((p,n)=>p.verb||gap(n)+s.slice(p.start,p.end)),...sense((p,n)=>gap(n)+s.slice(p.start,p.end))]
       pieces.forEach((p,n)=>{
         if(!p.term)return
         const start=p.start+n,hit=found.find(h=>h.start===start&&h.word===s.slice(p.start,p.end))
         if(hit)hits.push({...hit,start:i+p.start,end:i+p.end,at:hit.at.map(k=>i+k-n)})
       })
     }
-    return hits.sort((a,b)=>a.start-b.start)
+    return hits.map(h=>common(h,text)).filter(h=>fits(h,text,h.start,around)).sort((a,b)=>a.start-b.start)
+  }
+  const written=/[\u3400-\u9fff]/
+  /** 낯선 뜻을 흔한 뜻으로 바꾼다. 한자가 함께 적혀 있으면 그대로 둔다. */
+  function common(hit,text){
+    if(written.test(text))return hit
+    let origin=usual[hit.word+':'+hit.origin]
+    for(const [shape,word,to] of paired)if(word===hit.word&&shape.test(text))origin=to
+    const row=origin&&origin!==hit.origin&&terms[hit.word]?.[1].find(([h])=>h===origin)
+    return row&&valid(hit.word,origin)?{...hit,origin,gloss:row[2]||hit.gloss}:hit
+  }
+  /** 순우리말의 일부이거나, 둘레에 뜻을 밝히는 말이 없는 낯선 한자어인지 */
+  function fits(hit,line,start,around){
+    if(written.test(line))return true
+    let a=start,b=start+hit.word.length
+    while(a>0&&/[가-힣]/.test(line[a-1]))a--
+    while(b<line.length&&/[가-힣]/.test(line[b]))b++
+    const need=evidence[hit.word+':'+hit.origin]
+    if(need?.test(around))return true
+    return !need&&!isNative(line.slice(a,b))
   }
   const plain={article:true,lesson:true,school:true,levels:[]}
   function explain(text){
     const hits=analyze(text,plain)
     if(hits.length)return hits.map(sense).filter(Boolean)
-    return explain0(text).filter(h=>h.word!=='나의')
+    const runs=text.match(/[가-힣]+/g)??[]
+    return explain0(text).filter(h=>h.word!=='나의'&&runs.some(s=>s.includes(h.word)&&!isNative(s)))
   }
   function marksOf(hits){
     const marks=[]
@@ -3251,7 +3273,12 @@ function installFilter252(reader,core,symbols){
     if(photo){
       const text=oldText&&compact(oldText)!==compact(row.text)?oldText:row.text
       const hits=analyze(text,plain)
-      if(!hits.length&&previous&&!/나의/.test(text))return previous
+      if(!hits.length&&previous&&!/나의/.test(text)){
+        // 예전 판별기의 색칠에서도 순우리말의 일부는 뺀다.
+        const s=previous.text,own=new Set()
+        for(const m of s.matchAll(/[가-힣]+/g))if(isNative(m[0]))for(let k=0;k<m[0].length;k++)own.add(m.index+k)
+        return own.size?{...previous,marks:previous.marks.filter(m=>!own.has(m.i))}:previous
+      }
       return {text,marks:marksOf(hits)}
     }
     const j=rows.indexOf(row)
@@ -3261,7 +3288,7 @@ function installFilter252(reader,core,symbols){
     const cx=w/2,cy=h/2
     let preciseRejection=false,conflict=false
     function consider(text,boxes){
-      for(const hit of analyze(text,context)){
+      for(const hit of analyze(text,context,text+' '+rows.map(x=>x.text).join(' '))){
         if(hit.word.length<2||!valid(hit.word,hit.origin))continue
         const id=hit.word+':'+hit.origin
         if(previous?.text===hit.word && previous.id!==id &&
@@ -3297,7 +3324,26 @@ function installFilter252(reader,core,symbols){
     if(preciseRejection&&lines.some(line=>line.some(p=>Array.isArray(p[5]))))return null
     return previous
   }
+  /** 한 낱말을 겨눈 결과를 마지막으로 살핀다. 예전 판별기에서 온 결과도 같은 기준을 따른다. */
+  function settle(frame,found,allowed){
+    if(!found?.id||!found.rect)return found
+    const rows=frame.lines.map(line=>packLine(line,frame.width,frame.height)).filter(Boolean)
+    const {x0,x1,y0,y1}=found.rect,cy=(y0+y1)/2
+    const row=rows.find(r=>r.boxes.some(b=>b&&Math.abs(b.x0-x0)<1&&b.y0<=cy&&b.y1>=cy))
+    if(!row)return found
+    const start=row.boxes.findIndex(b=>b&&Math.abs(b.x0-x0)<1)
+    const [word,origin]=found.id.split(':'),around=rows.map(r=>r.text).join(' ')
+    const hit=common({word,origin,at:[...word].map((_,k)=>k)},row.text)
+    if(!fits(hit,row.text,start,around))return null
+    const id=hit.word+':'+hit.origin
+    if(id===found.id||!allowed(id))return found
+    return {...found,id,marks:marksOf([hit])}
+  }
   function scan(frame,allowed,photo=false){
+    const found=look(frame,allowed,photo)
+    return photo||!Array.isArray(frame?.lines)?found:settle(frame,found,allowed)
+  }
+  function look(frame,allowed,photo){
     if(!frame||typeof allowed!=='function')return null
     const first=solve(frame,allowed,photo)
     if(!Array.isArray(frame.retryLines)||(photo?first?.marks?.length:first))return first
