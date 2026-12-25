@@ -266,3 +266,10 @@ Apache License 2.0 · https://www.apache.org/licenses/LICENSE-2.0
 한글 인식 · Tesseract.js, Tesseract.js Core, tessdata kor (Apache 2.0)
 https://github.com/naptha/tesseract.js
 https://github.com/tesseract-ocr/tessdata_fast
+
+사진 속 한글 찾기와 읽기 · PaddleOCR PP-OCRv6 tiny det, korean PP-OCRv5 mobile rec (Apache 2.0)
+자주 쓰지 않는 음절을 덜어 내고 가중치 형식을 바꾸어 담음
+https://github.com/PaddlePaddle/PaddleOCR
+https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx
+https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx
+ONNX Runtime Web · Microsoft (MIT) https://github.com/microsoft/onnxruntime

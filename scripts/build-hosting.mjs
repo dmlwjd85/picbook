@@ -127,6 +127,7 @@ const missing = [
   ...(await listMissing(new URL('catchhunter/',out),[
     'index.html','rhythm.html','sw.js','manifest.webmanifest','browser.js','join.png',
     'passport.js','academy.js','album-sync.js','ocr/worker.min.js','ocr/kor.traineddata.gz',
+    'ocr/lens-worker.js','ocr/ort.wasm.gz','ocr/find.onnx.gz','ocr/read.onnx.gz','ocr/letters.json.gz',
   ])).map(name => 'catchhunter/' + name),
   ...(await listMissing(new URL('picbook/', out), [
     'index.html',
