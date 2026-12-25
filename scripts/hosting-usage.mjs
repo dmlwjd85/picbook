@@ -49,8 +49,10 @@ async function promote() {
   assert.equal(run.event, 'pull_request')
   assert.equal(run.conclusion, 'success')
   assert.equal(run.head_repository.full_name, repo)
-  assert.equal(run.pull_requests.length, 1)
-  const number = run.pull_requests[0].number
+  const prs = (await api('/commits/' + run.head_sha + '/pulls')).filter(pr =>
+    pr.head.sha === run.head_sha && pr.head.ref === run.head_branch && pr.base.ref === 'main' && pr.merged_at)
+  assert.equal(prs.length, 1)
+  const number = prs[0].number
   const pr = await api('/pulls/' + number)
   assert.ok(pr.merged && pr.base.ref === 'main' && pr.head.sha === run.head_sha)
   const changes = await api('/compare/' + pr.merge_commit_sha + '...' + sha)
@@ -61,7 +63,7 @@ async function promote() {
   const at = Date.parse(release.releaseTime)
   assert.ok(at >= Date.parse(run.created_at) && at <= Date.parse(run.updated_at) + 1000)
   assert.equal(release.version.status, 'FINALIZED')
-  const version = release.version.name
+  const version = release.version.name.replace(/^projects\/[^/]+\//, '')
   assert.ok(version.startsWith('sites/' + site + '/versions/'))
   const live = await hosting('/channels/live')
   if (live.release.version.name === version) return
@@ -70,7 +72,7 @@ async function promote() {
   const result = await hosting('/channels/live/releases?versionName=' + encodeURIComponent(version), {
     message: 'Verified PR #' + number + ' · ' + pr.merge_commit_sha,
   })
-  assert.equal(result.version.name, version)
+  assert.ok(result.version.name.endsWith(version))
   console.log('Released verified preview for PR', number, 'at', result.releaseTime)
 }
 if (process.argv[2] === 'promote') await promote()
