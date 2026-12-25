@@ -15,7 +15,7 @@ on:
       target:
         description: preview 또는 production
         type: choice
-        options: [preview, production]
+        options: [preview, production, usage]
         default: preview
       wordverse_ref:
         description: 함께 빌드할 wordverse ref. 비우면 main
@@ -32,7 +32,22 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  hosting-usage:
+    name: Hosting 배포본 수 확인
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'usage'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PICBOOK }}
+      - name: Hosting 채널과 버전 수만 확인
+        run: node scripts/hosting-usage.mjs
+
   build:
+    if: github.event_name != 'workflow_dispatch' || inputs.target != 'usage'
     name: 통합 Hosting 빌드
     runs-on: ubuntu-latest
     steps:
