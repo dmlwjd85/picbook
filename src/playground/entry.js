@@ -20,7 +20,8 @@ function unavailable() {
   welcome.innerHTML = '<p role="alert">회원 정보를 확인하지 못했어요. 인터넷 연결을 확인해 주세요.</p><button type="button">다시 확인</button>'
   welcome.querySelector('button').onclick = () => location.reload()
 }
-setupHeader(async (user, error) => {
+if (game?.[0] === 'catchhunter') location.replace('/catchhunter/')
+else setupHeader(async (user, error) => {
   const attempt = ++current
   if (entered) {
     document.querySelector('#game-frame')?.remove()
@@ -28,11 +29,11 @@ setupHeader(async (user, error) => {
     return
   }
   if (error) return unavailable()
-  const member = user && !user.isAnonymous
+  const member = user && !user.isAnonymous ? user.uid : null
   if (!member) {
     login.href = account + 'login' + query
     login.textContent = '로그인'
-    welcome.innerHTML = '<p><b>게임마다 한 판씩 맛보세요</b>한 판을 마치면 회원가입 화면이 열려요. 로그인하면 계속 즐길 수 있어요.</p><a>회원가입</a>'
+    welcome.innerHTML = '<p><b>캐치헌터는 자유롭게, 다른 게임은 한 판씩</b>한 판을 마친 뒤 이 창에서 가입하면 기록이 이어져요. 로그인하면 다른 기기에서도 이어서 즐길 수 있어요.</p><a>회원가입</a>'
     welcome.querySelector('a').href = account + 'signup' + query
   }
   try {

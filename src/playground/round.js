@@ -1,5 +1,7 @@
 import { boardPath, playgroundAuthQuery, playgroundPath } from '../lib/playgroundEntry.ts'
 
+import { openSave, showStatus } from './saves.js'
+
 const host = 'https://dmlwjd85.github.io'
 function storage() {
   for (const name of ['localStorage', 'sessionStorage']) {
@@ -39,15 +41,22 @@ export function openGame([id, app], member, params) {
 
   let closing = false
   let active = false
+  let save, channel, generation = 0
   window.addEventListener('storage', event => {
     if (!closing && event.key === key() && spent()) signup()
   })
-  window.addEventListener('message', event => {
-    if (closing || event.origin !== host || event.source !== frame.contentWindow) return
+  const message = async event => {
+    if (event.origin !== host || event.source !== frame.contentWindow) return
     const data = event.data
     if (data?.game !== id || typeof data.play !== 'string') return
     if (data.play && (!board || !boardPath(data.play))) return
     if (data.type === 'bichum:ready') {
+      if (closing) return
+      const turn = ++generation
+      active = false
+      channel = data.channel
+      void save?.flush()
+      save = null
       if (board && play !== data.play) {
         play = data.play
         for (const key of ['room', 'role', 'join', 'view']) params.delete(key)
@@ -55,9 +64,29 @@ export function openGame([id, app], member, params) {
         history.replaceState(null, '', playgroundPath(id, null, params))
       }
       if (spent()) return signup()
+      try {
+        const loaded = await openSave(board ? play : id, member)
+        if (turn !== generation || !frame.isConnected) return
+        save = loaded
+      } catch {
+        if (turn === generation) {
+          showStatus('계정 기록을 불러오지 못했어요. 안전하게 다시 열려면 눌러 주세요.', true)
+          document.querySelector('.save-status').onclick = () => location.reload()
+        }
+        return
+      }
       active = true
-      frame.contentWindow.postMessage({ type: 'bichum:enter', game: id, play }, host)
-    } else if (active && !member && data.type === 'bichum:finish' && play === data.play && (!board || play)) {
+      frame.contentWindow.postMessage({
+        type: 'bichum:enter', game: id, play, channel, guest: !member,
+        keys: save.keys, slots: save.progress.slots,
+      }, host)
+    } else if (active && data.channel === channel && play === data.play && (!board || play) &&
+      (data.type === 'bichum:finish' || data.type === 'bichum:save')) {
+      const finish = data.type === 'bichum:finish'
+      if (closing && finish) return
+      try { save.change(data.slots, finish, data.detail) }
+      catch { showStatus('게임 기록을 저장할 수 없어요. 저장 용량을 확인해 주세요.', true) }
+      if (member || !finish) return
       closing = true
       frame.inert = true
       try { store?.setItem(key(), '1') } catch { /* Still show signup. */ }
@@ -69,7 +98,11 @@ export function openGame([id, app], member, params) {
       document.body.append(notice)
       setTimeout(signup, 4000)
     }
-  })
+  }
+  window.addEventListener('message', message)
+  window.addEventListener('online', () => save?.flush())
+  window.addEventListener('pagehide', () => save?.flush())
+  document.addEventListener('visibilitychange', () => { if (document.hidden) void save?.flush() })
   document.title = app.name + ' · 비춤 놀이터'
   document.body.classList.add('in-game')
   frame.src = url.href

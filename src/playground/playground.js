@@ -38,7 +38,7 @@ for (const [id, app] of games) {
       <h2 id="${id}-title">${app.name}</h2>
       <p>${description}</p></div>
     <div class="game-actions">
-      <a href="${playgroundPath(id)}"><span>${action}</span>${mark('arrow')}</a>
+      <a href="${id === 'catchhunter' ? app.href : playgroundPath(id)}"><span>${action}</span>${mark('arrow')}</a>
       <button type="button" aria-haspopup="dialog" class="show-qr" aria-label="${app.name} QR 코드">${qrIcon}QR 코드</button>
     </div>`
   if (id === 'dongne') {
@@ -126,7 +126,7 @@ async function openQR(id, url) {
   const gameName = id === 'dongne' ? app.name + ' ' + trips.find(([key]) => key === chosen)[1] + '편' : app.name
   q('#guide-title').textContent = gameName + ' QR 코드'
   content.innerHTML = `<div class="qr-panel">QR 코드 준비 중…</div>
-    <p>처음에는 한 판을 바로 즐길 수 있어요. ${app.game.share}</p>
+    <p>${id === 'catchhunter' ? '로그인 없이 계속 즐길 수 있어요.' : '한 판을 마친 뒤 가입하면 기록이 이어져요.'} ${app.game.share}</p>
     <div class="copy-row"><input readonly aria-label="게임 주소"><button type="button">주소 복사</button></div>`
   const panel = q('.qr-panel')
   const field = q('.copy-row input')

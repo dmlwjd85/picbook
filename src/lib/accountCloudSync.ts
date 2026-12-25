@@ -1,3 +1,4 @@
+import { clearGuestGames, guestBook } from './gameProgress'
 import { closeGuest, guestKey, visits } from './guestKey'
 import { doc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore'
 import type { PanelSceneEdit } from '../types/sceneEdit'
@@ -51,7 +52,10 @@ export async function createCloudUser(
   const db = await getPicbookFirestore()
   if (!db) throw new Error('Firebase가 설정되지 않았습니다')
   const ref = doc(db, USERS_COLLECTION, uid)
+  const source = new URLSearchParams(typeof location === 'undefined' ? '' : location.search)
+  const carry = newRegistration && source.get('from') === 'playground' ? await guestBook() : {}
   const profile = {
+    ...(Object.keys(carry).length ? { playgroundV1: carry } : {}),
     ...data,
     unlockedIds: [],
     timelines: {},
@@ -67,6 +71,7 @@ export async function createCloudUser(
       batch.set(ref, profile)
       batch.update(doc(db, visits, guest.id), { outcome: 'signup', ended: serverTimestamp() })
       await batch.commit()
+      if (newRegistration) clearGuestGames()
       return
     } catch {
       // A missing, expired or already closed visit must never prevent registration.
@@ -75,9 +80,11 @@ export async function createCloudUser(
     }
   }
   await setDoc(ref, profile)
+  if (newRegistration) clearGuestGames()
 }
 
 export async function noteGuestLogin() {
+  clearGuestGames()
   const guest = guestKey()
   if (!guest) return
   closeGuest(guest.id)
