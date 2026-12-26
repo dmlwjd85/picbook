@@ -308,6 +308,7 @@
 }
 #welcome p { flex:1 1 260px; margin:0; font-size:15px; line-height:1.6; word-break:keep-all }
 #welcome b { display:block; font-size:18px }
+#welcome span { display:block }
 #welcome a, #welcome button { padding:12px 18px; background:#146463; color:white; border-radius:12px; font-weight:800 }
 .playground.in-game { margin:0; overflow:hidden; background:#0a1726 }
 .in-game #home { display:none }
@@ -325,3 +326,12 @@
   pointer-events:none; word-break:keep-all;
 }
 .save-status.problem { background:#772a25; pointer-events:auto; }
+.coin-note {
+  position:fixed; z-index:101; left:50%; top:calc(max(10px,env(safe-area-inset-top)) + 52px);
+  transform:translateX(-50%); display:flex; align-items:center; gap:12px;
+  width:max-content; max-width:min(92vw,620px); padding:11px 16px; border-radius:14px;
+  background:#fff0c9; color:#3b2c12; font:700 14px/1.5 sans-serif; word-break:keep-all;
+  box-shadow:0 4px 18px #0004; pointer-events:none;
+}
+.coin-note.last { pointer-events:auto }
+.coin-note a { flex:none; padding:11px 14px; border-radius:11px; background:#3b2c12; color:#fff0c9; text-decoration:none }
