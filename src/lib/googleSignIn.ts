@@ -54,7 +54,8 @@ async function resume(uid: string, registering: boolean) {
   await useUserAccountStore.getState().syncAuthSession()
   requireUser(uid)
   if (useUserAccountStore.getState().sessionKey !== uid) throw Error('offline')
-  if (!registering) void noteGuestLogin().catch(() => {})
+  if (!registering) await noteGuestLogin().catch(() => {})
+  requireUser(uid)
 }
 
 export type PendingGoogle = { uid: string; fresh: boolean }

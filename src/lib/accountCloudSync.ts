@@ -90,7 +90,18 @@ export async function noteGuestLogin() {
   closeGuest(guest.id)
   if (!guest.sent) return
   const db = await getPicbookFirestore()
-  if (db) await updateDoc(doc(db, visits, guest.id), { outcome: 'login', ended: serverTimestamp() })
+  if (!db) return
+  // The next step can leave this origin's document for Wordverse or the playground.
+  // Give the write a chance to reach Firestore, without blocking an offline learner.
+  let timeout: ReturnType<typeof setTimeout> | undefined
+  try {
+    await Promise.race([
+      updateDoc(doc(db, visits, guest.id), { outcome: 'login', ended: serverTimestamp() }),
+      new Promise<void>(resolve => { timeout = setTimeout(resolve, 2000) }),
+    ])
+  } finally {
+    clearTimeout(timeout)
+  }
 }
 
 /** 서재·연출 변경 저장 */
