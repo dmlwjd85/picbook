@@ -1,4 +1,5 @@
-import { games, shareLink } from '../lab/apps.ts'
+import { shareLink } from '../lab/apps.ts'
+import { playgroundCards } from './catalog.ts'
 import { mark } from '../lab/navigation.js'
 import { playgroundPath } from '../lib/playgroundEntry.ts'
 
@@ -26,27 +27,27 @@ let chosen
 let qrRoot
 
 const qrIcon = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zM14 21v-7h3m4-1v4h-3v4h4"/></svg>'
-for (const [id, app] of games) {
-  const { category, description, cover, action } = app.game
+for (const game of playgroundCards) {
+  const { id, name, category, description, cover, action, href } = game
   const card = document.createElement('article')
   card.id = id
-  card.className = app.game.compact ? 'game-card compact' : 'game-card'
+  card.className = game.compact ? 'game-card compact' : 'game-card'
   card.setAttribute('aria-labelledby', id + '-title')
   card.innerHTML = `<img class="game-cover" src="${cover}" alt="">
     <div class="game-art" aria-hidden="true"></div>
     <div class="game-copy"><span>${category}</span>
-      <h2 id="${id}-title">${app.name}</h2>
+      <h2 id="${id}-title">${name}</h2>
       <p>${description}</p></div>
     <div class="game-actions">
-      <a href="${id === 'catchhunter' ? app.href : playgroundPath(id)}"><span>${action}</span>${mark('arrow')}</a>
-      <button type="button" aria-haspopup="dialog" class="show-qr" aria-label="${app.name} QR 코드">${qrIcon}QR 코드</button>
+      <a href="${href}"><span>${action}</span>${mark('arrow')}</a>
+      <button type="button" aria-haspopup="dialog" class="show-qr" aria-label="${name} QR 코드">${qrIcon}QR 코드</button>
     </div>`
   if (id === 'dongne') {
     card.querySelector('.game-art').append(q('#board-art').content.cloneNode(true))
   }
   const link = card.querySelector('a')
-  link.setAttribute('aria-label', app.name + ' ' + action)
-  card.querySelector('.show-qr').onclick = () => openQR(id, shareLink(playgroundPath(id, id === 'dongne' ? chosen : null)))
+  link.setAttribute('aria-label', name + ' ' + action)
+  card.querySelector('.show-qr').onclick = () => openQR(game, shareLink(id === 'catchhunter' ? playgroundPath(id) : link.getAttribute('href')))
   q('#games').append(card)
 }
 const start = q('#dongne .game-actions a')
@@ -121,12 +122,11 @@ for (const button of document.querySelectorAll('[data-guide]')) {
     dialog.showModal()
   }
 }
-async function openQR(id, url) {
-  const app = apps[id]
-  const gameName = id === 'dongne' ? app.name + ' ' + trips.find(([key]) => key === chosen)[1] + '편' : app.name
+async function openQR({ id, name, share }, url) {
+  const gameName = id === 'dongne' ? name + ' ' + trips.find(([key]) => key === chosen)[1] + '편' : name
   q('#guide-title').textContent = gameName + ' QR 코드'
   content.innerHTML = `<div class="qr-panel">QR 코드 준비 중…</div>
-    <p>${id === 'catchhunter' ? '로그인 없이 계속 즐길 수 있어요.' : '한 판을 마친 뒤 가입하면 기록이 이어져요.'} ${app.game.share}</p>
+    <p>${id === 'catchhunter' ? '로그인 없이 계속 즐길 수 있어요.' : '한 판을 마친 뒤 가입하면 기록이 이어져요.'} ${share}</p>
     <div class="copy-row"><input readonly aria-label="게임 주소"><button type="button">주소 복사</button></div>`
   const panel = q('.qr-panel')
   const field = q('.copy-row input')

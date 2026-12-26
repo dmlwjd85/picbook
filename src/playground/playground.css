@@ -253,7 +253,13 @@
 
 /* Keep the region selector directly below the Dongne card. */
 #chimera { --highlight: #ffde9f; --panel: #522234; }
-#boardgame { --highlight: #b7f3dd; --panel: #063932; }
+#mafia { --highlight: #ffd197; --panel: #301926; }
+#hockey { --highlight: #8ce6ff; --panel: #061938; }
+#lens { --highlight: #ffe094; --panel: #282450; }
+#aquarium { --highlight: #9ef6e3; --panel: #073f44; }
+#dhs { --highlight: #ffdfa3; --panel: #54252a; }
+#chess { --highlight: #b7f3dd; --panel: #063932; }
+#janggi { --highlight: #ffdfac; --panel: #4f2a19; }
 #starlight { --highlight: #ffdfed; --panel: #543475; }
 .game-card.compact {
   background: var(--panel);
@@ -274,6 +280,15 @@
 }
 .game-card.compact .game-copy p { font-size: 15px; }
 .game-card.compact .show-qr { background: #12182aba; }
+#hockey .game-cover {
+  width: auto;
+  height: 154%;
+  top: -27%;
+  right: 5%;
+  transform: rotate(-16deg);
+}
+#chess .game-cover { object-position: left center; right: -8%; }
+#mafia .game-cover { object-position: 40% center; }
 @media (min-width: 801px) {
   #games { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(12px, 1.45vw, 21px); }
   #games .game-card { grid-column: span 2; }

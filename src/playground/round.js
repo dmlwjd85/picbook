@@ -1,5 +1,6 @@
 import { boardPath, playgroundAuthQuery, playgroundPath } from '../lib/playgroundEntry.ts'
 
+import { boardTitle } from './catalog.ts'
 import { openSave, showStatus } from './saves.js'
 
 const host = 'https://dmlwjd85.github.io'
@@ -29,7 +30,10 @@ export function openGame([id, app], member, params) {
   if (params.has('view') && play !== 'janggi') url.hash = params.get('view')
   const frame = document.createElement('iframe')
   frame.id = 'game-frame'
-  frame.title = app.name
+  function updateTitle() {
+    frame.title = boardTitle(play) || app.name
+    document.title = frame.title + ' · 비춤 놀이터'
+  }
   frame.allow = 'fullscreen; clipboard-write; screen-wake-lock'
   frame.allowFullscreen = true
   frame.referrerPolicy = 'origin'
@@ -59,6 +63,7 @@ export function openGame([id, app], member, params) {
       save = null
       if (board && play !== data.play) {
         play = data.play
+        updateTitle()
         for (const key of ['room', 'role', 'join', 'view']) params.delete(key)
         params.set('play', play)
         history.replaceState(null, '', playgroundPath(id, null, params))
@@ -103,7 +108,7 @@ export function openGame([id, app], member, params) {
   window.addEventListener('online', () => save?.flush())
   window.addEventListener('pagehide', () => save?.flush())
   document.addEventListener('visibilitychange', () => { if (document.hidden) void save?.flush() })
-  document.title = app.name + ' · 비춤 놀이터'
+  updateTitle()
   document.body.classList.add('in-game')
   frame.src = url.href
   document.body.append(frame)
