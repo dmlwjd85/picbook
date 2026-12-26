@@ -239,7 +239,7 @@ export default function TogetherPage() {
           </Link>
           {account ? (
             <>
-              <span>{account.name}님</span>
+              <Link to="/mypage" aria-label="내 기록과 Google 계정 연결">{account.name}님 · 내 기록</Link>
               <button className="tg-in" onClick={end}>
                 로그아웃
               </button>

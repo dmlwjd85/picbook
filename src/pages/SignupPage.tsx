@@ -1,3 +1,4 @@
+import { useGoogleAvailable } from '../hooks/useGoogleAvailable'
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { wordverseHome } from '../lib/trial'
@@ -10,6 +11,7 @@ import { useUserAccountStore } from '../state/userAccountStore'
 import { LocalModeNotice, fieldClass } from './LoginPage'
 
 export default function SignupPage({ school = false }: { school?: boolean }) {
+  const available = useGoogleAvailable()
   const Frame = school ? SchoolFrame : SiteLayout
   const navigate = useNavigate()
   const { search } = useLocation()
@@ -28,6 +30,8 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
 
   const playground = usePlaygroundReturn(school ? '' : search, sessionKey, loading)
   if (sessionKey && !loading && !playground) return <Navigate to={from} replace />
+
+  const loginUrl = school ? '/school/login' : '/login' + (playground?.query ?? (fromUniverse ? '?universe=1' : ''))
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -62,6 +66,10 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
             ? '가입 후 선생님이 준 코드를 등록해 주세요. 실명 대신 별명을 써요.'
             : '하나의 아이디로 비춤 어휘와 픽쳐북을 이용하고 학습 기록을 이어 가요.'}
         </p>
+        {available && <Link state={{ from }} to={loginUrl + (loginUrl.includes('?') ? '&' : '?') + 'google=1'}
+          className="mt-5 block rounded-xl border border-stone-300 bg-white py-3 text-center text-sm font-bold text-stone-800 hover:bg-stone-50">
+          Google로 계속하기
+        </Link>}
         <form
           onSubmit={onSubmit}
           className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"
@@ -157,7 +165,7 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
           이미 계정이 있나요?{' '}
           <Link
             state={{ from }}
-            to={school ? '/school/login' : '/login' + (playground?.query ?? '')}
+            to={loginUrl}
             className="font-bold text-orange-700 hover:underline"
           >
             로그인
