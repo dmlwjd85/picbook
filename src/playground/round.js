@@ -15,7 +15,7 @@ function storage() {
 }
 
 // Keep the session and the per-game markers first party, even on visits from a QR or Pages.
-export function openGame([id, app], member, params) {
+export function openGame([id, app], member, params, purse) {
   if (id === 'catchhunter') return location.replace('/catchhunter/')
   const board = id === 'boardgame'
   let play = board ? params.get('play') || '' : ''
@@ -41,6 +41,31 @@ export function openGame([id, app], member, params) {
 
   let closing = false
   let active = false
+  let ending = false
+  const coinNote = document.createElement('div')
+  coinNote.className = 'coin-note'
+  coinNote.setAttribute('role', 'status')
+  let hideNote
+  // A finished picture can still be saved and a result read before the game closes.
+  async function charge() {
+    if (!purse || ending) return
+    const paid = await purse.finish()
+    if (paid === 'none') return
+    const spent = paid === 'free' ? '오늘의 무료 한 판을 썼어요.' : '코인 1개를 썼어요.'
+    clearTimeout(hideNote)
+    document.body.append(coinNote)
+    if (purse.open) {
+      coinNote.textContent = spent + ' 다음 판은 코인 1개, 지금 ' + purse.left + '개 있어요.'
+      hideNote = setTimeout(() => coinNote.remove(), 6000)
+      return
+    }
+    ending = true
+    coinNote.classList.add('last')
+    coinNote.innerHTML = '<span></span><a>놀이터로</a>'
+    coinNote.querySelector('span').textContent = spent + ' 남은 판이 없어 1분 뒤에 닫혀요. 저장할 것은 지금 저장해 주세요.'
+    coinNote.querySelector('a').href = playgroundPath()
+    setTimeout(() => location.replace(playgroundPath()), 60000)
+  }
   let save, channel, generation = 0
   window.addEventListener('storage', event => {
     if (!closing && event.key === key() && spent()) signup()
@@ -76,6 +101,7 @@ export function openGame([id, app], member, params) {
         return
       }
       active = true
+      purse?.begin()
       frame.contentWindow.postMessage({
         type: 'bichum:enter', game: id, play, channel, guest: !member,
         keys: save.keys, slots: save.progress.slots,
@@ -86,6 +112,7 @@ export function openGame([id, app], member, params) {
       if (closing && finish) return
       try { save.change(data.slots, finish, data.detail) }
       catch { showStatus('게임 기록을 저장할 수 없어요. 저장 용량을 확인해 주세요.', true) }
+      if (member && finish) void charge()
       if (member || !finish) return
       closing = true
       frame.inert = true
