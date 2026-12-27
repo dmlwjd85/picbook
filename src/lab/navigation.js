@@ -1,9 +1,8 @@
-import { siteLink } from './apps.ts'
+import { apps, siteLink } from './apps.ts'
 import markUrl from './mark.svg'
 import { icons } from './notes.js'
 
 const pb = import.meta.env.BASE_URL
-const wv = '/wordverse/'
 const q = (s) => document.querySelector(s)
 export const mark = (i, cls = '') =>
   '<svg class="icon ' +
@@ -15,20 +14,25 @@ export const logo = '<img src="' + markUrl + '" alt="" width="44" height="34"><s
 
 export function labHeader(inPlayground = false) {
   const home = inPlayground ? siteLink('/') : ''
+  const shortcuts = `
+  <a href="${siteLink(apps.wordverse.href)}">${apps.wordverse.name} ${mark('go')}</a>
+  <a href="${pb}">${apps.picbook.name} ${mark('go')}</a>
+  <a href="${siteLink(apps.number.href)}">${apps.number.name} ${mark('go')}</a>
+  <a href="${home}#dictionary">${apps.dictionary.name} ${mark('search')}</a>`
   const url = siteLink('/playground/')
   const play = `<a class="play-link" href="${url}"${inPlayground ? ' aria-current="page"' : ''}>놀이터</a>`
   return `<header><div class="wrap head">
 <a href="${home}#home" class="logo" aria-label="비춤 연구소 홈">${logo}</a>
 <nav id="topnav" aria-label="연구소">
   <a href="${home}#light">십색 체험</a>
-  <a href="${home}#dictionary">비춤 사전</a>
+  ${shortcuts}
   <a href="${home}#values">교육철학</a>
   <a href="${home}#apps">비춤 앱</a>
   ${play}
 </nav>
 <div class="links"><a href="${pb}passes/" class="ticket">${mark('ticket')}코드 등록</a><a href="${pb}login?from=lab" class="login">${mark('user')}로그인</a>
 <button id="menu" aria-label="메뉴" aria-controls="topnav" aria-expanded="false">${mark('menu')}</button></div></div>
-<div class="mobile-nav"><a href="${wv}">비춤 어휘 ${mark('go')}</a><a href="${pb}">비춤 픽쳐북 ${mark('go')}</a><a href="${home}#dictionary">비춤 사전 ${mark('search')}</a>${play}</div></header>`
+<div class="mobile-nav">${shortcuts}${play}</div></header>`
 }
 
 export function setupHeader(onSession) {
