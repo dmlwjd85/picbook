@@ -1,8 +1,7 @@
-import { doc, FieldPath, getDocFromServer, runTransaction } from 'firebase/firestore'
+import { doc, deleteField, FieldPath, getDocFromServer, onSnapshot, runTransaction } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../lib/firebase'
 import { cleanProgress, fields, loadGuest, saveGuest, pack, unpack } from '../lib/gameProgress'
-
-const field = 'playgroundV1'
+import { booksField, sharedField, childBook, checkSize, draftKey, splitCoins, familyGame, coinField } from '../lib/playgroundFamily'
 const pending = 'bichum:game-draft:1:'
 const status = document.createElement('div')
 status.className = 'save-status'
@@ -30,12 +29,12 @@ function removeDraft(key, rev) {
   try { if (readDraft(key)?.rev === rev) localStorage.removeItem(key) } catch { /* no persistent storage */ }
 }
 
-export async function openSave(game, uid) {
+export async function openSave(game, uid, child) {
   if (!game) return { keys: [], progress: { slots: {} }, change() {}, flush() {} }
   const keys = fields[game]
   let progress = cleanProgress(game)
   let db, ref, base, dirty, writing, retry, timer, lastEnd = 0, conflict = false
-  const key = pending + uid + ':' + game
+  const key = uid ? draftKey(uid, child, game) : ''
   if (uid) {
     db = await getPicbookFirestore()
     checkAccount(uid)
@@ -43,7 +42,7 @@ export async function openSave(game, uid) {
     const profile = await getDocFromServer(ref)
     checkAccount(uid)
     if (!profile.exists()) throw Error('missing account')
-    const saved = profile.get(field)?.[game]
+    const saved = childBook(profile.data(), child)[game]
     progress = await unpack(game, saved)
     base = saved?.rev ?? null
     const draft = readDraft(key)
@@ -74,12 +73,12 @@ export async function openSave(game, uid) {
       await runTransaction(db, async tx => {
         const profile = await tx.get(ref)
         checkAccount(uid)
-        const games = profile.get(field) || {}
+        const games = childBook(profile.data(), child)
         const remote = games[game]?.rev ?? null
         if (remote === next.rev) return
         if (remote !== base) throw Error('newer save')
-        if (new Blob([JSON.stringify({ ...games, [game]: packed })]).size > 630000) throw Error('large save')
-        tx.update(ref, new FieldPath(field, game), packed)
+        checkSize(profile.data(), child, game, packed)
+        tx.update(ref, new FieldPath(booksField, child, game), packed)
       })
       base = next.rev
       if (dirty === next) {
@@ -94,6 +93,11 @@ export async function openSave(game, uid) {
       retry = false
     } catch (error) {
       if (error.message === 'account changed') return
+      if (error.message === 'missing child') {
+        conflict = true
+        showStatus('이 우주를 찾을 수 없어요. 놀이터에서 다시 선택해 주세요.', true)
+        return
+      }
       if (error.message === 'newer save') {
         conflict = true
         showStatus('다른 기기의 새 기록을 보호하기 위해 저장을 멈췄어요. 다시 열어 주세요.', true)
@@ -129,4 +133,68 @@ export async function openSave(game, uid) {
   }
   if (dirty) void flush()
   return { keys, progress, change, flush }
+}
+
+async function account(uid) {
+  const db = await getPicbookFirestore()
+  checkAccount(uid)
+  return doc(db, 'users', uid)
+}
+
+// An older tab may have closed before its final family-level upload. Recover
+// only drafts based on the exact family revision. Never put one in a child's slot.
+export async function familySnapshot(uid) {
+  const ref = await account(uid)
+  const snap = await getDocFromServer(ref)
+  checkAccount(uid)
+  if (!snap.exists()) throw Error('missing account')
+  const data = snap.data()
+  for (const game of Object.keys(fields)) {
+    const key = pending + uid + ':' + game
+    const draft = readDraft(key)
+    if (!draft?.rev) continue
+    const shared = data[sharedField]?.[game]
+    if (draft.rev === shared?.rev) { removeDraft(key, draft.rev); continue }
+    if (draft.base !== (shared?.rev ?? null)) continue
+    const packed = await pack(cleanProgress(game, draft.progress), draft.rev)
+    await runTransaction(ref.firestore, async tx => {
+      const latest = await tx.get(ref)
+      checkAccount(uid)
+      if ((latest.get(sharedField)?.[game]?.rev ?? null) !== draft.base) throw Error('newer save')
+      tx.update(ref, new FieldPath(sharedField, game), packed)
+    })
+    data[sharedField] = { ...data[sharedField], [game]: packed }
+    removeDraft(key, draft.rev)
+  }
+  return data
+}
+
+export async function transfer(uid, child, gift) {
+  const ref = await account(uid)
+  await runTransaction(ref.firestore, async tx => {
+    const profile = await tx.get(ref)
+    checkAccount(uid)
+    if (!profile.exists()) throw Error('missing account')
+    if (gift.game) {
+      const saved = familyGame(profile.data(), child, gift.game, gift.rev)
+      if (readDraft(draftKey(uid, child, gift.game))?.rev) throw Error('newer save')
+      tx.update(ref, new FieldPath(booksField, child, gift.game), saved,
+        new FieldPath(sharedField, gift.game), deleteField())
+    } else {
+      const { got, used } = splitCoins(profile.data(), child, gift.amount)
+      tx.update(ref, new FieldPath('wordverseV1', child, coinField, 'got'), got,
+        new FieldPath(coinField, 'used'), used)
+    }
+  })
+}
+
+// Keep only the signed-in lobby subscribed. A game session reads its own
+// latest revision on entry and never swaps its player during a round.
+export async function watchWallet(uid, listener) {
+  const ref = await account(uid)
+  const stop = onSnapshot(ref, { includeMetadataChanges: true }, snap => {
+    if (snap.metadata.fromCache || snap.metadata.hasPendingWrites || !snap.exists()) return
+    if (getPicbookAuth()?.currentUser?.uid === uid) listener(snap.data())
+  }, () => showStatus('코인 잔액을 새로 받지 못했어요. 다시 열어 확인해 주세요.'))
+  window.addEventListener('pagehide', stop, { once: true })
 }

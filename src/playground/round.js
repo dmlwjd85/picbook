@@ -17,7 +17,7 @@ function storage() {
 }
 
 // Keep the session and the per-game markers first party, even on visits from a QR or Pages.
-export function openGame([id, app], member, params) {
+export function openGame([id, app], member, params, player) {
   if (id === 'catchhunter') return location.replace('/catchhunter/')
   const board = id === 'boardgame'
   let play = board ? params.get('play') || '' : ''
@@ -77,7 +77,10 @@ export function openGame([id, app], member, params) {
       }
       if (spent()) return signup()
       try {
-        const loaded = await openSave(board ? play : id, member)
+        const game = board ? play : id
+        if (player && await player.prepare(game) === false) return
+        if (turn !== generation || !frame.isConnected) return
+        const loaded = await openSave(game, member, player?.id)
         if (turn !== generation || !frame.isConnected) return
         save = loaded
       } catch {

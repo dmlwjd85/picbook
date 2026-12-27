@@ -1,6 +1,7 @@
 import { games } from '../lab/apps.ts'
 import { labHeader, logo, setupHeader } from '../lab/navigation.js'
 import { playgroundAuthQuery } from '../lib/playgroundEntry.ts'
+import { playerSession } from './players.js'
 import { openGame } from './round.js'
 
 const params = new URLSearchParams(location.search)
@@ -29,6 +30,7 @@ if (game?.[0] === 'catchhunter') location.replace('/catchhunter/')
 else setupHeader(async (user, error) => {
   const attempt = ++current
   if (entered) {
+    document.querySelectorAll('.orbit-picker').forEach(d => d.remove())
     document.querySelector('#game-frame')?.remove()
     location.reload()
     return
@@ -46,8 +48,10 @@ else setupHeader(async (user, error) => {
     if (member) await user.getIdToken(true)
     if (attempt !== current) return
     entered = true
-    if (game) return openGame(game, member, new URLSearchParams(query))
-    welcome.hidden = !!member
+    const player = member ? await playerSession(member, welcome, !!game) : null
+    if (attempt !== current || (member && !player)) return
+    if (game) return openGame(game, member, new URLSearchParams(query), player)
+    welcome.hidden = false
     await import('./playground.js')
   } catch {
     if (attempt === current) unavailable()
