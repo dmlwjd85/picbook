@@ -1,4 +1,4 @@
-import { ink, type MalbitLine } from '../lib/malbit'
+import { starAt, ink, type MalbitLine } from '../lib/malbit'
 import { useEffect, useRef } from 'react'
 import { longestMatchingPrefix, playbackTypedPrefix } from '../lib/typingMatch'
 import type { TypingField } from '../hooks/useTypingInput'
@@ -57,7 +57,7 @@ export function TypingInline({
       <div className={wrapCls}>
         {showColors && (
           <div ref={mirror} aria-hidden="true" className={fieldCls + ' malbit-mirror pointer-events-none absolute inset-0 overflow-hidden'}>
-            {draft.split('').map((ch, i) => <span key={i} style={i < matched ? ink(line.marks.get(i)) : undefined}>{ch}</span>)}
+            {draft.split('').map((ch, i) => <span key={i} {...(i < matched ? starAt(line, i) : {})} style={i < matched ? ink(line.marks.get(i)) : undefined}>{ch}</span>)}
           </div>
         )}
         <textarea

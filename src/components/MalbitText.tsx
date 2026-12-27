@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { useRef, useState, type ReactNode } from 'react'
-import { ink, type MalbitLine } from '../lib/malbit'
+import { starAt, ink, type MalbitLine } from '../lib/malbit'
 
 /** 검수한 위치만 낱말 단위로 묶는다. 조사와 어미는 입력 위치를 그대로 유지한다. */
 export type OpenMeaning = (terms: MalbitLine['terms'], dialog: HTMLDialogElement) => void
@@ -47,13 +47,13 @@ export function MalbitText({ line, children, onOpen }: { line: MalbitLine; child
         {selected && (
           <>
             <h3 className="mb-2 text-2xl font-bold">
-              {Array.from(selected.word, (ch, i) => <span key={i} style={ink(selected.parts[i]?.color)}>{ch}</span>)}
+              {Array.from(selected.word, (ch, i) => <span key={i} {...starAt(line, selected.at + i)} style={ink(selected.parts[i]?.color)}>{ch}</span>)}
             </h3>
             {selected.suggested && <small className="text-amber-200">비춤 사전 · {selected.provisional ? '먼저 추천한 뜻' : '문맥으로 찾은 뜻'}</small>}
             <p>{selected.definition}</p>
             {selected.parts.map((part, i) => part && (
               <div key={i} className="mt-3 border-t border-white/15 pt-2">
-                {part.meaning} <strong style={ink(part.color)}>{part.ch}</strong>
+                {part.meaning} <strong {...starAt(line, selected.at + i)} style={ink(part.color)}>{part.ch}</strong>
                 {part.links.length > 0 && <div className="text-sm text-stone-300">연결 낱말 · {part.links.join(' · ')}</div>}
               </div>
             ))}

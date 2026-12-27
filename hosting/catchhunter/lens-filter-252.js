@@ -3182,7 +3182,7 @@ function installFilter252(reader,core,symbols){
       const info=part(sound,hanja,hit.origin)
       if(!info)return null
       const meaning=globalThis.BichumHun?.shortHun(sound+hanja,info.meaning,hit.origin) ?? info.meaning
-      return {sound,meaning,color:info.color}
+      return {sound,meaning,key:sound+hanja,color:info.color}
     })
     if(parts.some(Boolean))return {word:hit.word,meaning:hit.gloss||'',parts}
   }
@@ -3252,7 +3252,11 @@ function installFilter252(reader,core,symbols){
     const marks=[]
     for(const hit of hits)hit.at.forEach((i,k)=>{
       const info=part(hit.word[k],hit.origin[k])
-      if(info)marks.push({i,c:info.color})
+      if(info){
+        const key=hit.word[k]+hit.origin[k]
+        const stars=globalThis.BichumStars?.symbol(key)
+        marks.push({i,c:info.color,key,...(stars?{stars}:{})})
+      }
     })
     return marks
   }
@@ -3301,7 +3305,7 @@ function installFilter252(reader,core,symbols){
         const dx=Math.max(0,x0-cx,cx-x1),dy=Math.max(0,y0-cy,cy-y1)
         if(dx>Math.min(rad*.12,(y1-y0)*.35)||dy>Math.min(rad*.10,(y1-y0)*.4))continue
         const score=Math.hypot(dx,dy)*10+Math.hypot((x0+x1)/2-cx,(y0+y1)/2-cy)
-        const marks=marksOf([hit]).map((v,i)=>({i,c:v.c}))
+        const marks=marksOf([hit]).map((v,i)=>({...v,i}))
         if(marks.length!==hit.word.length)continue
         candidates.push({score,hit,value:{text:hit.word,marks,id,at:0,length:hit.word.length,rect}})
       }

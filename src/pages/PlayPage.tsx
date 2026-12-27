@@ -1,7 +1,7 @@
 import { useWordVoice } from '../hooks/useWordVoice'
 import { subscribeFeed, feedVersion } from '../malbitFeed'
 import { openSchool } from '../school/open'
-import { ink, readingLine } from '../lib/malbit'
+import { starAt, ink, readingLine } from '../lib/malbit'
 import { MalbitText } from '../components/MalbitText'
 import { shelfLink } from '../data/bookGroups'
 import { DiscoveryNotice } from '../components/DiscoveryNotice'
@@ -770,7 +770,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
                     <p className="panel-lesson" role="status">
                       {lesson && closingCaption ? (
                         <MalbitText onOpen={discovery.openMeaning} line={lesson} key={closingCaption}>
-                          {closingCaption.split('').map((ch, i) => <span key={i} style={ink(lesson.marks.get(i))}>{ch}</span>)}
+                          {closingCaption.split('').map((ch, i) => <span key={i} {...starAt(lesson, i)} style={ink(lesson.marks.get(i))}>{ch}</span>)}
                         </MalbitText>
                       ) : closingCaption}
                     </p>
