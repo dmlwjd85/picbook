@@ -13,8 +13,9 @@ export function planetProfile(value: unknown, id: string) {
   const { planetV1, planetName, albumV1, editionV1, repliesV1 } = week
   const { worldV1, keepsakesV1 } = child
   const mail = child.mailV1 as Record<string, unknown> | undefined
+  const letter = child.parentLetterV1 as Record<string, unknown> | undefined
   return {
-    name: profile.name, worldV1, keepsakesV1,
+    name: profile.name, worldV1, keepsakesV1, parentSent: letter?.source === source,
     mailV1: { source: mail?.source, repliesV1: mail?.repliesV1 },
     [source]: { week: { steps, planetV1, planetName, albumV1, editionV1, repliesV1 } },
   }
@@ -28,5 +29,7 @@ export async function planetReader() {
     throw Error('reader')
   const url = '/wordverse/' + reader
   return (await import(/* @vite-ignore */ url)).mountHundred as
-    (child: object, close: () => void) => () => void
+    (child: object, close: () => void, send: (letter: ParentDraft) => Promise<'sent' | 'exists'>) => () => void
 }
+
+type ParentDraft = { at: number; text: string; picture: Record<string, unknown> }

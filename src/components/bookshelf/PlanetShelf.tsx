@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { doc, onSnapshot } from 'firebase/firestore'
+import { doc, FieldPath, onSnapshot, runTransaction } from 'firebase/firestore'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { activeChild } from '../../lib/familyProfile'
 import { getPicbookAuth, getPicbookFirestore } from '../../lib/firebase'
@@ -38,7 +38,8 @@ export function PlanetShelf({ uid }: { uid?: string }) {
     setStatus('loading')
     void getPicbookFirestore().then(db => {
       if (!db || !current()) return fail()
-      unsubscribe = onSnapshot(doc(db, 'users', uid), async snap => {
+      const ref = doc(db, 'users', uid)
+      unsubscribe = onSnapshot(ref, async snap => {
         if (!current()) return fail()
         const child = planetProfile(snap.get('wordverseV1'), id)
         if (!child) {
@@ -58,6 +59,19 @@ export function PlanetShelf({ uid }: { uid?: string }) {
           if (!current() || request !== ticket) return
           close = mount(child, () => {
             if (current() && request === ticket) navigate('/bookshelf', { replace: true })
+          }, async ({ at, text, picture }) => {
+            if (!current() || request !== ticket || !navigator.onLine ||
+                !text.trim() || text.length > 240 || !Number.isSafeInteger(at)) throw Error('letter')
+            return runTransaction(db, async tx => {
+              const latest = await tx.get(ref)
+              const profile = planetProfile(latest.get('wordverseV1'), id)
+              if (!current() || request !== ticket || !profile || !Object.hasOwn(profile, source))
+                throw Error('session')
+              if (profile.parentSent) return 'exists' as const
+              tx.update(ref, new FieldPath('wordverseV1', id, 'parentLetterV1'),
+                { source, at, text, picture })
+              return 'sent' as const
+            })
           })
         } catch {
           if (request === ticket) fail()
