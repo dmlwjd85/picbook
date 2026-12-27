@@ -1,3 +1,4 @@
+import { PaymentPhone } from './PaymentPhone'
 import { useEffect, useState } from 'react'
 import { watchPayments } from '../lib/paymentWatch'
 import { type PaymentEvent } from '../lib/paymentEvents'
@@ -74,7 +75,7 @@ export function PaymentInbox({ admin }: { admin: string }) {
       if (!await testPaymentNotice(current) || !current()) return
       if (!save(key + 'enabled', 'yes')) throw Error()
       toggle(true)
-      explain('테스트 알림을 보냈어요. 이 기기에서 새 결제와 취소를 알려 드려요.')
+      explain('이 브라우저에서 테스트 알림을 띄웠어요. 탭을 닫고 받으려면 휴대폰 푸시를 설정해 주세요.')
     } catch { explain('알림을 켜지 못했어요. 사이트의 알림 권한과 저장 공간을 확인해 주세요.') }
     finally { wait(false) }
   }
@@ -117,8 +118,9 @@ export function PaymentInbox({ admin }: { admin: string }) {
             <strong>{money(row.amount)}</strong>
           </li>)}
         </ol>}
+        <PaymentPhone key={admin} admin={admin} online={mode === 'live'} />
         <div className="pi-controls">
-          <p>이 기기에서 회원관리 탭을 열어 두면 새 주문을 알려 드려요. 탭을 닫은 동안의 내역은 다음 접속 때 확인하세요.</p>
+          <p>브라우저 알림은 회원관리 탭을 열어 둔 동안에만 받아요. 휴대폰 푸시와 함께 켜도 같은 주문은 한 번만 알려 드려요.</p>
           {permission() === 'unsupported' ? <p>이 브라우저는 시스템 알림을 지원하지 않아요.</p> :
             <button type="button" disabled={busy || (!enabled && mode !== 'live')} onClick={enabled ? disable : enable}>
               {enabled ? '브라우저 알림 끄기' : '브라우저 알림 켜기'}

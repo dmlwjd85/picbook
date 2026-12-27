@@ -1,3 +1,4 @@
+import { enqueuePayment } from './paymentPush.mjs'
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { assert, Problem } from './commerce.mjs'
@@ -113,6 +114,7 @@ export async function processOrder(db, event, env, now = Date.now()) {
           } : {}),
         })
         tx.update(ref, { status: 'cancelled', cancelledAt: createdAt })
+        enqueuePayment(tx, db, 'cancelled', order.key, now)
         return { status: 'cancelled' }
       }
       if (record.get('revokedAt') || record.get('maxUses') !== 1) return { status: 'revoked' }
@@ -141,6 +143,7 @@ export async function processOrder(db, event, env, now = Date.now()) {
       amount: terms.amount,
     })
     tx.create(ref, { ...terms, status: 'issued', key, createdAt })
+    enqueuePayment(tx, db, 'paid', key, now)
     return send(key, false)
   })
 }

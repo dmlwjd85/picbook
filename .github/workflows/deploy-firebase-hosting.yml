@@ -95,6 +95,7 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
+          VITE_FCM_VAPID_KEY: ${{ vars.VITE_FCM_VAPID_KEY }}
           VITE_STORE_ORIGIN: ${{ vars.VITE_STORE_ORIGIN }}
           VITE_MEDIA_ORIGIN: ${{ vars.VITE_MEDIA_ORIGIN }}
       - run: npm run build

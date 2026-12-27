@@ -24,3 +24,10 @@
   .pi-panel { padding:12px }
   .pi-panel li { font-size:13px }
 }
+
+.pi-phone { padding-top:14px; border:1px solid #dfdbfb; background:#f6f5ff }
+.pi-phone strong { font-size:16px }
+.pi-phone .pi-toolbar span { font-size:12px; font-weight:700; background:#e7e3fb; color:#503da5; border-radius:12px; padding:4px 9px }
+.pi-phone .pi-toolbar span[data-state=tested] { color:#075d4e; background:#d1f6ec }
+.pi-phone button { min-height:44px }
+.pi-phone p { margin:8px 0 12px }

@@ -15,6 +15,12 @@ async function display(title: string, body: string, tag: string, active: () => b
     ? await navigator.serviceWorker.getRegistration().catch(() => undefined) : undefined
   if (!active() || permission() !== 'granted') return false
   if (registration?.active && typeof registration.showNotification === 'function') {
+    if (tag !== 'bichum-payment-test') {
+      try {
+        await phoneWorker(registration, { action: 'notice', id: tag.slice('bichum-'.length) })
+        return true
+      } catch { /* A previous worker may still be active after a release. */ }
+    }
     await registration.showNotification(title, { body, tag, data: { type: 'bichum-payment' } })
   } else {
     const note = new Notification(title, { body, tag })
@@ -41,4 +47,19 @@ export async function notifyPayment(uid: string, event: PaymentEvent, active: ()
   }
   if (navigator.locks) return navigator.locks.request(key + 'send', send)
   return send()
+}
+
+export function phoneWorker(reg: ServiceWorkerRegistration, message: Record<string, string>) {
+  return new Promise<{ bound?: boolean, tested?: boolean } | boolean>((resolve, reject) => {
+    if (!reg.active) return reject(Error('worker'))
+    const channel = new MessageChannel()
+    const timer = setTimeout(() => { channel.port1.close(); reject(Error('worker')) }, 3500)
+    channel.port1.onmessage = e => {
+      clearTimeout(timer)
+      channel.port1.close()
+      if (!e.data) reject(Error('worker'))
+      else resolve(e.data)
+    }
+    reg.active.postMessage({ type: 'bichum:payment-phone', ...message }, [channel.port2])
+  })
 }
