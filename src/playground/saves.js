@@ -1,5 +1,6 @@
 import { doc, deleteField, FieldPath, getDocFromServer, onSnapshot, runTransaction } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../lib/firebase'
+import { settle } from '../lib/roundCoins'
 import { cleanProgress, fields, loadGuest, saveGuest, pack, unpack } from '../lib/gameProgress'
 import { booksField, sharedField, childBook, checkSize, draftKey, splitCoins, familyGame, coinField } from '../lib/playgroundFamily'
 const pending = 'bichum:game-draft:1:'
@@ -29,11 +30,64 @@ function removeDraft(key, rev) {
   try { if (readDraft(key)?.rev === rev) localStorage.removeItem(key) } catch { /* no persistent storage */ }
 }
 
-export async function openSave(game, uid, child) {
+// One revision owns both the final game state and its price. A retry of a
+// committed revision (including a lost response) must never debit twice.
+async function persist(ref, uid, child, game, next) {
+  checkAccount(uid)
+  const packed = await pack(next.progress, next.rev)
+  return runTransaction(ref.firestore, async tx => {
+    const profile = await tx.get(ref)
+    checkAccount(uid)
+    const data = profile.data()
+    const remote = childBook(data, child)[game]?.rev ?? null
+    const wallet = data.wordverseV1[child][coinField] ?? {}
+    if (remote === next.rev) return { paid: wallet.lastPaid, wallet }
+    if (remote !== next.base && remote !== next.prior) throw Error('newer save')
+    checkSize(data, child, game, packed)
+    const path = new FieldPath(booksField, child, game)
+    if (!next.charge) {
+      tx.update(ref, path, packed)
+      return
+    }
+    const admin = await tx.get(doc(ref.firestore, 'admins', uid))
+    checkAccount(uid)
+    if (admin.exists()) {
+      tx.update(ref, path, packed)
+      return { paid: 'exempt', wallet }
+    }
+    const result = settle(wallet, next.charge)
+    const key = result.paid === 'free' ? 'day' : 'used'
+    const field = name => new FieldPath('wordverseV1', child, coinField, name)
+    // Never replace got, including rewards arriving from vocabulary in another tab.
+    tx.update(ref, path, packed, field(key), result.wallet[key], field('lastPaid'), result.paid)
+    return result
+  })
+}
+
+export async function resumeFinishes(uid, child) {
+  let refresh = false
+  for (const game of Object.keys(fields)) {
+    const key = draftKey(uid, child, game)
+    const draft = readDraft(key)
+    if (!draft?.rev || !draft.charge) continue
+    try {
+      draft.progress = cleanProgress(game, draft.progress)
+      await persist(await account(uid), uid, child, game, draft)
+    } catch (e) {
+      if (!['newer save', 'round unavailable'].includes(e.message)) throw e
+      showStatus('다른 기기의 최신 기록을 유지했어요. 코인은 추가로 쓰지 않았어요.')
+    }
+    removeDraft(key, draft.rev)
+    refresh = true
+  }
+  return refresh
+}
+
+export async function openSave(game, uid, child, gate) {
   if (!game) return { keys: [], progress: { slots: {} }, change() {}, flush() {} }
   const keys = fields[game]
   let progress = cleanProgress(game)
-  let db, ref, base, dirty, writing, retry, timer, lastEnd = 0, conflict = false
+  let db, ref, base, dirty, writing, retry, timer, lastEnd = 0, conflict = false, wallet
   const key = uid ? draftKey(uid, child, game) : ''
   if (uid) {
     db = await getPicbookFirestore()
@@ -42,11 +96,12 @@ export async function openSave(game, uid, child) {
     const profile = await getDocFromServer(ref)
     checkAccount(uid)
     if (!profile.exists()) throw Error('missing account')
+    wallet = profile.data().wordverseV1?.[child]?.[coinField] ?? {}
     const saved = childBook(profile.data(), child)[game]
     progress = await unpack(game, saved)
     base = saved?.rev ?? null
     const draft = readDraft(key)
-    if (draft?.rev && draft.base === base) {
+    if (draft?.rev && (draft.base === base || draft.prior === base)) {
       progress = cleanProgress(game, draft.progress)
       dirty = draft
     } else if (draft?.rev) {
@@ -65,26 +120,15 @@ export async function openSave(game, uid, child) {
     timer = null
     if (!uid || !dirty || writing || conflict) return
     const next = dirty
-    writing = true
+    writing = next.rev
     try {
-      checkAccount(uid)
-      const packed = await pack(next.progress, next.rev)
-      // Compare only this game. A family, book or another game's update is independent.
-      await runTransaction(db, async tx => {
-        const profile = await tx.get(ref)
-        checkAccount(uid)
-        const games = childBook(profile.data(), child)
-        const remote = games[game]?.rev ?? null
-        if (remote === next.rev) return
-        if (remote !== base) throw Error('newer save')
-        checkSize(profile.data(), child, game, packed)
-        tx.update(ref, new FieldPath(booksField, child, game), packed)
-      })
+      const receipt = await persist(ref, uid, child, game, next)
       base = next.rev
       if (dirty === next) {
         dirty = null
         removeDraft(key, next.rev)
-        if (next.completed || retry) showStatus('계정에 저장했어요' + summary(next.progress))
+        if (next.charge) gate?.saved(receipt)
+        else if (next.completed || retry) showStatus('계정에 저장했어요' + summary(next.progress))
       } else {
         dirty.base = base
         remember()
@@ -93,18 +137,28 @@ export async function openSave(game, uid, child) {
       retry = false
     } catch (error) {
       if (error.message === 'account changed') return
+      if (error.message === 'round unavailable' || error.message === 'newer save') {
+        conflict = true
+        removeDraft(key, next.rev)
+        const text = error.message === 'round unavailable'
+          ? '다른 기기에서 먼저 한 판을 마쳤어요. 이번 판은 저장하지 않았고 코인도 쓰지 않았어요.'
+          : '다른 기기의 새 기록을 보호하기 위해 저장을 멈췄어요. 다시 열어 주세요.'
+        if (gate) gate.fail(text)
+        else showStatus(text, true)
+        return
+      }
       if (error.message === 'missing child') {
+        gate?.fail('이 우주를 찾을 수 없어요. 놀이터에서 다시 선택해 주세요.')
         conflict = true
         showStatus('이 우주를 찾을 수 없어요. 놀이터에서 다시 선택해 주세요.', true)
         return
       }
-      if (error.message === 'newer save') {
-        conflict = true
-        showStatus('다른 기기의 새 기록을 보호하기 위해 저장을 멈췄어요. 다시 열어 주세요.', true)
-      } else if (error.message === 'large save' || error.code === 'invalid-argument') {
+      if (error.message === 'large save' || error.code === 'invalid-argument') {
+        gate?.fail('저장 용량이 부족해요. 코인을 차감하지 않았어요.')
         showStatus('저장 용량이 부족해 계정에 반영하지 못했어요.', true)
       } else {
         showStatus('계정 저장 대기 중 · 연결되면 다시 시도해요.', true)
+        if (next.charge) gate?.waiting()
         retry = true
         timer = setTimeout(flush, 30000)
       }
@@ -112,7 +166,7 @@ export async function openSave(game, uid, child) {
   }
   function change(slots, finish, detail) {
     if (conflict) return
-    if (finish && Date.now() - lastEnd < 1500) finish = false
+    if (!gate && finish && Date.now() - lastEnd < 1500) finish = false
     if (finish) lastEnd = Date.now()
     const next = cleanProgress(game, {
       slots: slots ?? progress.slots,
@@ -126,13 +180,15 @@ export async function openSave(game, uid, child) {
       catch { showStatus('임시 저장이 차단돼 가입 후 이어받기가 어려워요.', true) }
       return
     }
-    dirty = { rev: crypto.randomUUID(), base, progress, completed: finish || dirty?.completed || false }
+    const charge = finish && gate ? gate.finish() : dirty?.charge
+    dirty = { rev: crypto.randomUUID(), base, prior: writing || undefined, progress, charge,
+      completed: finish || dirty?.completed || false }
     remember()
     if (finish) void flush()
     else if (!timer && !writing) timer = setTimeout(flush, 6000)
   }
   if (dirty) void flush()
-  return { keys, progress, change, flush }
+  return { keys, progress, change, flush, wallet }
 }
 
 async function account(uid) {

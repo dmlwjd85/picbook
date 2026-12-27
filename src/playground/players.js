@@ -4,7 +4,8 @@ import { coins, playerList, childBook, sharedField } from '../lib/playgroundFami
 import { fields } from '../lib/gameProgress'
 import { playgroundPath } from '../lib/playgroundEntry'
 import { playgroundCards } from './catalog'
-import { familySnapshot, transfer, showStatus, watchWallet } from './saves'
+import { playingMode, caption as policy } from './purse'
+import { familySnapshot, resumeFinishes, transfer, showStatus, watchWallet } from './saves'
 
 const title = id => playgroundCards.find(card => card.id === id)?.name ||
   ({ mansion: '저택 탐험', gems: '거상', rr: '철도' }[id] ?? id)
@@ -142,6 +143,7 @@ function confirmGift(player, gift) {
 }
 
 export async function playerSession(uid, welcome, direct) {
+  const mode = await playingMode(uid)
   let data = await familySnapshot(uid)
   let players = playerList(data)
   let selected = players.find(p => p.id === activeChild(uid)) || (players.length === 1 ? players[0] : null)
@@ -158,6 +160,8 @@ export async function playerSession(uid, welcome, direct) {
     selected = players.find(p => p.id === id)
     if (!selected) throw Error('missing child')
   }
+  if (await resumeFinishes(uid, id)) await refresh()
+  const wallet = d => d.wordverseV1[id]?.coinsV1 ?? {}
   async function move(gift) {
     if (!await confirmGift(selected, gift)) return false
     await transfer(uid, id, gift)
@@ -188,6 +192,12 @@ export async function playerSession(uid, welcome, direct) {
     make(caption, 'small', '', '내 기록이 여기에 쌓여요.')
     balance(welcome, selected.balance)
     const actions = make(welcome, 'div', 'orbit-actions')
+    const rule = make(welcome, 'div', 'orbit-rule')
+    make(rule, 'strong', '', policy(mode, wallet(data)))
+    if (!mode.exempt && !selected.balance) {
+      const earn = make(rule, 'a', '', '어휘 수업 마치고 1코인 받기 ›')
+      earn.href = '/wordverse/'
+    }
     const old = sharedGames(data).length
     const left = coins(data.coinsV1)
     if (old || left) {
@@ -218,7 +228,16 @@ export async function playerSession(uid, welcome, direct) {
   }
   if (!direct) {
     render()
-    const summary = d => JSON.stringify([playerList(d), coins(d.coinsV1), sharedGames(d)])
+    if (!mode.exempt) {
+      let today = mode.day()
+      const checkDate = () => {
+        if (today !== mode.day()) { today = mode.day(); render() }
+      }
+      const timer = setInterval(checkDate, 15000)
+      document.addEventListener('visibilitychange', checkDate)
+      window.addEventListener('pagehide', () => clearInterval(timer), { once: true })
+    }
+    const summary = d => JSON.stringify([playerList(d), wallet(d).day, coins(d.coinsV1), sharedGames(d)])
     await watchWallet(uid, next => {
       if (summary(data) === summary(next)) return
       const updated = playerList(next)
@@ -230,5 +249,5 @@ export async function playerSession(uid, welcome, direct) {
       render()
     })
   }
-  return { id, prepare }
+  return { id, prepare, mode, name: selected.name }
 }

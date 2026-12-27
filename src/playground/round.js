@@ -1,7 +1,8 @@
 import { boardPath, playgroundAuthQuery, playgroundPath } from '../lib/playgroundEntry.ts'
 
 import { boardTitle } from './catalog.ts'
-import { openSave, showStatus } from './saves.js'
+import { openSave, showStatus, watchWallet } from './saves.js'
+import { installedApp, roundGate } from './purse.js'
 import { setupGameScreen } from './screen.js'
 
 const host = 'https://dmlwjd85.github.io'
@@ -39,9 +40,12 @@ export function openGame([id, app], member, params, player) {
   frame.allow = 'fullscreen; clipboard-write; screen-wake-lock'
   frame.allowFullscreen = true
   frame.referrerPolicy = 'origin'
-  const store = !member && storage()
+  const gate = roundGate(player, frame)
+  const trial = !member && !installedApp()
+  const store = trial && storage()
+  let watching = false
   const key = () => 'bichum:trial:v1:' + id + (play ? ':' + play : '')
-  const spent = () => !member && (!board || play) && store?.getItem(key()) === '1'
+  const spent = () => trial && (!board || play) && store?.getItem(key()) === '1'
   const signup = () => location.replace(import.meta.env.BASE_URL + 'signup' + playgroundAuthQuery(id, pack, params))
   if (spent()) return signup()
 
@@ -62,7 +66,7 @@ export function openGame([id, app], member, params, player) {
     if (data?.game !== id || typeof data.play !== 'string') return
     if (data.play && (!board || !boardPath(data.play))) return
     if (data.type === 'bichum:ready') {
-      if (closing) return
+      if (closing || gate?.pending) return
       const turn = ++generation
       active = false
       channel = data.channel
@@ -80,7 +84,7 @@ export function openGame([id, app], member, params, player) {
         const game = board ? play : id
         if (player && await player.prepare(game) === false) return
         if (turn !== generation || !frame.isConnected) return
-        const loaded = await openSave(game, member, player?.id)
+        const loaded = await openSave(game, member, player?.id, gate)
         if (turn !== generation || !frame.isConnected) return
         save = loaded
       } catch {
@@ -90,26 +94,45 @@ export function openGame([id, app], member, params, player) {
         }
         return
       }
-      active = true
-      document.documentElement.classList.remove('opening-game')
-      document.body.dataset.screenOwner = id === 'dongne' || data.fullscreenControl === true
-        ? 'game' : board && (!play || boardTitle(play)) ? 'board' : 'host'
-      window.dispatchEvent(new Event('bichum:screen-ready'))
-      frame.contentWindow.postMessage({
-        type: 'bichum:enter', game: id, play, channel, guest: !member,
-        fullscreen: screen ? !!document.fullscreenElement : undefined,
-        keys: save.keys, slots: save.progress.slots,
-      }, host)
+      const start = () => {
+        if (turn !== generation || !frame.isConnected) return
+        active = true
+        document.documentElement.classList.remove('opening-game')
+        document.body.dataset.screenOwner = id === 'dongne' || data.fullscreenControl === true
+          ? 'game' : board && (!play || boardTitle(play)) ? 'board' : 'host'
+        window.dispatchEvent(new Event('bichum:screen-ready'))
+        frame.contentWindow.postMessage({
+          type: 'bichum:enter', game: id, play, channel, guest: !member,
+          fullscreen: screen ? !!document.fullscreenElement : undefined,
+          keys: save.keys, slots: save.progress.slots,
+        }, host)
+      }
+      if (gate && (!board || play)) {
+        gate.enter(save.wallet, start)
+        if (!watching) {
+          watching = true
+          let latest = save.wallet
+          const refresh = () => gate.update(latest)
+          void watchWallet(member, profile => {
+            latest = profile.wordverseV1?.[player.id]?.coinsV1 ?? {}
+            refresh()
+          }).catch(() => { watching = false })
+          // Refresh a zero-balance screen at Korean midnight without reloading a game.
+          const timer = setInterval(() => { if (!gate.playing) refresh() }, 15000)
+          window.addEventListener('pagehide', () => clearInterval(timer), { once: true })
+        }
+      } else start()
     } else if (screen && channel && data.type === 'bichum:screen' && active && !closing &&
       data.channel === channel && play === data.play) {
       void screen(data.op)
     } else if (active && data.channel === channel && play === data.play && (!board || play) &&
       (data.type === 'bichum:finish' || data.type === 'bichum:save')) {
+      if (gate && !gate.playing) return
       const finish = data.type === 'bichum:finish'
       if (closing && finish) return
       try { save.change(data.slots, finish, data.detail) }
       catch { showStatus('게임 기록을 저장할 수 없어요. 저장 용량을 확인해 주세요.', true) }
-      if (member || !finish) return
+      if (!trial || !finish) return
       closing = true
       frame.inert = true
       try { store?.setItem(key(), '1') } catch { /* Still show signup. */ }

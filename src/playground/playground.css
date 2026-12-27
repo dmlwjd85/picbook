@@ -429,3 +429,38 @@
   #welcome.orbit-bar button { flex:1; padding:11px 8px; white-space:nowrap; font-size:14px }
   .orbit-picker { padding:21px }
 }
+
+.orbit-rule {
+  width:100%; display:flex; align-items:center; justify-content:space-between;
+  gap:9px; flex-wrap:wrap; border-top:1px solid #ffffff36; padding-top:12px;
+  color:#fff1bd; font-size:15px; line-height:1.45; word-break:keep-all;
+}
+#welcome.orbit-bar .orbit-rule a {
+  color:#94fae3; background:none; padding:2px 0; text-decoration:underline;
+  text-underline-offset:4px; font-size:14px;
+}
+.round-sheet {
+  position:fixed; inset:auto 0 max(18px,env(safe-area-inset-bottom)); margin:0 auto;
+  width:min(420px,calc(100vw - 26px)); box-sizing:border-box; max-height:87dvh;
+  border:1px solid #92d7ff68; border-radius:24px; color:white; text-align:center;
+  box-shadow:0 10px 50px #01092266; background:linear-gradient(116deg,#12254b,#2e417b);
+  font:inherit; word-break:keep-all; padding:22px; z-index:150;
+}
+.round-sheet::backdrop { background:#08112738; backdrop-filter:none }
+.opening-game .round-sheet { inset:0; margin:auto; height:fit-content }
+.opening-game .round-sheet::backdrop { background:#0f2242eb }
+.round-sheet h2 { margin:0; font-size:22px; line-height:1.3; color:#ffdf86; overflow-wrap:anywhere }
+.round-sheet p { color:#e7efff; margin:9px 0 17px; font-size:15px; line-height:1.5 }
+.round-sheet div { display:flex; gap:9px }
+.round-sheet a,.round-sheet button {
+  display:grid; place-items:center; flex:1; padding:10px 7px; font:inherit;
+  color:white; background:#ffffff1a; text-decoration:none; font-size:16px;
+  font-weight:750; border:0; border-radius:13px; min-height:46px; cursor:pointer;
+}
+.round-sheet :is(a,button):last-child { color:#093939; background:#8df5db }
+.round-sheet :focus-visible { outline:3px solid #fff; outline-offset:2px }
+@media(max-height:450px) {
+  .round-sheet { padding:14px 20px; bottom:8px }
+  .round-sheet h2 { font-size:19px }
+  .round-sheet p { margin:4px 0 10px; font-size:14px }
+}
