@@ -78,7 +78,7 @@ const touchStory = (() => {
     const free = host === map
     const weighing = balance.includes(n)
     const masked = () => !free && covered
-    const create = () => (weighing ? balance.activity(n, i, free) : activity(n, i))
+    const create = () => (weighing ? balance.activity(n, i, free) : activity(n, i, guided))
     const root = query('.touch-story'),
       paper = query('.paper'),
       field = query('.field')
@@ -86,7 +86,7 @@ const touchStory = (() => {
       objects = query('.objects'),
       tools = query('.play-tools')
     const rewind = query('.rewind'),
-      history = [],
+      branches = new Map(),
       fingers = new Map()
     let game = create(),
       playing = guided || free,
@@ -108,11 +108,32 @@ const touchStory = (() => {
       }
       query('.insight').setAttribute('aria-live', 'polite')
     }
-    const initial = JSON.stringify(game.s)
+    let initial = JSON.stringify(game.s),
+      history = [],
+      branch = 0
+    const opening = initial
     const restore = (snapshot) => {
       game = create()
       Object.assign(game.s, JSON.parse(snapshot))
       fingers.clear()
+      cursor = null
+      query('.aim').replaceChildren()
+    }
+    // A comparison can have two different journeys from the same starting point.
+    // Both its reset point and its undo stack belong to that journey.
+    function selectBranch(id, setup) {
+      if (id === branch) return
+      branches.set(branch, { initial, history, state: JSON.stringify(game.s) })
+      branch = id
+      if (!branches.has(id)) {
+        const start = JSON.stringify({ ...JSON.parse(opening), ...setup })
+        branches.set(id, { initial: start, history: [], state: start })
+      }
+      const saved = branches.get(id)
+      initial = saved.initial
+      history = saved.history
+      restore(saved.state)
+      draw()
     }
     function remember() {
       if (history.length >= 60) history.shift()
@@ -170,7 +191,7 @@ const touchStory = (() => {
         if (on === undefined) el.removeAttribute('aria-pressed')
         else el.setAttribute('aria-pressed', String(on))
       })
-      onChange?.(game.s, insight, hint)
+      onChange?.(game.s, insight, ask, history.length > 0)
     }
     function ripple(x, y) {
       const el = document.createElement('span')
@@ -290,8 +311,10 @@ const touchStory = (() => {
       const action = keys[e.target.dataset.key]
       if (!action || fingers.size) return
       remember()
+      const before = history.at(-1)
       action[1]()
-      draw(JSON.parse(history.at(-1)))
+      if (before === JSON.stringify(game.s)) history.pop()
+      draw(JSON.parse(before))
     }
     rewind.onclick = () => {
       if (!history.length) return
@@ -303,15 +326,24 @@ const touchStory = (() => {
       restore(initial)
       history.length = 0
       playing = guided || free
-      cursor = null
-      query('.aim').replaceChildren()
       draw()
     }
     draw()
     // Keep the same light and its position when the story changes the words.
     return {
+      selectBranch,
+      // A saved phase contains no work from the child. Supply its starting
+      // picture only on an untouched board or on an explicit reset.
+      setOpening(setup) {
+        initial = JSON.stringify({ ...JSON.parse(opening), ...setup })
+        if (!history.length) {
+          restore(initial)
+          draw()
+        }
+      },
       revealLight(hidden) {
         if (n !== 1) return
+        initial = JSON.stringify({ lights: [[350, 148]], hidden: Number(hidden) })
         if (!game.s.lights.length) game.s.lights.push([350, 148])
         game.s.hidden = Number(hidden)
         draw()
@@ -387,7 +419,7 @@ const touchStory = (() => {
         beam(x + k * step, y - 9, x + k * step, y + 9, line, 3) +
         label(x + k * step, y + 48, start + k, active === k ? warm : cool, 30),
     )
-  function activity(n, i) {
+  function activity(n, i, guided) {
     const s = {}
     const play = (hint, paint, tap, drag, drop) => ({ s, hint, paint, tap, drag, drop })
     const cycle = (k, max) => {
@@ -917,11 +949,13 @@ const touchStory = (() => {
       s.sealed = n === 10 ? i >= 3 : n === 11 ? i !== 1 : n === 13 && i < 3
       s.given = n === 13 ? [0, 0, 3, 3, 5, 0][i] : 0
       if (n === 11 && i < 2) s.outside = 0
+      const pointAt = guided && (n === 11 || n === 12)
       const outside = () => (s.outside ?? n - 10) + 10 - s.a - s.given
       const seal = () => {
         if (s.a === 10) flip('sealed')
       }
       const shift = () => {
+        if (pointAt) s.focus = null
         if (n === 13) {
           if (s.given === 5) {
             s.given = 0
@@ -937,6 +971,7 @@ const touchStory = (() => {
         else s.sealed = true
       }
       const take = () => {
+        if (pointAt) s.focus = null
         if (n === 13) {
           if (s.given) {
             s.given--
@@ -958,6 +993,9 @@ const touchStory = (() => {
           const view =
             (s.sealed ? bag(206, 145, 221) : frame(206, 145, s.a, warm, 61)) +
             cluster(535, 128, b, cool, 5, 44, 13) +
+            (pointAt && s.focus
+              ? seg(s.focus === 'inside' ? 38 : 406, 29, s.focus === 'inside' ? 336 : 255, 207, mint, 'none', 26)
+              : '') +
             label(206, 274, s.sealed ? '한 봉투' : s.a, warm, 34) +
             (n === 13
               ? pane(398, 211, 267, 80, mint) + cluster(532, 251, s.given, mint, 5, 48, 14)
@@ -994,7 +1032,8 @@ const touchStory = (() => {
           ]
         },
         (x) => {
-          if (s.outside === 0 && x >= 360) s.outside = 1
+          if (pointAt && (n === 11 || s.a === 10)) s.focus = x < 390 ? 'inside' : 'outside'
+          else if (s.outside === 0 && x >= 360) s.outside = 1
           else shift()
         },
       )
@@ -1020,7 +1059,10 @@ const touchStory = (() => {
             )
           }
           return [
-            row(86, s.a, warm) + stroke(45, 160, 655, 160) + row(234, s.b, cool),
+            row(86, s.a, warm) +
+              stroke(45, 160, 655, 160) +
+              row(234, s.b, cool) +
+              (s.focus ? seg(34, s.focus === 'a' ? 13 : 170, 632, 137, mint, 'none', 20) : ''),
             `${s.a} ${s.a > s.b ? '>' : '<'} ${s.b} · ${Math.abs(s.a - s.b)}개 차이`,
             '두 줄에서 똑같이 가리면 어느 쪽에 더 많이 남니?',
             [
@@ -1028,13 +1070,17 @@ const touchStory = (() => {
               [
                 '자리 바꾸기',
                 () => {
+                  s.focus = null
                   ;[s.a, s.b] = [s.b, s.a]
                 },
               ],
             ],
           ]
         },
-        () => flip('cover'),
+        (x, y) => {
+          if (guided) s.focus = y < 160 ? 'a' : 'b'
+          else flip('cover')
+        },
       )
     }
     if (n === 28 || n === 29) {
@@ -1169,7 +1215,15 @@ const touchStory = (() => {
                     ? '상자를 누르면 열 봉투로 다시 펼쳐져.'
                     : labTasks[n - 21][2]
           const keys = []
-          if (s.box) keys.push(['상자 열기', open])
+          // Keep the same button under a finger during a run of quick taps.
+          if (guided) {
+            keys.push(
+              ['하나 더하기', add, undefined, total() === 100],
+              ['하나 보내기', remove, undefined, !s.u],
+              [s.box ? '상자 열기' : '봉투 열기', open, undefined, !s.box && !s.p],
+              [s.p === 10 ? '상자에 담기' : '열 개 묶기', bundle, undefined, s.u < 10 && s.p !== 10],
+            )
+          } else if (s.box) keys.push(['상자 열기', open])
           else {
             if (s.u) keys.push(['하나 보내기', remove])
             if (s.p) keys.push(['봉투 열기', open])
@@ -1207,11 +1261,27 @@ const touchStory = (() => {
                 : n === 59
                   ? 3
                   : 0
-      const set = (x) => {
-        s.a = snap(x, 55, step, max)
+      if (n === 58) {
+        s.distance = 0
+        s.turn = s.a
       }
-      const go = (d) => {
-        s.a = limit(s.a + d, 0, n === 59 ? 5 : max)
+      if (guided && n === 59) {
+        s.a = 2
+        s.origin = 2
+      }
+      const land = (k) => {
+        if (n === 58) {
+          s.distance += Math.abs(k - s.a)
+          s.turn = Math.max(s.turn, k)
+        }
+        s.a = k
+      }
+      const set = (x) => land(snap(x, 55, step, max))
+      const go = (d) => land(limit(s.a + d, 0, !guided && n === 59 ? 5 : max))
+      const touch = (x) => {
+        if (guided && n === 15 && s.fromRight) set(700 - x)
+        else if (!guided && n === 59) land(limit(Math.round(Math.abs(x - 350) / step), 0, 5))
+        else set(x)
       }
       return play(
         '길 위를 짚거나 손끝으로 걸어 봐',
@@ -1248,6 +1318,16 @@ const touchStory = (() => {
             title = `${a}걸음 · 윗길 ${v}, 아랫길 ${other}`
             ask =
               n === 14 ? '같이 걸어도 두 수는 왜 열만큼 떨어져 있을까?' : '한 걸음에 낱개 하나, 아래는 한 봉투야.'
+          } else if (guided && n === 59) {
+            const from = 55 + s.origin * step
+            view =
+              rail(55, 174, start, 10, step, 5) +
+              ring(350, 110, 26) +
+              beam(from, 110, x, 110, mint, 6) +
+              ring(from, 110, 15, warm) +
+              light(x, 110, cool, 17)
+            title = `지금은 ${v} · 12까지 ${Math.abs(5 - a)}칸`
+            ask = a !== 5 ? '가운데 동그라미에서 얼마나 떨어져 있을까?' : '열둘에서 만났어. 어느 쪽에서 왔니?'
           } else if (n === 15 || n === 59) {
             const l = n === 15 ? a : 5 - a,
               r = n === 15 ? 10 - a : 5 + a
@@ -1258,7 +1338,9 @@ const touchStory = (() => {
               light(55 + l * 59, 107, warm, 17) +
               light(55 + r * 59, 107, cool, 17)
             title =
-              n === 15 ? `왼쪽에서 ${a}칸 · 오른쪽에서 ${10 - a}칸` : `${12 - a} + ${a} = 12 = ${12 + a} − ${a}`
+              n === 15
+                ? `노랑은 ${10 + a}, 파랑은 ${20 - a} · 양쪽에서 ${a}칸씩`
+                : `${12 - a} + ${a} = 12 = ${12 + a} − ${a}`
             ask =
               n === 15
                 ? a === 5
@@ -1273,12 +1355,27 @@ const touchStory = (() => {
                 (k) =>
                   `<path d="M${55 + k * step} 155 q${step / 2} -113 ${step} 0" stroke="${mint}" stroke-width="4"/>`,
               )
-            if (n === 58)
+            if (n === 58) {
+              const origin = 55 + 2 * step,
+                peak = 55 + s.turn * step
+              const outAndBack = s.turn > 2 && a < s.turn && s.distance === 2 * s.turn - a - 2
+              const arrow = (from, to, y, c) =>
+                from === to
+                  ? ''
+                  : beam(from, y, to, y, c, 6) +
+                    beam(to, y, to - 14 * Math.sign(to - from), y - 11, c, 5) +
+                    beam(to, y, to - 14 * Math.sign(to - from), y + 11, c, 5)
               view =
-                rail(55, 175, start, max, step, a) + beam(55 + 2 * step, 150, x, 150, mint, 5) + light(x, 150)
+                rail(55, 175, start, max, step, a) +
+                ring(origin, 150, 14) +
+                (outAndBack
+                  ? arrow(origin, peak, 62, mint) + arrow(peak, x, 112, cool)
+                  : arrow(origin, x, 102, mint)) +
+                light(x, 150)
+            }
             title =
               n === 58
-                ? `7에서 ${Math.abs(a - 2)}칸 ${a >= 2 ? '앞으로' : '뒤로'} · 지금은 ${v}`
+                ? `7에서 출발 · ${s.distance}칸 걸어 지금은 ${v}`
                 : `${start}에서 ${gap}칸씩 ${a}번 · 지금은 ${v}`
             ask =
               n === 58
@@ -1290,22 +1387,14 @@ const touchStory = (() => {
             title,
             ask,
             [
-              ['← 한 걸음', () => go(-1)],
-              ['한 걸음 →', () => go(1)],
+              [guided && n === 15 ? '한 걸음 뒤로' : '← 한 걸음', () => go(-1)],
+              [guided && n === 15 ? '한 걸음 더' : '한 걸음 →', () => go(1)],
               ...(n === 54 ? [[s.found ? '다시 숨기기' : '눈금 찾기', () => flip('found')]] : []),
             ],
           ]
         },
-        n === 59
-          ? (x) => {
-              s.a = limit(Math.round(Math.abs(x - 350) / step), 0, 5)
-            }
-          : set,
-        n === 59
-          ? (x) => {
-              s.a = limit(Math.round(Math.abs(x - 350) / step), 0, 5)
-            }
-          : set,
+        touch,
+        touch,
       )
     }
 
@@ -1349,11 +1438,13 @@ const touchStory = (() => {
     if (n === 32 || n === 35) {
       const broken = n === 35
       s.a = broken ? [3, 3, 3, 3, 0, 5][i] : [3, 3, 2, 0, 0, 2][i]
+      if (guided && broken) s.marked = 0
       const max = broken ? 6 : 3,
         g = broken ? 50 : 95,
         origin = broken ? 50 : 65
       const set = (v) => {
         s.a = limit(v, 0, max)
+        if (guided) s.focus = null
       }
       return play(
         broken ? '막대를 잡고 좌우로 밀어 봐' : '파란 리본을 왼쪽으로 밀어 봐',
@@ -1365,11 +1456,14 @@ const touchStory = (() => {
               bar(x, 92, 6, g, warm) +
               stroke(x, 50, x, 211, cool, '6 7') +
               stroke(x + 300, 50, x + 300, 211, cool, '6 7') +
-              label(x + 150, 62, '6칸', warm, 32)
+              (guided
+                ? times(6, (j) => (has('marked', j) ? light(x + 25 + j * 50, 118, mint, 11) : ''))
+                : label(x + 150, 62, '6칸', warm, 32))
             : bar(65, 65, 5, g, warm) +
               bar(x, 195, 3, g, cool) +
               stroke(65, 36, 65, 280, mint, '6 7') +
-              stroke(540, 36, 540, 280, mint, '6 7')
+              stroke(540, 36, 540, 280, mint, '6 7') +
+              (s.focus ? ring(s.focus === 'top' ? 540 : x + 285, s.focus === 'top' ? 92 : 222, 38) : '')
           return [
             view,
             broken
@@ -1388,9 +1482,25 @@ const touchStory = (() => {
         },
         (x, y, p) => {
           p.start = s.a
+          if (guided && broken && s.counting && x >= origin + s.a * g && x < origin + (s.a + 6) * g) {
+            p.counting = true
+            const k = Math.floor((x - origin) / g) - s.a
+            p.add = !has('marked', k)
+            toggle('marked', k)
+            return
+          }
+          if (guided && !broken) {
+            s.focus = y < 160 ? 'top' : 'bottom'
+            return
+          }
           set(s.a + (x < origin + (s.a + max / 2) * g ? -1 : 1))
         },
-        (x, y, p) => set(p.start + Math.round((x - p.x) / g)),
+        (x, y, p) => {
+          if (p.counting) {
+            const k = limit(Math.floor((x - origin) / g) - s.a, 0, 5)
+            if (p.add !== has('marked', k)) toggle('marked', k)
+          } else if (!guided || broken || p.y >= 160) set(p.start + Math.round((x - p.x) / g))
+        },
       )
     }
     if (n === 33) {
@@ -1419,7 +1529,14 @@ const touchStory = (() => {
     }
     if (n === 36) {
       s.angle = [90, 90, 90, 45, 0, 90][i]
-      const set = (x, y) => {
+      const set = (x, y, p) => {
+        if (guided && !p.moved) p.walk = x < 250 && y > 180
+        if (p.walk) {
+          const rad = (s.angle * Math.PI) / 180
+          const forward = (x - 275) * Math.cos(rad) + (250 - y) * Math.sin(rad)
+          s.walk = x < 257 && y > 210 ? snap(x, 110, 55, 3) : 3 + snap(forward, 0, 55, 4)
+          return
+        }
         s.angle = limit(Math.round((Math.atan2(250 - y, x - 275) * 180) / Math.PI), 0, 90)
       }
       return play(
@@ -1436,7 +1553,17 @@ const touchStory = (() => {
             light(x, y, mint, 15) +
             ring(x, y, 26) +
             label(571, 64, '3 + 4', warm, 38) +
-            label(571, 109, '일곱 칸', mint, 32)
+            (guided ? '' : label(571, 109, '일곱 칸', mint, 32)) +
+            (s.walk === undefined
+              ? ''
+              : s.walk <= 3
+                ? light(110 + 55 * s.walk, 250, warm, 17)
+                : light(
+                    275 + 55 * (s.walk - 3) * Math.cos(rad),
+                    250 - 55 * (s.walk - 3) * Math.sin(rad),
+                    warm,
+                    17,
+                  ))
           return [
             view,
             '접어도 펴도 일곱 칸이야.',
@@ -1458,6 +1585,7 @@ const touchStory = (() => {
                 '쭉 펴기',
                 () => {
                   s.angle = 0
+                  delete s.walk
                 },
               ],
             ],
@@ -1672,6 +1800,7 @@ const touchStory = (() => {
         max = tree ? 4 : 6
       s.a = tree ? 0 : 1
       const grow = () => {
+        delete s.added
         s.a = s.a === max ? (tree ? 0 : 1) : s.a + 1
       }
       return play(
@@ -1692,10 +1821,12 @@ const touchStory = (() => {
                 bar(350 - a * 33, 160 - 23 * a + 46 * j, j + 1, 66, j === a - 1 ? warm : cool, j + 1, 43),
               )
           return [
-            view,
-            tree
-              ? `${a}번 갈라졌어. 끝에 빛이 ${2 ** a}개야.`
-              : `${a}층까지 쌓은 칸은 모두 ${(a * (a + 1)) / 2}개야.`,
+            view + (s.added ? light(612, 123, cool, 12) + light(612, 197, cool, 12) : ''),
+            s.added
+              ? '끝의 넷에 둘을 더해 여섯이야.'
+              : tree
+                ? `${a}번 갈라졌어. 끝에 빛이 ${2 ** a}개야.`
+                : `${a}층까지 쌓은 칸은 모두 ${(a * (a + 1)) / 2}개야.`,
             tree
               ? '끝에 있는 빛만 세어 봐. 한 번 전에는 몇 개였을까?'
               : '새 층의 칸은 바로 앞줄보다 몇 개 더 많니?',
@@ -1703,10 +1834,23 @@ const touchStory = (() => {
               [
                 tree ? '가지 모으기' : '한 층 빼기',
                 () => {
-                  s.a = Math.max(tree ? 0 : 1, s.a - 1)
+                  if (s.added) delete s.added
+                  else s.a = Math.max(tree ? 0 : 1, s.a - 1)
                 },
               ],
               [a === max ? '처음부터' : tree ? '가지 나누기' : '한 층 더', grow],
+              ...(guided && tree
+                ? [
+                    [
+                      '넷에 둘 더하기',
+                      () => {
+                        s.a = 2
+                        s.added = true
+                      },
+                      !!s.added,
+                    ],
+                  ]
+                : []),
             ],
           ]
         },

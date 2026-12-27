@@ -250,3 +250,99 @@ it('60강 모두 체험판의 문장과 교구, 예측, 수식과 이야기로 �
  `)
   expect(result).toEqual([])
 }, 12000)
+it('둘을 숨긴 그림을 먼저 만들고 둘만 보이게 할 때, 말과 안내가 함께 바뀐다', () => {
+  const { find, click } = start(5)
+  const paper = find('.paper')
+  // Enter at the centre and at a neighbouring light.
+  click('.paper')
+  for (let j = 0; j < 4; j++) paper.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowRight' }))
+  click('.paper')
+  expect(find('#tip').textContent).toContain('둘이 숨었어')
+  expect(find('#say mark').textContent).toBe('둘을')
+  click('#advance')
+  expect(find('#say mark').textContent).toBe('둘만')
+  expect(find('#tip').textContent).toContain('서로 바꾸기')
+  click('.play-tools button')
+  expect(find('#tip').textContent).toContain('둘만 보이네')
+  click('.rewind')
+  expect(find('#tip').textContent).toContain('둘이 숨었어')
+})
+
+it('두 방향으로 변하는 이야기는 같은 처음에서 출발하고 서로 다른 되돌리기 기록을 가진다', () => {
+  const { find, click, save } = start(60)
+  const total = () => find('.insight').textContent
+  const play = (k) => click('.play-tools button:nth-child(' + k + ')')
+  const again = () => click('.language-steps button:first-child')
+  for (let i = 0; i < 3; i++) play(1)
+  play(4)
+  expect(total()).toContain('30개')
+  click('#advance')
+  expect(total()).toContain('27개')
+  expect(find('.rewind').disabled).toBe(true)
+  const progress = save()
+  for (let i = 0; i < 3; i++) play(2)
+  expect(total()).toContain('24개')
+  expect(save()).toBe(progress)
+  again()
+  expect(total()).toContain('30개')
+  click('.rewind')
+  expect(total()).toContain('낱개 10개')
+  click('#advance')
+  expect(total()).toContain('24개')
+  click('.restore')
+  expect(total()).toContain('27개')
+  again()
+  expect(total()).toContain('낱개 10개')
+  expect(save()).not.toContain('history')
+})
+
+it('덜어 맞추는 저울로 다시 들어와도 덜기가 선택되고 한 번에 수평이 된다', () => {
+  const { click, save } = start(41)
+  click('#advance')
+  const prior = JSON.parse(save())
+  dom.window.close()
+  const again = start(41, prior)
+  expect(again.find('.play-tools button:nth-child(2)').getAttribute('aria-pressed')).toBe('true')
+  const paper = again.find('.paper')
+  for (let i = 0; i < 4; i++) paper.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowLeft' }))
+  again.click('.paper')
+  expect(again.find('#tip').textContent).toContain('3개씩')
+  again.click('.restore')
+  expect(again.find('#tip').textContent).toContain('덜어')
+})
+
+it('떠올리기에서 길을 되짚을 수 있게 같은 끝에 도착한 두 여정의 거리를 구분한다', () => {
+  const { find, click } = start(58)
+  const go = (k, times) => {
+    for (let i = 0; i < times; i++) click('.play-tools button:nth-child(' + k + ')')
+  }
+  go(2, 4)
+  go(1, 2)
+  expect(find('.insight').textContent).toContain('6칸 걸어 지금은 9')
+  const route = find('.objects').innerHTML
+  click('#advance')
+  go(2, 2)
+  expect(find('.insight').textContent).toContain('2칸 걸어 지금은 9')
+  expect(find('.objects').innerHTML).not.toEqual(route)
+  click('#prev')
+  expect(find('.objects').innerHTML).toEqual(route)
+})
+
+it('중간부터 시작해도 주어진 사건이 보이고, 수업마다 두 문장의 중요한 말이 실제로 표시된다', () => {
+  const { click, find } = start(54)
+  click('#advance')
+  expect(find('.insight').textContent).toContain('지금은 14')
+  click('.play-tools button')
+  expect(find('#tip').textContent).toContain('물음표')
+  expect(find('#tip').textContent).not.toContain('10')
+  const missing = dom.window.eval(`
+    seq.slice(1).filter(n=>{
+      go(n)
+      return [0,1].some(i=>{
+        stage.querySelectorAll('.language-steps button')[i].click()
+        return stage.querySelector('#say mark')?.textContent!==languageData[n-1].emphasis[i] ||
+          !stage.querySelector('#tip').textContent
+      })
+    })`)
+  expect(missing).toEqual([])
+})
