@@ -3158,3 +3158,23 @@ body.aurora {
   .head .links:has(.lab-members:not([hidden])) .login {font-size:0;gap:0;padding:7px}
   .head .links:has(.lab-members:not([hidden])) .login .icon {width:17px;height:17px}
 }
+
+.letter[data-bichum-stars]::before {
+  color: var(--tint);
+  transform: translate(-50%, -301%);
+  font-size: .22em;
+}
+.chip b[data-bichum-stars]::before { text-shadow: none }
+.star-words {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #15203d;
+  color: #f3f6ff;
+  border-radius: 16px;
+  padding: 12px 4px;
+  text-align: center;
+}
+.star-words strong { display: block; font-size: clamp(19px, 4vw, 26px); line-height: 2 }
+.dictionary-links { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 16px }
+.dictionary-links :is(a,button) { color: var(--accent); font-size: 15px; font-weight: 700; padding: 4px 0 }
+.dictionary-links :is(a,button):hover { text-decoration: underline }
