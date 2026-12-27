@@ -12,9 +12,10 @@
     <link rel="icon" href="/src/lab/mark.svg" />
     <script>
       // Use the game's identity before account lookup, including launches from the old QR.
-      if (new URLSearchParams(location.search).get('game') === 'dongne') {
+      const requestedGame = new URLSearchParams(location.search).get('game')
+      if (requestedGame) document.documentElement.classList.add('opening-game')
+      if (requestedGame === 'dongne') {
         document.title = '동네방네'
-        document.documentElement.classList.add('opening-dongne')
         const icons = '/picbook/dongne/'
         document.querySelector('link[rel="icon"]').href = icons + 'icon-192.png'
         for (const [rel, file] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icon-192.png']]) {
@@ -31,9 +32,9 @@
     <link rel="stylesheet" href="/src/playground/playground.css" />
   </head>
   <body class="a aurora playground">
-    <div id="dongne-launch" role="status">
-      <strong>동네방네</strong>
-      <span>지도를 펼치는 중…</span>
+    <div id="game-launch" role="status">
+      <strong>비춤 놀이터</strong>
+      <span>준비 중…</span>
     </div>
     <div id="home">
       <noscript><a href="/">비춤 연구소</a></noscript>

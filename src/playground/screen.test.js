@@ -19,7 +19,7 @@ function browser(saved = false) {
   })
   const report = vi.fn()
   const closing = vi.fn(() => false)
-  return { doc, root, storage, report, closing, request: setupGameScreen(report, closing) }
+  return { doc, root, storage, report, closing, request: setupGameScreen(report, closing, 'dongne') }
 }
 
 it('첫 게임은 창 모드로 두고 명시적으로 켠 전체화면만 기억한다', async () => {

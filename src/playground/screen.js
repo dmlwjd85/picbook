@@ -1,7 +1,7 @@
 // Keep the outer document fullscreen when a city change reloads the game frame.
 // A remembered choice still needs a new user gesture. Never request it on load.
-export function setupGameScreen(report, closing) {
-  const key = 'bichum:dongne:fullscreen'
+export function setupGameScreen(report, closing, game) {
+  const key = 'bichum:' + game + ':fullscreen'
   const root = document.documentElement
   let pending = false
   let owned = false
