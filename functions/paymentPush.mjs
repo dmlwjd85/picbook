@@ -1,3 +1,4 @@
+import { digestLifetime, scheduleDigest } from './dailyReport.mjs'
 // Lives in the seller's trusted Node process. No new public API or browser credentials.
 import { createHash, randomUUID } from 'node:crypto'
 import { FieldValue } from 'firebase-admin/firestore'
@@ -28,10 +29,10 @@ function eligible(phone, at) {
 const gone = code => ['messaging/registration-token-not-registered',
   'messaging/invalid-registration-token'].includes(code)
 const deliver = message => getMessaging().send(message)
-function message(phone, id, ttl) {
+function message(phone, id, ttl, metrics) {
   return {
     token: phone.token,
-    data: { type: 'bichum-payment', id, device: phone.device },
+    data: { type: 'bichum-payment', id, device: phone.device, ...(metrics ? { metrics: JSON.stringify(metrics) } : {}) },
     webpush: { headers: { Urgency: 'high', TTL: String(ttl) } },
   }
 }
@@ -50,7 +51,7 @@ export async function flushOne(ref, send = deliver, now = Date.now()) {
   const job = await db.runTransaction(async tx => {
     const data = (await tx.get(ref)).data()
     if (!data || data.due > now) return
-    if (now - data.created >= maxAge) { tx.delete(ref); return }
+    if (now - data.created >= (data.kind === 'daily' ? digestLifetime : maxAge)) { tx.delete(ref); return }
     tx.update(ref, { lease, due: now + 90_000, attempts: data.attempts + 1 })
     return data
   })
@@ -69,8 +70,11 @@ export async function flushOne(ref, send = deliver, now = Date.now()) {
     if (current.get('lease') !== lease) return
     const phone = user.get('paymentPhoneV1')
     if (!role.exists || !eligible(phone, job.created) || job.sent.includes(phone.device)) continue
+    const daily = job.kind === 'daily'
+    if (daily && !(phone.dailySince?.toMillis?.() < job.created)) continue
+    const ttl = Math.max(1, Math.floor(((daily ? digestLifetime : maxAge) - (now - job.created)) / 1000))
     try {
-      await send(message(phone, ref.id, Math.max(1, Math.floor((maxAge - (now - job.created)) / 1000))))
+      await send(message(phone, ref.id, ttl, daily ? job.metrics : undefined))
       job.sent.push(phone.device)
       await checkpoint({ sent: FieldValue.arrayUnion(phone.device) })
     } catch (error) {
@@ -108,6 +112,7 @@ export function startPaymentPush(db, send = deliver, onFailure = () => {
   console.error('payment-push listener stopped')
   process.exitCode = 1
 }) {
+  const stopDigest = scheduleDigest(db)
   const watchers = new Map()
   const timers = new Map()
   const later = (ref, due) => {
@@ -143,6 +148,7 @@ export function startPaymentPush(db, send = deliver, onFailure = () => {
   }, onFailure)
   return () => {
     stopped = true
+    stopDigest()
     offJobs()
     offRoles()
     for (const stop of watchers.values()) stop()

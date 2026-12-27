@@ -31,3 +31,23 @@
 .pi-phone .pi-toolbar span[data-state=tested] { color:#075d4e; background:#d1f6ec }
 .pi-phone button { min-height:44px }
 .pi-phone p { margin:8px 0 12px }
+.pi-daily { border-top:1px solid var(--line); padding:16px 18px; background:linear-gradient(120deg,#f4f4ff 0%,#f7fbff 80%) }
+.pi-daily .pi-toolbar { gap:5px; color:#37307d }
+.pi-daily .pi-toolbar small { color:#566184; font-size:12px }
+.pi-daily dl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:13px 0 }
+.pi-daily dl div { padding:12px; background:#fff; border:1px solid #e2e6f6; border-radius:12px }
+.pi-daily dt { font-size:13px; color:#586882; font-weight:600 }
+.pi-daily dd { font-size:18px; font-weight:800; margin:6px 0 0; letter-spacing:-.025em; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.pi-daily dl div:first-child dd { color:#057362 }
+.pi-daily dl div:nth-child(2) dd { color:#a54432 }
+.pi-daily details { margin-top:11px; color:#505f76; line-height:1.65; font-size:13px }
+.pi-daily summary { cursor:pointer; font-weight:650 }
+.pi-opt { display:flex; align-items:flex-start; gap:9px; font-size:14px; line-height:1.5; margin:12px 0; cursor:pointer; color:#363566; font-weight:700 }
+.pi-opt small { margin-top:2px; font-weight:400 }
+.pi-opt input { width:19px; height:19px; flex:0 0 19px; margin:1px 0 0; accent-color:#5144b4 }
+@media(max-width:720px) {
+  .pi-daily { padding:12px }
+  .pi-daily dl { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .pi-daily dl div { padding:10px }
+  .pi-daily dd { font-size:16px }
+}

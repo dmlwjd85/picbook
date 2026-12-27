@@ -17,12 +17,13 @@ async function worker() {
   return reg
 }
 
-export async function phoneState(uid: string): Promise<PhoneState> {
+export async function phoneState(uid: string, setDaily: (daily: boolean) => void): Promise<PhoneState> {
   const db = await verifiedDB(uid)
   const p = (await getDocFromServer(doc(db, 'users', uid))).get('paymentPhoneV1')
   if (!p?.device) return 'off'
   const device = saved(key(uid))
   if (device !== p.device) return 'other'
+  setDaily(!!p.dailySince)
   if (permission() !== 'granted') return 'blocked'
   const state = await phoneWorker(await worker(), { action: 'status', device, request: p.lastTest })
   if (typeof state === 'boolean' || !state.bound) return 'blocked'
@@ -39,7 +40,7 @@ async function tokenFor(uid: string, reg: ServiceWorkerRegistration) {
 
 // A single designated phone per master. Replacing a device requires explicit confirmation.
 // Token refresh on a return visit never changes the target or prompts for permission.
-export async function registerPhone(uid: string, mode: 'enable' | 'replace' | 'refresh') {
+export async function registerPhone(uid: string, mode: 'enable' | 'replace' | 'refresh', daily = false) {
   if (mode !== 'refresh' && permission() === 'default') await Notification.requestPermission()
   if (permission() !== 'granted') throw Error('permission')
   const db = await verifiedDB(uid)
@@ -52,7 +53,7 @@ export async function registerPhone(uid: string, mode: 'enable' | 'replace' | 'r
   }
   const token = await tokenFor(uid, reg)
   if (!token || !current(uid) || !save(key(uid), device)) throw Error('token')
-  if (mode !== 'refresh') await phoneWorker(reg, { action: 'bind', device })
+  if (mode !== 'refresh') await phoneWorker(reg, { action: 'bind', device, daily: daily ? 'yes' : 'no' })
   const request = random()
   await runTransaction(db, async tx => {
     const p = (await tx.get(profile)).get('paymentPhoneV1')
@@ -64,6 +65,7 @@ export async function registerPhone(uid: string, mode: 'enable' | 'replace' | 'r
     }
     if (p?.device && p.device !== device && mode !== 'replace') throw Error('other')
     tx.update(profile, { paymentPhoneV1: { device, token, request, lastTest: request,
+      ...(daily && { dailySince: p?.device === device && p.dailySince ? p.dailySince : serverTimestamp() }),
       since: p?.device === device && p.since ? p.since : serverTimestamp(), requestedAt: serverTimestamp() } })
   })
 }
@@ -82,4 +84,17 @@ export async function removePhone(uid: string) {
   save(key(uid), '')
   // Invalidate the subscription at the push service too. Server opt-out is already committed.
   await reg.pushManager.getSubscription().then(sub => sub?.unsubscribe()).catch(() => {})
+}
+
+export async function changeDaily(uid: string, enabled: boolean) {
+  const device = saved(key(uid))
+  const db = await verifiedDB(uid)
+  const profile = doc(db, 'users', uid)
+  const reg = await worker()
+  await runTransaction(db, async tx => {
+    const p = (await tx.get(profile)).get('paymentPhoneV1')
+    if (!device || p?.device !== device || !current(uid)) throw Error('other')
+    tx.update(profile, { 'paymentPhoneV1.dailySince': enabled ? serverTimestamp() : deleteField() })
+  })
+  await phoneWorker(reg, { action: 'daily', device, daily: enabled ? 'yes' : 'no' })
 }

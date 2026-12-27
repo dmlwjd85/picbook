@@ -1,3 +1,4 @@
+import { DailySummary } from './DailySummary'
 import { PaymentPhone } from './PaymentPhone'
 import { useEffect, useState } from 'react'
 import { watchPayments } from '../lib/paymentWatch'
@@ -18,6 +19,7 @@ export function PaymentInbox({ admin }: { admin: string }) {
   const [rows, setRows] = useState<PaymentEvent[]>([])
   const [seen, setSeen] = useState(() => read(key))
   const [enabled, toggle] = useState(() => saved(key + 'enabled') === 'yes' && permission() === 'granted')
+  const [daily, toggleDaily] = useState(() => saved(key + 'daily') === 'yes')
   const [hint, explain] = useState('')
   const [version, retry] = useState(0)
   const [busy, wait] = useState(false)
@@ -40,6 +42,7 @@ export function PaymentInbox({ admin }: { admin: string }) {
     const sync = () => {
       toggle(saved(key + 'enabled') === 'yes' && permission() === 'granted')
       setSeen(read(key))
+      toggleDaily(saved(key + 'daily') === 'yes')
     }
     const reveal = () => { if (location.hash === '#payments') show(true) }
     const focusInbox = (e: MessageEvent) => {
@@ -90,10 +93,11 @@ export function PaymentInbox({ admin }: { admin: string }) {
     <section id="payments" className="pi" aria-label="스마트스토어 결제 알림" data-state={mode}>
       <button type="button" className="pi-bar" aria-expanded={opened} onClick={() => show(!opened)}>
         <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4l-2 4M10 21h4M12 2v1"/></svg>
-        결제 알림 <span role="status">{unread ? <b>새 알림 {unread}건</b> : label[mode]}</span>
+        결제 알림 · 운영 요약 <span role="status">{unread ? <b>새 알림 {unread}건</b> : label[mode]}</span>
         <small>{mode === 'error' || mode === 'offline' ? '연결 확인' : enabled ? '브라우저 알림 켜짐' : '알림 설정'}</small>
         <span aria-hidden="true">{opened ? '⌃' : '⌄'}</span>
       </button>
+      <DailySummary admin={admin} online={mode === 'live'} opened={opened} enabled={enabled && daily} />
       {opened && <div className="pi-panel">
         <div className="pi-toolbar">
           <strong>스마트스토어 · 최근 50건</strong>
@@ -126,6 +130,14 @@ export function PaymentInbox({ admin }: { admin: string }) {
               {enabled ? '브라우저 알림 끄기' : '브라우저 알림 켜기'}
             </button>}
           {enabled && <button type="button" disabled={busy} onClick={enable}>테스트 알림</button>}
+          {enabled && 'serviceWorker' in navigator && <label className="pi-opt">
+            <input type="checkbox" checked={daily} onChange={event => {
+              const next = event.target.checked
+              if (save(key + 'daily', next ? 'yes' : 'no')) toggleDaily(next)
+              else explain('기기 설정을 저장하지 못했어요.')
+            }} />
+            <span>열린 탭에서 밤 9시 요약 받기<small>이 기기 알림에 매출과 취소 금액을 표시해요.</small></span>
+          </label>}
           {hint && <p role="status">{hint}</p>}
         </div>
       </div>}
