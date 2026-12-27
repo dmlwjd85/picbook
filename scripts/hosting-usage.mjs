@@ -75,5 +75,22 @@ async function promote() {
   assert.ok(result.version.name.endsWith(version))
   console.log('Released verified preview for PR', number, 'at', result.releaseTime)
 }
+// 읽기 전용: 보관 중인 배포본마다 만든 때, 크기, 쓰는 채널을 보여 준다.
+async function detail() {
+  const used = {}
+  for (const channel of await list('/channels', 'channels')) {
+    const id = channel.name.split('/').pop()
+    if (channel.release?.version) console.log('ACTIVE', id, channel.release.version.name.split('/').pop())
+    for (const r of await list('/channels/' + id + '/releases', 'releases'))
+      if (r.version) (used[r.version.name.split('/').pop()] ??= []).push(id + '@' + r.releaseTime.slice(0, 16) + ' ' + (r.message || '').slice(0, 40))
+  }
+  let total = 0
+  for (const v of (await list('/versions', 'versions')).filter(v => v.status === 'FINALIZED').sort((a, b) => a.createTime < b.createTime ? -1 : 1)) {
+    const id = v.name.split('/').pop(), mb = Math.round(Number(v.versionBytes || 0) / 1e6)
+    total += mb
+    console.log('VERSION', id, v.createTime.slice(0, 16), mb + 'MB', (used[id] || ['없음']).join(' | '))
+  }
+  console.log('TOTAL', total, 'MB')
+}
 if (process.argv[2] === 'promote') await promote()
-else await inspect()
+else { await inspect(); await detail() }
