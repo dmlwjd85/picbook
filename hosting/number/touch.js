@@ -62,7 +62,7 @@ const touchStory = (() => {
       if (
         near &&
         e.target.closest(
-          '.scene-nav button:not(.mask-toggle), .steps button, button[onclick^=next], .intro-links button',
+          '.scene-nav button:not(.mask-toggle), .steps button, button[onclick^=next], .intro-links button, .language-nav button, .language-steps button',
         )
       ) {
         e.preventDefault()
@@ -72,7 +72,8 @@ const touchStory = (() => {
     true,
   )
 
-  function mount(n, i, host = stage) {
+  function mount(n, i, host = stage, onChange) {
+    const guided = Boolean(onChange)
     const query = (sel) => host.querySelector(sel)
     const free = host === map
     const weighing = balance.includes(n)
@@ -88,7 +89,7 @@ const touchStory = (() => {
       history = [],
       fingers = new Map()
     let game = create(),
-      playing = free,
+      playing = guided || free,
       cursor = null,
       keys = []
     const sky = n <= 2
@@ -141,7 +142,7 @@ const touchStory = (() => {
     }
     function draw(previous) {
       const [view, insight, ask, actions = []] = game.paint(playing)
-      const hint = playing ? ask : game.hint
+      const hint = playing && !guided ? ask : game.hint
       paper.dataset.hint = hint
       paper.setAttribute('aria-label', hint)
       root.classList.toggle('playing', playing)
@@ -169,6 +170,7 @@ const touchStory = (() => {
         if (on === undefined) el.removeAttribute('aria-pressed')
         else el.setAttribute('aria-pressed', String(on))
       })
+      onChange?.(game.s, insight, hint)
     }
     function ripple(x, y) {
       const el = document.createElement('span')
@@ -294,18 +296,27 @@ const touchStory = (() => {
     rewind.onclick = () => {
       if (!history.length) return
       restore(history.pop())
-      if (sky && !game.s.lights.length) playing = false
+      if (!guided && sky && !game.s.lights.length) playing = false
       draw()
     }
     query('.restore').onclick = () => {
       restore(initial)
       history.length = 0
-      playing = free
+      playing = guided || free
       cursor = null
       query('.aim').replaceChildren()
       draw()
     }
     draw()
+    // Keep the same light and its position when the story changes the words.
+    return {
+      revealLight(hidden) {
+        if (n !== 1) return
+        if (!game.s.lights.length) game.s.lights.push([350, 148])
+        game.s.hidden = Number(hidden)
+        draw()
+      },
+    }
   }
 
   // Vocabulary shared by the manipulatives, in a 700 × 320 viewBox.
@@ -438,6 +449,11 @@ const touchStory = (() => {
       }
       const summon = () => move(s.lights[0][0] < 350 ? 510 : 190, 150, { k: 1 })
       const tap = (x, y, p, fingers) => {
+        if (one && s.hidden) {
+          s.hidden = 0
+          p.k = 0
+          return
+        }
         if (
           !one &&
           s.lights.length === 1 &&
@@ -1211,7 +1227,15 @@ const touchStory = (() => {
                 const p = 55 + k * scale
                 return (
                   stroke(p, y - 10, p, y + 10, k <= a * unit ? c : line) +
-                  (k % unit === 0 ? label(p, y + 51, origin + k, k === a * unit ? c : '#b8cbe5', 29) : '')
+                  (k % unit === 0
+                    ? label(
+                        p,
+                        y + 51,
+                        n === 54 && k === 4 && !s.found ? '?' : origin + k,
+                        k === a * unit ? c : '#b8cbe5',
+                        29,
+                      )
+                    : '')
                 )
               }) +
               light(x, y, c, 16)
@@ -1268,6 +1292,7 @@ const touchStory = (() => {
             [
               ['← 한 걸음', () => go(-1)],
               ['한 걸음 →', () => go(1)],
+              ...(n === 54 ? [[s.found ? '다시 숨기기' : '눈금 찾기', () => flip('found')]] : []),
             ],
           ]
         },

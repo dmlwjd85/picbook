@@ -4,7 +4,7 @@ import { afterEach, expect, it } from 'vitest'
 
 const source = (name) => readFileSync(new URL('../../hosting/number/' + name, import.meta.url), 'utf8')
 const lesson = source('index.html').replace(
-  /<script src="\/number\/(balance|touch)\.js"><\/script>/g,
+  /<script src="\/number\/(balance|touch|language-data|language)\.js(?:\?[^"]*)?"><\/script>/g,
   (_, script) => '<script>' + source(script + '.js') + '</script>',
 )
 let dom
@@ -24,10 +24,15 @@ function start(n, prior) {
   const save = () => localStorage.getItem('bichum-volume-2-v1')
   return { find, click, save }
 }
+function openBook(n) {
+  const app = start(n)
+  app.click('[data-mode="book"]')
+  return app
+}
 afterEach(() => dom?.window.close())
 
 it('그림을 여러 번 만져도 놀이와 진도 이동은 별개다', () => {
-  const { find, click, save } = start(1)
+  const { find, click, save } = openBook(1)
   const progress = save()
   expect(find('.paper')).toBeTruthy()
   for (let j = 0; j < 12; j++) click('.paper')
@@ -44,7 +49,7 @@ it('그림을 여러 번 만져도 놀이와 진도 이동은 별개다', () => 
 })
 
 it('빛을 가리고 다시 꺼내거나 한 번 되돌려도 원래 그림에 돌아갈 수 있다', () => {
-  const { find, click, save } = start(5)
+  const { find, click, save } = openBook(5)
   const initial = save()
   click('.touch-hint')
   const before = find('.objects').innerHTML
@@ -63,7 +68,7 @@ it('빛을 가리고 다시 꺼내거나 한 번 되돌려도 원래 그림에 �
 })
 
 it('마지막 장면에서도 열을 묶고 풀 수 있고, 수수께끼는 직접 선택할 때 열린다', () => {
-  const { find, click, save } = start(25)
+  const { find, click, save } = openBook(25)
   click('.steps button:last-child')
   const progress = save()
   click('.touch-hint')
@@ -99,7 +104,7 @@ it('같음과 균형은 강마다 다른 여섯 장면이고 그림과 조작의
 })
 
 it('빛 하나를 건네면 전체는 열둘이고, 짝을 못 만난 빛은 둘씩 줄어든다', () => {
-  const { find, click, save } = start(47)
+  const { find, click, save } = openBook(47)
   const progress = save()
   click('.touch-hint')
   const balanceCounts = () =>
@@ -121,7 +126,7 @@ it('빛 하나를 건네면 전체는 열둘이고, 짝을 못 만난 빛은 둘
 })
 
 it('주머니를 열기 전에 양쪽에서 둘을 덜고 남은 열을 두 줄로 나눈다', () => {
-  const { find, click, save } = start(50)
+  const { find, click, save } = openBook(50)
   const progress = save()
   click('.touch-hint')
   const act = () => click('.play-tools button:first-child')
@@ -162,3 +167,86 @@ it('저장했던 세 장면의 진도를 한 번만 옮기고 스스로 푼 기�
   const again = start(41, migrated)
   expect(JSON.parse(again.save()).record[41].step).toBe(2)
 })
+
+it('첫 빛을 따라가며 먼저 상상하고 아이가 원할 때 이름을 연다', () => {
+  const { find, click, save } = start(1)
+  expect(find('#say').textContent).toContain('깜깜하네')
+  expect(find('.objects .spark')).toBeNull()
+  const before = save()
+  for (let i = 0; i < 12; i++) click('.paper')
+  expect(save()).toBe(before)
+  expect(find('.objects').querySelectorAll('.spark')).toHaveLength(1)
+  click('#advance')
+  click('#advance')
+  expect(find('.objects .spark')).toBeNull()
+  click('#advance')
+  expect(find('.language.drawing')).toBeTruthy()
+  expect(find('.paper').inert).toBe(true)
+  click('#compare')
+  expect(find('.paper').inert).toBe(false)
+  click('.paper')
+  expect(find('.objects .spark')).toBeTruthy()
+  click('#advance')
+  expect(find('#symbol').hidden).toBe(true)
+  click('#giveName')
+  expect(find('#symbol').hidden).toBe(false)
+  expect(find('#symbol').textContent).toContain('하나')
+  click('#advance')
+  click('#advance')
+  expect(JSON.parse(save())).toMatchObject({ n: 2, mode: 'story' })
+})
+
+it('그림을 유지한 채 말을 바꾸고 그림책과 새 수업의 위치를 따로 기억한다', () => {
+  const { find, click, save } = start(5)
+  click('.paper')
+  const before = find('.objects').innerHTML
+  expect(find('#say').textContent).toContain('둘을')
+  click('#advance')
+  expect(find('#say').textContent).toContain('둘만')
+  expect(find('.objects').innerHTML).toBe(before)
+  click('[data-mode="book"]')
+  click('.steps button:nth-child(5)')
+  click('[data-mode="story"]')
+  expect(find('#say').textContent).toContain('둘만')
+  expect(JSON.parse(save()).record[5]).toMatchObject({ part: 1, step: 4 })
+})
+
+it('내 이야기의 글을 진도에 남기지 않고 같은 페이지 안에서만 보관한다', () => {
+  const { find, click, save } = start(60)
+  click('.language-steps button:last-child')
+  const draft = find('#draft')
+  draft.value = '내가 찾아낸 이야기'
+  draft.dispatchEvent(new dom.window.Event('input'))
+  click('[data-mode="quiz"]')
+  click('[data-mode="story"]')
+  expect(find('#draft').value).toBe(draft.value)
+  expect(save()).not.toContain(draft.value)
+  const saved = JSON.parse(save())
+  dom.window.close()
+  const again = start(60, saved)
+  expect(again.find('#own').hidden).toBe(false)
+  expect(again.find('#draft').value).toBe('')
+})
+
+it('60강 모두 체험판의 문장과 교구, 예측, 수식과 이야기로 이어진다', () => {
+  start(1)
+  const result = dom.window.eval(`
+   seq.map(n=>{
+     go(n)
+     const info=languageData[n-1]
+     const steps=stage.querySelectorAll('.language-steps button')
+     const line=()=>stage.querySelector('#say').textContent
+     if(line()!==info.a || !stage.querySelector('.paper') || steps.length!==mathLanguage.size(n))return n
+     steps[1].click()
+     if(line()!==info.b)return n
+     steps[steps.length-3].click()
+     if(line()!==info.ask || !stage.querySelector('.drawing'))return n
+     steps[steps.length-2].click()
+     if(n!==1&&line()!==info.model)return n
+     steps[steps.length-1].click()
+     if(line()!==info.make || stage.querySelector('#own').hidden)return n
+     return 0
+   }).filter(Boolean)
+ `)
+  expect(result).toEqual([])
+}, 12000)
