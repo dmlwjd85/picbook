@@ -1,8 +1,9 @@
-import { doc, deleteField, FieldPath, getDocFromServer, onSnapshot, runTransaction } from 'firebase/firestore'
+import { doc, deleteField, FieldPath, serverTimestamp, getDocFromServer, onSnapshot, runTransaction } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../lib/firebase'
 import { settle } from '../lib/roundCoins'
 import { cleanProgress, fields, loadGuest, saveGuest, pack, unpack } from '../lib/gameProgress'
-import { booksField, sharedField, childBook, checkSize, draftKey, splitCoins, familyGame, coinField } from '../lib/playgroundFamily'
+import { appendCoin, logField } from '../lib/coinLog'
+import { coins, booksField, sharedField, childBook, checkSize, draftKey, splitCoins, familyGame, coinField } from '../lib/playgroundFamily'
 const pending = 'bichum:game-draft:1:'
 const status = document.createElement('div')
 status.className = 'save-status'
@@ -59,7 +60,12 @@ async function persist(ref, uid, child, game, next) {
     const key = result.paid === 'free' ? 'day' : 'used'
     const field = name => new FieldPath('wordverseV1', child, coinField, name)
     // Never replace got, including rewards arriving from vocabulary in another tab.
-    tx.update(ref, path, packed, field(key), result.wallet[key], field('lastPaid'), result.paid)
+    const log = appendCoin(data.wordverseV1[child][logField], {
+      kind: result.paid === 'free' ? 'free' : 'play', ref: game,
+      delta: result.paid === 'free' ? 0 : -1, left: coins(result.wallet),
+    }, serverTimestamp())
+    tx.update(ref, path, packed, field(key), result.wallet[key], field('lastPaid'), result.paid,
+      new FieldPath('wordverseV1', child, logField), log)
     return result
   })
 }
@@ -238,7 +244,12 @@ export async function transfer(uid, child, gift) {
         new FieldPath(sharedField, gift.game), deleteField())
     } else {
       const { got, used } = splitCoins(profile.data(), child, gift.amount)
-      tx.update(ref, new FieldPath('wordverseV1', child, coinField, 'got'), got,
+      const reader = profile.data().wordverseV1[child]
+      const log = appendCoin(reader[logField], {
+        kind: 'gift', ref: '', delta: gift.amount, left: coins({ ...reader[coinField], got }),
+      }, serverTimestamp())
+      tx.update(ref, new FieldPath('wordverseV1', child, logField), log,
+        new FieldPath('wordverseV1', child, coinField, 'got'), got,
         new FieldPath(coinField, 'used'), used)
     }
   })

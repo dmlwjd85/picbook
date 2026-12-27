@@ -464,3 +464,13 @@
   .round-sheet h2 { font-size:19px }
   .round-sheet p { margin:4px 0 10px; font-size:14px }
 }
+#welcome.orbit-bar button.orbit-book {
+  flex:none; display:flex; align-items:center; justify-content:center; gap:4px 9px;
+  background:#fff3c9; color:#693908; font-weight:800; padding:9px 14px; border-radius:16px;
+}
+#welcome.orbit-bar .orbit-book .orbit-coins { padding:0; color:inherit }
+.orbit-book>span+span { font-size:13px }
+@media(max-width:660px) {
+  #welcome.orbit-bar button.orbit-book { flex-direction:column; padding:8px 11px; line-height:1.2 }
+  #welcome.orbit-bar .orbit-caption { flex-basis:86px }
+}

@@ -475,3 +475,10 @@
   .mg-grid strong {font-size:21px}
   .mg-list>div {padding:8px}
 }
+.mm-dialog button.mm-coin-book {
+  display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  padding:12px 16px; margin:12px 0; color:#24365c; font-weight:700; border:1px solid #eed298;
+  border-radius:13px; width:100%; text-align:left; background:#fffaeb; cursor:pointer;
+}
+.mm-coin-book span+span { font-size:14px; color:#654109 }
+.mm-coin-book b { color:#7e4504; margin-left:5px }

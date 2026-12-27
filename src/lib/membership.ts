@@ -1,5 +1,7 @@
 import { Timestamp } from 'firebase/firestore'
 import { studyDetail } from './memberStudy'
+import { coins } from './playgroundFamily'
+import { logField } from './coinLog'
 import { readers } from './familyProfile'
 import { passLabel } from '../data/passProducts'
 
@@ -128,6 +130,8 @@ export function summarizeFamily(uid: string, doc: Row) {
     return {
       id: child.id,
       name: child.name,
+      balance: coins(row(data.coinsV1)),
+      coinLog: data[logField],
       days,
       percent: percent(days, 365),
       updated: numeric(book.updatedAt),

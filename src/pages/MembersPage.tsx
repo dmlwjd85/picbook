@@ -18,6 +18,7 @@ import {
 import { GIFT, DAY, isActive, passName, passStatus, sourceName, when, money } from '../lib/membership'
 import OrderList from '../components/OrderList'
 import ProgressFunnel from '../components/ProgressFunnel'
+import { CoinBook } from '../components/CoinBook'
 import { MemberHistory } from '../components/MemberHistory'
 import { matchesFamily, memberCounts, normalizeMember } from '../lib/membership'
 import './Commerce.css'
@@ -59,6 +60,7 @@ function Detail({
   const [days, setDays] = useState<number>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
+  const [book, setBook] = useState<string>()
   const [childId, choose] = useState(selected)
   const child = m.people.find((c) => c.id === childId) ?? m.people[0]
   const gift = m.passes?.find((p) => p.id === GIFT)
@@ -109,6 +111,12 @@ function Detail({
             </button>
           ))}
         </div>
+        {child && <button type="button" className="mm-coin-book" onClick={() => setBook(child.id)} aria-haspopup="dialog">
+          <span>{child.name}의 코인 통장 <b>{child.balance.toLocaleString('ko-KR')}개</b></span>
+          <span>최근 30일 보기 ›</span>
+        </button>}
+        {child && book === child.id && <CoinBook name={child.name} balance={child.balance}
+          log={child.coinLog} close={() => setBook(undefined)} />}
         {child && <MemberHistory key={child.id} child={child} live={liveDay(m.signals, clock, child.id)} />}
         {!m.people.length && <p>아직 아이 프로필이 없어요.</p>}
         <p>

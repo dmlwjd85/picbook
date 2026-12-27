@@ -1,6 +1,7 @@
 import { addReader } from '../lib/familyCloud'
 import { activeChild, chooseReader } from '../lib/familyProfile'
 import { coins, playerList, childBook, sharedField } from '../lib/playgroundFamily'
+import { logField } from '../lib/coinLog'
 import { fields } from '../lib/gameProgress'
 import { playgroundPath } from '../lib/playgroundEntry'
 import { playgroundCards } from './catalog'
@@ -182,6 +183,26 @@ export async function playerSession(uid, welcome, direct) {
     if (choice === 'claim' && !await move({ game, rev: saved.rev })) return prepare(game)
     if (!choice) { location.replace(playgroundPath()); return false }
   }
+  let book, loading = false
+  function closeBook() {
+    book?.remove()
+    book = null
+    welcome.querySelector('.orbit-book')?.focus({ preventScroll: true })
+  }
+  function refreshBook() {
+    book?.update({ name: selected.name, balance: selected.balance, log: data.wordverseV1[id][logField],
+      today: mode.day, close: closeBook })
+  }
+  async function showBook() {
+    if (loading || book) return
+    loading = true
+    try {
+      const { mountBook } = await import('./mountCoinBook')
+      book = mountBook()
+      refreshBook()
+    } catch { showStatus('코인 통장을 열지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.', true) }
+    finally { loading = false }
+  }
   function render() {
     welcome.replaceChildren()
     welcome.hidden = false
@@ -190,7 +211,11 @@ export async function playerSession(uid, welcome, direct) {
     const caption = make(welcome, 'div', 'orbit-caption')
     make(caption, 'b', '', selected.name + '의 우주')
     make(caption, 'small', '', '내 기록이 여기에 쌓여요.')
-    balance(welcome, selected.balance)
+    const passbook = button(welcome, '', showBook, 'orbit-book')
+    passbook.setAttribute('aria-haspopup', 'dialog')
+    balance(passbook, selected.balance)
+    make(passbook, 'span', '', '통장 보기 ›')
+    refreshBook()
     const actions = make(welcome, 'div', 'orbit-actions')
     const rule = make(welcome, 'div', 'orbit-rule')
     make(rule, 'strong', '', policy(mode, wallet(data)))
@@ -228,6 +253,12 @@ export async function playerSession(uid, welcome, direct) {
   }
   if (!direct) {
     render()
+    const url = new URL(location.href)
+    if (url.searchParams.get('coins') === '1') {
+      url.searchParams.delete('coins')
+      history.replaceState(history.state, '', url)
+      void showBook()
+    }
     if (!mode.exempt) {
       let today = mode.day()
       const checkDate = () => {
@@ -237,7 +268,7 @@ export async function playerSession(uid, welcome, direct) {
       document.addEventListener('visibilitychange', checkDate)
       window.addEventListener('pagehide', () => clearInterval(timer), { once: true })
     }
-    const summary = d => JSON.stringify([playerList(d), wallet(d).day, coins(d.coinsV1), sharedGames(d)])
+    const summary = d => JSON.stringify([playerList(d), wallet(d).day, d.wordverseV1?.[id]?.[logField]?.head, coins(d.coinsV1), sharedGames(d)])
     await watchWallet(uid, next => {
       if (summary(data) === summary(next)) return
       const updated = playerList(next)
