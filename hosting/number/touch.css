@@ -270,3 +270,69 @@
     max-width: 300px;
   }
 }
+
+/* The resting illustration and the moving scale share one coordinate system. */
+.touch-story .balance-board {
+  aspect-ratio: 700 / 404;
+  width: min(100%, 800px, max(470px, 72svh));
+  background:
+    radial-gradient(ellipse at 18% 48%, #62462130, transparent 43%),
+    radial-gradient(ellipse at 82% 48%, #23537d42, transparent 43%),
+    radial-gradient(ellipse, #16243e, #060f20 86%);
+}
+.paper .balance-scene svg,
+.review .balance-scene svg {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+.touch-story:has(.balance-board) .insight {
+  font-variant-numeric: tabular-nums;
+}
+.touch-story:has(.balance-board) .play-tools {
+  display: grid;
+  width: min(100%, 570px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.touch-story:has(.balance-board) .play-tools:has(button:nth-child(4)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.touch-story:has(.balance-board) .play-tools button {
+  word-break: keep-all;
+  padding: 6px;
+}
+#map:has(.balance-board) {
+  text-align: center;
+  padding: clamp(14px, 3vw, 24px);
+}
+#map:has(.balance-board) .tip {
+  margin: 0 auto 12px;
+}
+#map .play-history button {
+  font-size: 16px;
+  color: var(--soft);
+  min-height: 45px;
+  padding: 3px 8px;
+}
+#map .play-history svg {
+  vertical-align: middle;
+}
+#map .play-history {
+  margin-bottom: 7px;
+}
+@media (max-width: 525px) {
+  .touch-story:has(.balance-board) .play-tools:has(button:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 360px;
+  }
+  .touch-story:has(.balance-board) .play-tools button {
+    font-size: clamp(14px, 4.2vw, 17px);
+  }
+  .touch-story:has(.balance-board) .invitation {
+    font-size: 17px;
+  }
+}
+.play-tools button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}

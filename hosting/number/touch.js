@@ -72,7 +72,12 @@ const touchStory = (() => {
     true,
   )
 
-  function mount(n, i) {
+  function mount(n, i, host = stage) {
+    const query = (sel) => host.querySelector(sel)
+    const free = host === map
+    const weighing = balance.includes(n)
+    const masked = () => !free && covered
+    const create = () => (weighing ? balance.activity(n, i, free) : activity(n, i))
     const root = query('.touch-story'),
       paper = query('.paper'),
       field = query('.field')
@@ -82,8 +87,8 @@ const touchStory = (() => {
     const rewind = query('.rewind'),
       history = [],
       fingers = new Map()
-    let game = activity(n, i),
-      playing = false,
+    let game = create(),
+      playing = free,
       cursor = null,
       keys = []
     const sky = n <= 2
@@ -91,9 +96,20 @@ const touchStory = (() => {
       paper.classList.add('sky')
       field.setAttribute('viewBox', '0 -80 700 480')
     }
+    if (weighing) {
+      paper.classList.add('balance-board')
+      field.setAttribute('viewBox', '0 0 700 404')
+      if (free) {
+        field.querySelector('defs').remove()
+        query('.restore').textContent = '처음 저울로'
+        query('.sr').id = 'free-hint'
+        paper.setAttribute('aria-describedby', 'free-hint')
+      }
+      query('.insight').setAttribute('aria-live', 'polite')
+    }
     const initial = JSON.stringify(game.s)
     const restore = (snapshot) => {
-      game = activity(n, i)
+      game = create()
       Object.assign(game.s, JSON.parse(snapshot))
       fingers.clear()
     }
@@ -124,7 +140,7 @@ const touchStory = (() => {
       }
     }
     function draw(previous) {
-      const [view, insight, ask, actions = []] = game.paint()
+      const [view, insight, ask, actions = []] = game.paint(playing)
       const hint = playing ? ask : game.hint
       paper.dataset.hint = hint
       paper.setAttribute('aria-label', hint)
@@ -134,7 +150,9 @@ const touchStory = (() => {
       query('.reading').hidden = playing
       query('.experiment').hidden = !playing
       if (query('.touch-hint span').textContent !== game.hint) query('.touch-hint span').textContent = game.hint
+      const angle = weighing ? objects.querySelector('.scale')?.dataset.angle : null
       objects.innerHTML = view
+      if (weighing) balance.animate(objects, angle)
       animateShift(previous)
       if (!playing) return
       if (query('.insight').textContent !== insight) query('.insight').textContent = insight
@@ -143,10 +161,11 @@ const touchStory = (() => {
       keys = actions
       // Keep controls in place while dragging or repeatedly pressing a key.
       while (tools.childElementCount > keys.length) tools.lastElementChild.remove()
-      keys.forEach(([name, , on], j) => {
+      keys.forEach(([name, , on, disabled = false], j) => {
         const el = tools.children[j] || tools.appendChild(document.createElement('button'))
         if (el.textContent !== name) el.textContent = name
         el.dataset.key = j
+        el.disabled = disabled
         if (on === undefined) el.removeAttribute('aria-pressed')
         else el.setAttribute('aria-pressed', String(on))
       })
@@ -155,14 +174,15 @@ const touchStory = (() => {
       const el = document.createElement('span')
       el.className = 'splash'
       el.style.left = x / 7 + '%'
-      el.style.top = (sky ? (y + 80) / 4.8 : y / 3.2) + '%'
+      el.style.top = (sky ? (y + 80) / 4.8 : y / (weighing ? 4.04 : 3.2)) + '%'
       paper.appendChild(el)
       setTimeout(() => el.remove(), 550)
     }
     function press(x, y, p) {
       if (!fingers.size) remember()
       playing = true
-      game.tap(x, y, p, fingers)
+      if (weighing) game.gesture(x, y, p)
+      else game.tap(x, y, p, fingers)
       ripple(x, y)
       draw(JSON.parse(history.at(-1)))
     }
@@ -170,25 +190,51 @@ const touchStory = (() => {
       const r = paper.getBoundingClientRect()
       return [
         limit(((e.clientX - r.left) * 700) / r.width, 0, 700),
-        limit((e.clientY - r.top) / r.height, 0, 1) * (sky ? 480 : 320) - (sky ? 80 : 0),
+        limit((e.clientY - r.top) / r.height, 0, 1) * (sky ? 480 : weighing ? 404 : 320) - (sky ? 80 : 0),
       ]
     }
     paper.onpointerdown = (e) => {
-      if (e.button !== 0 || covered || (fingers.size && n !== 2) || fingers.size >= 2) return
+      if (e.button !== 0 || masked() || (fingers.size && n !== 2) || fingers.size >= 2) return
       const [x, y] = point(e),
         p = { x, y }
       cursor = null
       query('.aim').replaceChildren()
       paper.setPointerCapture(e.pointerId)
-      press(x, y, p)
+      if (!weighing) press(x, y, p)
       fingers.set(e.pointerId, p)
     }
     paper.onpointermove = (e) => {
       const p = fingers.get(e.pointerId)
-      if (!p || !(game.drag || game.drop) || covered) return
+      if (!p || !(weighing || game.drag || game.drop) || masked()) return
       const [x, y] = point(e)
       if (!p.moved && Math.hypot(x - p.x, y - p.y) < 10) return
       p.moved = true
+      if (weighing) {
+        if (!playing) {
+          playing = true
+          draw()
+        }
+        // Preview the gesture without changing the counts until the finger lifts.
+        if (n === 49 && !free) {
+          query('.aim').innerHTML = beam(p.x, p.y, x, y, mint, 4)
+        } else {
+          if (!p.held) {
+            const nodes = Array.from(objects.querySelectorAll('.weight'))
+            const r = paper.getBoundingClientRect()
+            const distance = (el) => {
+              const box = el.getBoundingClientRect()
+              return Math.hypot(
+                ((box.x + box.width / 2 - r.x) / r.width) * 700 - p.x,
+                ((box.y + box.height / 2 - r.y) / r.height) * 404 - p.y,
+              )
+            }
+            p.held = nodes.sort((a, b) => distance(a) - distance(b))[0]
+            if (p.held) p.held.style.visibility = 'hidden'
+          }
+          query('.aim').innerHTML = p.held ? circle(x, y, 17, '#fffdf4', mint, 5) : ring(x, y, 22)
+        }
+        return
+      }
       game.drag?.(x, y, p)
       if (game.drop && game.s.pick !== -1) query('.aim').innerHTML = beam(p.x, p.y, x, y, mint, 3)
       else if (!cursor) query('.aim').replaceChildren()
@@ -196,6 +242,13 @@ const touchStory = (() => {
     }
     const release = (e) => {
       const p = fingers.get(e.pointerId)
+      if (weighing && p) {
+        if (p.held) p.held.style.visibility = ''
+        fingers.delete(e.pointerId)
+        query('.aim').replaceChildren()
+        if (e.type === 'pointerup' && !masked()) press(...point(e), p)
+        return
+      }
       if (p?.moved && e.type === 'pointerup' && game.drop && !covered) {
         game.drop(...point(e), p)
         draw()
@@ -204,17 +257,17 @@ const touchStory = (() => {
     }
     paper.onpointerup = paper.onpointercancel = paper.onlostpointercapture = release
     paper.onkeydown = (e) => {
-      if (covered || !e.key.startsWith('Arrow')) return
+      if (masked() || !e.key.startsWith('Arrow')) return
       e.preventDefault()
       const [x, y] = cursor || [350, 160]
       cursor = [
         limit(x + (e.key === 'ArrowRight' ? 35 : e.key === 'ArrowLeft' ? -35 : 0), 15, 685),
-        limit(y + (e.key === 'ArrowDown' ? 32 : e.key === 'ArrowUp' ? -32 : 0), 15, 305),
+        limit(y + (e.key === 'ArrowDown' ? 32 : e.key === 'ArrowUp' ? -32 : 0), 15, weighing ? 389 : 305),
       ]
       query('.aim').innerHTML = circle(...cursor, 20, 'none', '#fff', 3)
     }
     paper.onclick = (e) => {
-      if (covered) {
+      if (masked()) {
         maskPic()
         return
       }
@@ -247,7 +300,7 @@ const touchStory = (() => {
     query('.restore').onclick = () => {
       restore(initial)
       history.length = 0
-      playing = false
+      playing = free
       cursor = null
       query('.aim').replaceChildren()
       draw()
@@ -699,9 +752,9 @@ const touchStory = (() => {
         toggleGroup,
       )
     }
-    if ([7, 8, 43, 47].includes(n)) {
-      const total = n === 8 ? 8 : n === 47 ? 12 : 7
-      s.left = n === 7 ? [5, 5, 5, 6, 5, 7][i] : n === 8 ? [7, 7, 7, 6, 5, 4][i] : n === 43 ? 4 : 8
+    if (n === 7 || n === 8) {
+      const total = n
+      s.left = n === 7 ? [5, 5, 5, 6, 5, 7][i] : [7, 7, 7, 6, 5, 4][i]
       s.hide = n === 7 && (i === 1 || i === 2)
       function send(amount) {
         s.left = limit(s.left + amount, 0, total)
@@ -722,14 +775,12 @@ const touchStory = (() => {
             room(175, a, warm) + room(525, b, cool) + label(350, 174, '↔', mint, 38),
             s.hide
               ? '왼쪽 방에 몇 개가 있을까?'
-              : n === 7 || n === 43
+              : n === 7
                 ? `${a} + ${b} = ${total}`
                 : d
                   ? `${Math.min(a, b)}쌍이 만나고 ${d}개가 남아.`
                   : '양쪽이 똑같아졌어!',
-            n === 7 || n === 43
-              ? '어느 방으로 옮겨도 모두 일곱일까?'
-              : '하나를 옮길 때마다 차이는 얼마나 바뀔까?',
+            n === 7 ? '어느 방으로 옮겨도 모두 일곱일까?' : '하나를 옮길 때마다 차이는 얼마나 바뀔까?',
             [
               ['← 하나', () => send(1)],
               ['하나 →', () => send(-1)],
@@ -1551,169 +1602,6 @@ const touchStory = (() => {
       )
     }
 
-    // Equality, inverse operations and patterns.
-    if ([41, 42, 44, 45, 46].includes(n)) {
-      const initial = n === 41 ? 4 : n === 45 ? 8 : n === 46 ? 9 : 5
-      s.a = initial
-      s.b = n === 41 ? 3 : initial
-      s.hide = n === 46
-      s.first = 2
-      const change = (da, db) => {
-        const a = s.a + da,
-          b = s.b + db
-        if (a >= (n === 46 ? 6 : 0) && b >= 0 && a <= 12 && b <= 12) {
-          s.a = a
-          s.b = b
-        }
-      }
-      if (n === 42) {
-        s.swap = false
-        return play(
-          '둘로 나누고 다시 모아 봐',
-          () => {
-            const left = s.swap ? 520 : 180,
-              right = 700 - left
-            return [
-              cluster(left, 143, 5, warm, 5, 55, 17) +
-                cluster(right, 90, s.first, cool, 5, 51, 16) +
-                cluster(right, 207, 5 - s.first, mint, 5, 51, 16) +
-                label(350, 167, '=', lav, 52),
-              `${s.first} + ${5 - s.first} = 5`,
-              '나눈 모양이 달라도 양쪽은 여전히 같을까?',
-              [
-                ['다르게 나누기', () => cycle('first', 5)],
-                ['양쪽 바꾸기', () => flip('swap')],
-              ],
-            ]
-          },
-          () => cycle('first', 5),
-        )
-      }
-      return play(
-        n === 46 ? '양쪽에서 하나씩 덜어 봐' : n === 45 ? '빛을 눌러 하나씩 덜어 봐' : '접시를 눌러 빛을 얹어 봐',
-        () => {
-          const rise = limit(s.a - s.b, -3, 3) * 12
-          const tray = (x, y, v, c, hide) =>
-            beam(x - 135, y, x + 135, y, c, 6) +
-            beam(350, 207, x, y, c, 4) +
-            (hide
-              ? pane(x - 128, y - 134, 93, 81, lav) +
-                label(x - 81, y - 78, '?', lav, 47) +
-                cluster(x + 57, y - 95, v - 6, c, 3, 44, 12)
-              : cluster(x, y - 103, v, c, 4, 49, 14))
-          const view =
-            beam(350, 207, 350, 278, line, 12) +
-            beam(287, 279, 413, 279, line, 10) +
-            tray(185, 207 + rise, s.a, warm, s.hide) +
-            tray(515, 207 - rise, s.b, cool, false) +
-            light(350, 207, mint, 10) +
-            label(350, 97, s.a === s.b ? '=' : s.a > s.b ? '>' : '<', mint, 52)
-          const sign = s.a === s.b ? '=' : s.a > s.b ? '>' : '<'
-          const keys =
-            n === 46
-              ? [
-                  [s.hide ? '상자 열기' : '상자 덮기', () => flip('hide')],
-                  ['둘 다 −1', () => change(-1, -1)],
-                  ['둘 다 +1', () => change(1, 1)],
-                ]
-              : [
-                  ['둘 다 −1', () => change(-1, -1)],
-                  ['둘 다 +1', () => change(1, 1)],
-                ]
-          return [
-            view,
-            `${s.hide ? '? + ' + (s.a - 6) : s.a} ${sign} ${s.b}`,
-            n === 46
-              ? '보이는 빛만 덜어 내면 상자와 같은 수를 찾을 수 있어.'
-              : s.a === s.b
-                ? '두 접시가 나란해. 한쪽만 바꾸면 어떻게 될까?'
-                : '어느 쪽을 바꾸면 나란해질까?',
-            keys,
-          ]
-        },
-        (x) => {
-          if (n === 46) {
-            if (s.a > 6) change(-1, -1)
-            else flip('hide')
-            return
-          }
-          const side = x < 350 ? 'a' : 'b'
-          const d = n === 45 ? (s[side] ? -1 : 1) : s[side] === 12 ? -1 : 1
-          change(side === 'a' ? d : 0, side === 'b' ? d : 0)
-        },
-      )
-    }
-    if (n === 48 || n === 50) {
-      const max = n === 48 ? 6 : 5,
-        extra = 12 - 2 * max
-      s.a = 0
-      const split = () => cycle('a', max)
-      return play(
-        '한 쌍씩 두 주머니에 나눠 담아 봐',
-        () => {
-          const a = s.a,
-            left = 2 * (max - a)
-          const view =
-            cluster(350, 56, left, warm, 12, 43, 13) +
-            times(
-              2,
-              (k) =>
-                pane(65 + k * 330, 119, 240, 167, k ? mint : cool) +
-                cluster(185 + k * 330, 202, a, k ? mint : cool, 3, 61, 16),
-            ) +
-            cluster(350, 197, extra, coral, 1, 46, 13)
-          return [
-            view,
-            `한쪽에 ${a}개씩 · 더 나눌 빛 ${left}개`,
-            extra
-              ? '산호색 빛 둘은 밖에 남겨 둬.'
-              : left
-                ? '둘이 같은 수를 받으려면 어떻게 해야 할까?'
-                : '하나씩 다시 꺼내도 두 주머니는 같을까?',
-            [
-              [
-                '하나씩 꺼내기',
-                () => {
-                  s.a = Math.max(0, a - 1)
-                },
-              ],
-              [a === max ? '다시 나누기' : '하나씩 담기', split],
-            ],
-          ]
-        },
-        split,
-      )
-    }
-    if (n === 49) {
-      s.a = 2
-      const back = () => {
-        s.a = (s.a + 2) % 3
-      }
-      return play(
-        '끝에서부터 시간을 되돌려 봐',
-        () => {
-          const view = times(
-            3,
-            (k) =>
-              pane(26 + k * 228, 58, 189, 205, k === s.a ? warm : line) +
-              cluster(120 + k * 228, 141, [7, 10, 8][k], k === s.a ? warm : cool, 4, 39, 10) +
-              label(120 + k * 228, 237, ['처음', '셋이 왔어', '둘을 줬어'][k], k === s.a ? warm : cool, 29),
-          )
-          return [
-            view,
-            ['맨 처음엔 일곱이었어.', '셋을 받아 열이 됐어.', '둘을 건네고 여덟이 남았어.'][s.a],
-            '거꾸로 갈 때는 어떤 일부터 되돌려야 할까?',
-            [
-              ['← 되감기', back],
-              ['시간 앞으로 →', () => cycle('a', 2)],
-            ],
-          ]
-        },
-        (x) => {
-          s.a = snap(x, 120, 228, 2)
-        },
-      )
-    }
     if (n === 51 || n === 52) {
       const rhythm = n === 52
       s.a = 0
