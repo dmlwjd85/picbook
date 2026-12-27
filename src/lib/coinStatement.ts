@@ -1,6 +1,6 @@
 import { giftRef } from './starGifts'
 import { logRows } from './coinLog'
-import { dayLength, koreaDay } from './roundCoins'
+import { dayLength, koreaDay, turnOf } from './roundCoins'
 
 const games = new Map(Object.entries({
   hockey: '에어하키', chess: '체스', janggi: '장기', mafia: '마피아 하우스',
@@ -22,7 +22,7 @@ export function statement(log: unknown, today = koreaDay()) {
     const { left, delta, ref, kind } = row
     const type = delta > 0 ? 'earn' : delta < 0 ? 'spend' : 'free'
     totals[type] += Math.abs(delta) || 1
-    const item = { day, clock, left, delta, type, kind }
+    const item = { day, clock, left, delta, type, kind, spent: turnOf(ref).spent }
     if (kind === 'daily') return [{ ...item, title: '출석 선물' }]
     if (kind === 'gift') return [{ ...item, title: giftRef.test(ref) ? '마스터 선물' : '가족 코인 받기' }]
     if (kind === 'lesson') {

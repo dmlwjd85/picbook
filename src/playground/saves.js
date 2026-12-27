@@ -95,7 +95,7 @@ export async function openSave(game, uid, child, gate) {
   if (!game) return { keys: [], progress: { slots: {} }, change() {}, flush() {} }
   const keys = fields[game]
   let progress = cleanProgress(game)
-  let db, ref, base, dirty, writing, retry, timer, lastEnd = 0, conflict = false, wallet
+  let db, ref, base, dirty, writing, retry, timer, lastEnd = 0, conflict = false, wallet, later
   const key = uid ? draftKey(uid, child, game) : ''
   if (uid) {
     db = await getPicbookFirestore()
@@ -135,8 +135,12 @@ export async function openSave(game, uid, child, gate) {
       if (dirty === next) {
         dirty = null
         removeDraft(key, next.rev)
-        if (next.charge) gate?.saved(receipt)
-        else if (next.completed || retry) showStatus('계정에 저장했어요' + summary(next.progress))
+        if (next.charge) {
+          gate?.saved(receipt)
+          if (gate?.resting && receipt.paid === 'coin')
+            showStatus('도전 한 번에 비춤 별 1개를 썼어요 · 남은 별 ' + coins(receipt.wallet) + '개')
+          else if (retry) showStatus('계정에 저장했어요' + summary(next.progress))
+        } else if (next.completed || retry) showStatus('계정에 저장했어요' + summary(next.progress))
       } else {
         dirty.base = base
         remember()
@@ -171,9 +175,20 @@ export async function openSave(game, uid, child, gate) {
         timer = setTimeout(flush, 30000)
       }
     } finally { writing = false }
+    if (later && !dirty) {
+      const slots = later
+      later = null
+      change(slots)
+    }
   }
-  function change(slots, finish, detail) {
+  function change(slots, finish, detail, rest) {
     if (conflict) return
+    // Upgrades made on the result screen wait for the priced revision to settle.
+    // Joining them to it would carry the same price into a second revision.
+    if (gate && !finish && dirty?.charge) {
+      later = slots
+      return
+    }
     if (!gate && finish && Date.now() - lastEnd < 1500) finish = false
     if (finish) lastEnd = Date.now()
     const next = cleanProgress(game, {
@@ -188,7 +203,7 @@ export async function openSave(game, uid, child, gate) {
       catch { showStatus('임시 저장이 차단돼 가입 후 이어받기가 어려워요.', true) }
       return
     }
-    const charge = finish && gate ? gate.finish() : dirty?.charge
+    const charge = finish && gate ? gate.finish(rest) : dirty?.charge
     dirty = { rev: crypto.randomUUID(), base, prior: writing || undefined, progress, charge,
       completed: finish || dirty?.completed || false }
     remember()

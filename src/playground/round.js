@@ -41,7 +41,7 @@ export function openGame([id, app], member, params, player) {
   frame.allow = 'fullscreen; clipboard-write; screen-wake-lock'
   frame.allowFullscreen = true
   frame.referrerPolicy = 'origin'
-  const gate = roundGate(player, frame)
+  const gate = roundGate(player, frame, id)
   const trial = !member && !installedApp()
   const store = trial && storage()
   let closeTrial
@@ -52,6 +52,7 @@ export function openGame([id, app], member, params, player) {
   if (spent()) return signup()
 
   let closing = false
+  let tried = false
   let active = false
   let save, channel, generation = 0
   const screen = document.fullscreenEnabled && setupGameScreen(failed => {
@@ -70,6 +71,12 @@ export function openGame([id, app], member, params, player) {
     frame.inert = true
     await Promise.race([save?.flush(), new Promise(done => setTimeout(done, 1200))])
     location.replace(playgroundPath())
+  }
+  function endTrial() {
+    closing = true
+    frame.inert = true
+    document.exitFullscreen?.().catch(() => {})
+    trialResult(signup, id)
   }
   const message = async event => {
     if (event.origin !== host || event.source !== frame.contentWindow) return
@@ -115,7 +122,7 @@ export function openGame([id, app], member, params, player) {
           ? 'game' : board && (!play || boardTitle(play)) ? 'board' : 'host'
         window.dispatchEvent(new Event('bichum:screen-ready'))
         frame.contentWindow.postMessage({
-          type: 'bichum:enter', game: id, play, channel, guest: !member,
+          type: 'bichum:enter', game: id, play, channel, guest: !member, stars: !!gate, owned: !!gate || trial,
           fullscreen: screen ? !!document.fullscreenElement : undefined,
           keys: save.keys, slots: save.progress.slots,
         }, host)
@@ -130,25 +137,28 @@ export function openGame([id, app], member, params, player) {
         }
       } else if (trial && (!board || play)) {
         frame.inert = true
-        closeTrial = trialIntro(frame.title, () => { frame.inert = false; start() })
+        closeTrial = trialIntro(frame.title, () => { frame.inert = false; start() }, id)
       } else start()
     } else if (screen && channel && data.type === 'bichum:screen' && active && !closing &&
       data.channel === channel && play === data.play) {
       void screen(data.op)
+    } else if (data.type === 'bichum:next' && active && !closing && data.channel === channel && play === data.play) {
+      // The child has seen the result and is starting another stage.
+      if (gate) gate.next()
+      else if (tried) endTrial()
     } else if (active && data.channel === channel && play === data.play && (!board || play) &&
       (data.type === 'bichum:finish' || data.type === 'bichum:save')) {
-      if (gate && !gate.playing) return
       const finish = data.type === 'bichum:finish'
-      if (closing && finish) return
-      try { save.change(data.slots, finish, data.detail) }
+      if (gate && !gate.playing && (finish || !gate.resting)) return
+      if ((closing || tried) && finish) return
+      const rest = data.rest === true
+      try { save.change(data.slots, finish, data.detail, rest) }
       catch { showStatus('게임 기록을 저장할 수 없어요. 저장 용량을 확인해 주세요.', true) }
       if (!finish || gate) return
       if (!trial) return offerStars()
-      closing = true
-      frame.inert = true
       try { store?.setItem(key(), '1') } catch { /* Still show signup. */ }
-      document.exitFullscreen?.().catch(() => {})
-      trialResult(signup)
+      if (rest) tried = true
+      else endTrial()
     }
   }
   // Resolve the game at the click, since board games can change inside the frame.

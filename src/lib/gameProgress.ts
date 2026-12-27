@@ -4,7 +4,7 @@ const tours = ['dangjin','gyeongju','chungnam','pyeongtaek','seosan','suncheon',
 const rooms = ['dining','hall','library','kitchen','bedroom','nursery']
 export const fields: Record<string, string[]> = {
   starlight: ['shw.book.1','shw.rooms.1'],
-  chimera: ['chimera-defense-save-v1'],
+  chimera: ['chimera-defense-save-v1','chimera-mute','chimera-music-mute','chimera-novibe'],
   dongne: ['dongne-wallet','dongne-collection','dongne-pack','dongne-tour-v2-36', ...tours.map(id => 'dongne-tour-v2-36-' + id)],
   hockey: [],
   chess: ['bgw-chess-game-v1','bgw-chess-school-v1-progress','bgw-chess-ai-v1'],

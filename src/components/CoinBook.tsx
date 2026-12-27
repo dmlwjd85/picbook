@@ -75,12 +75,12 @@ export function CoinBook({ name, balance, log, today = koreaDay, close }: BookPr
         {!list.length && <div className="cb-empty">{!items.length ?
           <>아직 적힌 내역이 없어요.<small>매일 접속하면 2별, 새 어휘 수업을 마치면 1별을 받아요.</small></> :
           '최근 30일 동안 이 내역이 없어요.'}</div>}
-        {list.slice(0, limit).map(({ day: d, clock, delta, title, left, type, kind }, i) =>
+        {list.slice(0, limit).map(({ day: d, clock, delta, title, left, type, kind, spent }, i) =>
           <div key={i}>
             {list[i-1]?.day !== d && <h3>{d === day ? '오늘 · ' : d === day-1 ? '어제 · ' : ''}{dateText(d)}</h3>}
             <div className={'cb-line cb-' + type}>
               <span className="cb-mark"><Mark type={kind}/></span>
-              <div><b>{title}</b><small>{clock} · {type === 'earn' ? '받았어요' : type === 'free' ? '이전 무료 판' : '한 판 완료'}</small></div>
+              <div><b>{title}</b><small>{clock} · {type === 'earn' ? '받았어요' : type === 'free' ? '이전 무료 판' : spent}</small></div>
               <div><b>{delta === 0 ? '무료' : (delta > 0 ? '+' : '−') + Math.abs(delta).toLocaleString('ko-KR') + '개'}</b>
                 <small>잔액 {left.toLocaleString('ko-KR')}개</small></div>
             </div>
