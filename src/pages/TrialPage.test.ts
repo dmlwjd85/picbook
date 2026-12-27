@@ -100,3 +100,32 @@ it('offers fullscreen in the classroom and exits window fit when fullscreen is u
     localStorage.removeItem('picbook.screen-guide')
   }
 })
+
+it('requires the last word again when switching to tiles after a trailing typo', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('scrollTo', vi.fn())
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+  const click = async (selector: string) => act(() => host.querySelector<HTMLButtonElement>(selector)!.click())
+  try {
+    await act(() => root.render(createElement(MemoryRouter, null, createElement(TrialPage, { school: true }))))
+    await click('.lake-switch')
+    const input = host.querySelector('textarea')!
+    const value = pages[0].text + '오'
+    await act(() => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(input, value)
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    expect(host.querySelector('.lake-hint')?.textContent).toContain('문장 끝')
+    await click('.lake-switch')
+    expect(host.querySelector('.lake-primary')).toBeNull()
+    expect(host.querySelectorAll('.lake-tiles button:enabled')).toHaveLength(1)
+    await click('.lake-switch')
+    expect(host.querySelector('textarea')!.value).toBe(value)
+    await click('.lake-switch')
+    await click('button[aria-label="떠요"]')
+    expect(host.querySelector('.lake-primary')?.textContent).toContain('다음 쪽')
+  } finally {
+    await act(() => root.unmount())
+  }
+})

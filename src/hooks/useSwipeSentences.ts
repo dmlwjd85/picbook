@@ -12,6 +12,13 @@ export function useSwipeSentences({ onPrev, onNext, threshold = 56 }: Options) {
   const startRef = useRef<{ x: number; y: number } | null>(null)
 
   const onTouchStart = useCallback((e: React.TouchEvent) => {
+    startRef.current = null
+    if (e.touches.length !== 1) return
+    // A drag may move the caret or scroll a dialog. Only the reading surface
+    // owns page turns, including when a dialog is portaled outside the shell.
+    if (e.target instanceof Element && e.target.closest(
+      'textarea, input, button, a, [contenteditable], dialog, [role="dialog"], [role="presentation"], header, .play-typing-overlay',
+    )) return
     const t = e.touches[0]
     if (!t) return
     startRef.current = { x: t.clientX, y: t.clientY }
@@ -21,7 +28,7 @@ export function useSwipeSentences({ onPrev, onNext, threshold = 56 }: Options) {
     (e: React.TouchEvent) => {
       const start = startRef.current
       startRef.current = null
-      if (!start) return
+      if (!start || e.touches.length || e.changedTouches.length !== 1) return
       const t = e.changedTouches[0]
       if (!t) return
       const dx = t.clientX - start.x
@@ -33,5 +40,5 @@ export function useSwipeSentences({ onPrev, onNext, threshold = 56 }: Options) {
     [onNext, onPrev, threshold],
   )
 
-  return { onTouchStart, onTouchEnd }
+  return { onTouchStart, onTouchEnd, onTouchCancel: () => { startRef.current = null } }
 }
