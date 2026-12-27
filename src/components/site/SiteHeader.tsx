@@ -9,6 +9,7 @@ import { useUserAccountStore } from '../../state/userAccountStore'
 import { useCanEdit } from '../RequireAdmin'
 
 const MENU = [
+  { to: '/together', label: '통합 홈' },
   { to: '/', label: '픽쳐북', end: true },
   { to: '/bookshelf', label: '내 보관함' },
   { to: '/school/', label: '코드 등록' },
