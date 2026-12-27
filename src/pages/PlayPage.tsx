@@ -46,6 +46,7 @@ import { TRIAL_SENTENCE_COUNT } from '../data/passProducts'
 import { useTypingRecordStore } from '../state/typingRecordStore'
 import { FullscreenButton, FullscreenGuide } from '../components/Fullscreen'
 import { useFullscreen } from '../hooks/useFullscreen'
+import { OFFICIAL_ORIGIN } from '../lib/hosts'
 import { updateReview, type ReviewSheet } from '../lib/reviewBook'
 import { clearReadingPlace, readingPlace, saveReadingPlace } from '../lib/readingPlace'
 import { activeChild, readerKey, readerLabel } from '../lib/familyProfile'
@@ -567,13 +568,13 @@ export function PlayReader({ school, review, screen }: {
               ← {review ? '책장' : school ? '우리 반 책장' : trial ? '나가기' : '책장'}
             </Link>
             {trial ? (
-              <Link
-                to={exit.to}
-                state={exit.state}
+              <a
+                href={OFFICIAL_ORIGIN + '/'}
+                title="비춤넷 홈"
                 className="shrink-0 rounded-full bg-orange-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-orange-700"
               >
                 비춤 동화 체험 중
-              </Link>
+              </a>
             ) : null}
             <div className="min-w-0">
               <h1 className="truncate text-sm font-bold text-stone-900 sm:text-lg">{review ? `복습 그림책 · ${review.index + 1}/${review.total}` : pack.title}</h1>
