@@ -181,5 +181,10 @@ jobs:
         env:
           VITE_COMMERCE_REWRITE: ${{ vars.VITE_COMMERCE_REWRITE }}
         run: node scripts/prepare-firebase-hosting.mjs
+      # 저장 공간이 차면 새 배포가 막히므로 올리기 전에 먼저 비운다. 정리가 실패해도 배포는 그대로 진행한다.
+      - name: 예전 운영 배포본 정리 (최근 3개는 남김)
+        run: node scripts/hosting-usage.mjs prune || echo "::warning::예전 배포본을 정리하지 못했습니다."
       - name: 프로덕션 Hosting 배포
         run: npx --yes firebase-tools@13 deploy --only hosting --project "${{ vars.FIREBASE_PROJECT_ID || 'picbook-app-f0ce0' }}" --config firebase.deploy.json --non-interactive
+      - name: 올린 뒤 다시 정리 (최근 3개는 남김)
+        run: node scripts/hosting-usage.mjs prune || echo "::warning::예전 배포본을 정리하지 못했습니다."
