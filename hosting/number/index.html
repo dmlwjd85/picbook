@@ -141,7 +141,7 @@ h3{font-size:22px;font-weight:400;color:#ffda8c;margin:20px 0 5px}
   .menu .btn{padding-inline:9px}
   .logo{font-size:20px;gap:4px}
 }
-</style></head>
+</style><link rel="stylesheet" href="/number/touch.css"></head>
 <body>
 <svg class="waves" viewBox="0 0 1200 780" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="edge"><stop stop-color="#5ab1df"/><stop offset=".24" stop-color="#6888ab" stop-opacity="0"/><stop offset=".77" stop-color="#6888ab" stop-opacity="0"/><stop offset="1" stop-color="#8a87e2"/></linearGradient><path id="wave" d="M-10 588Q210 297 470 399T1210 274" stroke="url(#edge)" stroke-width="1"/></defs><g opacity=".47"><use href="#wave"/><use href="#wave" y="10"/><use href="#wave" y="20"/><use href="#wave" y="30"/><use href="#wave" y="40"/><use href="#wave" y="50"/></g></svg>
 <header><a class="logo" style="color:inherit;text-decoration:none" href="/#apps" title="비춤 연구소로 돌아가기"><svg viewBox="0 0 32 28"><path d="M2 21h28M7 26h18M6 17a10 10 0 0 1 20 0M16 1v3M4 6l2 2M28 6l-2 2M1 13l2 .5m28-.5-2 .5" stroke-width="2.3"/></svg>비춤 수학</a>
@@ -387,7 +387,7 @@ function fast(){return !!(state.flow>=2&&!rec().assisted&&!rec().level&&followin
 function next(allow=false){const n=following();if(n)go(n,allow&&fast()?'quiz':'story');else if(!rec().solved)mode('quiz');else{state.end=1;show(true)}}
 function turn(k){rec().step=Math.max(0,Math.min(count(state.n)-1,k));if(k===count(state.n)-1)rec().read=true;mode('story')}
 function labelNext(){return following()?following()+'강으로':'마지막 이야기'}
-function maskPic(){covered=!covered;show()}
+function maskPic(){covered=!covered;touchStory.cover(covered)}
 function scene(n,i){
  let v=DATA[n];
  if(n<=40){
@@ -400,11 +400,13 @@ function scene(n,i){
  return {s,q,pic}
 }
 function storyView(){
- const r=rec(),n=state.n,i=r.step,{s,q,pic}=scene(n,i),last=i===count(n)-1,lab=last?'수수께끼 풀기':n===11&&i===0?'봉투 열기':n===1&&!i?'빛 만나기':n>40?(i?'생각 확인하기':'한 번 해 볼까?'):'다음 장면';
+ const n=state.n,i=rec().step,{s,q,pic}=scene(n,i),last=i===count(n)-1;
  const act=last?"mode('quiz')":"turn("+(i+1)+")";
- return badge()+'<button class="paper '+(covered?'covered':'')+'" aria-label="'+(covered?'그림 보기':lab)+'" onclick="'+(covered?'maskPic()':act)+'">'+pic+(covered?'<span class="veil">머릿속에 그려 봐.<br>여기를 누르면 다시 보여.</span>':'')+'</button>'+
- '<nav class="steps" aria-label="장면 선택">'+times(count(n),j=>'<button class="'+(i>j?'past':i===j?'now':'')+'" onclick="turn('+j+')" aria-label="'+(j+1)+'번째 장면" aria-current="'+(i===j?'step':'false')+'"></button>')+'</nav>'+
- '<p class="prompt">'+s+'</p><h1>'+q+'</h1><div class="row actions">'+(i===0?'':back('turn('+(i-1)+')'))+call(lab,act)+btn(covered?'다시 보기':'그림 가리기','maskPic()')+'</div>'+(last&&following()?textbtn(labelNext()+' →','next()'):'')+
+ const progress=times(count(n),j=>'<button class="'+(i>j?'past':i===j?'now':'')+'" onclick="turn('+j+')" aria-label="'+(j+1)+'번째 장면" aria-current="'+(i===j?'step':'false')+'"></button>');
+ return badge()+'<nav class="steps" aria-label="장면 선택">'+progress+'</nav>'+
+ touchStory.layout(pic,s,q)+
+ '<div class="row actions scene-nav">'+(i?back('turn('+(i-1)+')'):'')+btn('그림 가리기','maskPic()','btn mask-toggle')+call(last?'수수께끼 풀기':'다음 장면',act)+'</div>'+
+ (last&&following()?textbtn(labelNext()+' →','next()'):'')+
  (n===1&&!i?'<div class="row intro-links">'+textbtn('열씩 묶어 백까지 · 21강','go(21)')+textbtn('모양과 길이의 단위 · 31강','go(31)')+'</div>':'');
 }
 function showEnd(){const left=ordered().filter(n=>!record(n).solved);return '<div class="chip">마지막 이야기</div>'+chart(packs(2,179,95,124)+group(515,95,7))+'<p class="prompt">두 봉투와 일곱 빛이 있었어. 셋이 찾아왔지.</p><h1>그림을 보지 못한 친구에게<br>어떻게 들려줄래?</h1><p class="note">시작과 변화와 끝을 들려주고, 이번엔 친구가 만든 길을 걸어 봐.</p><div class="row actions">'+call('내가 문제 만들기',"mode('make')")+(left.length?btn(left[0]+'강 이어서 풀기','go('+left[0]+')'):'')+btn('수업 지도','openMap()')+'</div>'}
@@ -595,16 +597,18 @@ function show(scroll=false){
  document.getElementById('path').textContent=routes[state.route][0];
  document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(!state.end&&el.dataset.mode===state.mode)));
  stage.innerHTML=state.end?showEnd():state.mode==='story'?storyView():state.mode==='quiz'?quiz():make();
+ if(!state.end&&state.mode==='story')touchStory.mount(state.n,rec().step);
  if(state.n>=21&&state.n<=30&&!state.end&&state.mode!=='make')stage.insertAdjacentHTML('beforeend',btn('직접 묶어 보기','openLab()','lablink'));
  if(state.n>=31&&state.n<=40&&!state.end&&state.mode!=='make')stage.insertAdjacentHTML('beforeend',btn('직접 재어 보기','openMeasure()','lablink'));
  persist();
  if(scroll)window.scrollTo(0,0)
 }
 document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>mode(el.dataset.mode));
-document.addEventListener('keydown',e=>{if(map.open||state.mode!=='story'||state.end)return;if(e.key==='ArrowLeft'&&rec().step)turn(rec().step-1);if(e.key==='ArrowRight'){if(rec().step===count(state.n)-1)mode('quiz');else turn(rec().step+1)}});
+document.addEventListener('keydown',e=>{if(map.open||state.mode!=='story'||state.end||e.repeat||e.target.closest('.touch-story'))return;if(e.key==='ArrowLeft'&&rec().step)turn(rec().step-1);if(e.key==='ArrowRight'){if(rec().step===count(state.n)-1)mode('quiz');else turn(rec().step+1)}});
 map.addEventListener('click',e=>{if(e.target===map){const r=map.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)map.close()}});
-show()
-</script><!-- Copyright 2018 The Jua Project Authors
+</script>
+<script src="/number/touch.js"></script>
+<script>show()</script><!-- Copyright 2018 The Jua Project Authors
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
