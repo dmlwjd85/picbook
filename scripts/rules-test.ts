@@ -78,6 +78,16 @@ await denied('회원의 신규 가입 위장 거부', updateDoc(visit,{outcome:'
 await updateDoc(returning,{outcome:'login',ended:serverTimestamp()})
 await denied('로그인 중복 집계 거부',updateDoc(returning,{outcome:'login',ended:serverTimestamp()}))
 
+// Classroom edits remain private until an administrator publishes the minimal sense.
+const boardRef=doc(db,'visual_dictionary_stories','bichum-classroom-v1')
+const exampleEdit={word:'수도',origin:'水道',definition:'f'.repeat(64),clue:'수돗물'}
+await updateDoc(doc(db,'users',a.uid),{lessonInboxV1:true,lessonEditsV1:{one:exampleEdit}})
+await denied('일반 회원이 교정본을 직접 공개할 수 없음',setDoc(boardRef,{entries:{one:exampleEdit}}))
+await denied('다른 계정의 수업 수정 거부',updateDoc(doc(db,'users','different-account'),{lessonEditsV1:{}}))
+await signOut(auth)
+await denied('로그아웃 후 개인 수정 읽기 거부',getDoc(doc(db,'users',a.uid)))
+ok('검수 전에는 공개 기록 없음',!(await getDoc(boardRef)).exists())
+
 // --- 관리자 B
 await signOut(auth)
 const b = (await createUserWithEmailAndPassword(auth, loginIdToEmail('teacher1'), 'password1')).user
@@ -89,6 +99,8 @@ await signup.commit()
 ok('마스터의 비회원 통계 확인', (await getDocs(collection(db,'guestStudyV1'))).size===2 && (await getDoc(visit)).get('outcome')==='signup')
 await denied('집계 임의 삭제 거부',deleteDoc(visit))
 ok('관리자 확인', await fetchIsAdmin(b.uid))
+await setDoc(boardRef,{entries:{one:exampleEdit}})
+ok('검수 관리자는 승인된 뜻만 공개 가능',(await getDoc(boardRef)).get('entries.one.origin')==='水道')
 ok('관리자 주문 조회',(await getDoc(doc(db,'users',a.uid,'orders','test'))).exists())
 await denied('관리자 결제 내역 위조 거부',updateDoc(doc(db,'users',a.uid,'orders','test'),{status:'cancelled'}))
 await denied('관리자 결제 이용권 위조 거부',setDoc(doc(db,'users',a.uid,'passes','family30'),{source:'toss',state:'active'}))
