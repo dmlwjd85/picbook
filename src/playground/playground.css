@@ -335,11 +335,6 @@
 .playground.in-game { margin:0; overflow:hidden; background:#0a1726 }
 .in-game #home { display:none }
 #game-frame { position:fixed; inset:0; width:100%; height:100%; border:0; z-index:100 }
-.game-notice {
-  position:fixed; bottom:7%; left:50%; transform:translateX(-50%); width:max-content; max-width:90vw;
-  padding:14px 22px; background:#15334b; color:white; font-weight:700; z-index:101;
-  text-align:center; border-radius:18px; word-break:keep-all; box-shadow:0 4px 18px #0003;
-}
 .save-status:not([hidden]) {
   position:fixed; z-index:102; left:50%; top:max(10px,env(safe-area-inset-top));
   transform:translateX(-50%); color:white; background:#123142ed;
@@ -441,7 +436,7 @@
 }
 .round-sheet {
   position:fixed; inset:auto 0 max(18px,env(safe-area-inset-bottom)); margin:0 auto;
-  width:min(420px,calc(100vw - 26px)); box-sizing:border-box; max-height:87dvh;
+  width:min(432px,calc(100vw - 26px)); box-sizing:border-box; max-height:87dvh;
   border:1px solid #92d7ff68; border-radius:24px; color:white; text-align:center;
   box-shadow:0 10px 50px #01092266; background:linear-gradient(116deg,#12254b,#2e417b);
   font:inherit; word-break:keep-all; padding:22px; z-index:150;
@@ -457,10 +452,56 @@
   color:white; background:#ffffff1a; text-decoration:none; font-size:16px;
   font-weight:750; border:0; border-radius:13px; min-height:46px; cursor:pointer;
 }
-.round-sheet :is(a,button):last-child { color:#093939; background:#8df5db }
-.round-sheet :focus-visible { outline:3px solid #fff; outline-offset:2px }
+.round-sheet div button:last-child { color:#093939; background:#8df5db }
+.round-sheet .round-tag {
+  display:block; margin-bottom:7px; font-size:14px; line-height:1.4;
+  color:#c9dbff; font-weight:650; overflow-wrap:anywhere;
+}
+.round-sheet .round-tag::before, a.earn-stars::before {
+  content:'★'; color:#ffcf4b; margin-right:5px; font-size:1.06em;
+}
+.round-sheet.round-intro {
+  inset:0; margin:auto; height:fit-content; padding:24px 20px;
+  background:radial-gradient(ellipse at 40% -90%,#5668bb 3%,transparent 76%),linear-gradient(125deg,#101f45,#273d74);
+}
+.round-intro .round-tag { margin:0 0 11px }
+.round-sheet.round-intro h2 { font-size:clamp(18px,4.5vw,22px); letter-spacing:-.035em; text-wrap:balance }
+.round-sheet.round-intro p { margin:10px auto 18px; text-wrap:balance }
+.round-sheet a.earn-stars,.free-round-invite a.earn-stars {
+  display:flex; justify-content:center; align-items:center; color:#623600;
+  background:linear-gradient(165deg,#fff2c3,#ffd570); text-decoration:none;
+}
+a.earn-stars::before { color:#af5a05; text-shadow:0 1px 0 white }
+.round-sheet .with-stars button { background:#294968; border:1px solid #8cadc5 }
+.round-sheet>.back-to-games {
+  position:absolute; top:7px; left:9px; padding:6px 9px; min-height:38px;
+  background:none; font-size:13px; color:#e0efff;
+}
+.round-sheet>.back-to-games::before { content:'‹'; position:absolute; left:1px; font-size:18px }
+.round-sheet>.back-to-games+.round-tag { padding:0 55px; margin-bottom:15px }
+.free-round-invite {
+  display:flex; gap:9px; align-items:center; position:fixed; z-index:110; bottom:max(10px,env(safe-area-inset-bottom));
+  left:50%; transform:translateX(-50%); width:max-content; max-width:96vw; padding:7px 9px 7px 15px;
+  background:#12254bf5; color:white; font-size:14px; font-weight:750;
+  box-shadow:0 6px 26px #06153538; border-radius:18px;
+}
+.free-round-invite a { padding:9px 12px; border-radius:12px }
+.free-round-invite button { color:#fff; background:transparent; border:0; cursor:pointer; font:22px/1 system-ui; width:36px; height:38px }
+@media(max-width:370px) {
+  .round-sheet { padding:17px 13px }
+  .round-sheet div { gap:6px }
+  .round-sheet div :is(a,button) { font-size:14px; padding-inline:3px }
+  .round-sheet h2 { font-size:19px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .round-sheet:has(.earn-stars),.round-sheet.round-intro { animation:round-rise .22s ease-out }
+  @keyframes round-rise { from { opacity:.5; transform:translateY(8px) } }
+}
+.round-sheet h2:focus { outline:none }
+.round-sheet :is(a,button):focus-visible { outline:3px solid #fff; outline-offset:2px }
 @media(max-height:450px) {
-  .round-sheet { padding:14px 20px; bottom:8px }
+  .round-sheet { padding:14px 18px; bottom:8px }
+  .round-sheet>.back-to-games { top:4px }
   .round-sheet h2 { font-size:19px }
   .round-sheet p { margin:4px 0 10px; font-size:14px }
 }

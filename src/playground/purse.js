@@ -1,10 +1,10 @@
 import { doc, getDocFromServer } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../lib/firebase'
 import { coins } from '../lib/playgroundFamily'
-import { koreaDay, offer, priceFor } from '../lib/roundCoins'
+import { koreaDay, offer, playRule, priceFor } from '../lib/roundCoins'
 import { playgroundPath } from '../lib/playgroundEntry'
 import { installMode } from '../lib/webInstall'
-import { showStatus } from './saves'
+export const earnPath = '/wordverse/?start=1'
 
 export function installedApp() {
   return installMode() === 'installed'
@@ -33,40 +33,105 @@ export async function playingMode(uid) {
 }
 
 export function caption(mode, wallet) {
-  if (mode.exempt) return mode.exempt + ' · 코인 없이 자유롭게 놀아요'
+  if (mode.exempt) return mode.exempt + ' · 별을 쓰지 않고 자유롭게 놀아요'
   return offer(wallet, mode.day())
 }
 
-function link(parent, label, href) {
+function link(parent, label, href, cls = '') {
   const a = document.createElement('a')
+  a.className = cls
   a.textContent = label
   a.href = href
   parent.append(a)
+  return a
 }
 
-function panel(title, text, action, proceed) {
+function earnLink(parent) {
+  const a = link(parent, '별 따러 가기', earnPath, 'earn-stars')
+  a.setAttribute('aria-description', '비춤 어휘에서 이어서 탐험하기')
+  return a
+}
+
+// Never send a player's identity, account or wallet in the URL.
+// The same tab restores the selected universe from the signed-in session.
+function panel(title, text, { action, proceed, earn, label, intro, waiting } = {}) {
   const dialog = document.createElement('dialog')
-  dialog.className = 'round-sheet'
+  dialog.className = 'round-sheet' + (intro ? ' round-intro' : '')
   dialog.setAttribute('aria-labelledby', 'round-title')
+  dialog.setAttribute('aria-describedby', 'round-info')
+  if (label) {
+    const tag = document.createElement('span')
+    tag.className = 'round-tag'
+    tag.textContent = label
+    dialog.append(tag)
+  }
   const heading = document.createElement('h2')
   heading.id = 'round-title'
   heading.textContent = title
+  if (!intro || !action) {
+    // An Enter key still held at the end of a round must not start another one.
+    heading.tabIndex = -1
+    heading.autofocus = true
+  }
   const info = document.createElement('p')
+  info.id = 'round-info'
   info.textContent = text
   const controls = document.createElement('div')
   dialog.append(heading, info, controls)
-  link(controls, '놀이터로', playgroundPath())
-  if (action) {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.textContent = action
-    button.onclick = () => { dialog.close(); dialog.remove(); proceed() }
-    controls.append(button)
-  } else link(controls, '비춤 어휘로', '/wordverse/')
-  dialog.oncancel = e => { e.preventDefault(); location.replace(playgroundPath()) }
+  if (!waiting) {
+    const back = link(controls, '놀이터로', playgroundPath(), 'back-to-games')
+    if (action) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = action
+      button.onclick = () => { dialog.close(); dialog.remove(); proceed() }
+      controls.append(button)
+      if (intro) button.autofocus = true
+    }
+    if (earn) {
+      earnLink(controls)
+      if (action) {
+        controls.classList.add('with-stars')
+        dialog.insertBefore(back, dialog.firstChild)
+      }
+    }
+  }
+  dialog.oncancel = e => {
+    e.preventDefault()
+    if (!waiting) location.replace(playgroundPath())
+  }
   document.body.append(dialog)
   dialog.showModal()
   return () => dialog.remove()
+}
+
+export function trialIntro(game, start) {
+  return panel('한 판 무료로 체험해 봐요', '회원은 놀이터에서 ' + playRule, {
+    label: game, intro: true, action: '무료로 시작', proceed: start,
+  })
+}
+
+export function trialResult(signup) {
+  return panel('맛보기 한 판 완료!', '가입하면 방금 한 게임을 이어 하고 비춤 어휘에서 놀이터 별도 받을 수 있어요.', {
+    label: '비회원 체험', action: '가입하고 계속', proceed: signup, earn: true,
+  })
+}
+
+// Exempt games never interrupt play with a price or confirmation.
+export function offerStars() {
+  document.querySelector('.free-round-invite')?.remove()
+  const notice = document.createElement('aside')
+  notice.className = 'free-round-invite'
+  notice.append('비춤 어휘')
+  earnLink(notice)
+  const dismiss = document.createElement('button')
+  dismiss.type = 'button'
+  dismiss.textContent = '×'
+  dismiss.setAttribute('aria-label', '별 안내 닫기')
+  dismiss.onclick = () => notice.remove()
+  notice.append(dismiss)
+  document.body.append(notice)
+  setTimeout(() => { if (!notice.matches(':focus-within')) notice.remove() }, 9000)
 }
 
 // The outer page holds the next play until the previous finish is committed.
@@ -90,26 +155,35 @@ export function roundGate(player, frame) {
     const next = priceFor(wallet, day())
     const left = coins(wallet)
     current = { start, result, left, next }
-    const remaining = '남은 코인 ' + left + '개'
+    const remaining = '남은 별 ' + left + '개'
+    const intro = !result
+    const label = (intro ? (frame.title || '놀이터') + ' · ' + name + ' · ' : '') + remaining
     const resume = () => {
+      if (phase !== 'prompt') return
       price = next
       phase = 'playing'
       frame.inert = false
       start()
     }
     phase = 'prompt'
-    if (next === 'empty') {
-      close = panel(result || name + '의 오늘 무료 한 판을 다 썼어요',
-        '코인 0개 · 어휘 수업을 새로 마치면 1개를 받아요. 한국 시간 자정에 다시 한 판이 무료예요.')
-    } else if (next === 'free' && !result) {
-      resume()
-      showStatus(name + ' · 오늘 첫 판은 무료예요')
-    } else {
+    if (intro) {
       const paid = next === 'coin'
-      close = panel(result || name + '의 우주 · ' + remaining,
-        (result ? remaining + ' · ' : '') + (paid ? '한 판을 끝내면 1개를 써요. 도중에 나오면 그대로예요.' : '오늘 첫 판은 무료예요.'),
-        paid ? '1코인으로 계속' : '무료로 계속', resume)
+      const empty = next === 'empty'
+      const explanation = empty
+        ? '오늘 무료 한 판을 다 썼어요. 비춤 어휘에서 새 수업을 마치면 1별을 받아요. 한국 시간 자정에 다시 무료예요.'
+        : paid ? '오늘 무료 한 판을 다 썼어요. 이번 판을 끝내면 1별을 쓰고, 도중에 나오면 그대로예요.'
+          : '놀이터 전체에서 아이마다 하루 한 판이 무료예요. 1별은 통장의 1코인이에요.'
+      close = panel(playRule, explanation, {
+        label, intro, earn: empty, action: empty ? null : paid ? '1별로 시작' : '무료로 시작', proceed: resume,
+      })
+      return
     }
+    const hint = next === 'free' ? '새로운 하루가 시작됐어요. 첫 판은 무료예요.' :
+      '비춤 어휘에서 새 수업을 마치면 1별을 받아요.' + (next === 'empty' ? ' 내일은 또 한 판 무료예요.' : '')
+    close = panel(result, hint, {
+      label, earn: true, action: next === 'empty' ? null : next === 'free' ? '무료로 한 판 더' : '1별로 한 판 더',
+      proceed: resume,
+    })
   }
   return {
     get playing() { return phase === 'playing' },
@@ -131,18 +205,18 @@ export function roundGate(player, frame) {
       phase = 'saving'
       pause()
       const charge = { day: day(), price }
-      close = panel('이번 판을 저장하고 있어요', '연결되면 자동으로 이어서 저장해요.')
+      close = panel('이번 판을 저장하고 있어요', '잠시만 기다려 주세요.', { waiting: true })
       return charge
     },
     waiting() {
       if (phase !== 'saving') return
       close?.()
-      close = panel('인터넷 연결을 기다리고 있어요', '연결되면 기록 저장과 코인 확인을 다시 시도해요.')
+      close = panel('인터넷 연결을 기다리고 있어요', '연결되면 기록 저장과 별 확인을 다시 시도해요.')
     },
     saved({ wallet, paid }) {
       if (phase !== 'saving') return
       const result = paid === 'free' ? '오늘의 무료 한 판 완료!' :
-        paid === 'coin' ? '한 판 완료! 코인 1개를 썼어요' : '한 판 완료!'
+        paid === 'coin' ? '한 판 완료! 1별을 썼어요' : '한 판 완료!'
       enter(wallet, () => {}, result)
     },
     fail(reason) {

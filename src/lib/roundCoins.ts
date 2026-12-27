@@ -22,9 +22,11 @@ export function settle(wallet: Purse, charge: Charge): Result {
   return { paid: 'coin', wallet: { ...wallet, used: used + 1 } }
 }
 
+export const playRule = '하루 첫 판 무료 · 그다음부터 한 판에 1별'
+
 export function offer(wallet: Purse, day: number) {
   const price = priceFor(wallet, day)
-  if (price === 'free') return '오늘 첫 판 무료 · 그다음부터 한 판에 1코인'
-  if (price === 'coin') return '오늘 무료 한 판 사용 완료 · 한 판에 1코인'
-  return '오늘 무료 한 판 사용 완료 · 자정에 다시 무료예요'
+  if (price === 'free') return playRule
+  if (price === 'coin') return '오늘 첫 판은 끝! 이제 한 판에 1별'
+  return '오늘 첫 판은 끝! 다음 판은 1별 · 자정에 다시 무료예요'
 }

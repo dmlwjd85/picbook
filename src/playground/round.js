@@ -2,7 +2,7 @@ import { boardPath, playgroundAuthQuery, playgroundPath } from '../lib/playgroun
 
 import { boardTitle } from './catalog.ts'
 import { openSave, showStatus, watchWallet } from './saves.js'
-import { installedApp, roundGate } from './purse.js'
+import { installedApp, roundGate, trialIntro, trialResult, offerStars } from './purse.js'
 import { setupGameScreen } from './screen.js'
 
 const host = 'https://dmlwjd85.github.io'
@@ -43,6 +43,7 @@ export function openGame([id, app], member, params, player) {
   const gate = roundGate(player, frame)
   const trial = !member && !installedApp()
   const store = trial && storage()
+  let closeTrial
   let watching = false
   const key = () => 'bichum:trial:v1:' + id + (play ? ':' + play : '')
   const spent = () => trial && (!board || play) && store?.getItem(key()) === '1'
@@ -67,6 +68,7 @@ export function openGame([id, app], member, params, player) {
     if (data.play && (!board || !boardPath(data.play))) return
     if (data.type === 'bichum:ready') {
       if (closing || gate?.pending) return
+      closeTrial?.()
       const turn = ++generation
       active = false
       channel = data.channel
@@ -121,6 +123,9 @@ export function openGame([id, app], member, params, player) {
           const timer = setInterval(() => { if (!gate.playing) refresh() }, 15000)
           window.addEventListener('pagehide', () => clearInterval(timer), { once: true })
         }
+      } else if (trial && (!board || play)) {
+        frame.inert = true
+        closeTrial = trialIntro(frame.title, () => { frame.inert = false; start() })
       } else start()
     } else if (screen && channel && data.type === 'bichum:screen' && active && !closing &&
       data.channel === channel && play === data.play) {
@@ -132,17 +137,13 @@ export function openGame([id, app], member, params, player) {
       if (closing && finish) return
       try { save.change(data.slots, finish, data.detail) }
       catch { showStatus('게임 기록을 저장할 수 없어요. 저장 용량을 확인해 주세요.', true) }
-      if (!trial || !finish) return
+      if (!finish || gate) return
+      if (!trial) return offerStars()
       closing = true
       frame.inert = true
       try { store?.setItem(key(), '1') } catch { /* Still show signup. */ }
       document.exitFullscreen?.().catch(() => {})
-      const notice = document.createElement('div')
-      notice.className = 'game-notice'
-      notice.setAttribute('role', 'status')
-      notice.textContent = '한 판 완료! 잠시 후 회원가입 화면으로 이동해요.'
-      document.body.append(notice)
-      setTimeout(signup, 4000)
+      trialResult(signup)
     }
   }
   window.addEventListener('message', message)

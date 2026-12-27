@@ -55,7 +55,7 @@ export function CoinBook({ name, balance, log, today = koreaDay, close }: BookPr
         </div>
         <div className="cb-hero">
           <span aria-hidden="true" className="cb-medal">✦</span>
-          <div><span>지금 쓸 수 있는 코인</span>
+          <div><span>놀이터 1별 = 1코인</span>
             <strong aria-live="polite">{balance.toLocaleString('ko-KR')}<small>개</small></strong>
           </div>
         </div>
@@ -73,7 +73,7 @@ export function CoinBook({ name, balance, log, today = koreaDay, close }: BookPr
       </div>
       <div className="cb-scroll" ref={scroller} tabIndex={0} role="region" aria-label="코인 내역">
         {!list.length && <div className="cb-empty">{!items.length ?
-          <>아직 적힌 내역이 없어요.<small>어휘 수업을 처음 마치면 여기에 코인 1개가 찍혀요.</small></> :
+          <>아직 적힌 내역이 없어요.<small>비춤 어휘에서 새 수업을 마치면 통장에 1별이 쌓여요.</small></> :
           '최근 30일 동안 이 내역이 없어요.'}</div>}
         {list.slice(0, limit).map(({ day: d, clock, delta, title, left, type, kind }, i) =>
           <div key={i}>

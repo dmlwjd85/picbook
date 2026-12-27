@@ -44,8 +44,8 @@ else setupHeader(async (user, error) => {
     login.textContent = '로그인'
     welcome.innerHTML = '<p><b>캐치헌터는 자유롭게, 다른 게임은 한 판씩</b>한 판을 마친 뒤 이 창에서 가입하면 기록이 이어져요. 로그인하면 다른 기기에서도 이어서 즐길 수 있어요.</p><a>회원가입</a>'
     if (installedApp()) {
-      if (game) document.querySelector('#game-launch span').textContent = '설치 앱 · 코인 없이 놀아요'
-      welcome.querySelector('p').textContent = '설치 앱에서는 코인 없이 놀 수 있어요. 로그인하면 내 우주에 기록이 저장돼요.'
+      if (game) document.querySelector('#game-launch span').textContent = '설치 앱 · 별을 쓰지 않고 놀아요'
+      welcome.querySelector('p').textContent = '설치 앱에서는 별을 쓰지 않고 놀 수 있어요. 로그인하면 내 우주에 기록이 저장돼요.'
     }
     welcome.querySelector('a').href = account + 'signup' + query
   }

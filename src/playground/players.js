@@ -5,7 +5,7 @@ import { logField } from '../lib/coinLog'
 import { fields } from '../lib/gameProgress'
 import { playgroundPath } from '../lib/playgroundEntry'
 import { playgroundCards } from './catalog'
-import { playingMode, caption as policy } from './purse'
+import { playingMode, caption as policy, earnPath } from './purse'
 import { familySnapshot, resumeFinishes, transfer, showStatus, watchWallet } from './saves'
 
 const title = id => playgroundCards.find(card => card.id === id)?.name ||
@@ -29,8 +29,8 @@ function avatar(parent, player) {
   badge.setAttribute('aria-hidden', 'true')
 }
 function balance(parent, n) {
-  const badge = make(parent, 'span', 'orbit-coins', '코인 ' + n + '개')
-  badge.setAttribute('aria-label', '놀이터 코인 ' + n + '개')
+  const badge = make(parent, 'span', 'orbit-coins', '별 ' + n + '개')
+  badge.setAttribute('aria-label', '놀이터 별 ' + n + '개')
 }
 
 // The dialog lives outside the game iframe, including during a QR launch.
@@ -51,7 +51,7 @@ function ask(heading, hint, render) {
 
 async function pick(uid, players, current) {
   return ask('누구의 우주로 놀러 갈까?', players.length
-    ? '내 우주를 고르면 게임 기록과 코인이 함께 따라와요.'
+    ? '내 우주를 고르면 게임 기록과 놀이터 별이 함께 따라와요.'
     : '아이 이름이나 별명으로 첫 우주를 만들어 주세요. 비춤 어휘와 픽쳐북에서도 함께 써요.', (dlg, done) => {
     for (const player of players) {
       const row = button(dlg, '', () => done(player), 'orbit-player')
@@ -214,14 +214,14 @@ export async function playerSession(uid, welcome, direct) {
     const passbook = button(welcome, '', showBook, 'orbit-book')
     passbook.setAttribute('aria-haspopup', 'dialog')
     balance(passbook, selected.balance)
-    make(passbook, 'span', '', '통장 보기 ›')
+    make(passbook, 'span', '', '코인 통장 ›')
     refreshBook()
     const actions = make(welcome, 'div', 'orbit-actions')
     const rule = make(welcome, 'div', 'orbit-rule')
     make(rule, 'strong', '', policy(mode, wallet(data)))
     if (!mode.exempt && !selected.balance) {
-      const earn = make(rule, 'a', '', '어휘 수업 마치고 1코인 받기 ›')
-      earn.href = '/wordverse/'
+      const earn = make(rule, 'a', '', '별 따러 가기 ›')
+      earn.href = earnPath
     }
     const old = sharedGames(data).length
     const left = coins(data.coinsV1)

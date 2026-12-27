@@ -81,7 +81,7 @@ export async function resumeFinishes(uid, child) {
       await persist(await account(uid), uid, child, game, draft)
     } catch (e) {
       if (!['newer save', 'round unavailable'].includes(e.message)) throw e
-      showStatus('다른 기기의 최신 기록을 유지했어요. 코인은 추가로 쓰지 않았어요.')
+      showStatus('다른 기기의 최신 기록을 유지했어요. 별은 추가로 쓰지 않았어요.')
     }
     removeDraft(key, draft.rev)
     refresh = true
@@ -147,7 +147,7 @@ export async function openSave(game, uid, child, gate) {
         conflict = true
         removeDraft(key, next.rev)
         const text = error.message === 'round unavailable'
-          ? '다른 기기에서 먼저 한 판을 마쳤어요. 이번 판은 저장하지 않았고 코인도 쓰지 않았어요.'
+          ? '다른 기기에서 먼저 한 판을 마쳤어요. 이번 판은 저장하지 않았고 별도 쓰지 않았어요.'
           : '다른 기기의 새 기록을 보호하기 위해 저장을 멈췄어요. 다시 열어 주세요.'
         if (gate) gate.fail(text)
         else showStatus(text, true)
@@ -160,7 +160,7 @@ export async function openSave(game, uid, child, gate) {
         return
       }
       if (error.message === 'large save' || error.code === 'invalid-argument') {
-        gate?.fail('저장 용량이 부족해요. 코인을 차감하지 않았어요.')
+        gate?.fail('저장 용량이 부족해요. 별을 차감하지 않았어요.')
         showStatus('저장 용량이 부족해 계정에 반영하지 못했어요.', true)
       } else {
         showStatus('계정 저장 대기 중 · 연결되면 다시 시도해요.', true)
@@ -262,6 +262,6 @@ export async function watchWallet(uid, listener) {
   const stop = onSnapshot(ref, { includeMetadataChanges: true }, snap => {
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites || !snap.exists()) return
     if (getPicbookAuth()?.currentUser?.uid === uid) listener(snap.data())
-  }, () => showStatus('코인 잔액을 새로 받지 못했어요. 다시 열어 확인해 주세요.'))
+  }, () => showStatus('남은 별을 확인하지 못했어요. 다시 열어 확인해 주세요.'))
   window.addEventListener('pagehide', stop, { once: true })
 }
