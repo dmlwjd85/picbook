@@ -116,6 +116,15 @@ export function nearbySense(word:string,l:string,r:string,following=''):Evidence
       })))).filter(e=>e.d<15).sort((a,b)=>a.d-b.d)
       const best=evidence[0]
       if(best&&!evidence.some(e=>e.d===best.d&&e.reading.gloss!==best.reading.gloss))return best.reading
+      // A named subject is a fallback within this occurrence, after direct
+      // mathematical/chemical evidence. Avoid inferring from a whole page.
+      if(!best && word==='분자'){
+        const scoped=l.slice(-20)+' '+r.slice(0,16)
+        const science=/(?:^|[\s(“‘])(?:과학|생명과학|물리)(?:\s*(?:시간|수업|교과서|실험|단원)|에서)/u.exec(scoped)
+        const math=/(?:^|[\s(“‘])수학(?:\s*(?:시간|수업|교과서|문제|단원)|에서)/u.exec(scoped)
+        if(science && !math)return rule('分子',science[0],'물질의 성질을 지닌 입자. 원자들이 결합해 이루어집니다.')
+        if(math && !science)return rule('分子',math[0],'분수에서 가로선 위에 쓰는 수.')
+      }
     }
   }
 }
