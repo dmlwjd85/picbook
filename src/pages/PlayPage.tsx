@@ -46,6 +46,7 @@ import { TRIAL_SENTENCE_COUNT } from '../data/passProducts'
 import { useTypingRecordStore } from '../state/typingRecordStore'
 import { FullscreenButton, FullscreenGuide } from '../components/Fullscreen'
 import { useFullscreen } from '../hooks/useFullscreen'
+import { updateReview, type ReviewSheet } from '../lib/reviewBook'
 import { clearReadingPlace, readingPlace, saveReadingPlace } from '../lib/readingPlace'
 import { activeChild, readerKey, readerLabel } from '../lib/familyProfile'
 import { studyPulse } from '../lib/studyPulse'
@@ -136,8 +137,19 @@ function PlayActions({
   )
 }
 
-export default function PlayPage({school=false}:{school?:boolean}) {
-  const { bookId } = useParams<{ bookId: string }>()
+type ReviewStep = {
+  page: ReviewSheet
+  sample: boolean
+  index: number
+  total: number
+  next: () => void
+}
+
+export default function PlayPage({school=false, review}:{school?:boolean; review?: ReviewStep}) {
+  const params = useParams<{ bookId: string }>()
+  const sheet = review?.page
+  const sample = review?.sample
+  const bookId = sheet?.bookId ?? params.bookId
   const navigate = useNavigate()
   const activeAccount = useUserAccountStore((s) => s.getActiveAccount())
   const placeOwner = readerKey(activeAccount?.uid ?? 'guest')
@@ -145,7 +157,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   const access = useAccessContext()
   const catalogBook = bookId ? getLibraryBook(bookId) : undefined
   const trial = !catalogBook || !canOpenBook(catalogBook, access)
-  const backToBooks = school ? '/school/books' : catalogBook ? shelfLink(catalogBook, access.loggedIn && !trial) : '/'
+  const backToBooks = school ? '/school/books' : review ? (access.loggedIn ? '/bookshelf' : '/') : catalogBook ? shelfLink(catalogBook, access.loggedIn && !trial) : '/'
   const exit: {to:string;label:string;state?:{from:string}} = trial
     ? { to:'/together/',label:'나의 우주로' }
     : { to:backToBooks,label:school?'우리 반 책장으로':'책장으로' }
@@ -228,12 +240,19 @@ export default function PlayPage({school=false}:{school?:boolean}) {
       if (cancelled) return
       try {
         const full = loadCatalogPack(book)
-        const loaded = trial
+        // Keep the original book & sentence IDs for illustrations, recordings
+        // and dictionary colours. A review can never unlock a hidden chapter.
+        const original = sheet && full.sentences.find(s => s.id === sheet.sentenceId && s.text === sheet.text)
+        if (sheet && (trial || !original || full.contentVersion !== sheet.version)) {
+          navigate(school ? '/school/books' : '/', { replace: true })
+          return
+        }
+        const loaded = original ? { ...full, sentences: [original] } : trial
           ? { ...full, sentences: full.sentences.slice(0, TRIAL_SENTENCE_COUNT) }
           : full
         if (cancelled) return
-        const position = trial ? 0 : readingPlace(placeOwner, loaded)
-        setSession(book.id, loaded)
+        const position = trial || sheet ? 0 : readingPlace(placeOwner, loaded)
+        if (!sheet) setSession(book.id, loaded)
         startTransition(() => {
           setPack(loaded)
           setSentenceIndex(position)
@@ -252,7 +271,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
       cancelled = true
       window.clearTimeout(tid)
     }
-  }, [bookId, trial, navigate, setSession, school, placeOwner])
+  }, [bookId, trial, navigate, setSession, school, placeOwner, sheet])
 
   const mergePublishedBook = usePicbookTimelineStore((s) => s.mergePublishedBook)
 
@@ -287,7 +306,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   const discovery = useDiscoveries()
   const { typed, draft: typingDraft, composing, complete, field, resetInput } = useTypingInput(target, length => {
     voice.onMatch(length)
-    if (line && length) discovery.find(line.terms, length)
+    if (!sample && line && length) discovery.find(line.terms, length)
   })
 
   useEffect(() => {
@@ -302,14 +321,14 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   const uid = activeAccount?.uid
   const reader = uid && activeChild(uid)
   useEffect(() => {
-    if (trial || !uid || uid.startsWith('local:') || !pack || epilogueShown) return
+    if (sheet || trial || !uid || uid.startsWith('local:') || !pack || epilogueShown) return
     const signal = studyPulse(uid, reader ?? 'family')
     study.current = signal
     return () => {
       study.current = null
       signal.dispose()
     }
-  }, [uid, reader, trial, pack, epilogueShown])
+  }, [uid, reader, trial, pack, epilogueShown, sheet])
   useEffect(() => {
     if (typingDraft) study.current?.touch()
   }, [typingDraft])
@@ -399,6 +418,10 @@ export default function PlayPage({school=false}:{school?:boolean}) {
       e.preventDefault()
       submitTypingStats(typingDraft)
 
+      if (review) {
+        review.next()
+        return
+      }
       const stacked = pack?.typingStyle === 'stacked'
       if (stacked) {
         if (!epilogueShown) {
@@ -414,15 +437,21 @@ export default function PlayPage({school=false}:{school?:boolean}) {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [complete, lastSentence, goNextSentence, epilogueShown, pack?.typingStyle, submitTypingStats, typingDraft, sentencePickerOpen])
+  }, [complete, lastSentence, goNextSentence, epilogueShown, pack?.typingStyle, submitTypingStats, typingDraft, sentencePickerOpen, review])
 
   // 문장을 끝까지 맞게 쓴 순간 기록한다(키보드·터치 어느 쪽으로 넘어가든 한 번만). 체험은 기록하지 않는다.
   useEffect(() => {
-    if (!complete || trial || !pack || !bookId || !sentence) return
+    if (!complete || trial || sample || !pack || !bookId || !sentence) return
     if (recordedSentenceRef.current === sentence.id) return
     recordedSentenceRef.current = sentence.id
-    saveReadingPlace(placeOwner, pack, safeSentenceIndex)
     const result = peekTypingResult(typingDraft)
+    if (pack.typingStyle === 'stacked' && (pack.panelMode || bookId === 'elementary-proverbs')) {
+      const previous = useTypingRecordStore.getState().byUser[placeOwner] ?? []
+      updateReview(placeOwner, previous, pack, safeSentenceIndex, result.missed)
+    }
+    // Practising a page must not advance the original book or post a second score.
+    if (sheet) return
+    saveReadingPlace(placeOwner, pack, safeSentenceIndex)
     addRecord({
       bookId,
       bookTitle: pack.title,
@@ -431,7 +460,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
       accuracy: result.accuracy,
       chars: target.length,
     }, school || !!access.classroom)
-  }, [school, access.classroom, complete, trial, pack, bookId, sentence, target, typingDraft, peekTypingResult, addRecord, placeOwner, safeSentenceIndex])
+  }, [school, access.classroom, complete, trial, pack, bookId, sentence, target, typingDraft, peekTypingResult, addRecord, placeOwner, safeSentenceIndex, sheet, sample])
 
   const playImmersive =
     pack?.typingStyle === 'stacked' || pack?.typingStyle === 'minimal'
@@ -486,7 +515,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   const showMobileEpilogueFullscreen =
     isStacked && !fixedPanels && epilogueShown && Boolean(closingCaption)
   const karaokeProps = fixedPanels || !epilogueShown
-    ? { target, draft: typingDraft, committed: typed, line, onOpen: discovery.openMeaning }
+    ? { target, draft: typingDraft, committed: typed, line, onOpen: discovery.openMeaning, focusWord: sheet?.focus }
     : null
 
   const panelNavigation = (
@@ -506,6 +535,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
 
   return (
     <div
+      data-review={review ? true : undefined}
       data-fixed-panels={fixedPanels || undefined}
       data-guided={guidedMode || undefined}
       data-keyboard={keyboard}
@@ -525,7 +555,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
               to={backToBooks}
               className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-50"
             >
-              ← {school ? '우리 반 책장' : trial ? '나가기' : '책장'}
+              ← {review ? '책장' : school ? '우리 반 책장' : trial ? '나가기' : '책장'}
             </Link>
             {trial ? (
               <Link
@@ -537,9 +567,9 @@ export default function PlayPage({school=false}:{school?:boolean}) {
               </Link>
             ) : null}
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-bold text-stone-900 sm:text-lg">{pack.title}</h1>
-              <p className="text-[11px] text-stone-500 sm:text-xs">
-                {profileName ?? '읽는 중'} · {safeSentenceIndex + 1}/{pack.sentences.length}
+              <h1 className="truncate text-sm font-bold text-stone-900 sm:text-lg">{review ? `복습 그림책 · ${review.index + 1}/${review.total}` : pack.title}</h1>
+              <p className="truncate text-[11px] text-stone-500 sm:text-xs">
+                {review ? pack.title : `${profileName ?? '읽는 중'} · ${safeSentenceIndex + 1}/${pack.sentences.length}`}
                 <span className="ml-1.5 font-mono text-stone-600 lg:hidden"> · {progressPct}%</span>
                 {!fixedPanels && typingStats.keystrokes > 0 ? (
                   <span className="ml-1.5 hidden font-mono text-emerald-700 sm:inline">
@@ -553,7 +583,13 @@ export default function PlayPage({school=false}:{school?:boolean}) {
           <div className="flex shrink-0 items-center gap-2">
             {voice.button}
             <FullscreenButton screen={screen} />
-            {isStacked ? (
+            {review ? (
+              !complete && voice.preview && (
+                <button type="button" className="review-listen" onMouseDown={e => e.preventDefault()} onClick={voice.preview}>
+                  먼저 듣기
+                </button>
+              )
+            ) : isStacked ? (
               <button
                 type="button"
                 onClick={() => setSentencePickerOpen(true)}
@@ -577,7 +613,12 @@ export default function PlayPage({school=false}:{school?:boolean}) {
         </div>
         {fixedPanels && <div className="reading-progress" aria-hidden="true"><div style={{ width: progressPct + '%' }} /></div>}
       </header>
-      {!keyboard && (resumed ? (
+      {!keyboard && (review ? (
+        <aside className="review-hint" role="status">
+          <b>{review.index + 1} / {review.total}쪽</b>
+          {complete ? '한 쪽을 완성했어요!' : sheet?.focus ? '빛나는 낱말에 집중해서 문장을 써 봐요.' : '그림을 보며 한 문장을 써 봐요.'}
+        </aside>
+      ) : resumed ? (
         <aside className="resume-strip">
           <span>책갈피 · {safeSentenceIndex + 1}번째 문장부터</span>
           {!typingDraft && (
@@ -798,21 +839,29 @@ export default function PlayPage({school=false}:{school?:boolean}) {
                         <span className="hidden sm:inline">{replay.paused ? '이어보기' : '일시정지'}</span>
                       </button>
                     )}
-                    <PlayActions
-                      complete={complete}
-                      lastSentence={lastSentence}
-                      exit={exit}
-                      progressPct={progressPct}
-                      onNext={goNextSentence}
-                      epilogueLabel={epilogueLabel}
-                      onShowEpilogue={() => {
-                        submitTypingStats(typingDraft)
-                        setEpilogueShown(true)
-                      }}
-                      epilogueShown={epilogueShown}
-                      minimal
-                      onDarkStage
-                    />
+                    {review ? (
+                      complete && (
+                        <button type="button" onClick={review.next} className="review-next rounded-xl bg-amber-800 font-bold">
+                          {review.index + 1 === review.total ? '완성하기' : '다음 쪽 →'}
+                        </button>
+                      )
+                    ) : (
+                      <PlayActions
+                        complete={complete}
+                        lastSentence={lastSentence}
+                        exit={exit}
+                        progressPct={progressPct}
+                        onNext={goNextSentence}
+                        epilogueLabel={epilogueLabel}
+                        onShowEpilogue={() => {
+                          submitTypingStats(typingDraft)
+                          setEpilogueShown(true)
+                        }}
+                        epilogueShown={epilogueShown}
+                        minimal
+                        onDarkStage
+                      />
+                    )}
                   </div>
                 </div>
               )}

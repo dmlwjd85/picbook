@@ -21,6 +21,7 @@ export function useWordVoice(id: string, sentence: string, target: string, optio
   })
   const [unavailable, setUnavailable] = useState(false)
   const previous = useRef(0)
+  const previewing = useRef(false)
   const player = useRef<ReturnType<typeof createWordVoice> | undefined>(undefined)
 
   useEffect(() => {
@@ -40,6 +41,7 @@ export function useWordVoice(id: string, sentence: string, target: string, optio
 
   useEffect(() => {
     previous.current = 0
+    previewing.current = false
     player.current?.stop()
     setUnavailable(false)
   }, [id, sentence, target])
@@ -69,7 +71,8 @@ export function useWordVoice(id: string, sentence: string, target: string, optio
     previous.current = length
     if (length && welcomeState() !== 'idle') stopWelcome()
     if (!player.current) return
-    if (length < before) player.current.stop()
+    if (previewing.current || length < before) player.current.stop()
+    previewing.current = false
     player.current.unlock()
     const word = completedWord(target, before, length)
     if (word) player.current.read(word)
@@ -106,5 +109,14 @@ export function useWordVoice(id: string, sentence: string, target: string, optio
       <span>다시 듣기</span>
     </button>
   ) : null
-  return { onMatch, button, listen }
+  function preview() {
+    const voice = player.current
+    if (!voice || !target) return
+    stopWelcome()
+    voice.stop()
+    voice.unlock()
+    previewing.current = true
+    voice.narrate(target)
+  }
+  return { onMatch, button, listen, preview: enabled ? preview : undefined }
 }

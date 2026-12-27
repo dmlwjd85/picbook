@@ -5,8 +5,12 @@ import { loadCatalogPack } from '../lib/loadCatalogPack'
 import { readingPlace } from '../lib/readingPlace'
 import { useUserAccountStore } from '../state/userAccountStore'
 
+export function useReaderKey() {
+  return useUserAccountStore(s => readerKey(s.getActiveAccount()?.uid ?? 'guest'))
+}
+
 export function useReadingPlace(book: PicbookCatalogItem, open: boolean) {
-  const reader = useUserAccountStore(s => readerKey(s.getActiveAccount()?.uid ?? 'guest'))
+  const reader = useReaderKey()
   return useMemo(() => {
     if (!open || book.comingSoon) return 0
     return readingPlace(reader, {

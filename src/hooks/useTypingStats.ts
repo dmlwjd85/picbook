@@ -25,7 +25,7 @@ export type TypingStatsResult = TypingStatsSnapshot & {
   /** 문장 완료 후 엔터·스페이스 — 이때 정확도 확정 */
   submitSentence: (raw: string) => void
   /** 지금 이 순간 제출한다면 나올 타수·정확도 (상태는 바꾸지 않는다) */
-  peekResult: (raw: string) => { cpm: number; accuracy: number }
+  peekResult: (raw: string) => { cpm: number; accuracy: number; missed: number[] }
 }
 
 /** 따라 쓰기 중 타수 실시간, 정확도는 제출 시에만 표시 */
@@ -76,7 +76,7 @@ export function useTypingStats({
       const at = Date.now()
       const finalAcc = recordDraftDelta(accRef.current, prevDraftRef.current, raw, target, at)
       const accuracy = finalizeAccuracy(finalAcc)
-      return { cpm: computeTypingStats(finalAcc, raw.length, target.length, accuracy, at).cpm, accuracy }
+      return { cpm: computeTypingStats(finalAcc, raw.length, target.length, accuracy, at).cpm, accuracy, missed: finalAcc.missed }
     },
     [target],
   )

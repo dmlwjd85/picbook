@@ -1,3 +1,4 @@
+import { ReviewLink } from '../ReviewLink'
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import type { PicbookCatalogItem } from '../../data/picbookCatalog'
@@ -38,7 +39,7 @@ function TabIcon({ group }: { group: ShelfGroup }) {
 
 export function BookGroups({ books, dark = false, render }: Props) {
   const [params, setParams] = useSearchParams()
-  const { hash } = useLocation()
+  const { hash, pathname } = useLocation()
   const root = useRef<HTMLDivElement>(null)
   const id = useId()
   const groups = groupBooks(books)
@@ -83,6 +84,7 @@ export function BookGroups({ books, dark = false, render }: Props) {
   const inactiveStyle = dark ? 'border-transparent text-amber-100/80 hover:text-white' : 'border-transparent text-stone-600 hover:text-orange-700'
   return (
     <div id="books" ref={root} className="scroll-mt-16 sm:scroll-mt-20">
+      <ReviewLink school={pathname.startsWith('/school/')} />
       <div className={'sticky top-16 sm:top-20 z-20 pb-3 pt-1 ' + (dark ? 'bg-stone-950' : 'bg-stone-50')}>
         <div role="tablist" aria-label="카테고리"
           className={'flex gap-1 overflow-x-auto border-b ' + (dark ? 'border-white/15' : 'border-stone-200')}>

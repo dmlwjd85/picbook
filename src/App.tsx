@@ -1,3 +1,4 @@
+import ReviewPage from './pages/ReviewPage'
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useMatch } from 'react-router-dom'
 import { SchoolProvider } from './components/SchoolContext'
@@ -69,6 +70,7 @@ export default function App() {
           <Route path="/school/signup" element={<SignupPage school />} />
           <Route path="/school/*" element={<SchoolPage />} />
           <Route path="/" element={<HomePage />} />
+          <Route path="/review" element={<PlayErrorBoundary><ReviewPage /></PlayErrorBoundary>} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/setup" element={<Navigate to="/signup" replace />} />
