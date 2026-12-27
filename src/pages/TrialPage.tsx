@@ -54,10 +54,13 @@ function Spread({
   const [miss, setMiss] = useState(false)
   const { field, draft, typed, composing, complete, writePrefix } = useTypingInput(page.text, length => voice.onMatch(length))
   const tiles = mode === 'tiles'
-  const length = typed.length
+  // A correct prefix followed by extra input still needs correction. Keep the
+  // draft when switching modes and leave the final tile available to retry.
+  const extra = !complete && typed === page.text
+  const length = tiles && extra ? page.text.lastIndexOf(' ') + 1 : typed.length
   const ends = words.map((_, i) => words.slice(0, i + 1).join(' ').length)
   const count = ends.filter((end) => end <= length).length
-  const done = tiles ? count === words.length : complete
+  const done = complete
   const voice = useWordVoice('lake-trial', page.word, page.text, { complete: done })
   const progress = (done ? 100 : 19 + (81 * length) / page.text.length) + '%'
   const mismatch = !tiles && !composing && draft.length !== typed.length
@@ -113,10 +116,10 @@ function Spread({
                 miss ? (
                   <>이번엔 ‘{piece(count)}’ 차례예요.</>
                 ) : (
-                  '위 문장과 같은 순서로 낱말을 눌러요.'
+                  extra ? '마지막 낱말을 다시 눌러요.' : '위 문장과 같은 순서로 낱말을 눌러요.'
                 )
               ) : mismatch ? (
-                '다른 글자가 있어요. 다시 살펴봐요.'
+                extra ? '문장 끝에 더 쓴 글자나 띄어쓰기를 지워요.' : '다른 글자가 있어요. 다시 살펴봐요.'
               ) : (
                 '위 문장을 띄어쓰기까지 따라 써요.'
               )}

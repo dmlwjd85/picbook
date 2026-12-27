@@ -46,7 +46,8 @@ import { TRIAL_SENTENCE_COUNT } from '../data/passProducts'
 import { useTypingRecordStore } from '../state/typingRecordStore'
 import { FullscreenButton, FullscreenGuide } from '../components/Fullscreen'
 import { useFullscreen } from '../hooks/useFullscreen'
-import { activeChild, readerLabel } from '../lib/familyProfile'
+import { clearReadingPlace, readingPlace, saveReadingPlace } from '../lib/readingPlace'
+import { activeChild, readerKey, readerLabel } from '../lib/familyProfile'
 import { studyPulse } from '../lib/studyPulse'
 import { useUserAccountStore } from '../state/userAccountStore'
 import type { LayerState, ReadingPack } from '../types/pack'
@@ -139,6 +140,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   const { bookId } = useParams<{ bookId: string }>()
   const navigate = useNavigate()
   const activeAccount = useUserAccountStore((s) => s.getActiveAccount())
+  const placeOwner = readerKey(activeAccount?.uid ?? 'guest')
   const profileName = readerLabel(activeAccount?.uid) ?? activeAccount?.name
   const access = useAccessContext()
   const catalogBook = bookId ? getLibraryBook(bookId) : undefined
@@ -156,6 +158,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   const { inset: keyboardInset, height: vvHeight, keyboard } = useVisualViewportLayout()
 
   const [pack, setPack] = useState<ReadingPack | null>(null)
+  const [resumed, setResumed] = useState(false)
   const [sentenceIndex, setSentenceIndex] = useState(0)
   const [epilogueShown, setEpilogueShown] = useState(false)
   const [focusToken, setFocusToken] = useState(0)
@@ -229,10 +232,12 @@ export default function PlayPage({school=false}:{school?:boolean}) {
           ? { ...full, sentences: full.sentences.slice(0, TRIAL_SENTENCE_COUNT) }
           : full
         if (cancelled) return
+        const position = trial ? 0 : readingPlace(placeOwner, loaded)
         setSession(book.id, loaded)
         startTransition(() => {
           setPack(loaded)
-          setSentenceIndex(0)
+          setSentenceIndex(position)
+          setResumed(position > 0)
           setLoading(false)
         })
       } catch (e) {
@@ -247,7 +252,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
       cancelled = true
       window.clearTimeout(tid)
     }
-  }, [bookId, trial, navigate, setSession, school])
+  }, [bookId, trial, navigate, setSession, school, placeOwner])
 
   const mergePublishedBook = usePicbookTimelineStore((s) => s.mergePublishedBook)
 
@@ -368,38 +373,17 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   const sentenceCount = pack?.sentences.length ?? 0
   const sentenceLabels = useMemo(() => pack?.sentences.map((s) => s.concept || s.text) ?? [], [pack?.sentences])
 
-  const resetTypingForNavigation = useCallback(() => {
+  const goToSentence = useCallback((index: number) => {
+    if (index < 0 || index >= sentenceCount || index === safeSentenceIndex) return
     resetInput()
     setEpilogueShown(false)
-    recordedSentenceRef.current = null
     lastPlayLayersRef.current = []
-    setFocusToken((t) => t + 1)
-  }, [resetInput])
+    setResumed(false)
+    setSentenceIndex(index)
+  }, [safeSentenceIndex, sentenceCount, resetInput])
 
-  const goToSentence = useCallback(
-    (index: number) => {
-      if (sentenceCount === 0) return
-      resetTypingForNavigation()
-      startTransition(() => {
-        setSentenceIndex(Math.min(Math.max(0, index), sentenceCount - 1))
-      })
-    },
-    [sentenceCount, resetTypingForNavigation],
-  )
-
-  const goPrevSentence = useCallback(() => {
-    resetTypingForNavigation()
-    startTransition(() => {
-      setSentenceIndex((i) => Math.max(0, i - 1))
-    })
-  }, [resetTypingForNavigation])
-
-  const goNextSentence = useCallback(() => {
-    resetTypingForNavigation()
-    startTransition(() => {
-      setSentenceIndex((i) => Math.min(i + 1, Math.max(0, sentenceCount - 1)))
-    })
-  }, [sentenceCount, resetTypingForNavigation])
+  const goPrevSentence = useCallback(() => goToSentence(safeSentenceIndex - 1), [goToSentence, safeSentenceIndex])
+  const goNextSentence = useCallback(() => goToSentence(safeSentenceIndex + 1), [goToSentence, safeSentenceIndex])
 
   const swipeHandlers = useSwipeSentences({
     onPrev: goPrevSentence,
@@ -409,7 +393,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const submitKey = e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'
-      if (!submitKey || e.repeat || e.isComposing) return
+      if (!submitKey || e.repeat || e.isComposing || sentencePickerOpen) return
       if (e.target instanceof Element && e.target.closest('button, a, .malbit-dialog')) return
       if (!complete) return
       e.preventDefault()
@@ -430,13 +414,14 @@ export default function PlayPage({school=false}:{school?:boolean}) {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [complete, lastSentence, goNextSentence, epilogueShown, pack?.typingStyle, submitTypingStats, typingDraft])
+  }, [complete, lastSentence, goNextSentence, epilogueShown, pack?.typingStyle, submitTypingStats, typingDraft, sentencePickerOpen])
 
   // 문장을 끝까지 맞게 쓴 순간 기록한다(키보드·터치 어느 쪽으로 넘어가든 한 번만). 체험은 기록하지 않는다.
   useEffect(() => {
     if (!complete || trial || !pack || !bookId || !sentence) return
     if (recordedSentenceRef.current === sentence.id) return
     recordedSentenceRef.current = sentence.id
+    saveReadingPlace(placeOwner, pack, safeSentenceIndex)
     const result = peekTypingResult(typingDraft)
     addRecord({
       bookId,
@@ -446,7 +431,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
       accuracy: result.accuracy,
       chars: target.length,
     }, school || !!access.classroom)
-  }, [school, access.classroom, complete, trial, pack, bookId, sentence, target, typingDraft, peekTypingResult, addRecord])
+  }, [school, access.classroom, complete, trial, pack, bookId, sentence, target, typingDraft, peekTypingResult, addRecord, placeOwner, safeSentenceIndex])
 
   const playImmersive =
     pack?.typingStyle === 'stacked' || pack?.typingStyle === 'minimal'
@@ -555,7 +540,7 @@ export default function PlayPage({school=false}:{school?:boolean}) {
               <h1 className="truncate text-sm font-bold text-stone-900 sm:text-lg">{pack.title}</h1>
               <p className="text-[11px] text-stone-500 sm:text-xs">
                 {profileName ?? '읽는 중'} · {safeSentenceIndex + 1}/{pack.sentences.length}
-                <span className="ml-1.5 font-mono text-stone-600 lg:hidden">{progressPct}%</span>
+                <span className="ml-1.5 font-mono text-stone-600 lg:hidden"> · {progressPct}%</span>
                 {!fixedPanels && typingStats.keystrokes > 0 ? (
                   <span className="ml-1.5 hidden font-mono text-emerald-700 sm:inline">
                     {typingStats.cpm}타/분
@@ -592,7 +577,17 @@ export default function PlayPage({school=false}:{school?:boolean}) {
         </div>
         {fixedPanels && <div className="reading-progress" aria-hidden="true"><div style={{ width: progressPct + '%' }} /></div>}
       </header>
-      {!keyboard && <FullscreenGuide screen={screen} />}
+      {!keyboard && (resumed ? (
+        <aside className="resume-strip">
+          <span>책갈피 · {safeSentenceIndex + 1}번째 문장부터</span>
+          {!typingDraft && (
+            <button type="button" onClick={() => {
+              clearReadingPlace(placeOwner, pack)
+              goToSentence(0)
+            }}>처음부터 쓰기</button>
+          )}
+        </aside>
+      ) : <FullscreenGuide screen={screen} />)}
 
       {showMobileEpilogueFullscreen ? (
         <div

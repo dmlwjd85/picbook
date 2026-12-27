@@ -1,3 +1,4 @@
+import { useReadingPlace } from '../../hooks/useReadingPlace'
 import type { PicbookCatalogItem } from '../../data/picbookCatalog'
 
 type Props = {
@@ -8,6 +9,7 @@ type Props = {
 
 /** 매거진 한 권 — 표지가 정면으로 진열된 형태 */
 export function MagazineCover({ book, onOpen, size = 'md' }: Props) {
+  const position = useReadingPlace(book, true)
   const sizeClass = size === 'lg' ? 'w-full' : 'w-[7.75rem] sm:w-[8.5rem]'
 
   return (
@@ -30,7 +32,9 @@ export function MagazineCover({ book, onOpen, size = 'md' }: Props) {
         />
       </div>
       <p className="mt-2 text-sm font-bold text-amber-50">{book.unit ? book.unit + '단원 · ' : ''}{book.title}</p>
-      <p className="mt-0.5 line-clamp-1 text-xs text-amber-100/80">{book.subtitle}</p>
+      {position > 0 ? (
+        <p className="mt-0.5 text-xs font-bold text-amber-300">{position + 1}번째부터 이어 쓰기</p>
+      ) : <p className="mt-0.5 line-clamp-1 text-xs text-amber-100/80">{book.subtitle}</p>}
     </button>
   )
 }

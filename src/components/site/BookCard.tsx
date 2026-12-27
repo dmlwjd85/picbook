@@ -1,9 +1,11 @@
+import { useReadingPlace } from '../../hooks/useReadingPlace'
 import { isMalbitStory } from '../../lib/bookAccess'
 import { Link } from 'react-router-dom'
 import type { PicbookCatalogItem } from '../../data/picbookCatalog'
 
 /** 책 한 권 카드 — 열 수 있으면 "읽기", 아니면 "체험하기" */
 export function BookCard({ book, open, single, school=false }: { school?:boolean; book: PicbookCatalogItem; open: boolean; single: boolean }) {
+  const position = useReadingPlace(book, open)
   return (
     <Link
       to={(school ? '/school/books/' : '/play/')+book.id}
@@ -28,7 +30,7 @@ export function BookCard({ book, open, single, school=false }: { school?:boolean
             open ? 'bg-orange-600 text-white' : 'border border-orange-600 text-orange-700'
           }`}
         >
-          {open ? '읽기 →' : '체험하기 →'}
+          {position > 0 ? `${position + 1}번째부터 이어 쓰기` : open ? '읽기 →' : '체험하기 →'}
         </span>
       </div>
     </Link>
