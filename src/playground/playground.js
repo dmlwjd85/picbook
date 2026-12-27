@@ -3,6 +3,8 @@ import { playgroundCards } from './catalog.ts'
 import { mark } from '../lab/navigation.js'
 import { playgroundPath } from '../lib/playgroundEntry.ts'
 
+// A direct game link can also return to the lobby after the account check.
+document.documentElement.classList.remove('opening-game')
 const q = (s) => document.querySelector(s)
 const plates = import.meta.glob('./places/*.webp', { eager: true, import: 'default' })
 const boards = import.meta.glob('./previews/boards/*.webp', { eager: true, import: 'default' })

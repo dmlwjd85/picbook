@@ -54,10 +54,8 @@ export async function openSave(game, uid) {
       removeDraft(key, draft.rev)
       if (draft.rev !== base) showStatus('다른 기기에서 저장한 최신 기록을 불러왔어요.')
     }
-    if (base || dirty) showStatus('계정 기록을 불러왔어요' + summary(progress))
   } else {
     progress = loadGuest(game) || progress
-    showStatus('한 판 맛보기 · 가입하면 이 기록이 이어져요')
   }
 
   function remember() {

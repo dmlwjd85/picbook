@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { senses, cases } from '../src/lab/notes.js'
+import { attachScreens } from './screens.mjs'
 
 const root = new URL('../', import.meta.url)
 const out = new URL('../dist-store/', import.meta.url)
@@ -97,6 +98,7 @@ for (const scene of cases) for (const root of scene.root) checkExample(scene.wor
 await cp(new URL('lab.html', picbookDist), new URL('index.html', out))
 await mkdir(new URL('playground/', out))
 await cp(new URL('playground.html', picbookDist), new URL('playground/index.html', out))
+await attachScreens(out)
 
 await writeFile(
   new URL('404.html', out),

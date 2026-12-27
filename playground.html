@@ -10,12 +10,32 @@
     <meta property="og:description" content="디펜스, 보드게임, 인형 꾸미기, 한자어 사냥, 우리 고장 여행까지. 원하는 게임을 골라 바로 시작하세요." />
     <link rel="canonical" href="https://bichum.net/playground/" />
     <link rel="icon" href="/src/lab/mark.svg" />
+    <script>
+      // Use the game's identity before account lookup, including launches from the old QR.
+      const requestedGame = new URLSearchParams(location.search).get('game')
+      if (requestedGame) document.documentElement.classList.add('opening-game')
+      if (requestedGame === 'dongne') {
+        document.title = '동네방네'
+        const icons = '/picbook/dongne/'
+        document.querySelector('link[rel="icon"]').href = icons + 'icon-192.png'
+        for (const [rel, file] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icon-192.png']]) {
+          const link = document.createElement('link')
+          link.rel = rel
+          link.href = icons + file
+          document.head.append(link)
+        }
+      }
+    </script>
     <link rel="preload" as="font" type="font/woff" href="/src/lab/ac-bold.woff" crossorigin />
     <link rel="preload" as="font" type="font/woff" href="/src/lab/ac-extrabold.woff" crossorigin />
     <link rel="stylesheet" href="/src/lab/lab.css" />
     <link rel="stylesheet" href="/src/playground/playground.css" />
   </head>
   <body class="a aurora playground">
+    <div id="game-launch" role="status">
+      <strong>비춤 놀이터</strong>
+      <span>준비 중…</span>
+    </div>
     <div id="home">
       <noscript><a href="/">비춤 연구소</a></noscript>
       <main>

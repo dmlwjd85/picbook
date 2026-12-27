@@ -2,6 +2,7 @@ import { boardPath, playgroundAuthQuery, playgroundPath } from '../lib/playgroun
 
 import { boardTitle } from './catalog.ts'
 import { openSave, showStatus } from './saves.js'
+import { setupGameScreen } from './screen.js'
 
 const host = 'https://dmlwjd85.github.io'
 function storage() {
@@ -32,7 +33,8 @@ export function openGame([id, app], member, params) {
   frame.id = 'game-frame'
   function updateTitle() {
     frame.title = boardTitle(play) || app.name
-    document.title = frame.title + ' · 비춤 놀이터'
+    document.title = frame.title
+    document.querySelector('#game-launch strong').textContent = frame.title
   }
   frame.allow = 'fullscreen; clipboard-write; screen-wake-lock'
   frame.allowFullscreen = true
@@ -46,6 +48,11 @@ export function openGame([id, app], member, params) {
   let closing = false
   let active = false
   let save, channel, generation = 0
+  const screen = document.fullscreenEnabled && setupGameScreen(failed => {
+    if (active && frame.isConnected) frame.contentWindow.postMessage({
+      type: 'bichum:screen', game: id, play, channel, fullscreen: !!document.fullscreenElement, failed,
+    }, host)
+  }, () => closing, id)
   window.addEventListener('storage', event => {
     if (!closing && event.key === key() && spent()) signup()
   })
@@ -81,10 +88,18 @@ export function openGame([id, app], member, params) {
         return
       }
       active = true
+      document.documentElement.classList.remove('opening-game')
+      document.body.dataset.screenOwner = id === 'dongne' || data.fullscreenControl === true
+        ? 'game' : board && (!play || boardTitle(play)) ? 'board' : 'host'
+      window.dispatchEvent(new Event('bichum:screen-ready'))
       frame.contentWindow.postMessage({
         type: 'bichum:enter', game: id, play, channel, guest: !member,
+        fullscreen: screen ? !!document.fullscreenElement : undefined,
         keys: save.keys, slots: save.progress.slots,
       }, host)
+    } else if (screen && channel && data.type === 'bichum:screen' && active && !closing &&
+      data.channel === channel && play === data.play) {
+      void screen(data.op)
     } else if (active && data.channel === channel && play === data.play && (!board || play) &&
       (data.type === 'bichum:finish' || data.type === 'bichum:save')) {
       const finish = data.type === 'bichum:finish'
