@@ -32,7 +32,7 @@ function paintWord(node:HTMLElement,word:string,origin:string) {
 const samples=['수상 스키 대회에서 수상했어요.', '분모와 분자를 비교해요. 물 분자가 운동해요.', '물이 증발했다. 화폐를 증발했다.', '발목 부상을 입었어요. 대회에서 부상으로 상금을 받았어요.']
 const levels:Record<string,string>={초:'초등',중:'중등',고:'고등',전문:'전문'}
 const schoolLevel=(s:string)=>levels[s]??'초등'
-export function render(dialog:HTMLDialogElement,initial:string,browse:boolean,offline=false,getStorage?:()=>Storage,lens?:typeof import('./lens').mountLens){
+export function render(dialog:HTMLDialogElement,initial:string,browse:boolean,offline=false,getStorage?:()=>Storage,lens?:typeof import('./lens').mountLens,lesson?:ReturnType<typeof import('../lesson/cloud').classroomCloud>){
   dialog.replaceChildren()
   const host=el(dialog,'div').attachShadow({mode:'open'})
   el(host,'style',css)
@@ -94,6 +94,14 @@ export function render(dialog:HTMLDialogElement,initial:string,browse:boolean,of
   el(credit,'p','예문과 구 표현 105,783건을 뜻별로 연결했습니다. 일부는 복합어나 파생어에서 뜻을 추정했습니다. 추천은 틀릴 수 있습니다.')
   let sentence=browse?'':initial||samples[0], query=browse?initial:''
   let refresh=()=>{}
+  let savedContext='',pass=0
+  const edits=new Map<number,{origin:string,gloss:string,label:string}>()
+  lesson?.watch(()=>{
+    savedContext=''
+    edits.clear()
+    pass++
+    if(mode===false)refresh()
+  },()=>{})
   function change(search:boolean|'mine',scanning=false) {
     controller?.abort()
     camera?.setAttribute('aria-pressed',String(scanning))
@@ -308,6 +316,19 @@ export function render(dialog:HTMLDialogElement,initial:string,browse:boolean,of
 
     for(const [i,label] of ['수상','분자','증발','부상'].entries()) button(examples,label,()=>{input.value=samples[i];update()})
     button(examples,'지우기',()=>{input.value='';update();input.focus()})
+    if(lesson)button(body,'수업판에서 퀴즈 · 뜻 비교 ↗',()=>{
+      const target=new URL(import.meta.env.BASE_URL+'?study=classroom',location.origin)
+      const child=window.open(target)
+      if(!child){feedback.textContent='팝업을 허용한 뒤 다시 눌러 주세요.';return}
+      const source=content
+      const send=(e:MessageEvent)=>{
+        if(e.source!==child||e.origin!==location.origin||e.data!=='bichum-room-ready')return
+        child.postMessage({type:'bichum-lesson',text:source},location.origin)
+        window.removeEventListener('message',send)
+      }
+      window.addEventListener('message',send)
+      setTimeout(()=>window.removeEventListener('message',send),30000)
+    })
     const preview=el(body,'p','','preview')
     const status=el(body,'small')
     status.setAttribute('role','status')
@@ -317,6 +338,20 @@ export function render(dialog:HTMLDialogElement,initial:string,browse:boolean,of
       preview.replaceChildren()
       preview.hidden=!content
       const hits=recommend(content,!/^(나의|저의|제가|너의|그의)$/.test(content.trim()))
+      if(lesson && savedContext!==content){
+        edits.clear()
+        savedContext=content
+        const seq=++pass
+        void Promise.all(hits.map(h=>lesson.resolve(content,h))).then(list=>{
+          if(seq!==pass||!dialog.open)return
+          list.forEach((item,i)=>{if(item)edits.set(hits[i].start,item)})
+          if(edits.size&&mode===false)refresh()
+        }).catch(()=>{})
+      }
+      for(const hit of hits){
+        const edit=edits.get(hit.start)
+        if(edit)Object.assign(hit,{...edit,basis:edit.label,clue:'',provisional:false})
+      }
       let pos=0, pending=0
       for(const hit of hits) {
         const {word,start,at}=hit
@@ -380,5 +415,5 @@ export function render(dialog:HTMLDialogElement,initial:string,browse:boolean,of
   change(browse,!browse&&!!camera&&new URLSearchParams(location.search).get('study')==='lens')
   host.querySelector<HTMLButtonElement>('header button')?.focus({preventScroll:true})
   const off=subscribeFeed(()=>{clearIndex();refresh()})
-  dialog.addEventListener('close',()=>{controller?.abort();off()},{once:true})
+  dialog.addEventListener('close',()=>{controller?.abort();lesson?.stop();off()},{once:true})
 }
