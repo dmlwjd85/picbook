@@ -1,12 +1,13 @@
 import { games } from '../lab/apps.ts'
 import { labHeader, logo, setupHeader } from '../lab/navigation.js'
-import { playgroundAuthQuery } from '../lib/playgroundEntry.ts'
+import { boardShelf, playgroundAuthQuery } from '../lib/playgroundEntry.ts'
 import { installedApp } from './purse.js'
 import { playerSession } from './players.js'
 import { openGame } from './round.js'
 
 const params = new URLSearchParams(location.search)
-const game = games.find(([id]) => id === params.get('game'))
+const shelf = params.get('game') === 'boardgame' && boardShelf(params.get('play'), params.get('view'))
+const game = shelf ? undefined : games.find(([id]) => id === params.get('game'))
 if (game) {
   document.title = game[1].name
   document.querySelector('#game-launch strong').textContent = game[1].name

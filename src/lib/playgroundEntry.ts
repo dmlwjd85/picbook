@@ -7,6 +7,12 @@ const games = new Map([
 
 export function boardPath(id: string) { return games.get(id) }
 
+// Board Game World's own shelf belongs to the store app. On the web, a board game
+// without a name means the playground list. Only the old classic room has no name.
+export function boardShelf(play?: string | null, view?: string | null) {
+  return !games.has(play || '') && view !== 'classic'
+}
+
 function entryParams(game?: string | null, pack?: string | null, extra?: URLSearchParams) {
   const params = new URLSearchParams()
   if (game && /^[a-z][a-z0-9-]{0,39}$/.test(game)) params.set('game', game)
