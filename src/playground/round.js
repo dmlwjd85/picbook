@@ -1,5 +1,6 @@
 import { boardPath, playgroundAuthQuery, playgroundPath } from '../lib/playgroundEntry.ts'
 
+import { rememberGame } from './returnGame'
 import { boardTitle } from './catalog.ts'
 import { openSave, showStatus, watchWallet } from './saves.js'
 import { installedApp, roundGate, trialIntro, trialResult, offerStars } from './purse.js'
@@ -146,6 +147,11 @@ export function openGame([id, app], member, params, player) {
       trialResult(signup)
     }
   }
+  // Resolve the game at the click, since board games can change inside the frame.
+  document.addEventListener('click', event => {
+    if (!event.target.closest?.('a.earn-stars') || event.defaultPrevented) return
+    rememberGame(member, player?.id, id, play, pack, frame.title)
+  })
   window.addEventListener('message', message)
   window.addEventListener('online', () => save?.flush())
   window.addEventListener('pagehide', () => save?.flush())

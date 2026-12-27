@@ -47,7 +47,7 @@ function link(parent, label, href, cls = '') {
 }
 
 function earnLink(parent) {
-  const a = link(parent, '별 따러 가기', earnPath, 'earn-stars')
+  const a = link(parent, '별 따러 가기', earnPath + '&from=playground', 'earn-stars')
   a.setAttribute('aria-description', '비춤 어휘에서 이어서 탐험하기')
   return a
 }

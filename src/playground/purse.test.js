@@ -85,7 +85,7 @@ it('남은 별이 있어도 무료·유료 판의 저장이 끝난 뒤 비춤 �
     g.saved({ paid: charge.price, wallet: { day, got: 2, used } })
     const link = document.querySelector('a.earn-stars')
     expect(link.textContent).toBe('별 따러 가기')
-    expect(link.getAttribute('href')).toBe('/wordverse/?start=1')
+    expect(link.getAttribute('href')).toBe('/wordverse/?start=1&from=playground')
     expect(document.body.textContent).toContain('남은 별 ' + (2-used) + '개')
     expect(!!document.querySelector('.round-sheet button')).toBe(used < 2)
   }
