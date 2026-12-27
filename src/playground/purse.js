@@ -2,7 +2,7 @@ import { doc, getDocFromServer } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../lib/firebase'
 import { coins } from '../lib/playgroundFamily'
 import { hostingDay } from '../lib/dailyStars'
-import { offer, playRule, priceFor } from '../lib/roundCoins'
+import { offer, priceFor, turnOf } from '../lib/roundCoins'
 import { playgroundPath } from '../lib/playgroundEntry'
 import { installMode } from '../lib/webInstall'
 export const earnPath = '/wordverse/?start=1'
@@ -94,14 +94,15 @@ function panel(title, text, { action, proceed, earn, label, intro, waiting } = {
   return () => dialog.remove()
 }
 
-export function trialIntro(game, start) {
-  return panel('한 판 무료로 체험해 봐요', '로그인한 아이는 ' + playRule, {
-    label: game, intro: true, action: '무료로 시작', proceed: start,
+export function trialIntro(name, start, game) {
+  const turn = turnOf(game)
+  return panel(turn.trial, '로그인한 아이는 ' + turn.rule, {
+    label: name, intro: true, action: '무료로 시작', proceed: start,
   })
 }
 
-export function trialResult(signup) {
-  return panel('맛보기 한 판 완료!', '가입하면 방금 한 게임을 이어 하고 비춤 어휘에서 놀이터 별도 받을 수 있어요.', {
+export function trialResult(signup, game) {
+  return panel(turnOf(game).tried, '가입하면 방금 한 게임을 이어 하고 비춤 어휘에서 놀이터 별도 받을 수 있어요.', {
     label: '비회원 체험', action: '가입하고 계속', proceed: signup, earn: true,
   })
 }
@@ -125,10 +126,14 @@ export function offerStars() {
 
 // The outer page holds the next play until the previous finish is committed.
 // This also keeps the iframe from accepting input when a child has run out.
-export function roundGate(player, frame) {
+// A game that asks to rest keeps its result and menus open after paying,
+// and is stopped only when the child starts the next stage.
+export function roundGate(player, frame, game) {
   if (!player || player.mode.exempt) return null
+  const turn = turnOf(game)
   let phase = 'closed'
   let close, current
+  let resting = false, rested = false, offline = false, purse
   const day = player.mode.day
   const name = player.name
   function pause() {
@@ -137,12 +142,19 @@ export function roundGate(player, frame) {
     if (document.fullscreenElement && document.fullscreenElement !== document.documentElement)
       document.exitFullscreen?.().catch(() => {})
   }
-  function enter(wallet, start, result) {
+  function hold() {
+    close?.()
+    pause()
+    close = offline ? panel('인터넷 연결을 기다리고 있어요', '연결되면 기록 저장과 별 확인을 다시 시도해요.')
+      : panel('이번 판을 저장하고 있어요', '잠시만 기다려 주세요.', { waiting: true })
+  }
+  function enter(wallet, start, result, again = false) {
+    resting = rested = false
     close?.()
     pause()
     const next = priceFor(wallet)
     const left = coins(wallet)
-    current = { start, result, left, next }
+    current = { start, result, left, next, again }
     const remaining = '남은 별 ' + left + '개'
     const intro = !result
     const label = (intro ? (frame.title || '놀이터') + ' · ' + name + ' · ' : '') + remaining
@@ -157,8 +169,8 @@ export function roundGate(player, frame) {
       const empty = next === 'empty'
       const explanation = empty
         ? '지금은 별을 다 썼어요. 내일 접속하면 2별, 비춤 어휘에서 새 수업을 마치면 1별을 받아요.'
-        : '한 판을 마칠 때 1별을 써요. 도중에 나오면 그대로예요. 남은 별은 내일도 쓸 수 있어요.'
-      close = panel(playRule, explanation, {
+        : again ? turn.againGuide : turn.guide
+      close = panel(empty ? turn.rule : again ? turn.again : turn.title, explanation, {
         label, intro, earn: empty, action: empty ? null : '1별로 시작', proceed: resume,
       })
       return
@@ -173,37 +185,53 @@ export function roundGate(player, frame) {
   return {
     get playing() { return phase === 'playing' },
     get pending() { return phase === 'saving' },
+    get resting() { return resting },
     enter,
     update(wallet) {
       if (!current || phase === 'saving' || phase === 'closed') return
+      if (phase === 'resting') { purse = wallet; return }
       const next = priceFor(wallet)
       if (phase === 'prompt') {
         if (next !== current.next || coins(wallet) !== current.left)
-          enter(wallet, current.start, current.result)
+          enter(wallet, current.start, current.result, current.again)
       } else if (next === 'empty') {
         // Recheck with the player if another device has spent the last star.
         enter(wallet, () => {}, '다른 기기에서 먼저 한 판을 마쳤어요')
       }
     },
-    finish() {
+    finish(rest = false) {
       phase = 'saving'
-      pause()
+      resting = rest
+      offline = false
       const charge = { day: day(), price: 'coin' }
-      close = panel('이번 판을 저장하고 있어요', '잠시만 기다려 주세요.', { waiting: true })
+      if (!resting) hold()
       return charge
+    },
+    next() {
+      if (!resting) return
+      resting = false
+      if (phase === 'resting') return enter(purse, () => {}, undefined, true)
+      rested = true
+      hold()
     },
     waiting() {
       if (phase !== 'saving') return
-      close?.()
-      close = panel('인터넷 연결을 기다리고 있어요', '연결되면 기록 저장과 별 확인을 다시 시도해요.')
+      offline = true
+      if (!resting) hold()
     },
     saved({ wallet, paid }) {
       if (phase !== 'saving') return
+      if (resting) {
+        phase = 'resting'
+        purse = wallet
+        return
+      }
       const result = paid === 'coin' ? '한 판 완료! 1별을 썼어요' : '한 판 완료!'
-      enter(wallet, () => {}, result)
+      enter(wallet, () => {}, rested ? undefined : result, rested)
     },
     fail(reason) {
       phase = 'closed'
+      resting = false
       pause()
       close?.()
       close = panel('다시 확인해 주세요', reason)
