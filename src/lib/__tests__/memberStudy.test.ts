@@ -75,3 +75,23 @@ it('includes separate advanced courses, keeping their progress out of the basic 
     culture: { started: 1, completed: 0, lessons: [{ day: 1, word: '여론', solved: 1 }] },
   })
 })
+
+it('distinguishes a review from the furthest attempted day and the number of lessons finished', () => {
+  const steps = [...Array(64).fill(6), 3]
+  expect(studyDetail({ steps, last: 28 })).toMatchObject({
+    reached: 65, lastDay: 29, highestComplete: 64, days: 64, skipped: [],
+  })
+  const sparse = [...Array(29).fill(6), ...Array(35).fill(0), 1]
+  expect(studyDetail({ steps: sparse, last: 64 })).toMatchObject({
+    reached: 65, lastDay: 65, highestComplete: 29, days: 29,
+    skipped: Array.from({ length: 35 }, (_, i) => i + 30),
+  })
+})
+
+it('keeps a reset separate from the older journal and flags the difference', () => {
+  const id = 'a'.repeat(32)
+  const child = { name: '봄이', planet: 0, book: { week: { steps: Array(65).fill(6) } },
+    bookV2: { week: { steps: Array(29).fill(6) } } }
+  const family = summarizeFamily('one', { wordverseV1: { [id]: child } })
+  expect(family.people[0]).toMatchObject({ previousReach: 65, days: 29, progress: { reached: 29 } })
+})

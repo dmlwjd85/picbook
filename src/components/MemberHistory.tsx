@@ -1,3 +1,4 @@
+import StudyOverview from './StudyOverview'
 import { useState } from 'react'
 import lessons from '../data/memberLessons.json'
 import { when, type FamilySummary } from '../lib/membership'
@@ -15,7 +16,7 @@ function ratio(n: number, d: number) {
   return d ? n + ' / ' + d : '미기록'
 }
 
-export function MemberHistory({ child }: { child: Child }) {
+export function MemberHistory({ child, live }: { child: Child; live: number }) {
   const [tab, select] = useState(0)
   const [term, search] = useState('')
   const [limit, show] = useState(12)
@@ -45,20 +46,11 @@ export function MemberHistory({ child }: { child: Child }) {
     })
   return (
     <div className="mh-wrap">
-      <div className="mh-course">
-        <div className="mm-between">
-          <b>비춤 어휘 · 기본편</b>
-          <strong>{child.percent}%</strong>
-        </div>
-        <progress max={365} value={child.days} aria-label={child.name + ' 완료 수업'} />
-        <p>
-          완료 <b>{child.days} / 365일</b> · 진행 중 {p.inProgress}일 · 풀어 낸 문제{' '}
-          {p.answers.toLocaleString('ko-KR')}개
-        </p>
-        <small>
-          {p.lastDay ? '마지막 진행 ' + p.lastDay + '일 차 · ' : ''}어휘 저장 {when(child.updated, true)}
-        </small>
-      </div>
+      <StudyOverview child={child} live={live} select={day => {
+        search(day ? String(day) : '')
+        select(0)
+        show(12)
+      }} />
       <div className="mh-insights">
         <div>
           문장 첫 정답<b>{ratio(p.independent, p.attempted)}</b>
@@ -109,7 +101,7 @@ export function MemberHistory({ child }: { child: Child }) {
       </div>
       <div className="mh-heading">
         <h3>기본편 일차별 기록</h3>
-        <span>{rows.length}건</span>
+        <span>{term && <button className="ch-clear" onClick={() => {search(''); show(12)}}>전체 일차 보기</button>} {rows.length}건</span>
       </div>
       <input
         type="search"

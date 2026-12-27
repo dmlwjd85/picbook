@@ -31,6 +31,7 @@ export const PAGE = 40
 export type DirectoryState = {
   rows: DirectoryEntry[]
   total?: number
+  checked?: number
   funnel?: ReturnType<typeof summarizeFunnel> & { at: number }
 }
 
@@ -46,6 +47,7 @@ export function watchMembers(
   const families = new Map<string, DirectoryEntry>()
   let ordered: DirectoryEntry[] = []
   let funnel: DirectoryState['funnel']
+  let checked = 0
   let stopped = false,
     rebuild = true,
     busy = false
@@ -64,7 +66,7 @@ export function watchMembers(
     stop()
   }
   const emit = () => {
-    if (current()) publish({ rows: ordered.slice(), total: ordered.length, funnel })
+    if (current()) publish({ rows: ordered.slice(), total: ordered.length, checked, funnel })
   }
   let loadPasses = () => {}
   void verifiedDB(uid)
@@ -103,7 +105,7 @@ export function watchMembers(
         { includeMetadataChanges: true },
         (snap) => {
           if (!current()) return fail()
-          if (snap.metadata.fromCache) {
+          if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) {
             rebuild = true
             return status('reconnecting')
           }
@@ -125,6 +127,7 @@ export function watchMembers(
               else save(change.doc)
             }
           }
+          checked = Date.now()
           rebuild = false
           ordered = [...families.values()].sort(
             (a, b) => (Date.parse(b.joined) || 0) - (Date.parse(a.joined) || 0) || a.uid.localeCompare(b.uid),

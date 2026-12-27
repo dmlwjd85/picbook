@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Timestamp } from 'firebase/firestore'
-import { idleTime, readSignals, studying } from '../studyStatus'
+import { idleTime, liveDay, readSignals, studying } from '../studyStatus'
 
 const now = 1_800_000_000_000
 const a = '1'.repeat(32)
@@ -35,4 +35,15 @@ describe('member study activity', () => {
       x_1_2_3: { reader: a, at }, v_3_4_5: null })).toEqual([])
     expect(readSignals(undefined)).toEqual([])
   })
+})
+
+it('reports the open day only for the active child and only during a fresh vocabulary session', () => {
+  const signals = readSignals({
+    v_1_2_3: { reader: a, at, day: 65 },
+    p_1_2_4: { reader: b, at, day: 1 },
+    v_1_2_5: { reader: b, at, day: 366 },
+  })
+  expect(liveDay(signals, now, a)).toBe(65)
+  expect(liveDay(signals, now, b)).toBe(0)
+  expect(liveDay(signals, now + idleTime, a)).toBe(0)
 })

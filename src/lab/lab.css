@@ -3140,3 +3140,21 @@ body.aurora {
   height: auto;
   aspect-ratio: 1;
 }
+
+/* The account link appears only after a server-confirmed master role. */
+.head .links .lab-members[hidden] { display: none }
+.head .links .lab-members {
+  padding: 8px 12px; border-radius: 12px; color: #4538ad;
+  background: #efecff; font-size: 14px; font-weight: 750; white-space: nowrap;
+}
+.head .links:has(.lab-members:not([hidden])) {gap: 10px}
+.head:has(.lab-members:not([hidden])) nav {gap: clamp(10px, 1.2vw, 20px)}
+@media(max-width:1240px) {
+  .head .links:has(.lab-members:not([hidden])) .ticket {display:none}
+}
+@media(max-width:710px) {
+  .head .links:has(.lab-members:not([hidden])) {gap: 5px}
+  .head .links .lab-members {font-size:13px;padding:7px 9px}
+  .head .links:has(.lab-members:not([hidden])) .login {font-size:0;gap:0;padding:7px}
+  .head .links:has(.lab-members:not([hidden])) .login .icon {width:17px;height:17px}
+}

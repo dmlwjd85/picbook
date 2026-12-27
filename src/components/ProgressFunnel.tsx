@@ -3,10 +3,12 @@ import { when } from '../lib/membership'
 
 export default function ProgressFunnel({
   result,
+  reached = false,
   connected,
 }: {
   result: DirectoryState['funnel']
   connected: boolean
+  reached?: boolean
 }) {
   return (
     <section className="mm-funnel" aria-labelledby="funnel-title">
@@ -30,11 +32,11 @@ export default function ProgressFunnel({
             <tbody>
               {result.rows.map((row) => (
                 <tr key={row.days}>
-                  <th scope="row">{row.label}</th>
+                  <th scope="row">{reached ? row.days + '일 차 이상' : row.days + '개 이상 완료'}</th>
                   <td>{row.children}명</td>
                   <td>
                     <div className="mm-meter">
-                      <progress max={100} value={row.rate} aria-label={row.label + ' 도달 비율'} />
+                      <progress max={100} value={row.rate} aria-label={row.days + (reached ? '일 차 도달 비율' : '개 수업 완료 비율')} />
                       <b>{row.rate}%</b>
                     </div>
                   </td>
@@ -45,8 +47,7 @@ export default function ProgressFunnel({
           </table>
           <p className="mm-caption">
             {connected ? '실시간' : '연결 대기'} · {when(result.at, true)} 기준 · 가족 {result.families} ·
-            아이 프로필을 만든 가족 {result.started} · 아이 {result.children}명. 여섯 단계를 모두 끝낸 수업
-            수로 세요.
+            아이 프로필을 만든 가족 {result.started} · 아이 {result.children}명. 각 행은 해당 기준 이상인 누적 인원이에요.
           </p>
         </>
       ) : (

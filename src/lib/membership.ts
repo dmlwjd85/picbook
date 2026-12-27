@@ -1,3 +1,4 @@
+import { Timestamp } from 'firebase/firestore'
 import { studyDetail } from './memberStudy'
 import { readers } from './familyProfile'
 import { passLabel } from '../data/passProducts'
@@ -118,6 +119,10 @@ export function summarizeFamily(uid: string, doc: Row) {
     const book = row(Object.hasOwn(data, 'bookV2') ? data.bookV2 : data.book)
     const progress = studyDetail(book.week)
     const { days } = progress
+    // Server acknowledgment is distinct from a device's journal timestamp.
+    const savedAt = data.savedAt instanceof Timestamp ? data.savedAt.toMillis() : 0
+    const legacy = Object.hasOwn(data, 'bookV2') && data.book ? studyDetail(row(data.book).week) : undefined
+    const previousReach = legacy && legacy.reached > progress.reached ? legacy.reached : 0
     const typingLog = reading(typing[child.id])
     const learned = progress.learned || typingLog.written > 0
     return {
@@ -126,6 +131,8 @@ export function summarizeFamily(uid: string, doc: Row) {
       days,
       percent: percent(days, 365),
       updated: numeric(book.updatedAt),
+      savedAt,
+      previousReach,
       ...typingLog,
       progress,
       learned,

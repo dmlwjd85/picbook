@@ -30,7 +30,7 @@ export function labHeader(inPlayground = false) {
   <a href="${home}#apps">비춤 앱</a>
   ${play}
 </nav>
-<div class="links"><a href="${pb}passes/" class="ticket">${mark('ticket')}코드 등록</a><a href="${pb}login?from=lab" class="login">${mark('user')}로그인</a>
+<div class="links"><a class="lab-members" hidden href="${pb}members/">회원 관리</a><a href="${pb}passes/" class="ticket">${mark('ticket')}코드 등록</a><a href="${pb}login?from=lab" class="login">${mark('user')}로그인</a>
 <button id="menu" aria-label="메뉴" aria-controls="topnav" aria-expanded="false">${mark('menu')}</button></div></div>
 <div class="mobile-nav">${shortcuts}${play}</div></header>`
 }
@@ -58,17 +58,36 @@ export function setupHeader(onSession) {
 
   // Reuse PicBook's auth session. Names and family information stay inside the account area.
   void import('../lib/firebase')
-    .then(({ getPicbookAuth }) => {
+    .then(({ getPicbookAuth, getPicbookFirestore }) => {
       const auth = getPicbookAuth()
       if (!auth) return onSession?.(null, true)
+      const master = q('.lab-members')
+      let release = () => {}
+      let version = 0
+      function clearRole() {
+        version++
+        release()
+        master.hidden = true
+      }
       auth.onAuthStateChanged((user) => {
+        clearRole()
+        const token = version
+        if (user && !user.isAnonymous) {
+          void Promise.all([getPicbookFirestore(), import('firebase/firestore')]).then(([db, sdk]) => {
+            if (!db || token !== version || auth.currentUser?.uid !== user.uid) return
+            release = sdk.onSnapshot(sdk.doc(db, 'admins', user.uid), { includeMetadataChanges: true }, snap => {
+              if (token === version) master.hidden = snap.metadata.fromCache || !snap.exists() ||
+                snap.metadata.hasPendingWrites || auth.currentUser?.uid !== user.uid
+            }, () => { if (token === version) master.hidden = true })
+          }).catch(() => { if (token === version) master.hidden = true })
+        }
         const link = q('.login')
         link.href = pb + (user ? 'together/' : 'login?from=lab')
         link.innerHTML = mark('user') + (user ? '내 계정' : '로그인')
         const signup = q('#signup')
         if (signup) signup.hidden = !!user
         onSession?.(user)
-      }, () => onSession?.(null, true))
+      }, () => { clearRole(); onSession?.(null, true) })
     })
     .catch(() => {
       onSession?.(null, true)
