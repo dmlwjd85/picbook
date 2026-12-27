@@ -70,7 +70,10 @@ const mathLanguage = (() => {
     const svgNS = 'http://www.w3.org/2000/svg'
     const ink = document.createElementNS(svgNS, 'svg')
     ink.setAttribute('viewBox', paper.querySelector('.field').getAttribute('viewBox'))
-    ink.setAttribute('preserveAspectRatio', 'none')
+    ink.setAttribute(
+      'preserveAspectRatio',
+      paper.querySelector('.field').getAttribute('preserveAspectRatio') || 'xMidYMid meet',
+    )
     ink.setAttribute('role', 'img')
     ink.setAttribute('aria-label', '떠오른 그림을 손끝으로 그리는 곳')
     surface.append(ink)
@@ -550,26 +553,26 @@ const mathLanguage = (() => {
       <p class="voice-status" role="status" hidden></p>
       <details><summary>함께 보는 어른에게</summary>
         <p>${lesson.watch}</p>
-        <p>한 번에 한 문장씩 들려주고 기다려 주세요. 손짓이나 그림으로 보여 줘도 좋아요. 떠올리기에서는 그림을 가리고 예상한 모습을 그려요. 원래 그림과 겹쳐 본 뒤 직접 움직여 확인해 보세요.</p>
-        ${comparisons.has(n) ? '<p>두 그림을 비교하려면 ‘만나기’와 ‘말 바꾸기’를 번갈아 눌러 보세요. 이 수업을 열어 둔 동안 각 그림을 따로 기억해요.</p>' : ''}
-        <p>그림을 여러 번 만져도 다음 놀이로 넘어가지 않아요. 위의 그림책에서 같은 개념을 이야기로 다시 만날 수 있어요. 듣기는 기기의 한국어 음성을 사용해요.</p>
-        <p>수업 위치와 수수께끼 기록은 이 브라우저에 저장돼요. 수업 지도에서 진도를 옮길 수 있어요. 글과 그림은 진도에 저장되지 않아요.</p>
+        <p>한 문장을 들려주고 기다려 주세요. 손짓도 답이에요. ‘떠올리기’에서 예상한 모습을 그리고 원래 그림과 겹쳐 보세요.</p>
+        ${comparisons.has(n) ? '<p>메뉴에서 ‘만나기’와 ‘말 바꾸기’를 번갈아 눌러 두 그림을 비교해 보세요.</p>' : ''}
+        <p>‘다음’을 누르기 전까지 마음껏 놀 수 있어요. 소리 버튼을 누르면 기기의 한국어 음성이 문장을 읽어요.</p>
+        <p>진도는 이 브라우저에 저장돼요. 수업 지도에서 옮길 수 있어요. 아이가 쓴 글과 그림은 저장하지 않아요.</p>
       </details>`
     const $ = (selector) => root.querySelector(selector)
     const buttons = Array.from($('.language-steps').children)
     const say = $('#say'),
       draft = $('#draft'),
       paper = $('.paper')
+    let reportTimer
     const report = (text) => {
+      clearTimeout(reportTimer)
+      if (text) reportTimer = setTimeout(() => report(''), 4000)
       $('.voice-status').textContent = text
       $('.voice-status').hidden = !text
     }
     draft.value = drafts.get(n) || ''
     draft.oninput = () => drafts.set(n, draft.value)
     $('.restore').textContent = '처음 그림'
-    // Keep feedback near the object and the drawing controls in the same
-    // place when the manipulative is uncovered.
-    $('.experiment').before($('#tip'), $('#drawing'))
     let part = 0,
       board,
       insight,
@@ -621,17 +624,13 @@ const mathLanguage = (() => {
       insight = summary
       ask = question
       played = changed
+      root.classList.toggle('answering', played)
       if (!first && $('#current').textContent !== '지금 그림  ·  ' + insight)
         $('#current').textContent = '지금 그림  ·  ' + insight
       updateTip()
     }
     const game = touchStory.mount(n, lesson.seed, stage, describe)
     const draw = sketch(root, paper, updateTip)
-    function help(open) {
-      $('#more').hidden = !open
-      $('#help').textContent = open ? '접기' : '도움말'
-      $('#help').setAttribute('aria-expanded', open)
-    }
     function change(k) {
       silence()
       report('')
@@ -658,17 +657,24 @@ const mathLanguage = (() => {
       $('#giveName').hidden = !(first && k === reading)
       $('#current').hidden = first || k !== reading
       $('#more').textContent = (first && firstHints[k]) || lesson.hint
-      help(false)
+      $('#more').hidden = true
+      $('#help').setAttribute('aria-expanded', 'false')
       $('#own').hidden = k !== story
       draft.hidden = false
       $('#hide').textContent = '내 말 가리기'
       $('#prev').disabled = k === 0
-      $('#advance span').textContent = labels[k + 1] || (following() ? labelNext() : '수업 지도')
+      $('#advance span').textContent = labels[k + 1] ? '다음' : following() ? labelNext() : '수업 지도'
+      $('#advance').setAttribute(
+        'aria-label',
+        labels[k + 1] ? '다음 · ' + labels[k + 1] : $('#advance span').textContent,
+      )
       if (k < 2 && comparisons.has(n)) game.selectBranch(k, k === 1 ? secondStart(n, board) : {})
       if (k < 2 && continuations[n]) game.setOpening(k === 1 ? continuations[n] : {})
       if (first && k === 0) game.setOpening({})
       if (first && k > 0) game.revealLight(k === 2 || k === prediction)
       draw(k === prediction ? 'draw' : null)
+      root.classList.remove('answering')
+      root.dataset.part = k === reading ? 'read' : k === story ? 'tell' : k === prediction ? 'draw' : 'play'
     }
     buttons.forEach((b, i) => (b.onclick = () => change(i)))
     $('#advance').onclick = (event) => {
@@ -685,7 +691,6 @@ const mathLanguage = (() => {
     $('#prev').onclick = () => {
       if (part > 0) change(part - 1)
     }
-    $('#help').onclick = () => help($('#more').hidden)
     $('#talk').onclick = () =>
       listen(
         (part === story && !draft.hidden && draft.value.trim()) ||

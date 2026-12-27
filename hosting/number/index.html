@@ -146,7 +146,8 @@ body.number-boot{background:#000}
 body.number-boot>*{visibility:hidden}
 </style><link rel="stylesheet" href="/number/touch.css">
 <link rel="stylesheet" href="/number/language.css?v=play-1">
-<link rel="stylesheet" href="/number/first-light.css?v=1"></head>
+<link rel="stylesheet" href="/number/first-light.css?v=1">
+<link rel="stylesheet" href="/number/classroom.css?v=1"></head>
 <body class="number-boot">
 <svg class="waves" viewBox="0 0 1200 780" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="edge"><stop stop-color="#5ab1df"/><stop offset=".24" stop-color="#6888ab" stop-opacity="0"/><stop offset=".77" stop-color="#6888ab" stop-opacity="0"/><stop offset="1" stop-color="#8a87e2"/></linearGradient><path id="wave" d="M-10 588Q210 297 470 399T1210 274" stroke="url(#edge)" stroke-width="1"/></defs><g opacity=".47"><use href="#wave"/><use href="#wave" y="10"/><use href="#wave" y="20"/><use href="#wave" y="30"/><use href="#wave" y="40"/><use href="#wave" y="50"/></g></svg>
 <header><a class="logo" style="color:inherit;text-decoration:none" href="/#apps" title="비춤 연구소로 돌아가기"><svg viewBox="0 0 32 28"><path d="M2 21h28M7 26h18M6 17a10 10 0 0 1 20 0M16 1v3M4 6l2 2M28 6l-2 2M1 13l2 .5m28-.5-2 .5" stroke-width="2.3"/></svg>비춤 수학</a>
@@ -433,7 +434,7 @@ function openMap(unit=Math.floor((state.n-1)/10)){
  '<div class="paths">'+routes.map(([name],i)=>btn(name,`path(${i},${unit})`,i===r?'chosen':'')).join('')+'</div>'+
  '<p class="small">'+hot.join(' → ')+'강'+(r?'부터 보고, 남은 이야기로 이어져.':'')+'</p><div class="lessons">'+
  list.map(n=>{const v=record(n);return btn('<strong style="color:'+DATA[n].accent+'">'+n+'</strong><span>'+DATA[n].title+'<small>'+languageData[n-1].words+'</small><small>'+mathLanguage.progress(n,v)+'</small></span>',"map.close();if(state.end||state.mode!=='story'||state.n!=="+n+"||state.n===1)go("+n+")",n===state.n?'here':'')}).join('')+
- '</div><div class="footer"><div class="small" id="save">혼자 푼 수수께끼 '+total+' / 60<br>'+(saved?'이 브라우저에만 진도가 남아.':'창을 닫으면 진도가 사라질 수 있어.')+'</div>'+btn('진도 초기화','resetAsk()','btn')+'</div>';
+ '</div><div class="footer"><div class="small" id="save">혼자 푼 수수께끼 '+total+' / 60<span><br>'+(saved?'이 브라우저에만 진도가 남아.':'창을 닫으면 진도가 사라질 수 있어.')+'</span></div>'+btn('진도 초기화','resetAsk()','btn')+'</div>';
  map.insertAdjacentHTML('beforeend','<div class="row transfer">'+btn('진도 옮기기','progressDialog()','')+'<a href="/#apps">비춤 연구소</a></div>');
  if(!map.open)map.showModal();map.scrollTop=0
 }
@@ -608,6 +609,7 @@ function make(){
 function changeNum(d){const r=rec(),[lo,hi,v]=spec(state.n);r.make=lo+((r.make??v)-lo+d+hi-lo+1)%(hi-lo+1);r.reveal=false;show()}
 
 function show(scroll=false,withWords=false){
+ classroom.leave();
  firstLight.leave();
  mathLanguage.leave();
  document.documentElement.style.setProperty('--accent',item().accent);
@@ -624,18 +626,20 @@ function show(scroll=false,withWords=false){
  if(state.n>=21&&state.n<=30&&!state.end&&state.mode!=='make')stage.insertAdjacentHTML('beforeend',btn('직접 묶어 보기','openLab()','lablink'));
  if(state.n>=31&&state.n<=40&&!state.end&&state.mode!=='make')stage.insertAdjacentHTML('beforeend',btn('직접 재어 보기','openMeasure()','lablink'));
  if(!state.end&&balance.includes(state.n))stage.insertAdjacentHTML('beforeend',btn('자유 저울','balance.open()','lablink'));
+ classroom.arrange();
  persist();
  if(scroll)window.scrollTo(0,0)
 }
 document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>{if(state.end||state.mode!==el.dataset.mode)mode(el.dataset.mode)});
-document.addEventListener('keydown',e=>{if(map.open||state.mode!=='book'||state.end||e.repeat||e.target.closest('.touch-story'))return;if(e.key==='ArrowLeft'&&rec().step)turn(rec().step-1);if(e.key==='ArrowRight'){if(rec().step===count(state.n)-1)mode('quiz');else turn(rec().step+1)}});
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||state.mode!=='book'||state.end||e.repeat||e.target.closest('.touch-story'))return;if(e.key==='ArrowLeft'&&rec().step)turn(rec().step-1);if(e.key==='ArrowRight'){if(rec().step===count(state.n)-1)mode('quiz');else turn(rec().step+1)}});
 map.addEventListener('click',e=>{if(e.target===map){const r=map.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)map.close()}});
 </script>
 <script src="/number/balance.js"></script>
-<script src="/number/touch.js?v=play-1"></script>
+<script src="/number/touch.js?v=room-1"></script>
 <script src="/number/language-data.js?v=play-1"></script>
-<script src="/number/language.js?v=play-1"></script>
+<script src="/number/language.js?v=room-1"></script>
 <script src="/number/first-light.js?v=1"></script>
+<script src="/number/classroom.js?v=1"></script>
 <script>show();document.body.classList.remove('number-boot')</script><!-- Copyright 2018 The Jua Project Authors
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

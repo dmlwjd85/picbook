@@ -133,7 +133,7 @@ async function listMissing(dir, names) {
 const missing = [
   ...(await listMissing(new URL('number/', out), [
     'index.html', 'jua.woff', 'touch.css', 'touch.js', 'balance.js',
-    'language-data.js', 'language.js', 'language.css', 'first-light.js', 'first-light.css', 'scenes/03-1.webp', 'scenes/31-1.webp', 'scenes/40-6.webp',
+    'language-data.js', 'language.js', 'language.css', 'first-light.js', 'first-light.css', 'classroom.js', 'classroom.css', 'scenes/03-1.webp', 'scenes/31-1.webp', 'scenes/40-6.webp',
   ])).map((name) => 'number/' + name),
   ...(await listMissing(new URL('catchhunter/',out),[
     'index.html','rhythm.html','sw.js','manifest.webmanifest','browser.js','join.png',

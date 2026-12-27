@@ -4,7 +4,7 @@ import { afterEach, expect, it } from 'vitest'
 
 const source = (name) => readFileSync(new URL('../../hosting/number/' + name, import.meta.url), 'utf8')
 const lesson = source('index.html').replace(
-  /<script src="\/number\/(balance|touch|language-data|language|first-light)\.js(?:\?[^"]*)?"><\/script>/g,
+  /<script src="\/number\/(balance|touch|language-data|language|first-light|classroom)\.js(?:\?[^"]*)?"><\/script>/g,
   (_, script) => '<script>' + source(script + '.js') + '</script>',
 )
 let dom
@@ -430,4 +430,62 @@ it('이전 1강 진도가 있어도 첫 만남은 깜깜한 화면이고, 글을
   click('#light-words')
   expect(find('#giveName').hidden).toBe(false)
   expect(JSON.parse(save()).record[1]).toMatchObject({ part: 4, solved: true })
+})
+
+it('수업 메뉴와 도움말을 열고 닫아도 같은 저울과 조작 기록을 유지한다', () => {
+  const { find, click, save } = start(41)
+  const { HTMLDialogElement, Event } = dom.window
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false
+    this.dispatchEvent(new Event('close'))
+  }
+  const board = find('.play-space .paper')
+  const before = find('.objects').innerHTML
+  expect(find('.classroom header,.classroom .language-steps')).toBeNull()
+  expect(find('.lesson-options header .modes')).toBeTruthy()
+  click('.choices .play-tools button:nth-child(3)')
+  const changed = find('.objects').innerHTML
+  expect(changed).not.toBe(before)
+  const progress = save()
+  click('#help')
+  expect(find('#help-sheet').open).toBe(true)
+  expect(find('#help-sheet .task-line').textContent).toBe(find('#say').textContent)
+  click('#help-sheet .glyph')
+  expect(find('#help').getAttribute('aria-expanded')).toBe('false')
+  click('.view-menu')
+  expect(find('.lesson-options').open).toBe(true)
+  click('.lesson-options .glyph')
+  expect(find('.play-space .paper')).toBe(board)
+  expect(find('.objects').innerHTML).toBe(changed)
+  expect(save()).toBe(progress)
+  click('.play-history .rewind')
+  expect(find('.objects').innerHTML).toBe(before)
+  click('.view-menu')
+  click('[data-mode="book"]')
+  expect(find('#stage').dataset.view).toBe('book')
+  expect(dom.window.document.querySelectorAll('header')).toHaveLength(1)
+  expect(find('.lesson-options .modes')).toBeTruthy()
+})
+
+it('빛과 그리기는 화면을 돌려도 같은 좌표를 사용하며 단계 이동은 따로 한다', () => {
+  const { find, click } = start(2)
+  expect(find('.choices button')).toBeNull()
+  expect(find('.play-space .paper.sky')).toBeTruthy()
+  click('.paper')
+  expect(find('.language').classList.contains('answering')).toBe(true)
+  click('#advance')
+  expect(find('.language').classList.contains('answering')).toBe(false)
+  click('#advance')
+  expect(find('.language').dataset.part).toBe('draw')
+  for (const attr of ['viewBox', 'preserveAspectRatio']) {
+    expect(find('.sketch-surface > svg').getAttribute(attr)).toBe(find('.field').getAttribute(attr))
+  }
+  click('#compare')
+  expect(find('.language').classList.contains('overlay')).toBe(true)
+  click('#advance')
+  expect(find('.language').dataset.part).toBe('read')
+  expect(find('.response #current').hidden).toBe(false)
 })
