@@ -2,6 +2,7 @@ import { boardPath, playgroundAuthQuery, playgroundPath } from '../lib/playgroun
 
 import { boardTitle } from './catalog.ts'
 import { openSave, showStatus } from './saves.js'
+import { setupGameScreen } from './screen.js'
 
 const host = 'https://dmlwjd85.github.io'
 function storage() {
@@ -46,6 +47,11 @@ export function openGame([id, app], member, params) {
   let closing = false
   let active = false
   let save, channel, generation = 0
+  const screen = id === 'dongne' && document.fullscreenEnabled && setupGameScreen(failed => {
+    if (active && frame.isConnected) frame.contentWindow.postMessage({
+      type: 'bichum:screen', game: id, play, channel, fullscreen: !!document.fullscreenElement, failed,
+    }, host)
+  }, () => closing)
   window.addEventListener('storage', event => {
     if (!closing && event.key === key() && spent()) signup()
   })
@@ -84,8 +90,12 @@ export function openGame([id, app], member, params) {
       document.documentElement.classList.remove('opening-dongne')
       frame.contentWindow.postMessage({
         type: 'bichum:enter', game: id, play, channel, guest: !member,
+        fullscreen: screen ? !!document.fullscreenElement : undefined,
         keys: save.keys, slots: save.progress.slots,
       }, host)
+    } else if (screen && data.type === 'bichum:screen' && active && !closing &&
+      data.channel === channel && play === data.play) {
+      void screen(data.op)
     } else if (active && data.channel === channel && play === data.play && (!board || play) &&
       (data.type === 'bichum:finish' || data.type === 'bichum:save')) {
       const finish = data.type === 'bichum:finish'
