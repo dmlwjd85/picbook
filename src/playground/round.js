@@ -1,4 +1,4 @@
-import { boardPath, playgroundAuthQuery, playgroundPath } from '../lib/playgroundEntry.ts'
+import { boardPath, boardShelf, playgroundAuthQuery, playgroundPath } from '../lib/playgroundEntry.ts'
 
 import { rememberGame } from './returnGame'
 import { boardTitle } from './catalog.ts'
@@ -62,6 +62,15 @@ export function openGame([id, app], member, params, player) {
   window.addEventListener('storage', event => {
     if (!closing && event.key === key() && spent()) signup()
   })
+  // "Game list" inside a board game opens the app's shelf. Show the playground instead,
+  // after giving a pending save a moment to reach the account.
+  async function toPlayground() {
+    closing = true
+    active = false
+    frame.inert = true
+    await Promise.race([save?.flush(), new Promise(done => setTimeout(done, 1200))])
+    location.replace(playgroundPath())
+  }
   const message = async event => {
     if (event.origin !== host || event.source !== frame.contentWindow) return
     const data = event.data
@@ -69,6 +78,7 @@ export function openGame([id, app], member, params, player) {
     if (data.play && (!board || !boardPath(data.play))) return
     if (data.type === 'bichum:ready') {
       if (closing || gate?.pending) return
+      if (board && boardShelf(data.play, params.get('view'))) return toPlayground()
       closeTrial?.()
       const turn = ++generation
       active = false

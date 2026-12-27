@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import playground from '../../playground.html?raw'
-import { playgroundPath, playgroundReturn } from '../lib/playgroundEntry'
+import { boardShelf, playgroundPath, playgroundReturn } from '../lib/playgroundEntry'
 import { apps, games, siteLink, shareLink } from './apps.ts'
 
 describe('비춤 연구소 앱 등록', () => {
@@ -70,4 +70,12 @@ it('보드게임별 초대는 유지하고 외부 경로와 알 수 없는 게�
     .toBe('/playground/?game=boardgame')
   expect(playgroundReturn('?from=playground&game=chimera&play=chess')?.path)
     .toBe('/playground/?game=chimera')
+})
+
+it('보드게임월드의 게임 목록은 놀이터 목록으로 대신하고 게임과 옛 방은 그대로 연다', () => {
+  expect(boardShelf('')).toBe(true)
+  expect(boardShelf(null, 'watch')).toBe(true)
+  expect(boardShelf('unknown')).toBe(true)
+  expect(boardShelf('mafia')).toBe(false)
+  expect(boardShelf('', 'classic')).toBe(false)
 })
