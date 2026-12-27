@@ -32,7 +32,7 @@ export function openGame([id, app], member, params) {
   frame.id = 'game-frame'
   function updateTitle() {
     frame.title = boardTitle(play) || app.name
-    document.title = frame.title + ' · 비춤 놀이터'
+    document.title = id === 'dongne' ? frame.title : frame.title + ' · 비춤 놀이터'
   }
   frame.allow = 'fullscreen; clipboard-write; screen-wake-lock'
   frame.allowFullscreen = true
@@ -81,6 +81,7 @@ export function openGame([id, app], member, params) {
         return
       }
       active = true
+      document.documentElement.classList.remove('opening-dongne')
       frame.contentWindow.postMessage({
         type: 'bichum:enter', game: id, play, channel, guest: !member,
         keys: save.keys, slots: save.progress.slots,

@@ -16,6 +16,7 @@ login.href = account + 'login' + query
 let current = 0
 let entered = false
 function unavailable() {
+  document.documentElement.classList.remove('opening-dongne')
   welcome.hidden = false
   welcome.innerHTML = '<p role="alert">회원 정보를 확인하지 못했어요. 인터넷 연결을 확인해 주세요.</p><button type="button">다시 확인</button>'
   welcome.querySelector('button').onclick = () => location.reload()
@@ -31,6 +32,7 @@ else setupHeader(async (user, error) => {
   if (error) return unavailable()
   const member = user && !user.isAnonymous ? user.uid : null
   if (!member) {
+    if (game?.[0] === 'dongne') document.querySelector('#dongne-launch span').textContent = '한 판 맛보기 · 가입하면 이 기록이 이어져요'
     login.href = account + 'login' + query
     login.textContent = '로그인'
     welcome.innerHTML = '<p><b>캐치헌터는 자유롭게, 다른 게임은 한 판씩</b>한 판을 마친 뒤 이 창에서 가입하면 기록이 이어져요. 로그인하면 다른 기기에서도 이어서 즐길 수 있어요.</p><a>회원가입</a>'
