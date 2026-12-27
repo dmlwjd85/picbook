@@ -4,7 +4,7 @@ import { afterEach, expect, it } from 'vitest'
 
 const source = (name) => readFileSync(new URL('../../hosting/number/' + name, import.meta.url), 'utf8')
 const lesson = source('index.html').replace(
-  /<script src="\/number\/(balance|touch|language-data|language)\.js(?:\?[^"]*)?"><\/script>/g,
+  /<script src="\/number\/(balance|touch|language-data|language|first-light)\.js(?:\?[^"]*)?"><\/script>/g,
   (_, script) => '<script>' + source(script + '.js') + '</script>',
 )
 let dom
@@ -170,6 +170,8 @@ it('저장했던 세 장면의 진도를 한 번만 옮기고 스스로 푼 기�
 
 it('첫 빛을 따라가며 먼저 상상하고 아이가 원할 때 이름을 연다', () => {
   const { find, click, save } = start(1)
+  click('#light-menu')
+  click('#light-words')
   expect(find('#say').textContent).toContain('깜깜하네')
   expect(find('.objects .spark')).toBeNull()
   const before = save()
@@ -233,6 +235,7 @@ it('60강 모두 체험판의 문장과 교구, 예측, 수식과 이야기로 �
   const result = dom.window.eval(`
    seq.map(n=>{
      go(n)
+     if(n===1)stage.querySelector('#light-words').click()
      const info=languageData[n-1]
      const steps=stage.querySelectorAll('.language-steps button')
      const line=()=>stage.querySelector('#say').textContent
@@ -345,4 +348,86 @@ it('중간부터 시작해도 주어진 사건이 보이고, 수업마다 두 �
       })
     })`)
   expect(missing).toEqual([])
+})
+it('1강은 수업 글과 교구 메뉴 없이 빛 하나로 시작하고 필요한 때 수업 지도를 연다', () => {
+  const { find, click, save } = start(1)
+  expect(find('body').classList.contains('first-night')).toBe(true)
+  expect(find('#first-light').dataset.phase).toBe('meet')
+  expect(find('#stage').querySelectorAll('#sunbeam')).toHaveLength(1)
+  expect(find('#stage .language-steps, #stage #say, #stage .play-tools')).toBeNull()
+  expect(find('#night-tools').hidden).toBe(true)
+  expect(find('#light-next').hidden).toBe(true)
+  const map = find('#map')
+  map.showModal = () => {
+    map.open = true
+  }
+  map.close = () => {
+    map.open = false
+  }
+  click('#light-menu')
+  expect(find('#night-tools').hidden).toBe(false)
+  click('#light-map')
+  expect(map.open).toBe(true)
+  click('#map .lessons button:nth-child(5)')
+  expect(JSON.parse(save()).n).toBe(5)
+  expect(find('body').classList.contains('first-night')).toBe(false)
+  expect(find('#say').textContent).toContain('둘을')
+})
+
+it('빛과 구름을 찾으며 놀아도 다음 강은 직접 선택할 때만 열린다', () => {
+  const { find, click, save } = start(1)
+  const root = find('#first-light'),
+    sky = find('#night-sky'),
+    light = find('#sunbeam')
+  let time = 100
+  dom.window.performance.now = () => time
+  sky.setPointerCapture = () => {}
+  const point = (sel) => [parseFloat(find(sel).style.left), parseFloat(find(sel).style.top)]
+  const tap = ([x, y]) => {
+    const event = { clientX: x, clientY: y, button: 0, pointerId: 1, isPrimary: true }
+    sky.onpointerdown(event)
+    sky.onpointerup({ ...event, type: 'pointerup' })
+    time += 55
+  }
+  for (let j = 0; j < 18; j++) tap([500, 360])
+  expect(root.dataset.phase).toBe('follow')
+  time += 1000
+  tap([100, 150])
+  expect(root.dataset.phase).toBe('cover')
+  const cloud = point('#veil-cloud')
+  for (let j = 0; j < 12; j++) tap(cloud)
+  expect(root.dataset.phase).toBe('hidden')
+  time += 1000
+  tap([30, 90])
+  expect(root.dataset.phase).toBe('hidden')
+  time += 1000
+  tap(cloud)
+  expect(root.dataset.phase).toBe('found')
+  expect(find('#light-next').hidden).toBe(true)
+  expect(find('#sunbeam')).toBe(light)
+  expect(point('#sunbeam')).toEqual(cloud)
+  time += 1000
+  tap(point('#sunbeam'))
+  expect(root.classList.contains('named')).toBe(true)
+  expect(find('#light-next').hidden).toBe(false)
+  find('#light-next').dispatchEvent(new dom.window.MouseEvent('click', { detail: 1 }))
+  expect(JSON.parse(save()).n).toBe(1)
+  time += 1000
+  click('#light-next')
+  expect(JSON.parse(save()).n).toBe(2)
+  expect(find('#first-light')).toBeNull()
+})
+
+it('이전 1강 진도가 있어도 첫 만남은 깜깜한 화면이고, 글을 열면 이전 자리에서 이어진다', () => {
+  const app = start(1)
+  const prior = JSON.parse(app.save())
+  prior.record[1].part = 4
+  prior.record[1].solved = true
+  dom.window.close()
+  const { click, find, save } = start(1, prior)
+  expect(find('#first-light').dataset.phase).toBe('meet')
+  click('#light-menu')
+  click('#light-words')
+  expect(find('#giveName').hidden).toBe(false)
+  expect(JSON.parse(save()).record[1]).toMatchObject({ part: 4, solved: true })
 })

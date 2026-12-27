@@ -141,9 +141,13 @@ h3{font-size:22px;font-weight:400;color:#ffda8c;margin:20px 0 5px}
   .menu .btn{padding-inline:9px}
   .logo{font-size:20px;gap:4px}
 }
+/* Keep the navigation out of the first paint while the lesson loads. */
+body.number-boot{background:#000}
+body.number-boot>*{visibility:hidden}
 </style><link rel="stylesheet" href="/number/touch.css">
-<link rel="stylesheet" href="/number/language.css?v=play-1"></head>
-<body>
+<link rel="stylesheet" href="/number/language.css?v=play-1">
+<link rel="stylesheet" href="/number/first-light.css?v=1"></head>
+<body class="number-boot">
 <svg class="waves" viewBox="0 0 1200 780" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="edge"><stop stop-color="#5ab1df"/><stop offset=".24" stop-color="#6888ab" stop-opacity="0"/><stop offset=".77" stop-color="#6888ab" stop-opacity="0"/><stop offset="1" stop-color="#8a87e2"/></linearGradient><path id="wave" d="M-10 588Q210 297 470 399T1210 274" stroke="url(#edge)" stroke-width="1"/></defs><g opacity=".47"><use href="#wave"/><use href="#wave" y="10"/><use href="#wave" y="20"/><use href="#wave" y="30"/><use href="#wave" y="40"/><use href="#wave" y="50"/></g></svg>
 <header><a class="logo" style="color:inherit;text-decoration:none" href="/#apps" title="비춤 연구소로 돌아가기"><svg viewBox="0 0 32 28"><path d="M2 21h28M7 26h18M6 17a10 10 0 0 1 20 0M16 1v3M4 6l2 2M28 6l-2 2M1 13l2 .5m28-.5-2 .5" stroke-width="2.3"/></svg>비춤 수학</a>
 <nav class="modes" aria-label="놀이 선택"><button data-mode="story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10a8 8 0 0 1-8 8H9l-6 4 1.5-6A8 8 0 0 1 11 2h2a8 8 0 0 1 8 8Z"/><path d="m12 6 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg>말과 그림</button><button data-mode="book"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>그림책</button><button data-mode="quiz"><svg viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8zM10 21h4"/></svg>수수께끼</button><button data-mode="make"><svg viewBox="0 0 24 24"><path d="m4 16 12-12 4 4L8 20l-5 1zM13 7l4 4"/></svg>문제 만들기</button></nav>
@@ -428,7 +432,7 @@ function openMap(unit=Math.floor((state.n-1)/10)){
  '<h3>'+mathLanguage.units[unit]+'</h3><p class="small">어떤 이야기가 끌려? 길을 고르면 이 단원에서 먼저 만날 수 있어.</p>'+
  '<div class="paths">'+routes.map(([name],i)=>btn(name,`path(${i},${unit})`,i===r?'chosen':'')).join('')+'</div>'+
  '<p class="small">'+hot.join(' → ')+'강'+(r?'부터 보고, 남은 이야기로 이어져.':'')+'</p><div class="lessons">'+
- list.map(n=>{const v=record(n);return btn('<strong style="color:'+DATA[n].accent+'">'+n+'</strong><span>'+DATA[n].title+'<small>'+languageData[n-1].words+'</small><small>'+mathLanguage.progress(n,v)+'</small></span>',"map.close();if(state.end||state.mode!=='story'||state.n!=="+n+")go("+n+")",n===state.n?'here':'')}).join('')+
+ list.map(n=>{const v=record(n);return btn('<strong style="color:'+DATA[n].accent+'">'+n+'</strong><span>'+DATA[n].title+'<small>'+languageData[n-1].words+'</small><small>'+mathLanguage.progress(n,v)+'</small></span>',"map.close();if(state.end||state.mode!=='story'||state.n!=="+n+"||state.n===1)go("+n+")",n===state.n?'here':'')}).join('')+
  '</div><div class="footer"><div class="small" id="save">혼자 푼 수수께끼 '+total+' / 60<br>'+(saved?'이 브라우저에만 진도가 남아.':'창을 닫으면 진도가 사라질 수 있어.')+'</div>'+btn('진도 초기화','resetAsk()','btn')+'</div>';
  map.insertAdjacentHTML('beforeend','<div class="row transfer">'+btn('진도 옮기기','progressDialog()','')+'<a href="/#apps">비춤 연구소</a></div>');
  if(!map.open)map.showModal();map.scrollTop=0
@@ -603,14 +607,16 @@ function make(){
 }
 function changeNum(d){const r=rec(),[lo,hi,v]=spec(state.n);r.make=lo+((r.make??v)-lo+d+hi-lo+1)%(hi-lo+1);r.reveal=false;show()}
 
-function show(scroll=false){
+function show(scroll=false,withWords=false){
+ firstLight.leave();
  mathLanguage.leave();
  document.documentElement.style.setProperty('--accent',item().accent);
  document.getElementById('path').textContent=routes[state.route][0];
  document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(!state.end&&el.dataset.mode===state.mode)));
  const guided=!state.end&&state.mode==='story';
  stage.setAttribute('aria-live',guided?'off':'polite');
- if(guided)mathLanguage.mount(state.n);
+ if(guided&&state.n===1&&!withWords)firstLight.mount();
+ else if(guided)mathLanguage.mount(state.n);
  else {
    stage.innerHTML=state.end?showEnd():state.mode==='book'?bookView():state.mode==='quiz'?quiz():make();
    if(!state.end&&state.mode==='book')touchStory.mount(state.n,rec().step);
@@ -629,7 +635,8 @@ map.addEventListener('click',e=>{if(e.target===map){const r=map.getBoundingClien
 <script src="/number/touch.js?v=play-1"></script>
 <script src="/number/language-data.js?v=play-1"></script>
 <script src="/number/language.js?v=play-1"></script>
-<script>show()</script><!-- Copyright 2018 The Jua Project Authors
+<script src="/number/first-light.js?v=1"></script>
+<script>show();document.body.classList.remove('number-boot')</script><!-- Copyright 2018 The Jua Project Authors
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

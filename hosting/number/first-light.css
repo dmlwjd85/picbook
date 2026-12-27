@@ -1,0 +1,372 @@
+/* The first encounter occupies the entire viewport, including the area
+   normally used by the site's injected screen control. */
+body.first-night {
+  background: #000;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.first-night > header,
+.first-night .waves,
+body.first-night #bichum-screen {
+  display: none !important;
+}
+.first-night #stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+#first-light {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  color: #ffeac0;
+  isolation: isolate;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  --orb: clamp(40px, 10.6vmin, 72px);
+  --home: max(18px, env(safe-area-inset-bottom));
+}
+#night-sky {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  touch-action: none;
+  outline-offset: -5px;
+  transform: none;
+  cursor: pointer;
+}
+#first-light.held #night-sky {
+  cursor: grabbing;
+}
+#night-sky > * {
+  pointer-events: none;
+  display: block;
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+#sunbeam {
+  width: var(--orb);
+  height: var(--orb);
+  animation: light-is-born 1.65s cubic-bezier(0.35, 0, 0.3, 1) both;
+  transition: opacity 0.4s;
+}
+#sunbeam.glide {
+  transition:
+    left 0.47s cubic-bezier(0.32, 0.04, 0.18, 1),
+    top 0.47s cubic-bezier(0.32, 0.04, 0.18, 1),
+    opacity 0.33s;
+}
+#first-light.awake #sunbeam {
+  animation: none;
+}
+#sunbeam .aura,
+#sunbeam .pearl {
+  position: absolute;
+  display: block;
+  inset: 0;
+  border-radius: 50%;
+}
+#sunbeam .aura {
+  animation: orb-breath 3.6s infinite ease-in-out;
+}
+#sunbeam .aura:before,
+#sunbeam .aura:after {
+  content: '';
+  position: absolute;
+  inset: -375%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff9c9 3%,
+    #ffcb66a8 8%,
+    #ffae4140 16%,
+    #ff9e2e18 27%,
+    #fe9e4208 41%,
+    transparent 66%
+  );
+}
+#sunbeam .aura:after {
+  inset: -38%;
+  border: 1px solid #ffe4a56b;
+  background: none;
+  animation: calling 3.6s ease-out infinite;
+}
+#sunbeam .pearl {
+  background: radial-gradient(circle at 47% 41%, #fff 20%, #fffef2 46%, #fff3be 61%, #ffd577 73%, #ffb744);
+  box-shadow:
+    inset 0 0 3px #fffef2,
+    0 0 4px 2px #fff4bb,
+    0 0 16px 5px #ffc453c9,
+    0 0 42px #ffb44588;
+  transition: scale 0.24s ease-out;
+}
+#first-light.held .pearl {
+  scale: 1.24;
+}
+#first-light[data-phase='hidden'] #sunbeam {
+  opacity: 0;
+  transition-delay: 0s, 0s, 0.29s;
+}
+#veil-cloud {
+  width: clamp(128px, 42vw, 216px);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.72;
+  transform-origin: 0 0;
+  transition:
+    opacity 0.6s,
+    scale 0.65s,
+    visibility 0s 0.65s;
+}
+#veil-cloud svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: none;
+  filter: drop-shadow(0 1px 23px #6c99ca2b);
+  animation: drift 4s infinite ease-in-out;
+}
+#first-light:is([data-phase='cover'], [data-phase='hidden'], [data-phase='again']) #veil-cloud {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+  transition-delay: 0s;
+}
+#first-light[data-phase='hidden'] #veil-cloud {
+  scale: 1.1;
+  transition-delay: 0.26s;
+}
+#first-light[data-phase='found'] #veil-cloud {
+  scale: 1.45;
+}
+#veil-cloud .cloud-ember {
+  opacity: 0;
+}
+#first-light[data-phase='hidden'] .cloud-ember {
+  animation: cloud-breath 4s 0.32s ease-in-out infinite;
+}
+#light-name {
+  visibility: hidden;
+  opacity: 0;
+
+  font:
+    400 clamp(26px, 6vmin, 40px)/1 Jua,
+    sans-serif;
+  color: #ffe5ae;
+  text-shadow: 0 0 25px #ffcf605c;
+  white-space: nowrap;
+  transition: opacity 0.45s;
+}
+#light-name.glide {
+  transition:
+    left 0.47s cubic-bezier(0.32, 0.04, 0.18, 1),
+    top 0.47s cubic-bezier(0.32, 0.04, 0.18, 1),
+    opacity 0.45s;
+}
+#first-light #light-menu.opposite {
+  right: auto;
+  left: max(14px, env(safe-area-inset-left));
+}
+#first-light[data-phase='follow']:not(.held) .aura {
+  animation:
+    orb-breath 3.6s infinite ease-in-out,
+    invite-follow 4s 0.38s infinite ease-in-out;
+}
+@keyframes invite-follow {
+  0%,
+  55%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: 38% -24%;
+  }
+}
+#light-name span {
+  display: none;
+  margin-left: 0.6em;
+  color: #fff7d9;
+}
+#first-light[data-phase='found'] #light-name:not(.glide) {
+  transition-delay: 0.4s;
+}
+#first-light[data-phase='found'] #light-name,
+#first-light.named[data-phase='again'] #light-name {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s, 0s, 0.4s;
+}
+#first-light.named #light-name span {
+  display: inline;
+  animation: opening 0.65s both;
+}
+#first-light [hidden] {
+  display: none !important;
+}
+#light-menu,
+#light-next {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  height: 48px;
+  min-width: 48px;
+  border-radius: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  touch-action: manipulation;
+}
+#light-menu {
+  top: max(12px, env(safe-area-inset-top));
+  opacity: 0;
+  pointer-events: none;
+  color: #b5c0d5;
+  transition: opacity 0.6s;
+}
+#light-menu svg {
+  width: 25px;
+  height: 22px;
+  fill: currentColor;
+  stroke: none;
+}
+#first-light.awake:not(.held) #light-menu {
+  opacity: 0.68;
+  pointer-events: auto;
+  transition-delay: 1s;
+}
+#first-light #light-menu:is(:focus-visible, [aria-expanded='true']) {
+  opacity: 1;
+  pointer-events: auto;
+  transition: none;
+}
+#light-next {
+  bottom: calc(var(--home) + 18px);
+  padding: 0 9px 0 17px;
+  background: #211b12;
+  border: 1px solid #634720;
+  font-size: 18px;
+  color: #ffdc8c;
+  gap: 1px;
+  animation: opening 0.7s 0.8s both;
+}
+#first-light.paused #light-next,
+#first-light[data-phase='hidden'] #light-next {
+  visibility: hidden;
+}
+#night-tools {
+  position: absolute;
+  top: max(66px, calc(54px + env(safe-area-inset-top)));
+  right: max(14px, env(safe-area-inset-right));
+  min-width: 200px;
+  max-width: min(83vw, 275px);
+  max-height: calc(100% - 74px - env(safe-area-inset-top));
+  padding: 9px;
+  background: #101319f5;
+  border: 1px solid #ffffff24;
+  border-radius: 23px;
+  box-shadow: 0 6px 28px #000b;
+  overflow: auto;
+}
+#night-tools button {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  font-size: 18px;
+  border-radius: 15px;
+  color: #eaf0fa;
+}
+#night-tools #light-resume {
+  color: #ffdf95;
+  background: #322710;
+}
+#night-tools p {
+  color: #b2bfd4;
+  font-size: 16px;
+  margin: 8px 10px 14px;
+}
+#night-tools button:hover {
+  background: #262d3e;
+}
+@keyframes light-is-born {
+  0%,
+  15% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes opening {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes orb-breath {
+  0%,
+  100% {
+    transform: scale(0.94);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+@keyframes calling {
+  0%,
+  36% {
+    opacity: 0;
+    transform: scale(0.67);
+  }
+  42% {
+    opacity: 0.45;
+  }
+  82%,
+  100% {
+    opacity: 0;
+    transform: scale(1.58);
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateY(2%);
+  }
+  50% {
+    transform: translateY(-4%);
+  }
+}
+@keyframes cloud-breath {
+  0% {
+    opacity: 0.88;
+  }
+  25%,
+  60% {
+    opacity: 0;
+  }
+  84%,
+  100% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #first-light *,
+  #first-light *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+  #first-light[data-phase='hidden'] .cloud-ember {
+    opacity: 0.35;
+  }
+}
