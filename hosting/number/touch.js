@@ -93,13 +93,17 @@ const touchStory = (() => {
       cursor = null,
       keys = []
     const sky = n <= 2
+    // Two simple scales have no labels above the pans. Leave just enough
+    // headroom for all twelve weights at their highest possible position.
+    const top = guided && (n === 41 || n === 47) ? 60 : 0
     if (sky) {
       paper.classList.add('sky')
       field.setAttribute('viewBox', '0 -80 700 480')
+      field.setAttribute('preserveAspectRatio', 'none')
     }
     if (weighing) {
       paper.classList.add('balance-board')
-      field.setAttribute('viewBox', '0 0 700 404')
+      field.setAttribute('viewBox', `0 ${top} 700 ${404 - top}`)
       if (free) {
         field.querySelector('defs').remove()
         query('.restore').textContent = '처음 저울로'
@@ -196,8 +200,11 @@ const touchStory = (() => {
     function ripple(x, y) {
       const el = document.createElement('span')
       el.className = 'splash'
-      el.style.left = x / 7 + '%'
-      el.style.top = (sky ? (y + 80) / 4.8 : y / (weighing ? 4.04 : 3.2)) + '%'
+      const m = field.getScreenCTM?.()
+      if (!m) return
+      const bounds = paper.getBoundingClientRect()
+      el.style.left = m.a * x + m.e - bounds.left + 'px'
+      el.style.top = m.d * y + m.f - bounds.top + 'px'
       paper.appendChild(el)
       setTimeout(() => el.remove(), 550)
     }
@@ -210,10 +217,19 @@ const touchStory = (() => {
       draw(JSON.parse(history.at(-1)))
     }
     function point(e) {
+      // A wide play surface can have margins around the SVG. Convert real
+      // screen coordinates through the SVG's own aspect-preserving transform.
+      const m = field.getScreenCTM?.()
+      if (m && m.a && m.d)
+        return [
+          limit((e.clientX - m.e) / m.a, 0, 700),
+          limit((e.clientY - m.f) / m.d, sky ? -80 : top, sky ? 400 : weighing ? 404 : 320),
+        ]
       const r = paper.getBoundingClientRect()
       return [
         limit(((e.clientX - r.left) * 700) / r.width, 0, 700),
-        limit((e.clientY - r.top) / r.height, 0, 1) * (sky ? 480 : weighing ? 404 : 320) - (sky ? 80 : 0),
+        limit((e.clientY - r.top) / r.height, 0, 1) * (sky ? 480 : weighing ? 404 - top : 320) +
+          (sky ? -80 : top),
       ]
     }
     paper.onpointerdown = (e) => {
@@ -243,13 +259,10 @@ const touchStory = (() => {
         } else {
           if (!p.held) {
             const nodes = Array.from(objects.querySelectorAll('.weight'))
-            const r = paper.getBoundingClientRect()
             const distance = (el) => {
               const box = el.getBoundingClientRect()
-              return Math.hypot(
-                ((box.x + box.width / 2 - r.x) / r.width) * 700 - p.x,
-                ((box.y + box.height / 2 - r.y) / r.height) * 404 - p.y,
-              )
+              const [x, y] = point({ clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 })
+              return Math.hypot(x - p.x, y - p.y)
             }
             p.held = nodes.sort((a, b) => distance(a) - distance(b))[0]
             if (p.held) p.held.style.visibility = 'hidden'
@@ -285,7 +298,7 @@ const touchStory = (() => {
       const [x, y] = cursor || [350, 160]
       cursor = [
         limit(x + (e.key === 'ArrowRight' ? 35 : e.key === 'ArrowLeft' ? -35 : 0), 15, 685),
-        limit(y + (e.key === 'ArrowDown' ? 32 : e.key === 'ArrowUp' ? -32 : 0), 15, weighing ? 389 : 305),
+        limit(y + (e.key === 'ArrowDown' ? 32 : e.key === 'ArrowUp' ? -32 : 0), top + 15, weighing ? 389 : 305),
       ]
       query('.aim').innerHTML = circle(...cursor, 20, 'none', '#fff', 3)
     }
@@ -512,10 +525,10 @@ const touchStory = (() => {
           const sky = s.lights
             .map(([x, y], k) =>
               has('hidden', k)
-                ? `<g transform="translate(${limit(x, 80, 620)} ${limit(y, -20, 340)})" fill="#314765">
+                ? `<g transform="translate(${limit(x, 80, 620)} ${limit(y, -20, 340)})" fill="#314765"><g class="sky-piece">
               <rect x="-75" y="-18" width="150" height="62" rx="31"/><circle cx="-13" cy="-12" r="42"/>
-              <circle cx="32" cy="-5" r="30"/>${label(0, 21, '?', lav, 49)}</g>`
-                : `<g class="glow-${k}"><g class="spark">${ring(x, y, 41, colors[k])}</g>${light(x, y, colors[k], 24)}</g>`,
+              <circle cx="32" cy="-5" r="30"/>${label(0, 21, '?', lav, 49)}</g></g>`
+                : `<g class="glow-${k}"><g class="sky-piece"><g class="spark">${ring(x, y, 41, colors[k])}</g>${light(x, y, colors[k], 24)}</g></g>`,
             )
             .join('')
           const title = !count
@@ -542,7 +555,8 @@ const touchStory = (() => {
                 : [has('hidden', 1) ? '파란빛 찾기' : '파란빛 숨기기', () => toggle('hidden', 1)],
             )
           return [
-            sky + (i === 5 && !s.hidden ? label(350, 306, count, warm, 50) : ''),
+            sky +
+              (i === 5 && !s.hidden ? '<g class="sky-piece">' + label(350, 306, count, warm, 50) + '</g>' : ''),
             title,
             s.hidden
               ? '빛이 있던 곳을 다시 짚어 봐.'
