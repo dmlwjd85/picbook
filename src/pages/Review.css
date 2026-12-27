@@ -1,9 +1,19 @@
+.review-tools {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: .85rem;
+}
+.review-tools .screen-toggle, .review-album nav .screen-toggle {
+  min-height: 44px;
+  flex: none;
+}
+.review-tools .review-link { flex: 1; }
 .review-link {
   display: flex;
   align-items: center;
   gap: .8rem;
   padding: .65rem 1rem;
-  margin-bottom: .85rem;
   border-radius: 1rem;
   background: linear-gradient(105deg,#172855,#384683);
   border: 1px solid #ffffff24;
@@ -170,3 +180,18 @@ html.play-immersive .play-shell header .review-listen {
   html.play-immersive .play-shell header .review-listen { font-size: .74rem; padding: .38rem .44rem; }
 }
 @media (max-height: 510px) { .review-hint { display: none; } }
+
+@media (max-width: 599px) {
+  .review-tools .screen-toggle, .review-album nav .screen-toggle {
+    flex-direction: column;
+    gap: .15rem;
+    font-size: .72rem;
+    padding: .5rem .45rem;
+  }
+  .review-tools .review-link img { width: 2.85rem; }
+  .review-tools { gap: .4rem; }
+}
+@media (max-width: 359px) {
+  .review-tools .review-link > :is(img, svg) { display: none; }
+  .review-tools .review-link { gap: .3rem; }
+}

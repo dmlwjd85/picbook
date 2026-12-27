@@ -9,7 +9,9 @@ import { REVIEW_SIZE, reviewSheets, sampleSheets, type ReviewSheet } from '../li
 import { createWordVoice } from '../lib/wordVoice'
 import { subscribeFeed, feedVersion } from '../malbitFeed'
 import { useTypingRecordStore } from '../state/typingRecordStore'
-import PlayPage from './PlayPage'
+import { PlayReader } from './PlayPage'
+import { FullscreenButton } from '../components/Fullscreen'
+import { useFullscreen } from '../hooks/useFullscreen'
 import './Review.css'
 
 function PrintedLine({ page }: { page: ReviewSheet }) {
@@ -26,7 +28,8 @@ function PrintedLine({ page }: { page: ReviewSheet }) {
 
 type Round = { pages: ReviewSheet[]; index: number; sample: boolean }
 
-function Album({ round, pending, start, back, guest }: {
+function Album({ round, pending, start, back, guest, screen }: {
+  screen: ReturnType<typeof useFullscreen>
   round: Round; pending: ReviewSheet[]; start: () => void; back: string; guest: boolean
 }) {
   const { pages, sample, index } = round
@@ -62,7 +65,9 @@ function Album({ round, pending, start, back, guest }: {
         <nav>
           <Link to={back}>← 책장으로</Link>
           <span>{sample ? '미리 보기' : done ? '복습 완료' : '오늘의 복습'} · {pages.length}쪽</span>
+          <FullscreenButton screen={screen} />
         </nav>
+        {screen.fallback && <p role="status">이 브라우저에서는 창 크기에 맞춰 보여 드려요.</p>}
         <header>
           <div className="review-stars" aria-hidden="true">✦ ★ ✦</div>
           <h1 className="font-display">{done ? '그림책을 완성했어요!' : '나만의 복습 그림책'}</h1>
@@ -106,6 +111,7 @@ function Album({ round, pending, start, back, guest }: {
 }
 
 function ReviewReader({ owner, school, access }: { owner: string; school: boolean; access: AccessContext }) {
+  const screen = useFullscreen()
   const back = school ? '/school/books' : access.loggedIn ? '/bookshelf' : '/'
   const read = () => reviewSheets(owner, useTypingRecordStore.getState().byUser[owner] ?? [], access)
   const [pending, setPending] = useState(read)
@@ -121,12 +127,12 @@ function ReviewReader({ owner, school, access }: { owner: string; school: boolea
       if (index + 1 === pages.length) setPending(read())
       setRound({ ...round, index: index + 1 })
     }
-    return <PlayPage school={school} key={index} review={{ page, index, total: pages.length, sample: round.sample, next }} />
+    return <PlayReader screen={screen} school={school} key={index} review={{ page, index, total: pages.length, sample: round.sample, next }} />
   }
   function start() {
     setRound({ pages: round.sample ? pages : pending.slice(0, REVIEW_SIZE), index: 0, sample: round.sample })
   }
-  return <Album round={round} pending={pending} back={back} start={start} guest={owner === 'guest'} />
+  return <Album screen={screen} round={round} pending={pending} back={back} start={start} guest={owner === 'guest'} />
 }
 
 export default function ReviewPage({ school = false }: { school?: boolean }) {

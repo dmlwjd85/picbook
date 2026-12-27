@@ -145,7 +145,17 @@ type ReviewStep = {
   next: () => void
 }
 
-export default function PlayPage({school=false, review}:{school?:boolean; review?: ReviewStep}) {
+export default function PlayPage({ school = false }: { school?: boolean }) {
+  const screen = useFullscreen()
+  return <PlayReader school={school} screen={screen} />
+}
+
+// A review can change source books without exiting fullscreen between pages.
+export function PlayReader({ school, review, screen }: {
+  school: boolean
+  review?: ReviewStep
+  screen: ReturnType<typeof useFullscreen>
+}) {
   const params = useParams<{ bookId: string }>()
   const sheet = review?.page
   const sample = review?.sample
@@ -164,7 +174,6 @@ export default function PlayPage({school=false, review}:{school?:boolean; review
   const addRecord = useTypingRecordStore((s) => s.addRecord)
   /** 같은 문장에서 엔터를 여러 번 눌러도 기록은 한 번만 */
   const recordedSentenceRef = useRef<string | null>(null)
-  const screen = useFullscreen()
   const fullscreenActive = screen.active
   const setSession = usePlaySessionStore((s) => s.setSession)
   const { inset: keyboardInset, height: vvHeight, keyboard } = useVisualViewportLayout()

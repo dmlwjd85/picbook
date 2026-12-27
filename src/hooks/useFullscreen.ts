@@ -6,6 +6,10 @@ type SafariDocument = Document & {
 }
 type ScreenRoot = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> }
 
+// React unmounts one surface before mounting the next. Leave fullscreen only
+// when the whole sequence of shelf, review and reader has been left.
+let surfaces = 0
+
 export function useFullscreen() {
   const doc = document as SafariDocument
   const root = doc.documentElement as ScreenRoot
@@ -19,6 +23,7 @@ export function useFullscreen() {
     try { localStorage.setItem('picbook.screen-guide', 'seen') } catch { /* session only */ }
   }
   useEffect(() => {
+    surfaces++
     const sync = () => {
       const on = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement || root.classList.contains('window-fit'))
       root.classList.toggle('play-fullscreen', on)
@@ -38,9 +43,13 @@ export function useFullscreen() {
       doc.removeEventListener('fullscreenchange', sync)
       doc.removeEventListener('webkitfullscreenchange', sync)
       doc.removeEventListener('keydown', escape)
-      root.classList.remove('play-fullscreen', 'window-fit')
-      if (doc.fullscreenElement === root) void doc.exitFullscreen().catch(() => {})
-      else if (doc.webkitFullscreenElement === root) void doc.webkitExitFullscreen?.()
+      surfaces--
+      queueMicrotask(() => {
+        if (surfaces) return
+        root.classList.remove('play-fullscreen', 'window-fit')
+        if (doc.fullscreenElement === root) void doc.exitFullscreen().catch(() => {})
+        else if (doc.webkitFullscreenElement === root) void doc.webkitExitFullscreen?.()
+      })
     }
   }, [doc, root])
 
