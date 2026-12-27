@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom'
 import { MalbitText } from '../components/MalbitText'
 import { lakeLine, pages } from '../data/lakeTrial'
 import { useTypingInput } from '../hooks/useTypingInput'
-import { ink } from '../lib/malbit'
+import { starAt, ink } from '../lib/malbit'
 import { wordverseTrial } from '../lib/trial'
 import { feedVersion, subscribeFeed } from '../malbitFeed'
 import './Trial.css'
@@ -21,7 +21,7 @@ function Sentence({ page, length }: { page: (typeof pages)[number]; length: numb
   return (
     <MalbitText line={line}>
       {Array.from(page.text, (ch, i) => (
-        <span key={i} className={i < length ? 'lake-written' : undefined} style={ink(line.marks.get(i))}>
+        <span key={i} {...starAt(line, i)} className={i < length ? 'lake-written' : undefined} style={ink(line.marks.get(i))}>
           {ch}
         </span>
       ))}
@@ -46,7 +46,7 @@ function Spread({
   function piece(i: number, light = false) {
     if (i !== 0) return words[i]
     return Array.from(words[i], (ch, at) => (
-      <span key={at} style={ink(line.marks.get(at), light)}>
+      <span key={at} {...starAt(line, at)} style={ink(line.marks.get(at), light)}>
         {ch}
       </span>
     ))

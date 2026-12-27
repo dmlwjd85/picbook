@@ -1,3 +1,4 @@
+@import './school/stars.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

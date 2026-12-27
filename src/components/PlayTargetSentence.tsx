@@ -1,5 +1,5 @@
 import { MalbitText, type OpenMeaning } from './MalbitText'
-import { ink, type MalbitLine } from '../lib/malbit'
+import { starAt, ink, type MalbitLine } from '../lib/malbit'
 import { useLayoutEffect, useRef } from 'react'
 
 export type SentencePrompt = {
@@ -74,6 +74,7 @@ export function PlayTargetSentence({
     return (
       <span
         key={`${i}-${ch}`}
+        {...starAt(line, i)}
         ref={isCaret ? caretRef : undefined}
         className={cls}
         style={{
