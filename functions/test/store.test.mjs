@@ -4,11 +4,11 @@ import { initializeApp, deleteApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 import { config, toss, createStore } from '../commerce.mjs'
 const mode = 'test',
-  amount = 9900
+  amount = 5900
 test('no live merchant by default, no secret sent to client', () => {
   const env = {
     STORE_MODE: 'live',
-    STORE_PRICE_KRW: '9900',
+    STORE_PRICE_KRW: '5900',
     TOSS_CLIENT_KEY: 'live_ck_x',
     STORE_SELLER: '판매자',
     STORE_SUPPORT: 'test',
@@ -97,7 +97,7 @@ test(
     await a.rejects(store.start(uid, amount))
     await a.rejects(store.reconcile(orderId, 'other'))
     p.status = 'PARTIAL_CANCELED'
-    p.balanceAmount = 6000
+    p.balanceAmount = amount - 3900
     await store.reconcile(orderId)
     a.equal((await user.collection('orders').doc(orderId).get()).get('refunded'), 3900)
     p.status = 'CANCELED'

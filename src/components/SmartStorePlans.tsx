@@ -1,56 +1,36 @@
 import { useEffect, useState } from 'react'
 import pricing from '../../functions/family-plans.json'
-import { money, when } from '../lib/membership'
+import { money } from '../lib/membership'
 import './Coupons.css'
 
-// Populate only after verifying delivery and refund against the seller integration.
-// No link or running countdown is shown for an unconfirmed launch.
-const sale: { start: string; links: Record<number, string> } = { start: '', links: {} }
+import { linkFor, sale, storeReady } from '../lib/smartStore'
 
-export default function SmartStorePlans() {
-  const [now, setNow] = useState(() => Date.now())
-  const start = Date.parse(sale.start)
-  const until = start + pricing.promotionDays * 86400000
-  const open = now >= start
-  const promo = !open || now < until
+export default function SmartStorePlans({ preview = false }: { preview?: boolean }) {
+  const [open, setOpen] = useState(storeReady)
   useEffect(() => {
     if (!sale.start) return
-    const timer = window.setInterval(() => setNow(Date.now()), 15000)
+    const timer = window.setInterval(() => setOpen(storeReady()), 15000)
     return () => clearInterval(timer)
   }, [])
   return (
     <div className="vc-plans">
-      <h4>{!open ? '스마트스토어 판매 준비 중' : '스마트스토어에서 구매하기'}</h4>
-      {promo && (
-        <p>
-          {open ? when(until, true) + ' 전까지' : '판매 시작부터 30일간'} 장기 이용권에 출시 기념가를
-          적용해요.
-        </p>
-      )}
-      {promo && (
-        <div className="vc-plan vc-caption">
-          <span>기간</span><span>행사 후 가격</span><span>출시 기념가</span>
+      <h4>{preview ? '이용 기간별 가격' : !open ? '스마트스토어 판매 준비 중' : '스마트스토어에서 구매하기'}</h4>
+      {!preview && !open && <p>아직 결제할 수 없어요. 이미 받은 쿠폰이나 학교 코드는 지금도 등록할 수 있어요.</p>}
+      <div className="vc-plan vc-caption"><span>이용 기간</span><span>1회 결제 금액</span></div>
+      {pricing.plans.map(({ days, amount }) => (
+        <div className="vc-plan" key={days}>
+          <b>{days}일권</b>
+          <strong>{money(amount)}</strong>
+          {!preview && open && linkFor(days) && (
+            <a target="_blank" rel="noopener noreferrer" href={linkFor(days)} aria-label={days + '일권 구매'}>
+              구매 ↗
+            </a>
+          )}
         </div>
-      )}
-      {pricing.plans.map(({ days, regular, launch }) => {
-        const link = sale.links[days]
-        return (
-          <div className="vc-plan" key={days}>
-            <b>{days}일권</b>
-            {promo && <span>{launch < regular ? money(regular) : '변동 없음'}</span>}
-            <strong>{money(promo ? launch : regular)}</strong>
-            {open && /^https:\/\/smartstore\.naver\.com\/[\w.-]+\/products\/\d+$/.test(link) && (
-              <a target="_blank" rel="noopener noreferrer" href={link} aria-label={days + '일권 구매'}>
-                구매 ↗
-              </a>
-            )}
-          </div>
-        )
-      })}
-      <p>
-        쿠폰을 등록한 순간부터 이용 기간이 시작돼요. 결제 후 {pricing.registerDays}일 안에 등록해
-        주세요. 다른 이용권과 겹치는 기간은 합산되지 않아요.
-      </p>
+      ))}
+      <p>보호자 계정 하나로 모든 아이가 함께 써요. 자동으로 갱신되지 않아요.</p>
+      <p>{open ? '' : '판매가 열리면 '}스마트스토어에서 결제한 뒤 받은 NP 번호를 이 페이지의 ‘가족 쿠폰 등록’에 입력해 주세요.</p>
+      <p>결제 후 {pricing.registerDays}일 안에 한 번 등록할 수 있어요. 등록한 순간부터 이용 기간이 시작되고, 다른 이용권과 겹치는 기간은 합산되지 않아요.</p>
     </div>
   )
 }

@@ -299,7 +299,7 @@
 }
 .vc-plan {
   display: grid;
-  grid-template-columns: 1fr minmax(66px, 29%) minmax(74px, 29%);
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 5px;
   border-bottom: 1px solid #cfdee8;
@@ -321,7 +321,7 @@
   padding: 4px 0;
 }
 .vc-plan strong {
-  grid-column: 3;
+  grid-column: 2;
   color: #00604b;
   font-size: 16px;
 }
@@ -330,3 +330,9 @@
   font-weight: 700;
   color: #074998;
 }
+
+.vc-info { margin:18px 0; color:#234260; text-align:left; font-size:15px }
+.vc-info summary { font-weight:750; padding:14px; background:#eef3fa; border-radius:12px; cursor:pointer }
+.vc-info > p { margin:12px 0; line-height:1.6 }
+.vc-info .vc-plans { margin-top:10px }
+.vc-entry p.vc-hold { background:#e3ebfb; border-radius:10px; padding:10px 12px; color:#284a86; font-weight:700; font-size:14px }

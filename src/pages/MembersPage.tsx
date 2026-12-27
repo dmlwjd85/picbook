@@ -1,3 +1,4 @@
+import { PaymentInbox } from '../components/PaymentInbox'
 import { GuestPanel } from './GuestPanel'
 import { CouponDesk } from '../components/CouponDesk'
 import SchoolAdmin from '../components/SchoolAdmin'
@@ -372,6 +373,7 @@ function Directory({ admin }: { admin: string }) {
       {error && <p role="alert">회원 정보를 불러오지 못했어요. 관리자 권한과 네트워크를 확인해 주세요.</p>}
       {state === 'reconnecting' && <p role="status" className="md-warning">연결을 기다리고 있어요. 마지막으로 확인한 기록이며 지금 학습 상태는 잠시 숨겼어요.</p>}
       {notice && <p role="status">{notice}</p>}
+      <PaymentInbox key={admin} admin={admin} />
       <div className="md-cards">
         {[
           { title: '가입 가족', n: count(data.length), sub: '등록한 아이 ' + count(stats.profiles) + '명', filter: '전체' },

@@ -22,3 +22,17 @@ self.addEventListener('fetch', event => {
     )),
   )
 })
+
+// Only handle our own notices. The members route rechecks sign-in and role.
+self.addEventListener('notificationclick', event => {
+  if (event.notification.data?.type !== 'bichum-payment') return
+  event.notification.close()
+  const url = new URL('members/#payments', scope)
+  event.waitUntil((async () => {
+    const tabs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    const found = tabs.find(tab => new URL(tab.url).pathname.replace(/\/$/, '') === url.pathname.slice(0, -1))
+    if (!found) return self.clients.openWindow(url.href)
+    await found.focus()
+    found.postMessage({ type: 'bichum:open-payments' })
+  })())
+})
