@@ -3,7 +3,7 @@ import { activeChild } from './familyProfile'
 import { getPicbookAuth, getPicbookFirestore } from './firebase'
 import { creditVisit, watchVisits } from './dailyStars'
 
-export async function collectDaily(uid: string, id: string, day: () => number) {
+export async function collectDaily(uid: string, id: string, day?: () => number) {
   const auth = getPicbookAuth()
   const db = await getPicbookFirestore()
   if (!auth || !db) throw Error('offline')

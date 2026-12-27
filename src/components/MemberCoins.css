@@ -1,0 +1,27 @@
+.mc-wallet { margin:12px 0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.mc-head, .mc-actions, .mc-amount { display:flex; align-items:stretch; gap:7px }
+.mc-head { flex-wrap:wrap }
+.mm-dialog .mc-wallet button { font:inherit; font-weight:700; font-size:14px; cursor:pointer;
+  border:1px solid #cbd3e0; border-radius:11px; padding:10px 14px; color:#344367; background:white; min-height:42px }
+.mm-dialog .mc-wallet button.mm-coin-book { flex:1 1 160px; margin:0; background:#fffaeb; border-color:#eed298 }
+.mm-dialog .mc-wallet button.mc-main { background:#453eaa; color:#fff; border-color:#453eaa }
+.mc-main span { color:#ffe191 }
+.mm-dialog .mc-wallet button:hover:not(:disabled) { box-shadow:inset 0 0 0 2px #9589fe }
+.mm-dialog .mc-wallet button:disabled { opacity:.55; cursor:default }
+.mc-grant { margin-top:8px; border:1px solid #dcd9f5; background:#f6f5ff; border-radius:14px; padding:16px; color:#242453 }
+.mc-grant label,.mc-grant strong { font-size:16px; font-weight:750 }
+.mc-amount { margin:10px 0 6px; flex-wrap:wrap }
+.mc-amount input { flex:1 1 94px; padding:10px; border:1px solid #b3b6ce; background:white; color:#202341;
+  border-radius:10px; font:inherit; font-size:16px; width:100%; min-width:0 }
+.mm-dialog .mc-amount button { flex:auto; padding:8px 10px }
+.mm-dialog .mc-amount button[aria-pressed=true] { color:#4336a0; border-color:#6b5ae2; background:#e9e6ff }
+.mc-actions { margin-top:14px; justify-content:flex-end; flex-wrap:wrap }
+.mc-change { display:flex; gap:8px; flex-wrap:wrap; background:white; padding:12px; border-radius:11px; margin-top:12px }
+.mc-change b { color:#453eaa }
+.mc-success, .mc-wallet [role=alert] { padding:10px 0 2px; color:#006a54; font-weight:650; font-size:14px }
+.mc-wallet [role=alert] { color:#982441 }
+@media(max-width:480px) {
+  .mc-grant { padding:12px }
+  .mm-dialog .mc-wallet button { padding:9px 10px }
+  .mc-amount input { flex-basis:100% }
+}

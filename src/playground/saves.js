@@ -1,3 +1,5 @@
+import { collectDaily } from '../lib/attendance'
+import { starKey } from '../lib/starGifts'
 import { doc, deleteField, FieldPath, serverTimestamp, getDocFromServer, onSnapshot, runTransaction } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../lib/firebase'
 import { settle } from '../lib/roundCoins'
@@ -257,11 +259,17 @@ export async function transfer(uid, child, gift) {
 
 // Keep only the signed-in lobby subscribed. A game session reads its own
 // latest revision on entry and never swaps its player during a round.
-export async function watchWallet(uid, listener) {
+export async function watchWallet(uid, child, listener) {
   const ref = await account(uid)
   const stop = onSnapshot(ref, { includeMetadataChanges: true }, snap => {
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites || !snap.exists()) return
     if (getPicbookAuth()?.currentUser?.uid === uid) listener(snap.data())
   }, () => showStatus('남은 별을 확인하지 못했어요. 다시 열어 확인해 주세요.'))
+  const error = () => showStatus('선물한 별을 불러오지 못했어요. 다시 열어 확인해 주세요.', true)
+  const gifts = onSnapshot(doc(ref, 'passes', starKey(child)), { includeMetadataChanges: true }, item => {
+    if (item.metadata.fromCache || item.metadata.hasPendingWrites || !item.exists()) return
+    void collectDaily(uid, child).catch(error)
+  }, error)
+  window.addEventListener('pagehide', gifts, { once: true })
   window.addEventListener('pagehide', stop, { once: true })
 }

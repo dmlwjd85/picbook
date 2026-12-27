@@ -132,6 +132,7 @@ export function summarizeFamily(uid: string, doc: Row) {
       name: child.name,
       balance: coins(row(data.coinsV1)),
       coinLog: data[logField],
+      masterTotal: numeric(row(data.coinsV1).masterTotal),
       days,
       percent: percent(days, 365),
       updated: numeric(book.updatedAt),

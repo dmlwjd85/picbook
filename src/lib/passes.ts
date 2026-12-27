@@ -1,3 +1,4 @@
+import { starPrefix } from './starGifts'
 import {
   collection,
   doc,
@@ -39,7 +40,7 @@ export async function fetchPasses(uid: string): Promise<string[]> {
   if (!db) return []
   try {
     const snap = await getDocs(collection(db, 'users', uid, 'passes'))
-    return openPasses(await Promise.all(snap.docs.map(verifiedPass)))
+    return openPasses(await Promise.all(snap.docs.filter(d => !d.id.startsWith(starPrefix)).map(verifiedPass)))
   } catch (e) {
     console.warn('[비춤 픽쳐북] 이용권 불러오기 실패', e)
     return []
@@ -141,7 +142,7 @@ export async function watchPasses(uid: string, push: (items:string[])=>void) {
   }
   const stop = onSnapshot(collection(db, 'users', uid, 'passes'), snap => {
     reset()
-    const all = snap.docs
+    const all = snap.docs.filter(d => !d.id.startsWith(starPrefix))
     const refresh = () => {
       const version = ++generation
       void Promise.all(all.map(verifiedPass)).then(items => {

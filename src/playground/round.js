@@ -114,7 +114,7 @@ export function openGame([id, app], member, params, player) {
         gate.enter(save.wallet, start)
         if (!watching) {
           watching = true
-          void watchWallet(member, profile => {
+          void watchWallet(member, player.id, profile => {
             gate.update(profile.wordverseV1?.[player.id]?.coinsV1 ?? {})
           }).catch(() => { watching = false })
         }

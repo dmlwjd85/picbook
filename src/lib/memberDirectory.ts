@@ -1,3 +1,4 @@
+import { starPrefix } from './starGifts'
 import {
   collection,
   doc,
@@ -17,7 +18,7 @@ import { summarizeFunnel } from './progressFunnel'
 import { DAY, GIFT, asPass, isActive, summarizeFamily, type FamilySummary, type PassInfo } from './membership'
 export type DirectoryEntry = FamilySummary & { passes: PassInfo[] | null | undefined; signals: Signal[] }
 
-async function verifiedDB(uid: string) {
+export async function verifiedDB(uid: string) {
   const db = await getPicbookFirestore()
   if (
     !db ||
@@ -87,7 +88,7 @@ export function watchMembers(
             await Promise.all(
               batch.map(async (id) => {
                 const passes = await getDocsFromServer(collection(users, id, 'passes'))
-                  .then((items) => Promise.all(items.docs.map(verifiedPass)))
+                  .then((items) => Promise.all(items.docs.filter(d => !d.id.startsWith(starPrefix)).map(verifiedPass)))
                   .catch(() => null)
                 const entry = families.get(id)
                 if (current() && entry) families.set(id, { ...entry, passes })

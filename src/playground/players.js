@@ -1,5 +1,5 @@
 import { collectDaily } from '../lib/attendance'
-import { watchVisits, dailyGift } from '../lib/dailyStars'
+import { watchVisits } from '../lib/dailyStars'
 import { addReader } from '../lib/familyCloud'
 import { activeChild, chooseReader } from '../lib/familyProfile'
 import { coins, playerList, childBook, sharedField } from '../lib/playgroundFamily'
@@ -172,12 +172,12 @@ export async function playerSession(uid, welcome, direct) {
   if (mode.day) {
     // Commit the gift before showing the price, including a direct game link.
     const today = mode.day()
-    if (dailyGift(wallet(data), today)) {
-      await reward(mode.day)
-      await refresh()
-    }
+    if (await collectDaily(uid, id, mode.day)) await refresh()
     watchVisits(reward, mode.day, today)
-  } else watchVisits(reward)
+  } else {
+    if (await collectDaily(uid, id)) await refresh()
+    watchVisits(reward)
+  }
   async function move(gift) {
     if (!await confirmGift(selected, gift)) return false
     await transfer(uid, id, gift)
@@ -275,7 +275,7 @@ export async function playerSession(uid, welcome, direct) {
       void showBook()
     }
     const summary = d => JSON.stringify([playerList(d), d.wordverseV1?.[id]?.[logField]?.head, coins(d.coinsV1), sharedGames(d)])
-    await watchWallet(uid, next => {
+    await watchWallet(uid, id, next => {
       if (summary(data) === summary(next)) return
       const updated = playerList(next)
       const current = updated.find(p => p.id === id)

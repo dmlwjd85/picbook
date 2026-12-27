@@ -1,3 +1,4 @@
+import { giftRef } from './starGifts'
 import { logRows } from './coinLog'
 import { dayLength, koreaDay } from './roundCoins'
 
@@ -23,7 +24,7 @@ export function statement(log: unknown, today = koreaDay()) {
     totals[type] += Math.abs(delta) || 1
     const item = { day, clock, left, delta, type, kind }
     if (kind === 'daily') return [{ ...item, title: '출석 선물' }]
-    if (kind === 'gift') return [{ ...item, title: '가족 코인 받기' }]
+    if (kind === 'gift') return [{ ...item, title: giftRef.test(ref) ? '마스터 선물' : '가족 코인 받기' }]
     if (kind === 'lesson') {
       const lessons = ref.split(',')
       if (lessons.length !== delta || lessons.some(key => !/^[btac][1-9]\d{0,3}$/.test(key)))
