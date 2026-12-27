@@ -122,7 +122,7 @@ export function openGame([id, app], member, params, player) {
           ? 'game' : board && (!play || boardTitle(play)) ? 'board' : 'host'
         window.dispatchEvent(new Event('bichum:screen-ready'))
         frame.contentWindow.postMessage({
-          type: 'bichum:enter', game: id, play, channel, guest: !member, stars: !!gate,
+          type: 'bichum:enter', game: id, play, channel, guest: !member, stars: !!gate, owned: !!gate || trial,
           fullscreen: screen ? !!document.fullscreenElement : undefined,
           keys: save.keys, slots: save.progress.slots,
         }, host)

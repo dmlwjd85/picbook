@@ -70,7 +70,7 @@ describe('키메라 디펜스: 1별 = 열린 스테이지 한 번 도전', () =>
   it('시작 전에 무엇을 할 수 있는지 알리고 다른 게임의 말은 그대로 둔다', async () => {
     await open(2)
     expect(sheet().textContent).toContain('비춤 별 1개로 스테이지 한 번 도전!')
-    expect(sheet().textContent).toContain('열린 스테이지 중에서 아무거나')
+    expect(sheet().textContent).toContain('내가 연 스테이지 중에서 골라')
     document.body.replaceChildren()
     roundGate({ name: '여름', mode: { day: () => 1 } }, frame, 'chess').enter({ got: 1 }, () => {})
     expect(sheet().textContent).toContain('한 판에 1별')
