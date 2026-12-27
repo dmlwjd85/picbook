@@ -45,8 +45,9 @@ export function CatchHunter() {
         <img src={star} alt="" width="116" height="116" />
       </div>
       <div className="ch-title">
-        <h2 id="hunter-title">캐치<em>헌터</em><small>시험판</small></h2>
+        <h2 id="hunter-title">캐치<em>헌터</em></h2>
         <p>책 속 낱말을 비추고 <span>나만의 뜻별을 잡아 봐!</span></p>
+        <a href="https://bichum.net/catchhunter/" className="ch-web">최신 렌즈로 바로 사냥하기 →</a>
       </div>
       <div className="ch-action">
         {android ? (
@@ -56,18 +57,18 @@ export function CatchHunter() {
               stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 3v12m-5-5 5 5 5-5M4 15v3q0 3 3 3h10q3 0 3-3v-3" />
             </svg>
-            안드로이드 APK 받기
+            이전 시험판 APK 받기
           </a>
         ) : (
           <button type="button" onClick={open} className="ch-scan" aria-haspopup="dialog"
             aria-label="캐치헌터 설치 QR 코드 크게 보기">
-            <span>{apple ? '안드로이드 전용' : '휴대폰으로 설치하기'}
+            <span>{apple ? '안드로이드 시험판' : '이전 시험판 설치하기'}
               <small>{apple ? '다른 기기로 받기' : 'QR 코드 크게 보기'} ↗</small>
             </span>
             {qr(147)}
           </button>
         )}
-        <p>Android 9 이상 · {build.size}
+        <p>Android 9 이상 · {build.version} · {build.size}
           {android && <> · <button type="button" onClick={open} aria-haspopup="dialog">설치 안내</button></>}
         </p>
       </div>
