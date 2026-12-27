@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { watchPasses } from '../lib/passes'
 import { getPicbookAuth } from '../lib/firebase'
+import { watchSelected } from '../lib/attendance'
 import { chooseReader } from '../lib/familyProfile'
 import { usePlaySessionStore } from '../state/playSessionStore'
 import { runV1AccountMigration } from '../lib/runV1AccountMigration'
@@ -37,6 +38,19 @@ function waitForHydration(store: PersistStore): Promise<void> {
 export function PersistGate({ children, fallback }: { children: ReactNode; fallback?: ReactNode }) {
   const [ready, setReady] = useState(false)
   const uid = useUserAccountStore((s) => s.sessionKey)
+  useEffect(() => {
+    if (!ready || !uid || uid.startsWith('local:')) return
+    let release = watchSelected(uid)
+    const switchChild = () => {
+      release()
+      release = watchSelected(uid)
+    }
+    window.addEventListener('bichum:reader-change', switchChild)
+    return () => {
+      window.removeEventListener('bichum:reader-change', switchChild)
+      release()
+    }
+  }, [ready, uid])
   useEffect(() => {
     if (!ready || !uid || uid.startsWith('local:')) return
     let live = true

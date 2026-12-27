@@ -63,16 +63,21 @@ export function setupHeader(onSession) {
       if (!auth) return onSession?.(null, true)
       const master = q('.lab-members')
       let release = () => {}
+      let stopVisits = () => {}
       let version = 0
       function clearRole() {
         version++
         release()
+        stopVisits()
         master.hidden = true
       }
       auth.onAuthStateChanged((user) => {
         clearRole()
         const token = version
         if (user && !user.isAnonymous) {
+          if (!onSession) void import('../lib/attendance').then(({ watchSelected }) => {
+            if (token === version) stopVisits = watchSelected(user.uid)
+          })
           void Promise.all([getPicbookFirestore(), import('firebase/firestore')]).then(([db, sdk]) => {
             if (!db || token !== version || auth.currentUser?.uid !== user.uid) return
             release = sdk.onSnapshot(sdk.doc(db, 'admins', user.uid), { includeMetadataChanges: true }, snap => {

@@ -45,6 +45,8 @@ export function chooseReader(uid: string, child?: Reader) {
     } else {
       sessionStorage.removeItem(key(uid))
     }
+    if (old !== child?.id && typeof window !== 'undefined')
+      window.dispatchEvent(new Event('bichum:reader-change'))
     return true
   } catch {
     return false

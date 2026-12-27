@@ -1,3 +1,5 @@
+import { collectDaily } from '../lib/attendance'
+import { watchVisits, dailyGift } from '../lib/dailyStars'
 import { addReader } from '../lib/familyCloud'
 import { activeChild, chooseReader } from '../lib/familyProfile'
 import { coins, playerList, childBook, sharedField } from '../lib/playgroundFamily'
@@ -163,6 +165,19 @@ export async function playerSession(uid, welcome, direct) {
   }
   if (await resumeFinishes(uid, id)) await refresh()
   const wallet = d => d.wordverseV1[id]?.coinsV1 ?? {}
+  const reward = async day => {
+    if (activeChild(uid) && activeChild(uid) !== id) return
+    await collectDaily(uid, id, day)
+  }
+  if (mode.day) {
+    // Commit the gift before showing the price, including a direct game link.
+    const today = mode.day()
+    if (dailyGift(wallet(data), today)) {
+      await reward(mode.day)
+      await refresh()
+    }
+    watchVisits(reward, mode.day, today)
+  } else watchVisits(reward)
   async function move(gift) {
     if (!await confirmGift(selected, gift)) return false
     await transfer(uid, id, gift)
@@ -259,16 +274,7 @@ export async function playerSession(uid, welcome, direct) {
       history.replaceState(history.state, '', url)
       void showBook()
     }
-    if (!mode.exempt) {
-      let today = mode.day()
-      const checkDate = () => {
-        if (today !== mode.day()) { today = mode.day(); render() }
-      }
-      const timer = setInterval(checkDate, 15000)
-      document.addEventListener('visibilitychange', checkDate)
-      window.addEventListener('pagehide', () => clearInterval(timer), { once: true })
-    }
-    const summary = d => JSON.stringify([playerList(d), wallet(d).day, d.wordverseV1?.[id]?.[logField]?.head, coins(d.coinsV1), sharedGames(d)])
+    const summary = d => JSON.stringify([playerList(d), d.wordverseV1?.[id]?.[logField]?.head, coins(d.coinsV1), sharedGames(d)])
     await watchWallet(uid, next => {
       if (summary(data) === summary(next)) return
       const updated = playerList(next)

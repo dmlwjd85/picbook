@@ -22,6 +22,7 @@ export function statement(log: unknown, today = koreaDay()) {
     const type = delta > 0 ? 'earn' : delta < 0 ? 'spend' : 'free'
     totals[type] += Math.abs(delta) || 1
     const item = { day, clock, left, delta, type, kind }
+    if (kind === 'daily') return [{ ...item, title: '출석 선물' }]
     if (kind === 'gift') return [{ ...item, title: '가족 코인 받기' }]
     if (kind === 'lesson') {
       const lessons = ref.split(',')

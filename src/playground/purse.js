@@ -1,25 +1,14 @@
 import { doc, getDocFromServer } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../lib/firebase'
 import { coins } from '../lib/playgroundFamily'
-import { koreaDay, offer, playRule, priceFor } from '../lib/roundCoins'
+import { hostingDay } from '../lib/dailyStars'
+import { offer, playRule, priceFor } from '../lib/roundCoins'
 import { playgroundPath } from '../lib/playgroundEntry'
 import { installMode } from '../lib/webInstall'
 export const earnPath = '/wordverse/?start=1'
 
 export function installedApp() {
   return installMode() === 'installed'
-}
-
-// Use the public Hosting clock so a phone's local timezone and time settings
-// cannot grant a second free game. Keep counting while a round is offline.
-async function clock() {
-  const response = await fetch(import.meta.env.BASE_URL + 'release.json', {
-    method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(6000),
-  })
-  const base = Date.parse(response.headers.get('date'))
-  if (!response.ok || !Number.isFinite(base)) throw Error('clock unavailable')
-  const start = performance.now()
-  return () => koreaDay(base + performance.now() - start)
 }
 
 export async function playingMode(uid) {
@@ -29,12 +18,12 @@ export async function playingMode(uid) {
   const admin = await getDocFromServer(doc(db, 'admins', uid))
   if (getPicbookAuth()?.currentUser?.uid !== uid) throw Error('account changed')
   if (admin.exists()) return { exempt: '마스터' }
-  return { day: await clock() }
+  return { day: await hostingDay() }
 }
 
 export function caption(mode, wallet) {
   if (mode.exempt) return mode.exempt + ' · 별을 쓰지 않고 자유롭게 놀아요'
-  return offer(wallet, mode.day())
+  return offer(wallet)
 }
 
 function link(parent, label, href, cls = '') {
@@ -106,7 +95,7 @@ function panel(title, text, { action, proceed, earn, label, intro, waiting } = {
 }
 
 export function trialIntro(game, start) {
-  return panel('한 판 무료로 체험해 봐요', '회원은 놀이터에서 ' + playRule, {
+  return panel('한 판 무료로 체험해 봐요', '로그인한 아이는 ' + playRule, {
     label: game, intro: true, action: '무료로 시작', proceed: start,
   })
 }
@@ -139,7 +128,6 @@ export function offerStars() {
 export function roundGate(player, frame) {
   if (!player || player.mode.exempt) return null
   let phase = 'closed'
-  let price
   let close, current
   const day = player.mode.day
   const name = player.name
@@ -152,7 +140,7 @@ export function roundGate(player, frame) {
   function enter(wallet, start, result) {
     close?.()
     pause()
-    const next = priceFor(wallet, day())
+    const next = priceFor(wallet)
     const left = coins(wallet)
     current = { start, result, left, next }
     const remaining = '남은 별 ' + left + '개'
@@ -160,28 +148,25 @@ export function roundGate(player, frame) {
     const label = (intro ? (frame.title || '놀이터') + ' · ' + name + ' · ' : '') + remaining
     const resume = () => {
       if (phase !== 'prompt') return
-      price = next
       phase = 'playing'
       frame.inert = false
       start()
     }
     phase = 'prompt'
     if (intro) {
-      const paid = next === 'coin'
       const empty = next === 'empty'
       const explanation = empty
-        ? '오늘 무료 한 판을 다 썼어요. 비춤 어휘에서 새 수업을 마치면 1별을 받아요. 한국 시간 자정에 다시 무료예요.'
-        : paid ? '오늘 무료 한 판을 다 썼어요. 이번 판을 끝내면 1별을 쓰고, 도중에 나오면 그대로예요.'
-          : '놀이터 전체에서 아이마다 하루 한 판이 무료예요. 1별은 통장의 1코인이에요.'
+        ? '지금은 별을 다 썼어요. 내일 접속하면 2별, 비춤 어휘에서 새 수업을 마치면 1별을 받아요.'
+        : '한 판을 마칠 때 1별을 써요. 도중에 나오면 그대로예요. 남은 별은 내일도 쓸 수 있어요.'
       close = panel(playRule, explanation, {
-        label, intro, earn: empty, action: empty ? null : paid ? '1별로 시작' : '무료로 시작', proceed: resume,
+        label, intro, earn: empty, action: empty ? null : '1별로 시작', proceed: resume,
       })
       return
     }
-    const hint = next === 'free' ? '새로운 하루가 시작됐어요. 첫 판은 무료예요.' :
-      '비춤 어휘에서 새 수업을 마치면 1별을 받아요.' + (next === 'empty' ? ' 내일은 또 한 판 무료예요.' : '')
+    const hint = next === 'empty' ? '내일 접속하면 2별을 받아요. 새 어휘 수업을 마쳐도 1별을 받아요.'
+      : '비춤 어휘에서 새 수업을 마치면 1별을 받아요.'
     close = panel(result, hint, {
-      label, earn: true, action: next === 'empty' ? null : next === 'free' ? '무료로 한 판 더' : '1별로 한 판 더',
+      label, earn: true, action: next === 'empty' ? null : '1별로 한 판 더',
       proceed: resume,
     })
   }
@@ -191,20 +176,19 @@ export function roundGate(player, frame) {
     enter,
     update(wallet) {
       if (!current || phase === 'saving' || phase === 'closed') return
-      const next = priceFor(wallet, day())
+      const next = priceFor(wallet)
       if (phase === 'prompt') {
         if (next !== current.next || coins(wallet) !== current.left)
           enter(wallet, current.start, current.result)
-      } else if (next === 'empty' || (price === 'free' && next === 'coin')) {
-        // Another device used the last coin or the free round. Never start
-        // spending coins for a game originally opened as a free round.
+      } else if (next === 'empty') {
+        // Recheck with the player if another device has spent the last star.
         enter(wallet, () => {}, '다른 기기에서 먼저 한 판을 마쳤어요')
       }
     },
     finish() {
       phase = 'saving'
       pause()
-      const charge = { day: day(), price }
+      const charge = { day: day(), price: 'coin' }
       close = panel('이번 판을 저장하고 있어요', '잠시만 기다려 주세요.', { waiting: true })
       return charge
     },
@@ -215,8 +199,7 @@ export function roundGate(player, frame) {
     },
     saved({ wallet, paid }) {
       if (phase !== 'saving') return
-      const result = paid === 'free' ? '오늘의 무료 한 판 완료!' :
-        paid === 'coin' ? '한 판 완료! 1별을 썼어요' : '한 판 완료!'
+      const result = paid === 'coin' ? '한 판 완료! 1별을 썼어요' : '한 판 완료!'
       enter(wallet, () => {}, result)
     },
     fail(reason) {

@@ -34,3 +34,10 @@ describe('코인 통장', () => {
     expect(statement(add(null, { ...one, ref: '<b>잘못된 과정</b>' }),today).items[0].title).toBe('비춤 어휘 수업 완료')
   })
 })
+
+it('출석은 받은 별로 분리하고 이전 무료 판은 그대로 읽는다', () => {
+  const current = add(add(null,{kind:'free',ref:'chess',delta:0,left:4}),{kind:'daily',ref:'',delta:2,left:6})
+  const { totals, items } = statement(current,today)
+  expect(items[0]).toMatchObject({title:'출석 선물',delta:2,left:6,type:'earn'})
+  expect(totals).toEqual({earn:2,spend:0,free:1})
+})

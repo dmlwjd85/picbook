@@ -18,7 +18,7 @@ function Mark({ type }: { type: string }) {
   return <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
     strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
     {type === 'lesson' ? <path d="M3 5Q8 3 12 6Q16 3 21 5V19Q16 17 12 20Q8 17 3 19ZM12 6V20" />
-      : type === 'gift' ? <path d="M3 9H21V13H3ZM5 13V21H19V13M12 9V21M12 9C3 9 4 1 9 4Q11 5 12 9C21 9 20 1 15 4Q13 5 12 9Z" />
+      : (type === 'gift' || type === 'daily') ? <path d="M3 9H21V13H3ZM5 13V21H19V13M12 9V21M12 9C3 9 4 1 9 4Q11 5 12 9C21 9 20 1 15 4Q13 5 12 9Z" />
       : type === 'free' ? <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z" />
       : <path d="M7 6H17Q20 6 21 11L22 17Q21 21 18 18L15 15H9L6 18Q3 21 2 17L3 11Q4 6 7 6ZM6 11H10M8 9V13M15 12H15.4M18 10H18.4" />}
   </svg>
@@ -73,14 +73,14 @@ export function CoinBook({ name, balance, log, today = koreaDay, close }: BookPr
       </div>
       <div className="cb-scroll" ref={scroller} tabIndex={0} role="region" aria-label="코인 내역">
         {!list.length && <div className="cb-empty">{!items.length ?
-          <>아직 적힌 내역이 없어요.<small>비춤 어휘에서 새 수업을 마치면 통장에 1별이 쌓여요.</small></> :
+          <>아직 적힌 내역이 없어요.<small>매일 접속하면 2별, 새 어휘 수업을 마치면 1별을 받아요.</small></> :
           '최근 30일 동안 이 내역이 없어요.'}</div>}
         {list.slice(0, limit).map(({ day: d, clock, delta, title, left, type, kind }, i) =>
           <div key={i}>
             {list[i-1]?.day !== d && <h3>{d === day ? '오늘 · ' : d === day-1 ? '어제 · ' : ''}{dateText(d)}</h3>}
             <div className={'cb-line cb-' + type}>
               <span className="cb-mark"><Mark type={kind}/></span>
-              <div><b>{title}</b><small>{clock} · {type === 'earn' ? '받았어요' : type === 'free' ? '오늘의 첫 판' : '한 판 완료'}</small></div>
+              <div><b>{title}</b><small>{clock} · {type === 'earn' ? '받았어요' : type === 'free' ? '이전 무료 판' : '한 판 완료'}</small></div>
               <div><b>{delta === 0 ? '무료' : (delta > 0 ? '+' : '−') + Math.abs(delta).toLocaleString('ko-KR') + '개'}</b>
                 <small>잔액 {left.toLocaleString('ko-KR')}개</small></div>
             </div>

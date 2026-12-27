@@ -114,15 +114,9 @@ export function openGame([id, app], member, params, player) {
         gate.enter(save.wallet, start)
         if (!watching) {
           watching = true
-          let latest = save.wallet
-          const refresh = () => gate.update(latest)
           void watchWallet(member, profile => {
-            latest = profile.wordverseV1?.[player.id]?.coinsV1 ?? {}
-            refresh()
+            gate.update(profile.wordverseV1?.[player.id]?.coinsV1 ?? {})
           }).catch(() => { watching = false })
-          // Refresh a zero-balance screen at Korean midnight without reloading a game.
-          const timer = setInterval(() => { if (!gate.playing) refresh() }, 15000)
-          window.addEventListener('pagehide', () => clearInterval(timer), { once: true })
         }
       } else if (trial && (!board || play)) {
         frame.inert = true

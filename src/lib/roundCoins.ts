@@ -6,27 +6,22 @@ export type Result = { paid: Charge['price'] | 'exempt'; wallet: Purse }
 export const dayLength = 86_400_000
 export const koreaDay = (now = Date.now()) => Math.floor((now + 9 * 3600_000) / dayLength)
 
-export function priceFor(wallet: Purse, day: number) {
-  if (!Number.isSafeInteger(wallet.day) || Number(wallet.day) < day) return 'free'
+export function priceFor(wallet: Purse) {
   return coins(wallet) > 0 ? 'coin' : 'empty'
 }
 
-// The stored day describes the last free round across the child's entire arcade.
-// A concurrent free game must never silently turn into an unapproved paid game.
 export function settle(wallet: Purse, charge: Charge): Result {
   if (!Number.isSafeInteger(charge.day) || charge.day < 1) throw Error('invalid day')
-  const price = priceFor(wallet, charge.day)
-  if (price === 'free') return { paid: 'free', wallet: { ...wallet, day: charge.day } }
-  if (price !== 'coin' || charge.price !== 'coin') throw Error('round unavailable')
+  // Finish an outstanding offline round at the price shown by the old app.
+  // New rounds never receive this quote. Daily stars are a separate deposit.
+  if (charge.price === 'free' && (!Number.isSafeInteger(wallet.day) || Number(wallet.day) < charge.day))
+    return { paid: 'free', wallet: { ...wallet, day: charge.day } }
+  if (priceFor(wallet) !== 'coin' || charge.price !== 'coin') throw Error('round unavailable')
   const used = Number.isSafeInteger(wallet.used) && Number(wallet.used) > 0 ? Number(wallet.used) : 0
   return { paid: 'coin', wallet: { ...wallet, used: used + 1 } }
 }
 
-export const playRule = '하루 첫 판 무료 · 그다음부터 한 판에 1별'
-
-export function offer(wallet: Purse, day: number) {
-  const price = priceFor(wallet, day)
-  if (price === 'free') return playRule
-  if (price === 'coin') return '오늘 첫 판은 끝! 이제 한 판에 1별'
-  return '오늘 첫 판은 끝! 다음 판은 1별 · 자정에 다시 무료예요'
+export const playRule = '매일 접속하면 2별 · 한 판에 1별'
+export function offer(wallet: Purse) {
+  return priceFor(wallet) === 'coin' ? playRule : '다음 판은 1별 · 내일 접속하면 2별을 받아요'
 }
