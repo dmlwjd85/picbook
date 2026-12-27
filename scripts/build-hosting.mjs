@@ -57,6 +57,11 @@ const game = new URL('hosting/catchhunter/', root)
 await mustDir(game,'catchhunter')
 await cp(game,new URL('catchhunter/',out),{recursive:true})
 
+// 비춤 수학은 독립된 정적 수업이다. 회원 기록과 서비스 워커를 공유하지 않는다.
+const numberSrc = new URL('hosting/number/', root)
+await mustDir(numberSrc, 'number')
+await cp(numberSrc, new URL('number/', out), { recursive: true })
+
 const appsSrc = new URL('hosting/apps/', root)
 await mustDir(appsSrc, 'apps')
 await cp(appsSrc, new URL('apps/', out), { recursive: true })
@@ -126,6 +131,9 @@ async function listMissing(dir, names) {
 }
 
 const missing = [
+  ...(await listMissing(new URL('number/', out), [
+    'index.html', 'jua.woff', 'scenes/03-1.webp', 'scenes/31-1.webp', 'scenes/40-6.webp',
+  ])).map((name) => 'number/' + name),
   ...(await listMissing(new URL('catchhunter/',out),[
     'index.html','rhythm.html','sw.js','manifest.webmanifest','browser.js','join.png',
     'passport.js','academy.js','album-sync.js','ocr/worker.min.js','ocr/kor.traineddata.gz',
@@ -170,7 +178,7 @@ for (const hidden of ['lens', 'hunter', 'picbook/lens', 'picbook/hunter', 'wordv
 
 const films = existsSync(new URL('picbook/films/', out)) ? await readdir(new URL('picbook/films/', out)) : []
 console.log(
-  '통합 호스팅 산출물 준비: dist-store (picbook + wordverse + apps)' +
+  '통합 호스팅 산출물 준비: dist-store (picbook + wordverse + number + apps)' +
     (origin ? `, 대용량 영상은 ${origin} 사용` : ', 대용량 영상은 로컬 경로 유지') +
     `, films ${films.length}개`,
 )

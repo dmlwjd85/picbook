@@ -2,6 +2,7 @@
 // Adding a game also publishes its start button and classroom QR in 놀이터.
 import planet from './p5.webp'
 import pages from './pages.svg'
+import numberArt from './number.svg'
 import star from '../assets/together/hunter-star.webp'
 import sejong from '../playground/sejong-cheer.webp'
 import lake from '../playground/previews/lake.webp'
@@ -30,6 +31,7 @@ type LabApp = {
 export const apps: Record<string, LabApp> = {
   wordverse: { name: '비춤 어휘', href: '/wordverse/', image: planet, summary: '낱말의 뜻을 익히고 헌터로 성장해요.' },
   picbook: { name: '비춤 픽쳐북', href: '/picbook/', image: pages, summary: '문장을 따라 쓰며 그림책을 완성해요.' },
+  number: { name: '비춤 수학', href: '/number/', image: numberArt, summary: '빛을 묶고 길이를 재며 수의 관계를 발견해요.' },
   dictionary: { name: '비춤 사전', href: '/#dictionary', icon: 'search', summary: '문장 속 한자어의 뜻을 찾아봐요.' },
   chimera: {
     name: '키메라 디펜스', href: 'https://dmlwjd85.github.io/chimera-defense/', image: chimera,

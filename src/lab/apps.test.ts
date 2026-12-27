@@ -18,6 +18,15 @@ describe('비춤 연구소 앱 등록', () => {
     }
   })
 
+  it('비춤 수학은 연구소 안에서 열리는 학습 앱이다', () => {
+    const math = apps.number
+    expect(math.name).toBe('비춤 수학')
+    expect(math.image).toBeTruthy()
+    expect(math.game).toBeUndefined()
+    expect(siteLink(math.href, 'bichum.net')).toBe('/number/')
+    expect(siteLink(math.href, 'dmlwjd85.github.io')).toBe('https://bichum.net/number/')
+  })
+
   it('기존 게임을 유지하고 게임마다 시작 화면과 공유 안내를 제공한다', () => {
     expect(games.map(([id]) => id)).toEqual(expect.arrayContaining(['catchhunter', 'dongne', 'chimera', 'boardgame', 'starlight']))
     for (const [, { game }] of games) {
