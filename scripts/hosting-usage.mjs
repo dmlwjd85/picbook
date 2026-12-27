@@ -92,5 +92,35 @@ async function detail() {
   }
   console.log('TOTAL', total, 'MB')
 }
+// 2026-12-28 사용자가 승인한 예전 운영 배포본 15개만 지운다. 하나라도 조건이 다르면 멈춘다.
+async function cleanup() {
+  const approved = {
+    bc200ff92f177c66: '11:58', '87dc5f447f75c72f': '12:10', a3ecb78d32f660c9: '12:27', '9b2034234797bf2d': '12:35',
+    '535c6b93096ec3ef': '12:46', '0a44c6ab52230f87': '12:58', d00ebcc622ab2304: '13:04', '6ddc6c0ea8f155fa': '13:13',
+    bb53a0fe8603df4b: '13:21', '830cc9718311b1c2': '13:35', a4fc8a7148577b4d: '13:48', '4bf73ef81d969684': '13:52',
+    fc9dba7a1fbdf056: '13:58', '8ac6ac4f76943f97': '14:12', ebe3e393aad14677: '14:18',
+  }
+  const ids = Object.keys(approved)
+  assert.equal(ids.length, 15)
+  const short = name => name.split('/').pop()
+  const active = async () => (await list('/channels', 'channels')).filter(c => c.release?.version).map(c => short(c.release.version.name))
+  const versions = new Map((await list('/versions', 'versions')).map(v => [short(v.name), v]))
+  const recent = (await list('/channels/live/releases', 'releases')).sort((a, b) => a.releaseTime < b.releaseTime ? 1 : -1)
+    .slice(0, 3).map(r => short(r.version.name))
+  const now = await active()
+  const left = ids.filter(id => versions.get(id)?.status === 'FINALIZED')
+  for (const id of left) {
+    assert.equal(versions.get(id).createTime.slice(0, 16), '2026-12-27T' + approved[id])
+    assert.ok(!now.includes(id) && !recent.includes(id), id + ' is in use')
+  }
+  console.log('CLEANUP keep', recent.join(' '), 'target', left.length)
+  for (const id of left) {
+    assert.ok(!(await active()).includes(id), id + ' became active')
+    const response = await fetch(base + '/versions/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } })
+    if (!response.ok) throw new Error('DELETE ' + id + ' ' + response.status)
+    console.log('REMOVED', id)
+  }
+  assert.deepEqual(await active(), now)
+}
 if (process.argv[2] === 'promote') await promote()
-else { await inspect(); await detail() }
+else { await cleanup(); await inspect(); await detail() }
