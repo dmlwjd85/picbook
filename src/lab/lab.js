@@ -1,3 +1,5 @@
+import { markFor } from '../school/rarity'
+import '../school/stars.css'
 import { openSchool } from '../school/open'
 import { startFeed } from '../malbitFeed'
 import { labHeader, logo, mark, setupHeader } from './navigation.js'
@@ -23,7 +25,14 @@ const site = 'https://bichum.net',
   wv = '/wordverse/'
 const title = '같은 글자,<br><em>열 가지 빛</em>으로 읽다.'
 const demo = '<a class="primary" href="#experiment">' + mark('search') + '문장에 비춰 보기</a>'
-const gloss = (key) => '<span class="lit" style="--pigment:' + roots[key].color + '">' + key[0] + '</span>'
+// The homepage only illustrates the reviewed snapshot. Use the same
+// meaning key as the dictionary even when multiple examples share gold.
+const cue = (key) => markFor(key, roots[key].grade)
+const starAttrs = (key) => {
+  const m = cue(key)
+  return m?.stars ? ' data-bichum-stars="' + m.symbol + '" aria-description="' + m.description + '"' : ''
+}
+const gloss = (key) => '<span class="lit"' + starAttrs(key) + ' style="--pigment:' + roots[key].color + '">' + key[0] + '</span>'
 const paint = (word, root) => [...word].map((v, i) => gloss(v + root[i])).join('')
 const service = (what, name, copy, link, extra, extraText, art) => `
 <article class="service ${what}">
@@ -39,8 +48,8 @@ const createTen = () =>
   senses
     .map(([hun, key, word, , , , name], i) => {
       let color = roots['수' + key].color
-      return `<button class="sense" style="--tone:${color};--i:${i};--lift:${[40, 18, 27, 2, 14, 36, 21, 2, 30, 15][i]}px" data-i="${i}" aria-label="${name} ${hun} 수, ${word}" aria-pressed="false">
- <span class="chip"><b>수</b></span><span class="hun">${hun} 수</span></button>`
+      return `<button class="sense" style="--tone:${color};--i:${i};--lift:${[40, 18, 27, 2, 14, 36, 21, 2, 30, 15][i]}px" data-i="${i}" aria-label="${name} ${hun} 수, ${word}" aria-description="${cue('수' + key)?.description || name}"  aria-pressed="false">
+ <span class="chip"><b${starAttrs('수' + key)}>수</b></span><span class="hun">${hun} 수</span></button>`
     })
     .join('')
 const band = `<div class="wrap light">
@@ -85,7 +94,8 @@ const tryout = `<section class="experiment" id="experiment"><div class="wrap">
 </div><div class="scene"></div></div>
 </div></section>`
 const dict = `<section id="dictionary" class="dictionary wrap">
-<div class="section-top"><div><div class="mini">${mark('book')} 뜻을 잇는 사전</div><h2>비춤 사전</h2><p>한글 옆에 한자를 적어 뜻을 구분하던 지혜를 색으로 이었습니다. 문장을 넣으면 앞뒤 낱말을 살펴 어울리는 뜻과 색을 제안해요. 글자 하나를 누르면 같은 뜻을 품은 낱말도 만날 수 있어요.</p></div>
+<div class="section-top"><div><div class="mini">${mark('book')} 뜻을 잇는 사전</div><h2>비춤 사전</h2><p>한글 옆에 한자를 적어 뜻을 구분하던 지혜를 색으로 이었습니다. 문장을 넣으면 앞뒤 낱말을 살펴 어울리는 뜻과 색을 제안해요. 글자 하나를 누르면 같은 뜻을 품은 낱말도 만날 수 있어요.</p>
+<div class="dictionary-links"><button type="button" id="star-sample">별 표시 예문 보기</button><a href="https://github.com/dmlwjd85/wordverse/releases/tag/bichum-filter-v1.6.2" target="_blank" rel="noopener noreferrer">크롬용 비춤 필터 받기 ↗</a></div></div>
 <div class="lookups"><form id="search"><input name="sentence" type="text" maxlength="1200" aria-label="사전에서 비춰 볼 문장" placeholder="낱말이나 문장을 입력하세요" autocomplete="off" required><button class="primary" aria-label="비춤 사전에서 확인">${mark('search')}<span>비추기</span></button></form>
 <div class="eg"><span>바로 검색</span>${['수영', '수온', '수도', '부상'].map((word) => '<button type="button" data-query="' + word + '">' + word + '</button>').join('')}</div></div>
 </div></section>`
@@ -113,13 +123,20 @@ function setSense(i) {
   let tint = roots['수' + key].color
   document.body.style.setProperty('--tint', tint)
   qa('.sense').forEach((el, j) => attr(el, i === j))
-  q('.meaning').innerHTML = hun + ' <b>수</b>'
-  q('.example').innerHTML = word.replace('수', '<b>수</b>')
+  const syllable = '<b' + starAttrs('수' + key) + '>수</b>'
+  q('.meaning').innerHTML = hun + ' ' + syllable
+  q('.example').innerHTML = word.replace('수', syllable)
+  const dialMark = cue('수' + key)
+  const letter = q('.letter')
+  if (letter) {
+    if (dialMark?.stars) letter.dataset.bichumStars = dialMark.symbol
+    else delete letter.dataset.bichumStars
+  }
   if (q('.readout')) q('.readout').textContent = String(i + 1).padStart(2, '0') + ' / 10'
   if (q('.inscription')) q('.inscription').textContent = hun + ' 수'
 
   q('.sample').setAttribute('aria-label', hun + ' 수, ' + word + '. ' + sentence + ' 뜻풀이 보기')
-  q('#status').textContent = name + ' ' + hun + ' 수. ' + sentence
+  q('#status').textContent = (dialMark?.description || name) + ' ' + hun + ' 수. ' + sentence
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const el = q('.letter') || q('.sample')
     el.animate(
@@ -339,7 +356,7 @@ function explain(i) {
       '</p><div class="definition">' +
       sentence.replace(word, paint(word, base)) +
       '</div><div class="extra">' +
-      (i === 9 ? '금빛에는 ‘나무 수’처럼 열 번째 이후의 뜻도 함께 담겨요.' : '') +
+      (i === 9 ? '지킬 수는 10번이라 금빛 별 하나예요. 찾을 수는 11번이라 별 둘, 필요할 수는 12번이라 별 셋이에요.' : '') +
       '</div><div class="optional"><button id="hs">한자 보기 ＋</button><button id="next-sense">다음 뜻 ' +
       mark('arrow') +
       '</button></div>',
@@ -358,8 +375,9 @@ q('[data-guide]').onclick = () => {
   popup(
     `<div class="mini">비춤 사전</div><h2>열 가지 색을 읽는 법</h2>
 <p>비춤은 같은 소리로 읽는 한자들을 쓰임이 많은 순서에 따라 색으로 나눠요. ‘수’는 셈을 나타낼 때 빨강, 물을 나타낼 때 주황이에요. 다른 글자의 주황은 그 글자에서 두 번째로 자주 쓰이는 뜻이에요.</p>
-<div class="scale">${senses.map(([hun, key, word, , , meaning, name], i) => '<button data-shade="' + i + '"><b style="color:' + roots['수' + key].color + '">' + (i + 1) + (i === 9 ? '+' : '') + ' ' + name + '</b> ' + hun + ' 수</button>').join('')}</div>
-<p>드문 뜻이 많은 글자는 열 번째부터 금빛을 함께 써요. 마지막 단서는 언제나 앞뒤 문장이에요.</p>`,
+<div class="scale">${senses.map(([hun, key, word, , , meaning, name], i) => '<button data-shade="' + i + '"><b style="color:' + roots['수' + key].color + '">' + (i + 1) + (i === 9 ? '+' : '') + ' ' + name + '</b> ' + hun + ' ' + gloss('수' + key) + '</button>').join('')}</div>
+<p>색은 열 가지예요. 같은 음에서 9번은 은빛 ✦, 10번부터는 금빛이에요. 10번은 ★, 11번은 ★★, 12번부터는 ★★★로 구별해요.</p>
+<div class="star-words">${[['수도', '首都'], ['수비', '守備'], ['수사', '搜査'], ['수요', '需要']].map(([word, root], i) => '<div><small>' + (i + 9) + '번</small><strong>' + paint(word, root) + '</strong></div>').join('')}</div>`,
     'meaning-dialog guidebox',
   )
   qa('[data-shade]').forEach(
@@ -416,6 +434,7 @@ function openDictionary(text, browse) {
   void startFeed()
   openSchool(text, browse)
 }
+q('#star-sample').onclick = () => openDictionary('서울은 우리나라의 수도다. 축구 수비가 튼튼하다. 경찰이 사건을 수사했다. 쌀 수요가 늘었다.', false)
 q('#search').onsubmit = (e) => {
   e.preventDefault()
   const t = q('#search input').value.trim()
