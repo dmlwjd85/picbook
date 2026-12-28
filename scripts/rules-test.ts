@@ -190,6 +190,23 @@ late.update(doc(db, 'pass_keys', overdue), { uses: 1 })
 late.set(doc(db, 'users', c.uid, 'passes', 'voucher_' + overdue), { category: 'voucher_' + overdue, source: 'key', key: overdue, grantedAt: serverTimestamp() })
 await denied('등록 기한이 지난 구매 쿠폰은 규칙이 거부', late.commit())
 
+// A Firebase token can survive server-side revocation until its normal expiry.
+const removed = auth.currentUser!.uid
+const seal = '_accountClosures/' + removed
+await denied('회원 직접 탈퇴 잠금 생성 거부', setDoc(doc(db,seal), {state:'pending'}))
+await denied('회원 직접 삭제 확인서 생성 거부', setDoc(doc(db,'_closurePreviews',removed), {target:removed}))
+await adminRest(seal, { state:{stringValue:'pending'} })
+await denied('기존 로그인으로 탈퇴 잠금 해제 거부', deleteDoc(doc(db,seal)))
+await denied('기존 로그인으로 학습 정보 변경 거부', updateDoc(doc(db,'users',removed),{nickname:'다시'}))
+await denied('기존 로그인으로 기록 열람 거부', getDoc(doc(db,'users',removed)))
+await denied('기존 로그인으로 타자 기록 복원 거부', setDoc(doc(db,'users',removed,'records','after'),{cpm:12,accuracy:100}))
+await denied('기존 로그인으로 랭킹 재등록 거부', setDoc(doc(db,'rankings','after','entries',removed),{
+  uid:removed, nickname:'다시',bestCpm:120,accuracy:99,updatedAt:now,
+}))
+const fresh = (await createUserWithEmailAndPassword(auth, loginIdToEmail('sealtest'), 'password1')).user
+await adminRest('_accountClosures/'+fresh.uid,{ state:{stringValue:'done'} })
+await denied('탈퇴한 회원의 이전 토큰으로 재생성 거부',setDoc(doc(db,'users',fresh.uid),{loginId:'sealtest',nickname:'다시',createdAt:now}))
+
 await signOut(auth)
 ok('비로그인 랭킹 읽기', (await fetchRanking('elementary-proverbs'))?.length === 1)
 

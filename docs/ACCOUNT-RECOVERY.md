@@ -27,3 +27,5 @@ GCLOUD_PROJECT=picbook-app-f0ce0 node functions/tools/reset-password.mjs <아이
 - 관리자 계정은 이 도구로 바꿀 수 없다. Firebase 콘솔에서 소유자가 직접 처리한다.
 - 본인 확인이 애매하면 바꾸지 않는다. 남의 계정을 넘겨주는 것보다 새로 가입하게 하는 편이 안전하다.
 - 문의 창구(전자우편 등)가 정해지면 로그인 화면에 "비밀번호를 잊었을 때" 안내를 넣는다.
+
+회원 탈퇴와 마스터 회원 삭제는 [계정 삭제 운영 절차](ACCOUNT-CLOSURE.md)를 따른다. 운영 서버 연결 전에는 잠금 상태다.

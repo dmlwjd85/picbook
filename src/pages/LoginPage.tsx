@@ -1,5 +1,5 @@
 import { useGoogleAvailable } from '../hooks/useGoogleAvailable'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { wordverseHome } from '../lib/trial'
 import { validateNickname } from '../lib/accountRules'
@@ -52,6 +52,14 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
   const [nickname, setNickname] = useState('')
   const [agreed, setAgreed] = useState(false)
   const [continued, setContinued] = useState(false)
+  const [closed] = useState(() => {
+    // Signing out can mount a login route before the final document loads.
+    if (params.get('after') !== 'closure') return null
+    try { return sessionStorage.getItem('bichum:closure-result') } catch { return null }
+  })
+  useEffect(() => {
+    if (closed) sessionStorage.removeItem('bichum:closure-result')
+  }, [closed])
   const [guestFamily, setGuestFamily] = useState('')
   const showId = find && !continued && !!account && !loading
   const playground = usePlaygroundReturn(school ? '' : location.search, sessionKey, loading || showId)
@@ -136,6 +144,9 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
     <Frame>
       <div className="mx-auto w-full max-w-md px-4 py-8 sm:py-12">
         <h1 className="font-display text-3xl text-stone-900">{title}</h1>
+        {closed && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-4 text-emerald-900">
+          {closed === 'done' ? '비춤 회원 탈퇴가 완료됐어요.' : '탈퇴를 접수했어요. 서버에서 남은 기록을 정리하고 있어요.'}
+        </p>}
         {!pending && !showId && <p className="mt-2 text-sm leading-relaxed text-stone-600">
           {find ? '이 브라우저에 남은 아이디를 골라 비밀번호를 확인하면 전체 아이디가 보여요.'
             : playground ? '놀이터로 돌아가면 방금 한 게임을 원하는 아이에게 남길 수 있어요.' : universe ? '로그인하면 비춤 어휘에서 탐험을 이어 가요.'

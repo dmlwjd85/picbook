@@ -1,4 +1,5 @@
 import { applyCors } from './cors.mjs'
+import { closureHandler } from './accountClosure.mjs'
 import { smartstoreHandler } from './smartstore.mjs'
 import { initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
@@ -63,6 +64,8 @@ export const commerce = onRequest(
 )
 
 const bridge = defineSecret('SMARTSTORE_BRIDGE_SECRET')
+const order = smartstoreHandler(getFirestore, () => bridge.value(), process.env)
+const accounts = closureHandler({db:getFirestore, auth:getAuth, env:process.env})
 export const smartstoreCoupon = onRequest(
   {
     region: 'asia-northeast3',
@@ -71,5 +74,5 @@ export const smartstoreCoupon = onRequest(
     invoker: 'public',
     secrets: [bridge],
   },
-  smartstoreHandler(getFirestore, () => bridge.value(), process.env),
+  (req, res) => req.path.startsWith('/accounts/') ? accounts(req, res) : order(req, res),
 )

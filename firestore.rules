@@ -4,8 +4,13 @@ rules_version = '2';
 // 배포: firebase deploy --only firestore:rules  (docs/FIREBASE_SETUP.md)
 service cloud.firestore {
   match /databases/{database}/documents {
+    // An accepted closure seals this UID even for an ID token issued before
+    // the Auth user was disabled. Clients cannot write either server collection.
+    function openAccount(uid) {
+      return !exists(/databases/$(database)/documents/_accountClosures/$(uid));
+    }
     function signedIn() {
-      return request.auth != null;
+      return request.auth != null && openAccount(request.auth.uid);
     }
     function isOwner(uid) {
       return signedIn() && request.auth.uid == uid;
@@ -146,7 +151,7 @@ service cloud.firestore {
 
       // 결제 서버가 기록한 주문 요약만 본인과 관리자가 볼 수 있다.
       match /orders/{orderId} {
-        allow read: if isOwner(uid) || isAdmin();
+        allow read: if isAdmin() || (isOwner(uid) && exists(/databases/$(database)/documents/users/$(uid)));
         allow write: if false;
       }
 
@@ -167,7 +172,7 @@ service cloud.firestore {
           && get(keyPath(request.resource.data.key)).data.category == category
           && getAfter(keyPath(request.resource.data.key)).data.uses
              == get(keyPath(request.resource.data.key)).data.uses + 1;
-        allow create, update, delete: if isAdmin() && category != 'family30' && !category.matches('^voucher_.*');
+        allow create, update, delete: if isAdmin() && openAccount(uid) && category != 'family30' && !category.matches('^voucher_.*');
       }
     }
 

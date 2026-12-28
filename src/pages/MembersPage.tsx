@@ -1,3 +1,5 @@
+import AccountClosure from '../components/AccountClosure'
+import type { Outcome } from '../lib/accountClosure'
 import { PaymentInbox } from '../components/PaymentInbox'
 import { GuestPanel } from './GuestPanel'
 import { CouponDesk } from '../components/CouponDesk'
@@ -49,6 +51,7 @@ function Detail({
   clock,
   close,
   refresh,
+  onClosed,
 }: {
   admin: string
   clock: number
@@ -56,6 +59,7 @@ function Detail({
   selected?: string
   close: () => void
   refresh: () => void
+  onClosed: (result: Outcome) => void
 }) {
   const modal = useRef<HTMLDialogElement>(null)
   const [days, setDays] = useState<number>()
@@ -192,6 +196,7 @@ function Detail({
         )}
         {import.meta.env.VITE_STORE_ORIGIN && <OrderList uid={m.uid} />}
       </section>
+      <AccountClosure key={m.uid} actor={admin} target={m.uid} login={m.login} mode="master" onFinish={onClosed} />
     </dialog>
   )
 }
@@ -595,6 +600,10 @@ function Directory({ admin }: { admin: string }) {
           selected={selected}
           clock={clock}
           close={() => setDetail(undefined)}
+          onClosed={(result) => {
+            setDetail(undefined)
+            setNotice(result === 'done' ? '회원 삭제가 완료됐어요.' : '회원 삭제를 접수했어요. 서버에서 남은 기록을 정리하고 있어요.')
+          }}
           refresh={() => {
             setDetail(undefined)
             setNotice('초대권을 변경했어요.')

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { readerKey, readerLabel, activeChild } from '../lib/familyProfile'
 import { DiscoveryCollection } from '../components/DiscoveryCollection'
+import AccountClosure from '../components/AccountClosure'
 import GoogleAccount from '../components/GoogleAccount'
 import { googleOnly } from '../lib/loginHints'
 import PasswordChange from '../components/PasswordChange'
@@ -24,6 +25,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 export default function MyPage({ school = false }: { school?: boolean }) {
   const Frame = school ? SchoolFrame : SiteLayout
   const account = useUserAccountStore((s) => s.getActiveAccount())
+  const isAdmin = useUserAccountStore((s) => s.isAdmin)
   const passes = useUserAccountStore((s) => s.passes)
   const localRecords = useTypingRecordStore((s) => (account ? s.byUser[readerKey(account.uid)] : undefined))
   const [cloud, setCloud] = useState<TypingRecord[] | null>(null)
@@ -72,7 +74,7 @@ export default function MyPage({ school = false }: { school?: boolean }) {
           <Stat label="평균 정확도" value={records.length ? `${avgAccuracy}%` : '-'} />
         </div>
 
-        {!account.uid.startsWith('local:') && <GoogleAccount key={account.uid} uid={account.uid} />}
+        {!account.uid.startsWith('local:') && <GoogleAccount key={'google:' + account.uid} uid={account.uid} />}
 
         <DiscoveryCollection key={readerKey(account.uid)} uid={readerKey(account.uid)} />
 
@@ -123,7 +125,9 @@ export default function MyPage({ school = false }: { school?: boolean }) {
           )}
         </section>
 
-        {!account.uid.startsWith('local:') && !googleOnly(account.loginId) && <PasswordChange key={account.uid} uid={account.uid} />}
+        {!account.uid.startsWith('local:') && !googleOnly(account.loginId) && <PasswordChange key={'password:' + account.uid} uid={account.uid} />}
+        {!account.uid.startsWith('local:') && <AccountClosure key={'close:' + account.uid}
+          actor={account.uid} target={account.uid} login={account.loginId} mode="self" protectedAccount={isAdmin} />}
       </div>
     </Frame>
   )
