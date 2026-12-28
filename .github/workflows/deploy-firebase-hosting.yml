@@ -17,7 +17,11 @@ on:
       target:
         description: 배포 또는 Hosting 관리
         type: choice
-        options: [preview, production, usage, promote]
+        options: [preview, production, usage, promote, prune-live-five]
+      confirmed_versions:
+        description: Only the old live-only IDs from a usage run, space-separated
+        type: string
+        default: ""
         default: preview
       preview_run:
         description: promote 선택 시 병합된 PR의 성공한 미리보기 실행 번호
@@ -50,6 +54,25 @@ jobs:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PICBOOK }}
       - name: Hosting 채널과 버전 수만 확인
         run: node scripts/hosting-usage.mjs
+
+  prune-live-five:
+    name: 최근 운영본 5개와 미리보기 전체를 보존하고 지정된 이전 운영본만 정리
+    if: github.ref == 'refs/heads/ops/diary-retention-1e911e1' && github.event_name == 'workflow_dispatch' && inputs.target == 'prune-live-five'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/hosting-usage.mjs
+          sparse-checkout-cone-mode: false
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PICBOOK }}
+      - name: 예전 운영 전용 배포본 정리
+        env:
+          CONFIRMED: ${{ inputs.confirmed_versions }}
+        run: node scripts/hosting-usage.mjs prune-live-five
 
   promote:
     name: 검증된 미리보기 버전을 운영에 반영

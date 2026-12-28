@@ -75,5 +75,57 @@ async function promote() {
   assert.ok(result.version.name.endsWith(version))
   console.log('Released verified preview for PR', number, 'at', result.releaseTime)
 }
-if (process.argv[2] === 'promote') await promote()
-else await inspect()
+
+// One maintenance run for the approved five-version live retention. No persistent retention changes.
+const short = name => name.split('/').at(-1)
+async function plan() {
+  const channels = await list('/channels', 'channels')
+  const releases = Object.fromEntries(await Promise.all(channels.map(async c => {
+    const id = short(c.name)
+    assert.match(id, /^[a-z0-9_-]+$/i)
+    return [id, await list('/channels/' + id + '/releases', 'releases')]
+  })))
+  const ready = new Set((await list('/versions', 'versions')).filter(v=>v.status==='FINALIZED').map(v=>short(v.name)))
+  const current = short(channels.find(c=>short(c.name)==='live').release.version.name)
+  const active = new Set(channels.filter(c=>c.release?.version).map(c=>short(c.release.version.name)))
+  const preview = new Set(Object.entries(releases).flatMap(([id,rows])=>id==='live'?[]:rows.filter(r=>r.version).map(r=>short(r.version.name))))
+  const all = releases.live.filter(r=>r.version)
+  assert(all.every(r=>Number.isFinite(Date.parse(r.releaseTime))))
+  const live = [...new Set(all.sort((a,b)=>Date.parse(b.releaseTime)-Date.parse(a.releaseTime)).map(r=>short(r.version.name)))].filter(id=>ready.has(id))
+  assert.equal(live[0],current,'Live changed or incomplete history')
+  const keep=live.slice(0,5)
+  const drop=live.slice(5).reverse().filter(id=>!active.has(id)&&!preview.has(id))
+  assert(drop.every(id=>/^[0-9a-f]{16}$/.test(id)))
+  return {keep,drop,previewCount:preview.size,liveCount:live.length,readyCount:ready.size,current,protected:[...new Set([...keep,...active,...preview])].filter(id=>ready.has(id))}
+}
+async function report() {
+ const {keep,drop,previewCount,liveCount,readyCount,current}=await plan()
+ console.log('COUNTS ready, live, preview',readyCount,liveCount,previewCount)
+ console.log('LIVE',current)
+ console.log('KEEP',keep.join(' '))
+ console.log('CANDIDATES',drop.join(' '))
+}
+async function pruneApproved() {
+ assert.equal(process.env.GITHUB_REF,'refs/heads/ops/diary-retention-1e911e1')
+ assert.equal(process.env.GITHUB_EVENT_NAME,'workflow_dispatch')
+ const ids=process.env.CONFIRMED.trim().split(/\s+/)
+ assert.ok(ids.length && ids.every(id=>/^[a-f0-9]{16}$/.test(id)))
+ const initial=await plan()
+ assert.equal(initial.keep.length,5)
+ assert.deepEqual(ids,initial.drop)
+ for(const id of ids){
+   const now=await plan()
+   assert.deepEqual(now.keep,initial.keep)
+   assert(now.drop.includes(id))
+   const response=await fetch(base+'/versions/'+id,{method:'DELETE',headers:{Authorization:'Bearer '+token}})
+   assert(response.ok,'Delete failed: '+response.status)
+   console.log('REMOVED',id)
+ }
+ const after=await plan()
+ assert.deepEqual(after.keep,initial.keep)
+ assert(initial.protected.every(id=>after.protected.includes(id)))
+ await report()
+}
+if (process.argv[2]==='promote') await promote()
+else if(process.argv[2]==='prune-live-five')await pruneApproved()
+else {await inspect();await report()}
