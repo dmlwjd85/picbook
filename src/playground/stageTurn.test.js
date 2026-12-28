@@ -209,3 +209,80 @@ describe('비춤넷 회원이 연 키메라', () => {
     expect(sheet().textContent).not.toContain('방금 한 게임을 이어')
   })
 })
+
+describe('키메라 계정에서 아이별로 한 번 가져오기', () => {
+  const other = 'b'.repeat(32)
+  const target = { id: child, name: '하루', createdAt: 1 }
+  const original = { rev: 'old', body: '{}', score: '', rounds: 6 }
+  const raw = JSON.stringify({ version: 1, stages: { meadow: { cleared: true, stars: 2 } }, codex: {}, essence: 306 })
+  const stats = { cleared: 1, stars: 2, essence: 306, at: 0 }
+  const id = { source: 'd'.repeat(64), method: 'id', stats }
+  const google = { ...id, source: 'f'.repeat(64), method: 'google' }
+  async function copy(which = id, to = target, record = raw) {
+    const { importRecord } = await import('./chimeraImport')
+    return importRecord('parent', to, which, record)
+  }
+  beforeEach(() => {
+    db.data = {
+      wordverseV1: {
+        [child]: { name: '하루', planet: 1, createdAt: 1, coinsV1: { got: 8 } },
+        [other]: { name: '여름', planet: 2, createdAt: 2 },
+      },
+      [booksField]: { [child]: { chimera: original } },
+    }
+  })
+  it('로그인 후 가져오기로 돌아가고 이전 버전의 비춤넷 기록도 선택할 수 있다', async () => {
+    const { playgroundReturn } = await import('../lib/playgroundEntry')
+    expect(playgroundReturn('?from=playground&chimera=records&uid=example')?.path).toBe('/playground/?chimera=records')
+    const { summary } = await import('../lib/chimeraRecords')
+    const legacy = raw.replace('"version":1,', '')
+    expect(summary(legacy)).toEqual(stats)
+    await expect(copy(id, target, legacy)).rejects.toThrow('invalid game')
+    expect(db.data[booksField][child].chimera).toEqual(original)
+  })
+  it('두 방식으로 가져오고 이어 해도 원래 기록과 남매의 기록은 바뀌지 않는다', async () => {
+    await copy()
+    await copy(google)
+    expect(wallet()).toEqual({ got: 8 })
+    const records = db.data[booksField][child]
+    expect((await unpack('chimeraGoogle', records.chimeraGoogle)).slots[key]).toBe(raw)
+    const gate = roundGate({ name: '하루', mode: { day: () => 20815 } }, frame, 'chimera')
+    const game = await openSave('chimeraId', 'parent', child, gate)
+    gate.enter(game.wallet, () => {})
+    press()
+    game.change({ [key]: 'next' }, true, '', true)
+    await paid(1)
+    expect((await unpack('chimeraId', records.chimeraId)).slots[key]).toBe('next')
+    expect((await unpack('chimeraGoogle', records.chimeraGoogle)).slots[key]).toBe(raw)
+    expect(records.chimera).toEqual(original)
+    expect(db.data[booksField][other]).toBeUndefined()
+    expect(Object.keys(db.data.chimeraImportsV1)).toHaveLength(2)
+  })
+  it('같은 원본을 다른 아이나 다른 로그인 방식으로 두 번 줄 수 없다', async () => {
+    await copy()
+    const before = structuredClone(db.data)
+    await expect(copy({ ...id, method: 'google' }, { id: other, name: '여름', createdAt: 2 })).rejects.toThrow('duplicate')
+    await expect(copy({ ...id, source: 'e'.repeat(64) })).rejects.toThrow('occupied')
+    expect(db.data).toEqual(before)
+  })
+  it('다른 기기에서 먼저 저장했거나 로컬 저장 대기 중이면 덮어쓰지 않는다', async () => {
+    db.data[booksField][child].chimeraId = original
+    localStorage.setItem('bichum:game-draft:2:parent:' + child + ':chimeraGoogle', 'pending')
+    const before = structuredClone(db.data)
+    await expect(copy()).rejects.toThrow('occupied')
+    await expect(copy(google)).rejects.toThrow('occupied')
+    expect(db.data).toEqual(before)
+  })
+  it('형식 오류, 미리보기 불일치, 아이 변경, 통신 실패 때 기회를 쓰지 않는다', async () => {
+    const before = structuredClone(db.data)
+    await expect(copy({ ...id, method: 'other' })).rejects.toThrow('invalid source')
+    await expect(copy(id, target, raw.replace('306', '305'))).rejects.toThrow('changed')
+    await expect(copy(id, { ...target, name: '다른 아이' })).rejects.toThrow('missing child')
+    db.offline = true
+    await expect(copy()).rejects.toThrow('unavailable')
+    expect(db.data).toEqual(before)
+    db.offline = false
+    await copy()
+    expect(db.data[booksField][child].chimeraId).toBeDefined()
+  })
+})

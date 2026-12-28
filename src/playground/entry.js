@@ -60,6 +60,17 @@ else setupHeader(async (user, error) => {
     if (game) return openGame(game, member, new URLSearchParams(query), player)
     welcome.hidden = false
     await import('./playground.js')
+    if (member && player && attempt === current) {
+      const records = await import('./chimeraImport').catch(() => null)
+      if (attempt !== current) return
+      if (records) records.enableChimeraImport(member, player.id)
+      else if (params.get('chimera') === 'records') {
+        const note = document.createElement('p')
+        note.setAttribute('role', 'alert')
+        note.textContent = '키메라 기록 가져오기를 열지 못했어요. 새로고침해서 다시 시도해 주세요.'
+        welcome.after(note)
+      }
+    }
   } catch {
     if (attempt === current) unavailable()
   }

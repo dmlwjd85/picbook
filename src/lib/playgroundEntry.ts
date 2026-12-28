@@ -17,6 +17,7 @@ function entryParams(game?: string | null, pack?: string | null, extra?: URLSear
   const params = new URLSearchParams()
   if (game && /^[a-z][a-z0-9-]{0,39}$/.test(game)) params.set('game', game)
   if (pack && (!game || game === 'dongne') && /^[a-z]{1,20}$/.test(pack)) params.set('pack', pack)
+  if (!game && !pack && extra?.get('chimera') === 'records') params.set('chimera', 'records')
   if (game === 'boardgame' && extra) {
     const play = extra.get('play') || ''
     if (games.has(play)) params.set('play', play)

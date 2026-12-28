@@ -3,7 +3,8 @@ import { starKey } from '../lib/starGifts'
 import { doc, deleteField, FieldPath, serverTimestamp, getDocFromServer, onSnapshot, runTransaction } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../lib/firebase'
 import { settle } from '../lib/roundCoins'
-import { cleanProgress, fields, loadGuest, saveGuest, pack, unpack } from '../lib/gameProgress'
+import { isChimera } from '../lib/chimeraRecords'
+import { cleanProgress, fields, saveFields, loadGuest, saveGuest, pack, unpack } from '../lib/gameProgress'
 import { appendCoin, logField } from '../lib/coinLog'
 import { coins, booksField, sharedField, childBook, checkSize, draftKey, splitCoins, familyGame, coinField } from '../lib/playgroundFamily'
 const pending = 'bichum:game-draft:1:'
@@ -63,7 +64,7 @@ async function persist(ref, uid, child, game, next) {
     const field = name => new FieldPath('wordverseV1', child, coinField, name)
     // Never replace got, including rewards arriving from vocabulary in another tab.
     const log = appendCoin(data.wordverseV1[child][logField], {
-      kind: result.paid === 'free' ? 'free' : 'play', ref: game,
+      kind: result.paid === 'free' ? 'free' : 'play', ref: isChimera(game) ? 'chimera' : game,
       delta: result.paid === 'free' ? 0 : -1, left: coins(result.wallet),
     }, serverTimestamp())
     tx.update(ref, path, packed, field(key), result.wallet[key], field('lastPaid'), result.paid,
@@ -74,7 +75,7 @@ async function persist(ref, uid, child, game, next) {
 
 export async function resumeFinishes(uid, child) {
   let refresh = false
-  for (const game of Object.keys(fields)) {
+  for (const game of Object.keys(saveFields)) {
     const key = draftKey(uid, child, game)
     const draft = readDraft(key)
     if (!draft?.rev || !draft.charge) continue
@@ -133,7 +134,7 @@ function checkpointStore(ref, uid, child, profile) {
 
 export async function openSave(game, uid, child, gate) {
   if (!game) return { keys: [], progress: { slots: {} }, change() {}, flush() {} }
-  const keys = fields[game]
+  const keys = saveFields[game]
   let progress = cleanProgress(game)
   let db, ref, base, checkpoint, dirty, writing, retry, timer, lastEnd = 0, conflict = false, wallet, later
   const key = uid ? draftKey(uid, child, game) : ''
@@ -251,7 +252,7 @@ export async function openSave(game, uid, child, gate) {
       completed: finish || dirty?.completed || false }
     remember()
     if (finish || cityChange) void flush()
-    else if (!timer && !writing) timer = setTimeout(flush, game === 'chimera' ? 1200 : 6000)
+    else if (!timer && !writing) timer = setTimeout(flush, isChimera(game) ? 1200 : 6000)
   }
   if (dirty) void flush()
   return { keys, progress, change, flush, wallet, checkpoint }

@@ -17,15 +17,18 @@ export const fields: Record<string, string[]> = {
   rr: [],
   mansion: ['mansion-room', ...rooms.flatMap(id => ['found-','recent-','pages-','deep-','best-'].map(k => 'mansion-' + k + id).concat('mansion-best-' + id + '-deep'))],
 }
+// Imported records have their own revision, drafts and settlement. They are
+// never enumerated for browser guest imports or shared-family transfers.
+export const saveFields: Record<string, string[]> = { ...fields, chimeraId: fields.chimera, chimeraGoogle: fields.chimera }
 export type Progress = { slots: Record<string,string>, rounds: number, score: string }
 export type GameData = { rev: string, body: string, rounds: number, score: string }
 export type GameBook = Record<string,GameData>
 const PREFIX = 'bichum:guest-save:1:'
 const limit = 1600000
 export function cleanProgress(game: string, raw?: Partial<Progress>): Progress {
-  if (!Object.hasOwn(fields, game)) throw Error('unknown game')
+  if (!Object.hasOwn(saveFields, game)) throw Error('unknown game')
   const slots: Record<string,string> = {}
-  for (const key of fields[game]) {
+  for (const key of saveFields[game]) {
     const value = raw?.slots?.[key]
     if (typeof value === 'string') slots[key] = value
   }

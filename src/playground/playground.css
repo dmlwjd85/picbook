@@ -519,3 +519,31 @@ a.earn-stars::before { color:#af5a05; text-shadow:0 1px 0 white }
   #welcome.orbit-bar button.orbit-book { flex-direction:column; padding:8px 11px; line-height:1.2 }
   #welcome.orbit-bar .orbit-caption { flex-basis:86px }
 }
+
+/* The game link covers the card. Keep the secondary action above that link. */
+#chimera .game-actions { flex-wrap:wrap; align-items:center; gap:8px }
+#chimera .import-chimera {
+  position:relative; z-index:1; background:#201a31e8; color:#ffe3ad;
+  border:1px solid #ffdf9459; border-radius:13px; padding:9px 13px;
+  font:inherit; font-weight:750; font-size:14px; cursor:pointer; min-height:44px;
+}
+#chimera .import-chimera:hover { background:#492d39; border-color:#ffdf94 }
+.chimera-import { max-height:92dvh; max-width:calc(100vw - 24px); box-sizing:border-box }
+.chimera-import h2 { outline:none; overflow-wrap:anywhere }
+.chimera-import .import-step { display:block; margin-bottom:8px; color:#116960; font-weight:750; font-size:14px }
+.chimera-import iframe { width:100%; height:328px; border:none }
+.chimera-import iframe[hidden] { display:none }
+.chimera-import .import-summary {
+  background:#142949; color:white; padding:16px; border-radius:18px; line-height:1.7;
+  font-size:15px; font-variant-numeric:tabular-nums; margin-bottom:10px;
+}
+.import-summary strong { color:#ffda91; font-size:17px }
+.import-summary small { display:block; color:#bfdbff; margin-top:4px }
+.chimera-import .orbit-player small:last-child { margin-left:auto }
+.chimera-import .orbit-player strong { overflow-wrap:anywhere }
+.chimera-import .orbit-player:disabled { color:#5d6780 }
+@media(max-width:470px) {
+  .chimera-import { padding:20px 16px }
+  .chimera-import iframe { height:345px }
+  .chimera-import .import-summary { font-size:14px; padding:13px }
+}

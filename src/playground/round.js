@@ -70,12 +70,12 @@ export function openGame([id, app], member, params, player) {
   })
   // "Game list" inside a board game opens the app's shelf. Show the playground instead,
   // after giving a pending save a moment to reach the account.
-  async function toPlayground() {
+  async function toPlayground(records = false) {
     closing = true
     active = false
     frame.inert = true
     await Promise.race([save?.flush(), new Promise(done => setTimeout(done, 1200))])
-    location.replace(playgroundPath())
+    location.replace(playgroundPath() + (records ? '?chimera=records' : ''))
   }
   function endTrial() {
     closing = true
@@ -111,9 +111,11 @@ export function openGame([id, app], member, params, player) {
       if (spent()) return signup()
       try {
         const game = board ? play : id
-        if (player && await player.prepare(game) === false) return
+        const choice = await player?.prepare(game)
+        if (choice === false) return
+        const slot = id === 'chimera' && choice ? choice : game
         if (turn !== generation || !frame.isConnected) return
-        const loaded = await openSave(game, member, player?.id, gate)
+        const loaded = await openSave(slot, member, player?.id, gate)
         if (turn !== generation || !frame.isConnected) return
         save = loaded
       } catch {
@@ -135,6 +137,7 @@ export function openGame([id, app], member, params, player) {
         frame.contentWindow.postMessage({
           type: 'bichum:enter', game: id, play, channel, guest: !member, stars: !!gate, owned: !!member || trial,
           fullscreen: screen ? !!document.fullscreenElement : undefined,
+          ...(id === 'chimera' && member ? { records: true } : {}),
           keys: save.keys, slots: save.progress.slots,
           ...(save.checkpoint ? { checkpoint:save.checkpoint.value } : {}),
           ...(roomScope ? { roomScope, resume: reconnect.read() } : {}),
@@ -152,6 +155,9 @@ export function openGame([id, app], member, params, player) {
         frame.inert = true
         closeTrial = trialIntro(frame.title, () => { frame.inert = false; start() }, id, id === 'chimera' ? loginUrl : undefined)
       } else start()
+    } else if (id === 'chimera' && member && active && !closing && channel &&
+      data.channel === channel && !data.play && data.type === 'bichum:records') {
+      return toPlayground(true)
     } else if (id === 'chimera' && !member && active && !closing && channel &&
       data.channel === channel && !data.play && data.type === 'bichum:login') {
       // Never take a URL or an identity from the game frame.

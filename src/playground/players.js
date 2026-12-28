@@ -2,9 +2,10 @@ import { collectDaily } from '../lib/attendance'
 import { watchVisits } from '../lib/dailyStars'
 import { addReader } from '../lib/familyCloud'
 import { activeChild, chooseReader } from '../lib/familyProfile'
-import { coins, playerList, childBook, sharedField } from '../lib/playgroundFamily'
+import { coins, draftKey, playerList, childBook, sharedField } from '../lib/playgroundFamily'
 import { logField } from '../lib/coinLog'
-import { fields } from '../lib/gameProgress'
+import { chimeraLabels, summary, saveKey } from '../lib/chimeraRecords'
+import { fields, unpack } from '../lib/gameProgress'
 import { playgroundPath } from '../lib/playgroundEntry'
 import { playgroundCards } from './catalog'
 import { playingMode, caption as policy, earnPath, studyLabel } from './purse'
@@ -188,6 +189,39 @@ export async function playerSession(uid, welcome, direct) {
   // Only offer the old family game when this child has no save. Never mix
   // progress across siblings or silently replace a game on a second device.
   async function prepare(game) {
+    if (game === 'chimera') {
+      const saved = childBook(data, id)
+      const slots = Object.keys(chimeraLabels).filter(key => Object.hasOwn(saved, key))
+      if (slots.some(key => key !== 'chimera')) {
+        const shared = sharedGames(data).includes(game)
+        // Never hide an unfinished original draft on this device.
+        let original = shared
+        try { original ||= !!localStorage.getItem(draftKey(uid, id, game)) } catch { /* unavailable */ }
+        if (original && !slots.includes(game)) slots.unshift(game)
+        if (slots.length === 1) return slots[0]
+        const choices = await Promise.all(slots.map(async key => {
+          const entry = saved[key] ?? data[sharedField]?.[key]
+          if (!entry) return { key, detail: '저장 대기 중' }
+          try {
+            const raw = (await unpack(key, entry)).slots[saveKey]
+            if (!raw) return { key, detail: '처음부터' }
+            const stats = summary(raw)
+            return { key, detail: '깬 스테이지 ' + stats.cleared + ' · 별 ' + stats.stars + ' · 에센스 ' + stats.essence }
+          } catch { return { key, detail: '기록을 확인할 수 없어요', blocked: true } }
+        }))
+        const slot = await ask(selected.name + '의 키메라', '어떤 기록을 이어 갈까요? 고른 기록에만 저장돼요.', (dlg, done) => {
+          for (const {key, detail, blocked} of choices) {
+            const row = button(dlg, '', () => done(key), 'orbit-player')
+            make(row, 'strong', '', chimeraLabels[key])
+            make(row, 'small', '', detail)
+            row.disabled = !!blocked
+          }
+          button(dlg, '놀이터로 돌아가기', () => done(null), 'orbit-minor')
+        })
+        if (!slot) { location.replace(playgroundPath()); return false }
+        if (slot !== game) return slot
+      }
+    }
     if (!game || !sharedGames(data).includes(game) || childBook(data, id)[game]) return
     const saved = data[sharedField][game]
     const choice = await ask(title(game) + ' 기록이 있어요', '이전에 가족 계정으로 플레이한 기록이에요. ' + selected.name + '의 우주에 새 기록을 저장하면 이 우주로는 이전 기록을 옮길 수 없어요.', (dlg, done) => {
