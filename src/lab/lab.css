@@ -3176,6 +3176,7 @@ body.aurora {
 }
 .star-words strong { display: block; font-size: clamp(19px, 4vw, 26px); line-height: 2 }
 .dictionary-links { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 16px }
+.dictionary-links span { display: flex; flex-wrap: wrap; gap: 12px 22px }
 .dictionary-links :is(a,button) { color: var(--accent); font-size: 15px; font-weight: 700; padding: 4px 0 }
 .dictionary-links :is(a,button):hover { text-decoration: underline }
 

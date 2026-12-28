@@ -96,7 +96,7 @@ const tryout = `<section class="experiment" id="experiment"><div class="wrap">
 </div></section>`
 const dict = `<section id="dictionary" class="dictionary wrap">
 <div class="section-top"><div><div class="mini">${mark('book')} 뜻을 잇는 사전</div><h2>비춤 사전</h2><p>한글 옆에 한자를 적어 뜻을 구분하던 지혜를 색으로 이었습니다. 문장을 넣으면 앞뒤 낱말을 살펴 어울리는 뜻과 색을 제안해요. 글자 하나를 누르면 같은 뜻을 품은 낱말도 만날 수 있어요.</p>
-<div class="dictionary-links"><a href="/picbook/?study=classroom" target="_blank" rel="noopener">수업판 · 낱말 퀴즈와 뜻 비교 ↗</a><button type="button" id="star-sample">별 표시 예문 보기</button><a href="https://github.com/dmlwjd85/wordverse/releases/tag/bichum-filter-v1.7.1" target="_blank" rel="noopener noreferrer">크롬용 비춤 필터 받기 ↗</a></div></div>
+<div class="dictionary-links"><a href="/picbook/?study=classroom" target="_blank" rel="noopener">수업판 · 낱말 퀴즈와 뜻 비교 ↗</a><button type="button" id="star-sample">별 표시 예문 보기</button><span><a href="https://github.com/dmlwjd85/wordverse/releases/tag/bichum-filter-v1.9.0" target="_blank" rel="noopener noreferrer">크롬용 비춤 필터 받기 ↗</a><a href="https://github.com/dmlwjd85/wordverse/releases/tag/bichum-filter-v1.9.0" target="_blank" rel="noopener noreferrer">윈도우용 비춤 필터 받기 ↗</a></span></div></div>
 <div class="lookups"><form id="search"><input name="sentence" type="text" maxlength="1200" aria-label="사전에서 비춰 볼 문장" placeholder="낱말이나 문장을 입력하세요" autocomplete="off" required><button class="primary" aria-label="비춤 사전에서 확인">${mark('search')}<span>비추기</span></button></form>
 <div class="eg"><span>바로 검색</span>${['수영', '수온', '수도', '부상'].map((word) => '<button type="button" data-query="' + word + '">' + word + '</button>').join('')}</div></div>
 </div></section>`
