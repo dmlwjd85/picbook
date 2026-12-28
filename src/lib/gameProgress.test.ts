@@ -63,3 +63,9 @@ it('같은 브라우저에서도 아이디와 프로필마다 익명 멀티 세�
   expect(dongneRoomScope('account-two','first')).not.toBe(token)
   expect(dongneRoomScope(null)).not.toBe(token)
 })
+
+it('신규 충남 5개 도시의 여행 기록을 모두 저장한다', () => {
+  const cities = ['asan','gyeryong','gongju','nonsan','boryeong']
+  const slots = Object.fromEntries(cities.map(city => ['dongne-tour-v2-36-' + city, 'stamp']))
+  expect(cleanProgress('dongne', {slots}).slots).toEqual(slots)
+})

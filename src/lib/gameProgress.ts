@@ -1,6 +1,6 @@
 // Each child owns their game progress. Never copy all of a browser's storage or send
 // profile data, credentials, invitation codes or classroom rosters to a game.
-const tours = ['dangjin','gyeongju','chungnam','pyeongtaek','seosan','suncheon','daejeon','seoul','cheonan','busan','samcheok']
+const tours = ['dangjin','gyeongju','chungnam','pyeongtaek','seosan','suncheon','daejeon','seoul','cheonan','busan','samcheok','asan','gyeryong','gongju','nonsan','boryeong']
 const rooms = ['dining','hall','library','kitchen','bedroom','nursery']
 export const fields: Record<string, string[]> = {
   starlight: ['shw.book.1','shw.rooms.1'],
