@@ -382,22 +382,56 @@ window.jamPen = function ({
     if (!variable) g.stroke()
     g.restore()
   }
+  // Keep the ink transparent in the normal compositor. Desynchronized front
+  // buffers can turn the whole layer black on mobile GPUs and embedded browsers.
+  const contextOptions = { alpha: true, desynchronized: false, willReadFrequently: true }
+  const release = (canvas) => {
+    if (canvas) canvas.width = canvas.height = 0
+  }
+  const observed = new WeakSet()
+  function recover(canvas) {
+    if (observed.has(canvas)) return
+    observed.add(canvas)
+    canvas.addEventListener('contextlost', () => {
+      canvas.style.visibility = 'hidden'
+    })
+    canvas.addEventListener('contextrestored', () => {
+      if (canvas !== cn || !canvas.isConnected) return
+      redraw()
+      if (active && !active.ghost && active.s.k !== 'whole') {
+        paint(ctx, active.s, w, h)
+        active.drawn = active.s.p.length
+      }
+      canvas.style.visibility = ''
+    })
+  }
   function redraw() {
-    cn = $('#draw')
+    const next = $('#draw')
+    if (cn && cn !== next) release(cn)
+    cn = next
     if (!cn) return
     w = cn.clientWidth
     h = cn.clientHeight
     if (!w || !h) return
+    // Only resize when dimensions change. Repeated allocations while erasing
+    // can exhaust WebKit's total canvas budget before garbage collection.
     const ratio = Math.min(
-      3,
-      Math.max(1.6, devicePixelRatio || 1),
-      Math.sqrt(11200000 / (w * h)),
-      8000 / Math.max(w, h),
+      2.25,
+      Math.max(1.5, devicePixelRatio || 1),
+      Math.sqrt(4000000 / (w * h)),
+      4096 / Math.max(w, h),
     )
-    cn.width = Math.round(w * ratio)
-    cn.height = Math.round(h * ratio)
-    ctx = cn.getContext('2d', { desynchronized: true })
-    ctx.setTransform(cn.width / w, 0, 0, cn.height / h, 0, 0)
+    const W = Math.max(1, Math.floor(w * ratio)), H = Math.max(1, Math.floor(h * ratio))
+    if (cn.width !== W || cn.height !== H) {
+      cn.width = 1
+      cn.height = H
+      cn.width = W
+    }
+    ctx = cn.getContext('2d', contextOptions)
+    recover(cn)
+    if (!ctx || ctx.isContextLost?.()) return
+    ctx.setTransform(W / w, 0, 0, H / h, 0, 0)
+    ctx.clearRect(0, 0, w, h)
     for (const s of paper().pen) paint(ctx, s, w, h)
   }
   let waiting = false
@@ -465,6 +499,10 @@ window.jamPen = function ({
   function start(e, rect, type) {
     if (e.pointerType === 'pen') guard = performance.now() + 350
     if (!ctx || cn !== $('#draw') || w !== cn.clientWidth || h !== cn.clientHeight) redraw()
+    if (!ctx) {
+      msg('필기 화면을 열 수 없어요. 다른 탭을 닫고 다시 시도해 주세요.')
+      return
+    }
     const p = pref(),
       k = type === 'eraser' ? p.eraser : p.type
     if (waiting && k === 'select') {
@@ -491,7 +529,14 @@ window.jamPen = function ({
       live.width = cn.width
       live.height = cn.height
       cn.after(live)
-      active.ghost = live.getContext('2d', { desynchronized: true })
+      active.ghost = live.getContext('2d', contextOptions)
+      if (!active.ghost) {
+        release(live)
+        live.remove()
+        active = null
+        msg('그림을 표시할 수 없어요. 다른 탭을 닫고 다시 시도해 주세요.')
+        return
+      }
       active.ghost.setTransform(cn.width / w, 0, 0, cn.height / h, 0, 0)
     }
     sample(e)
@@ -575,10 +620,12 @@ window.jamPen = function ({
     if (last) {
       let d = Math.hypot((x - last[0]) * w, (y - last[1]) * h)
       if (d < 0.16) return
-      let q = end ? 0 : (p.smooth * 0.01) / (1 + d * 0.048)
+      // Steady a slow stroke without dragging behind quick Korean pen turns.
+      const q = end ? 0 : (p.smooth * 0.01) / (1 + d * d * 0.033)
       x = x * (1 - q) + last[0] * q
       y = y * (1 - q) + last[1] * q
-      f = f * 0.63 + last[2] * 0.37
+      const weight = clamp(0.42 + d * 0.045, 0.42, 0.82)
+      f = last[2] + (f - last[2]) * weight
     }
     const pt = [x, y, f, clamp(Math.hypot(e.tiltX || 0, e.tiltY || 0) / 90)].map(
       (v) => Math.round(v * 100000) / 100000,
@@ -590,7 +637,10 @@ window.jamPen = function ({
     const batch = e.getCoalescedEvents?.()
     if (batch?.length) for (const t of batch) sample(t)
     else sample(e)
-    if (!raf) raf = requestAnimationFrame(flush)
+    // A stylus already arrives in hardware batches. Show the newest real
+    // sample immediately. Bound the work per frame for costly erase/shape previews.
+    if (e.pointerType === 'pen' && active.s.k !== 'whole' && !shape(active.s.k)) flush()
+    else if (!raf) raf = requestAnimationFrame(flush)
   }
   function flush() {
     raf = 0
@@ -628,7 +678,10 @@ window.jamPen = function ({
     const { s, ghost, erased } = active
     active = null
     if (e?.pointerType === 'pen') guard = performance.now() + 260
-    if (ghost) ghost.canvas.remove()
+    if (ghost) {
+      release(ghost.canvas)
+      ghost.canvas.remove()
+    }
     if (s.k === 'select') return select(s)
     if (s.k !== 'whole') {
       if (ghost) paint(ctx, s, w, h)
@@ -640,13 +693,20 @@ window.jamPen = function ({
     cancelAnimationFrame(raf)
     raf = 0
     unselect()
+    release(cn)
+    release(active?.ghost?.canvas)
     active = ctx = cn = null
     $('#liveInk')?.remove()
   }
   function flip(dir) {
     const source = $('#leaves')
     if (!source?.children.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    $('.turningSheet')?.remove()
+    const discard = (el) => {
+      if (!el?.isConnected) return
+      $$('canvas', el).forEach(release)
+      el.remove()
+    }
+    discard($('.turningSheet'))
     const box = source.getBoundingClientRect(),
       front = source.cloneNode(true)
     const layer = document.createElement('div')
@@ -662,7 +722,12 @@ window.jamPen = function ({
     front.classList.add('turnCopy')
     const orig = $$('canvas', source)
     $$('canvas', front).forEach((c, i) => {
-      if (orig[i]?.width && orig[i]?.height) c.getContext('2d').drawImage(orig[i], 0, 0)
+      const src = orig[i]
+      if (!src?.width || !src.height) return
+      const scale = Math.min(1, Math.sqrt(1200000 / (src.width * src.height)))
+      c.width = Math.max(1, Math.floor(src.width * scale))
+      c.height = Math.max(1, Math.floor(src.height * scale))
+      c.getContext('2d', contextOptions)?.drawImage(src, 0, 0, c.width, c.height)
     })
     // On a landscape spread the spine stays put. Only the outside leaf turns.
     const bound =
@@ -699,9 +764,9 @@ window.jamPen = function ({
       copy.scrollLeft = old.scrollLeft
     }
     layer.addEventListener('animationend', (e) => {
-      if (e.target === leaf) layer.remove()
+      if (e.target === leaf) discard(layer)
     })
-    setTimeout(() => layer.remove(), 650)
+    setTimeout(() => discard(layer), 650)
   }
   return {
     redraw,
@@ -711,6 +776,17 @@ window.jamPen = function ({
     start,
     move,
     finish,
+    cancelTouch() {
+      if (!active) return
+      cancelAnimationFrame(raf)
+      raf = 0
+      if (active.ghost) {
+        release(active.ghost.canvas)
+        active.ghost.canvas.remove()
+      }
+      active = null
+      redraw()
+    },
     leave,
     flip,
     stickers,

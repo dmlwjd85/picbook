@@ -768,9 +768,8 @@
     let s = selection
     if (!s || s.id !== e.pointerId) return
     e.preventDefault()
-    let [x, y] = pt(e, s.rect),
-      r = paper()
     if (s.type === 'sticker') {
+      const [x, y] = pt(e, s.rect), r = paper()
       let f = r.decals[selIdx]
       if (!f) return
       if (!s.snapped && Math.abs(x - s.x) + Math.abs(y - s.y) > 0.005) {
@@ -812,6 +811,11 @@
         e.preventDefault()
         e.stopPropagation()
         return
+      }
+      // If a palm landed first, let the incoming pen take priority.
+      if (selection?.touch && e.pointerType === 'pen') {
+        kit.cancelTouch()
+        selection = null
       }
       if (selection) return
       if (
@@ -858,7 +862,7 @@
       e.preventDefault()
       let type = mode === 'eraser' || e.button === 5 || e.buttons & 32 ? 'eraser' : 'ink'
       const directPen = mode === 'write'
-      selection = { type, id: e.pointerId, rect, directPen }
+      selection = { type, id: e.pointerId, rect, directPen, touch: e.pointerType === 'touch' }
       panel.setPointerCapture(e.pointerId)
       kit.start(e, rect, type)
     },
