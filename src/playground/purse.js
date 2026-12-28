@@ -35,15 +35,16 @@ function link(parent, label, href, cls = '') {
   return a
 }
 
-function earnLink(parent) {
-  const a = link(parent, '별 따러 가기', earnPath + '&from=playground', 'earn-stars')
+export const studyLabel = '비춤어휘 이어하기'
+function earnLink(parent, study = false) {
+  const a = link(parent, study ? studyLabel : '별 따러 가기', earnPath + '&from=playground', 'earn-stars')
   a.setAttribute('aria-description', '비춤 어휘에서 이어서 탐험하기')
   return a
 }
 
 // Never send a player's identity, account or wallet in the URL.
 // The same tab restores the selected universe from the signed-in session.
-function panel(title, text, { action, proceed, earn, label, intro, waiting } = {}) {
+function panel(title, text, { action, proceed, earn, study, label, intro, waiting } = {}) {
   const dialog = document.createElement('dialog')
   dialog.className = 'round-sheet' + (intro ? ' round-intro' : '')
   dialog.setAttribute('aria-labelledby', 'round-title')
@@ -78,8 +79,9 @@ function panel(title, text, { action, proceed, earn, label, intro, waiting } = {
       if (intro) button.autofocus = true
     }
     if (earn) {
-      earnLink(controls)
-      if (action) {
+      earnLink(controls, study)
+      if (study) dialog.classList.add('out-of-stars')
+      if (action || study) {
         controls.classList.add('with-stars')
         dialog.insertBefore(back, dialog.firstChild)
       }
@@ -108,12 +110,12 @@ export function trialResult(signup, game) {
 }
 
 // Exempt games never interrupt play with a price or confirmation.
-export function offerStars() {
+export function offerStars(study = false) {
   document.querySelector('.free-round-invite')?.remove()
   const notice = document.createElement('aside')
   notice.className = 'free-round-invite'
-  notice.append('비춤 어휘')
-  earnLink(notice)
+  notice.append(study ? '남은 별 0개' : '비춤 어휘')
+  earnLink(notice, study)
   const dismiss = document.createElement('button')
   dismiss.type = 'button'
   dismiss.textContent = '×'
@@ -121,7 +123,8 @@ export function offerStars() {
   dismiss.onclick = () => notice.remove()
   notice.append(dismiss)
   document.body.append(notice)
-  setTimeout(() => { if (!notice.matches(':focus-within')) notice.remove() }, 9000)
+  if (!study) setTimeout(() => { if (!notice.matches(':focus-within')) notice.remove() }, 9000)
+  return () => notice.remove()
 }
 
 // The outer page holds the next play until the previous finish is committed.
@@ -136,6 +139,15 @@ export function roundGate(player, frame, game) {
   let resting = false, rested = false, offline = false, purse
   const day = player.mode.day
   const name = player.name
+  const studyHint = name + '의 다음 수업을 바로 열어요. 새 수업을 마치면 1별, 내일 접속하면 2별을 받아요.'
+  function restWallet(wallet) {
+    const empty = priceFor(wallet) === 'empty'
+    const changed = !purse || priceFor(purse) !== priceFor(wallet)
+    purse = wallet
+    if (!changed) return
+    close?.()
+    close = empty ? offerStars(true) : undefined
+  }
   function pause() {
     frame.inert = true
     frame.blur()
@@ -168,17 +180,17 @@ export function roundGate(player, frame, game) {
     if (intro) {
       const empty = next === 'empty'
       const explanation = empty
-        ? '지금은 별을 다 썼어요. 내일 접속하면 2별, 비춤 어휘에서 새 수업을 마치면 1별을 받아요.'
+        ? studyHint
         : again ? turn.againGuide : turn.guide
-      close = panel(empty ? turn.rule : again ? turn.again : turn.title, explanation, {
-        label, intro, earn: empty, action: empty ? null : '1별로 시작', proceed: resume,
+      close = panel(empty ? '별을 다 썼어요' : again ? turn.again : turn.title, explanation, {
+        label, intro, earn: empty, study: empty, action: empty ? null : '1별로 시작', proceed: resume,
       })
       return
     }
-    const hint = next === 'empty' ? '내일 접속하면 2별을 받아요. 새 어휘 수업을 마쳐도 1별을 받아요.'
+    const hint = next === 'empty' ? studyHint
       : '비춤 어휘에서 새 수업을 마치면 1별을 받아요.'
     close = panel(result, hint, {
-      label, earn: true, action: next === 'empty' ? null : '1별로 한 판 더',
+      label, earn: true, study: next === 'empty', action: next === 'empty' ? null : '1별로 한 판 더',
       proceed: resume,
     })
   }
@@ -189,7 +201,7 @@ export function roundGate(player, frame, game) {
     enter,
     update(wallet) {
       if (!current || phase === 'saving' || phase === 'closed') return
-      if (phase === 'resting') { purse = wallet; return }
+      if (phase === 'resting') { restWallet(wallet); return }
       const next = priceFor(wallet)
       if (phase === 'prompt') {
         if (next !== current.next || coins(wallet) !== current.left)
@@ -223,7 +235,8 @@ export function roundGate(player, frame, game) {
       if (phase !== 'saving') return
       if (resting) {
         phase = 'resting'
-        purse = wallet
+        purse = undefined
+        restWallet(wallet)
         return
       }
       const result = paid === 'coin' ? '한 판 완료! 1별을 썼어요' : '한 판 완료!'

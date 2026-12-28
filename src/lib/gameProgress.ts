@@ -1,6 +1,6 @@
 // Each child owns their game progress. Never copy all of a browser's storage or send
 // profile data, credentials, invitation codes or classroom rosters to a game.
-const tours = ['dangjin','gyeongju','chungnam','pyeongtaek','seosan','suncheon','daejeon','seoul','cheonan','busan']
+const tours = ['dangjin','gyeongju','chungnam','pyeongtaek','seosan','suncheon','daejeon','seoul','cheonan','busan','samcheok']
 const rooms = ['dining','hall','library','kitchen','bedroom','nursery']
 export const fields: Record<string, string[]> = {
   starlight: ['shw.book.1','shw.rooms.1'],
@@ -33,6 +33,44 @@ export function cleanProgress(game: string, raw?: Partial<Progress>): Progress {
   const rounds = Number.isSafeInteger(raw?.rounds) && (raw?.rounds ?? 0) > 0 ? raw!.rounds! : 0
   const score = game === 'hockey' && typeof raw?.score === 'string' && /^\d{1,2}–\d{1,2}$/.test(raw.score) ? raw.score : ''
   return { slots, rounds, score }
+}
+
+// An opaque device-local namespace keeps the embedded game's anonymous Firebase
+// sessions separate on shared tablets. Never pass the account or child ID.
+export function dongneRoomScope(uid?: string | null, child?: string) {
+  const key = 'bichum:dongne-room:1:' + JSON.stringify([uid, child])
+  try {
+    const store = uid ? localStorage : sessionStorage
+    const old = store.getItem(key)
+    if (old && /^[0-9a-f-]{36}$/.test(old)) return old
+    const scope = crypto.randomUUID()
+    store.setItem(key, scope)
+    return scope
+  } catch { return undefined }
+}
+
+// Device-only opaque reconnect data. The game owns the key. Never include
+// these messages in account saves, guest imports or round settlements.
+export function roomCache(scope?: string) {
+  const key = 'bichum:resume:1:' + scope
+  return {
+    read() {
+      if (!scope) return
+      try {
+        const entry = JSON.parse(localStorage.getItem(key) || 'null')
+        if (entry && Date.now() - entry.at < 10800_000) return entry.value
+        localStorage.removeItem(key)
+      } catch { /* unavailable */ }
+    },
+    write(value: unknown) {
+      if (!scope) return
+      try {
+        if (value === null) localStorage.removeItem(key)
+        else if (typeof value === 'string' && value.length <= 8192 && /^[a-zA-Z0-9+/]+=*$/.test(value))
+          localStorage.setItem(key, JSON.stringify({ value, at: Date.now() }))
+      } catch { /* Live play doesn't require persistent storage. */ }
+    },
+  }
 }
 
 export function saveGuest(game: string, progress: Progress) {
@@ -89,7 +127,16 @@ export async function guestBook() {
   const book: GameBook = {}
   for (const game of Object.keys(fields)) {
     const data = loadGuest(game)
-    if (data?.rounds) book[game] = await pack(data, crypto.randomUUID())
+    if (!data) continue
+    // A deliberately chosen first destination is progress even before a win.
+    let selected = false
+    if (game === 'dongne') {
+      try {
+        const w = JSON.parse(data.slots['dongne-wallet'])
+        selected = typeof w.startRegion === 'string' && !!w.startRegion && Array.isArray(w.open) && w.open.includes(w.free)
+      } catch { /* Leave an empty or legacy wallet out. */ }
+    }
+    if (data.rounds || selected) book[game] = await pack(data, crypto.randomUUID())
   }
   if (new Blob([JSON.stringify(book)]).size > 630000) throw Error('large guest book')
   return book
