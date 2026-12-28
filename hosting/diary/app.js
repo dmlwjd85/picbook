@@ -1097,7 +1097,7 @@
       '퇴근 타이머',
       `<canvas id="largeGlass" width="360" height="360"></canvas>
  <div class="count" id="digits"></div><div class="track"><i id="timerBar"></i></div>
- <label class="setting">출근 시각<input type="time" required id="start" value="${preferences.start}"></label>
+ <label class="setting">출근 시각<input type="time" required id="workStart" value="${preferences.start}"></label>
  <label class="setting">퇴근 시각<input type="time" required id="end" value="${preferences.end}"></label>
  <label class="setting">퇴근 시각에 자동으로 찍기<input id="auto" type="checkbox" ${preferences.auto ? 'checked' : ''}></label>
  <p>오늘 날짜의 일기 화면을 열어 두면 퇴근 시각에 자동으로 찍혀요. 5초 연습도 오늘의 수집책에 실제로 남고, 취소할 수 있어요.</p>
@@ -1108,7 +1108,7 @@
     tick()
   }
   async function saveTimer() {
-    const start = $('#start').value,
+    const start = $('#workStart').value,
       end = $('#end').value
     if (!start || !end || start >= end) {
       $('#errorTime').textContent = '퇴근 시각을 출근 시각보다 늦게 맞춰 주세요.'
