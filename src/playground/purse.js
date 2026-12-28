@@ -44,7 +44,7 @@ function earnLink(parent, study = false) {
 
 // Never send a player's identity, account or wallet in the URL.
 // The same tab restores the selected universe from the signed-in session.
-function panel(title, text, { action, proceed, earn, study, label, intro, waiting } = {}) {
+function panel(title, text, { action, proceed, earn, study, label, intro, waiting, loginUrl } = {}) {
   const dialog = document.createElement('dialog')
   dialog.className = 'round-sheet' + (intro ? ' round-intro' : '')
   dialog.setAttribute('aria-labelledby', 'round-title')
@@ -70,13 +70,18 @@ function panel(title, text, { action, proceed, earn, study, label, intro, waitin
   dialog.append(heading, info, controls)
   if (!waiting) {
     const back = link(controls, '놀이터로', playgroundPath(), 'back-to-games')
+    if (loginUrl) {
+      const login = link(dialog, '비춤넷으로 로그인', loginUrl, 'round-login')
+      dialog.insertBefore(login, controls)
+      login.autofocus = true
+    }
     if (action) {
       const button = document.createElement('button')
       button.type = 'button'
       button.textContent = action
       button.onclick = () => { dialog.close(); dialog.remove(); proceed() }
       controls.append(button)
-      if (intro) button.autofocus = true
+      if (intro && !loginUrl) button.autofocus = true
     }
     if (earn) {
       earnLink(controls, study)
@@ -96,16 +101,19 @@ function panel(title, text, { action, proceed, earn, study, label, intro, waitin
   return () => dialog.remove()
 }
 
-export function trialIntro(name, start, game) {
+export function trialIntro(name, start, game, loginUrl) {
   const turn = turnOf(game)
-  return panel(turn.trial, '로그인한 아이는 ' + turn.rule, {
-    label: name, intro: true, action: '무료로 시작', proceed: start,
+  const hint = loginUrl ? ' · 키메라 아이디나 Google은 무료로 시작한 뒤 게임 상단의 로그인에서 선택해요.' : ''
+  return panel(turn.trial, '로그인한 아이는 ' + turn.rule + hint, {
+    label: name, intro: true, loginUrl, action: '무료로 시작', proceed: start,
   })
 }
 
-export function trialResult(signup, game) {
-  return panel(turnOf(game).tried, '가입하면 방금 한 게임을 이어 하고 비춤 어휘에서 놀이터 별도 받을 수 있어요.', {
-    label: '비회원 체험', action: '가입하고 계속', proceed: signup, earn: true,
+export function trialResult(signup, game, separate = false) {
+  const info = separate ? '키메라 계정의 기록은 비춤넷과 따로 보관돼요. 비춤넷에 가입하면 아이별로 놀이터를 이용할 수 있어요.'
+    : '가입하면 방금 한 게임을 이어 하고 비춤 어휘에서 놀이터 별도 받을 수 있어요.'
+  return panel(turnOf(game).tried, info, {
+    label: '비회원 체험', action: separate ? '비춤넷 가입' : '가입하고 계속', proceed: signup, earn: true,
   })
 }
 

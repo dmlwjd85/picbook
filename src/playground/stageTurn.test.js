@@ -170,3 +170,42 @@ describe('키메라 디펜스: 1별 = 열린 스테이지 한 번 도전', () =>
     expect(sheet().textContent).toContain('맛보기 도전 완료!')
   })
 })
+
+describe('비춤넷 회원이 연 키메라', () => {
+  it.each(['설치 앱', '마스터'])('%s도 계정 기록을 이어 받고 별을 쓰지 않는다', async exempt => {
+    const { openGame } = await import('./round')
+    document.body.innerHTML = '<div id="game-launch"><strong></strong></div>'
+    db.data = { wordverseV1: { [child]: { name: '여름', planet: 1, coinsV1: { got: 5 } } } }
+    const start = await openSave('chimera', 'parent', child)
+    start.change({ [key]: 'first' }, true)
+    await vi.waitFor(() => expect(db.data[booksField]).toBeDefined())
+    openGame(['chimera', { href: 'https://dmlwjd85.github.io/chimera-defense/', name: '키메라' }],
+      'parent', new URLSearchParams(), { id: child, name: '여름', prepare: vi.fn(), mode: { exempt } })
+    const source = document.querySelector('#game-frame').contentWindow
+    const send = vi.spyOn(source, 'postMessage')
+    const emit = (type, extra) => window.dispatchEvent(new MessageEvent('message', {
+      source, origin: 'https://dmlwjd85.github.io', data: { type, game: 'chimera', channel: 'this-tab', play: '', ...extra },
+    }))
+    emit('bichum:ready')
+    await vi.waitFor(() => expect(send).toHaveBeenCalled())
+    const [data, origin] = send.mock.calls[0]
+    expect(origin).toBe('https://dmlwjd85.github.io')
+    expect(data).toMatchObject({ owned: true, guest: false, stars: false, slots: { [key]: 'first' } })
+    expect(JSON.stringify(data)).not.toMatch(/parent|여름|aaaaaaa/)
+    emit('bichum:finish', { slots: { [key]: 'second' }, rest: true })
+    await vi.waitFor(async () => expect(await saved()).toBe('second'))
+    expect(wallet()).toEqual({ got: 5 })
+  })
+  it('비회원은 비춤넷 로그인 후 키메라로 돌아오거나 맛보기를 고를 수 있다', () => {
+    const login = '/picbook/login?from=playground&game=chimera'
+    const play = vi.fn()
+    trialIntro('키메라', play, 'chimera', login)
+    expect(sheet().querySelector('.round-login').getAttribute('href')).toBe(login)
+    expect(sheet().querySelector('.round-login').autofocus).toBe(true)
+    press()
+    expect(play).toHaveBeenCalledOnce()
+    trialResult(vi.fn(), 'chimera', true)
+    expect(sheet().textContent).toContain('따로 보관')
+    expect(sheet().textContent).not.toContain('방금 한 게임을 이어')
+  })
+})

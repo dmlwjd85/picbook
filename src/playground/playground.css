@@ -453,6 +453,8 @@
   font-weight:750; border:0; border-radius:13px; min-height:46px; cursor:pointer;
 }
 .round-sheet div button:last-child { color:#093939; background:#8df5db }
+.round-sheet a.round-login { color:#093939; background:#8df5db; margin-bottom:9px }
+.round-sheet a.round-login + div button { color:white; background:#ffffff1a }
 .round-sheet .round-tag {
   display:block; margin-bottom:7px; font-size:14px; line-height:1.4;
   color:#c9dbff; font-weight:650; overflow-wrap:anywhere;

@@ -51,11 +51,13 @@ export function openGame([id, app], member, params, player) {
   let watching = false
   const key = () => 'bichum:trial:v1:' + id + (play ? ':' + play : '')
   const spent = () => trial && (!board || play) && store?.getItem(key()) === '1'
+  const loginUrl = import.meta.env.BASE_URL + 'login' + playgroundAuthQuery(id, pack, params)
   const signup = () => location.replace(import.meta.env.BASE_URL + 'signup' + playgroundAuthQuery(id, pack, params))
   if (spent()) return signup()
 
   let closing = false
   let tried = false
+  let separateTrial = false
   let active = false
   let save, channel, generation = 0
   const screen = document.fullscreenEnabled && setupGameScreen(failed => {
@@ -79,7 +81,7 @@ export function openGame([id, app], member, params, player) {
     closing = true
     frame.inert = true
     document.exitFullscreen?.().catch(() => {})
-    trialResult(signup, id)
+    trialResult(signup, id, separateTrial)
   }
   const message = async event => {
     if (event.origin !== host || event.source !== frame.contentWindow) return
@@ -93,8 +95,12 @@ export function openGame([id, app], member, params, player) {
       const turn = ++generation
       active = false
       channel = data.channel
-      void save?.flush()
+      const previous = save
       save = null
+      if (previous) {
+        await previous.flush()
+        if (turn !== generation || closing || !frame.isConnected) return
+      }
       if (board && play !== data.play) {
         play = data.play
         updateTitle()
@@ -124,8 +130,10 @@ export function openGame([id, app], member, params, player) {
         document.body.dataset.screenOwner = id === 'dongne' || data.fullscreenControl === true
           ? 'game' : board && (!play || boardTitle(play)) ? 'board' : 'host'
         window.dispatchEvent(new Event('bichum:screen-ready'))
+        // The account owns the save even when the master or installed app plays for free.
+        if (member && id === 'chimera') showStatus('비춤넷 연결됨 · ' + player.name + '의 우주에 자동 저장')
         frame.contentWindow.postMessage({
-          type: 'bichum:enter', game: id, play, channel, guest: !member, stars: !!gate, owned: !!gate || trial,
+          type: 'bichum:enter', game: id, play, channel, guest: !member, stars: !!gate, owned: !!member || trial,
           fullscreen: screen ? !!document.fullscreenElement : undefined,
           keys: save.keys, slots: save.progress.slots,
           ...(save.checkpoint ? { checkpoint:save.checkpoint.value } : {}),
@@ -142,8 +150,13 @@ export function openGame([id, app], member, params, player) {
         }
       } else if (trial && (!board || play)) {
         frame.inert = true
-        closeTrial = trialIntro(frame.title, () => { frame.inert = false; start() }, id)
+        closeTrial = trialIntro(frame.title, () => { frame.inert = false; start() }, id, id === 'chimera' ? loginUrl : undefined)
       } else start()
+    } else if (id === 'chimera' && !member && active && !closing && channel &&
+      data.channel === channel && !data.play && data.type === 'bichum:login') {
+      // Never take a URL or an identity from the game frame.
+      closing = true
+      location.assign(loginUrl)
     } else if (id === 'dongne' && member && save?.checkpoint && active && !closing && channel &&
       data.channel === channel && data.type === 'bichum:checkpoint' && !data.play && typeof data.request === 'string') {
       const session = save
@@ -167,7 +180,11 @@ export function openGame([id, app], member, params, player) {
       if (gate && !gate.playing && (finish || !gate.resting)) return
       if ((closing || tried) && finish) return
       const rest = data.rest === true
-      try { save.change(data.slots, finish, data.detail, rest) }
+      // A separate Chimera account still consumes its guest trial, but never
+      // produces a guest record that could be offered for import on signup.
+      const separate = !member && id === 'chimera' && data.separate === true
+      if (separate && finish) separateTrial = true
+      try { if (!separate) save.change(data.slots, finish, data.detail, rest) }
       catch { showStatus('게임 기록을 저장할 수 없어요. 저장 용량을 확인해 주세요.', true) }
       if (!finish || gate) return
       if (!trial) return offerStars()

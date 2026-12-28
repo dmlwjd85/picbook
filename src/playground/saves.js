@@ -251,7 +251,7 @@ export async function openSave(game, uid, child, gate) {
       completed: finish || dirty?.completed || false }
     remember()
     if (finish || cityChange) void flush()
-    else if (!timer && !writing) timer = setTimeout(flush, 6000)
+    else if (!timer && !writing) timer = setTimeout(flush, game === 'chimera' ? 1200 : 6000)
   }
   if (dirty) void flush()
   return { keys, progress, change, flush, wallet, checkpoint }
