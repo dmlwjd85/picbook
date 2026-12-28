@@ -1,11 +1,15 @@
-// Inspect release metadata only. Promote an existing, validated Firebase version
+// Inspect release metadata, or promote an existing, validated Firebase version
 // without a second upload of the same web assets.
+// prune: 운영 배포본을 최근 3개만 남기고 지운다. 저장 공간이 차면 배포가 막히기 때문이다.
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const site = 'picbook-app-f0ce0'
 const base = 'https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/' + site
-const token = execFileSync('gcloud', ['auth', 'print-access-token'], { encoding: 'utf8' }).trim()
+let saved = ''
+const token = () => (saved ||= execFileSync('gcloud', ['auth', 'print-access-token'], { encoding: 'utf8' }).trim())
 async function request(url, access, body) {
   const response = await fetch(url, {
     headers: { Authorization: 'Bearer ' + access, 'Content-Type': 'application/json' },
@@ -17,7 +21,7 @@ async function request(url, access, body) {
   }
   return response.json()
 }
-const hosting = (path, body) => request(base + path, token, body)
+const hosting = (path, body) => request(base + path, token(), body)
 async function list(path, key) {
   const values = []
   let pageToken = ''
@@ -27,6 +31,53 @@ async function list(path, key) {
     pageToken = page.nextPageToken
   } while (pageToken)
   return values
+}
+const idOf = (name) => name.split('/').pop()
+
+/**
+ * 지울 운영 배포본을 고른다. 다음은 절대 고르지 않는다.
+ * 지금 어느 채널이든 쓰고 있는 것, 운영에 최근 올린 keep개, 미리보기에서 만든 것, 운영에 올린 적 없는 것.
+ */
+export function oldReleases({ channels, releases, versions }, keep = 3) {
+  assert.ok(Number.isInteger(keep) && keep >= 2, '되돌릴 배포본을 적어도 하나는 남겨야 합니다.')
+  const ready = new Set(versions.filter((v) => v.status === 'FINALIZED').map((v) => idOf(v.name)))
+  const inUse = new Set(channels.filter((c) => c.release?.version).map((c) => idOf(c.release.version.name)))
+  const live = channels.find((c) => idOf(c.name) === 'live')?.release?.version
+  // 목록이 덜 왔거나 이상하면 아무것도 지우지 않는다.
+  assert.ok(live && ready.has(idOf(live.name)), '지금 운영 중인 배포본을 확인하지 못해 정리하지 않습니다.')
+  const previews = new Set(
+    Object.entries(releases).flatMap(([channel, list]) =>
+      channel === 'live' ? [] : list.filter((r) => r.version).map((r) => idOf(r.version.name)),
+    ),
+  )
+  const newest = [...(releases.live ?? [])]
+    .filter((r) => r.version)
+    .sort((a, b) => Date.parse(b.releaseTime) - Date.parse(a.releaseTime))
+  const order = [...new Set(newest.map((r) => idOf(r.version.name)))].filter((id) => ready.has(id))
+  return order.slice(keep).filter((id) => !inUse.has(id) && !previews.has(id))
+}
+async function snapshot() {
+  const channels = await list('/channels', 'channels')
+  const releases = {}
+  for (const channel of channels) {
+    const id = idOf(channel.name)
+    releases[id] = await list('/channels/' + id + '/releases', 'releases')
+  }
+  return { channels, releases, versions: await list('/versions', 'versions') }
+}
+async function prune() {
+  const old = oldReleases(await snapshot())
+  for (const id of old) {
+    // 그사이 되돌리기 등으로 다시 쓰이게 됐는지 지우기 직전에 한 번 더 본다.
+    if (!oldReleases(await snapshot()).includes(id)) continue
+    const response = await fetch(base + '/versions/' + id, {
+      method: 'DELETE',
+      headers: { Authorization: 'Bearer ' + token() },
+    })
+    if (!response.ok && response.status !== 404) throw new Error('예전 배포본 삭제 실패 ' + response.status)
+    console.log('예전 운영 배포본 삭제', id)
+  }
+  console.log('예전 운영 배포본 정리 끝 · 대상', old.length)
 }
 async function inspect() {
   const channels = await list('/channels', 'channels')
@@ -38,6 +89,9 @@ async function inspect() {
     count[v.status] = (count[v.status] || 0) + 1
     return count
   }, {}))
+  const stored = versions.filter((v) => v.status === 'FINALIZED')
+  console.log('Stored MB', Math.round(stored.reduce((sum, v) => sum + Number(v.versionBytes || 0), 0) / 1e6))
+  console.log('다음 배포 때 지울 예전 운영 배포본', oldReleases(await snapshot()).join(' ') || '없음')
 }
 async function promote() {
   const { GITHUB_REPOSITORY: repo, GITHUB_REF: ref, GITHUB_SHA: sha, PREVIEW_RUN: runId } = process.env
@@ -75,5 +129,8 @@ async function promote() {
   assert.ok(result.version.name.endsWith(version))
   console.log('Released verified preview for PR', number, 'at', result.releaseTime)
 }
-if (process.argv[2] === 'promote') await promote()
-else await inspect()
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv[2] === 'promote') await promote()
+  else if (process.argv[2] === 'prune') await prune()
+  else await inspect()
+}
