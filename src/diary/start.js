@@ -1,3 +1,4 @@
+import { connectDiary } from './sync'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { doc, getDocFromServer, runTransaction } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../lib/firebase'
@@ -22,7 +23,8 @@ let current,
   db,
   editing = false,
   demo = false,
-  busy = false
+  busy = false,
+  cloudAvailable = false
 let installPrompt
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault()
@@ -33,6 +35,7 @@ if ('serviceWorker' in navigator)
 function accountChanged() {
   if (leaving) return
   leaving = true
+  window.jamSession?.disconnect?.()
   // Redact private pages before loading the next session, including restores via Back.
   // Keep timer and pending IndexedDB callbacks attached until the document unloads.
   document.body.inert = true
@@ -57,10 +60,17 @@ async function start() {
   }
   db = await getPicbookFirestore()
   ref = doc(db, 'users', account.uid)
-  const [profile, pass] = await Promise.all([
+  const [profile, pass, canSync] = await Promise.all([
     getDocFromServer(ref),
     getDocFromServer(doc(ref, 'passes', 'jamDiary')),
+    // No content can be written to this reserved ID. A denied rollout must
+    // leave previously local pages alone, without failing the whole diary.
+    getDocFromServer(doc(ref, 'jamDiaryV1', '_ready')).then(
+      () => true,
+      () => false,
+    ),
   ])
+  cloudAvailable = canSync
   if (!profile.exists()) throw Error('profile')
   current = profile.data().jamClassroomV1
   if (current && !valid(current)) throw Error('broken')
@@ -94,6 +104,7 @@ async function commit(next, action = 'save') {
   })
 }
 async function logout() {
+  window.jamSession?.disconnect?.()
   if (!demo && auth) await signOut(auth)
   accountChanged()
 }
@@ -123,7 +134,7 @@ function showOffer() {
   <h1>선생님의 하루를<br>담는 <span>쨈 교실</span></h1>
   <p class="blurb">키보드로 적고, 펜으로 쓰고,<br>하루를 마치면 퇴근 도장을 모아요.</p>
   <div class="terms"><div><b>시범 이용권</b><strong>무료</strong></div>
-  <p>비춤 계정에 테마와 학급 설정을 저장해요.<br>기록과 필기는 이 기기에만 남아요.</p></div>
+  <p>${account && cloudAvailable ? '같은 비춤 계정에서 컴퓨터의 글과<br>태블릿의 손글씨가 함께 보여요.' : '비춤 계정으로 시작하면 기록이 자동 저장돼요.<br>저장 위치는 설정에서 확인할 수 있어요.'}</p></div>
   ${account ? '<button class="next" data-act="activate">무료 이용권 등록하기 →</button>' : `<a class="next" href="${login}">비춤 계정으로 시작하기 →</a>`}
   <div class="minor">${!account ? `<a href="${signup}">처음이라면 회원가입</a>` : ''}<button data-act="demo">저장 없이 체험하기</button></div>
   <p class="alert" role="alert"></p></section></div>`
@@ -147,7 +158,7 @@ function wizard(stage) {
     <input name="room" type="number" min="1" max="99" required value="${draft.room}" aria-label="반 번호">반<button type="button" data-act="plus" aria-label="반 늘리기">＋</button></span></label>`
     const time = `<h1>몇 시에 퇴근하세요?</h1><p>오른쪽 위 모래시계가 남은 시간을 알려 줘요.</p>
       <div class="timetable"><img src="art/hour.webp" alt=""><div>${['start', 'end'].map((id, i) => `<label>${i ? '퇴근 시간' : '하루 시작'}<input type="time" name="${id}" value="${draft[id]}" required></label>`).join('')}</div></div>
-      <p class="saveinfo">${demo ? '체험 중에는 기록이 저장되지 않아요.' : '내 설정은 비춤 계정에, 기록은 이 기기에 저장돼요.'}<br>학생 이름과 민감한 내용은 적지 마세요.</p>`
+      <p class="saveinfo">${demo ? '체험 중에는 기록이 저장되지 않아요.' : cloudAvailable ? '글과 필기, 수첩과 예산을 비춤 계정과 이 기기에 저장해요. 설정에서 동기화를 끌 수 있어요.' : '지금은 이 기기에만 저장해요. 기기를 바꾸기 전에 설정에서 백업하세요.'}<br>학생 이름과 민감한 내용은 적지 마세요.</p>`
     root.innerHTML = `${bar(idx)}<div class="frontspread settingstep"><div class="showbook">${cover(t, true)}</div>
       <form class="details">${idx === 2 ? classroom : time}
       <div class="move">${prev}<button class="next">${idx === 2 ? '다음 →' : '내 다이어리 펼치기 →'}</button></div>
@@ -243,6 +254,18 @@ async function openDiary(animate) {
     demo,
     key: demo ? '' : 'jam-teacher-v1:' + account.uid,
     profile: draft,
+    connect:
+      demo || !cloudAvailable
+        ? null
+        : (local) =>
+            connectDiary(
+              {
+                db,
+                uid: account.uid,
+                authorized: () => !leaving && auth.currentUser?.uid === account.uid,
+              },
+              local,
+            ),
     logout,
     get installer() {
       return installPrompt

@@ -757,7 +757,7 @@ window.jamNotebook = function (api) {
         return (
           box(
             '기록을 보호해요',
-            '학생 번호와 별명을 쓰세요. 실명, 건강, 연락처, 사진 등 개인정보는 입력하지 마세요. 이 기기의 브라우저에 저장되며 비밀번호로 보호되는 파일이 아닙니다. 학교 지침을 확인하고 화면을 공유하기 전에는 칠판을 여세요. 백업에도 학생 정보가 들어갑니다.',
+            '학생 번호와 별명을 쓰세요. 실명, 건강, 연락처, 사진 등 개인정보는 입력하지 마세요. 동기화를 켜면 비춤 계정에도 저장됩니다. 학교 지침을 확인하고 화면을 공유하기 전에는 칠판을 여세요. 백업에도 학생 정보가 들어갑니다.',
           ) + check('기기 잠금|수업 화면 가리기|백업 안전하게 보관|학년 말 자료 정리')
         )
       case 'studentNote':
@@ -1540,5 +1540,38 @@ window.jamNotebook = function (api) {
     },
     { capture: true },
   )
-  return { go, used, validate }
+  function labelFor(key) {
+    const [, y, i, n] = key.split(':')
+    return y + '학년도 · ' + (i === 'budget' ? '업무 예산' : format(i)) + ' ' + (+n + 1) + '쪽'
+  }
+  function refresh(k, setField, photo) {
+    if (
+      k !== activeKey() &&
+      !$$('#leaves [data-cell]').some((el) => {
+        const [i, n] = el.dataset.cell.split(':')
+        return code(i, +n) === k
+      })
+    )
+      return
+    if (id === 'budget' || id === 'att' || photo) {
+      const old = $('.scrollPaper')
+      const x = old.scrollLeft,
+        y = old.scrollTop
+      draw()
+      $('.scrollPaper').scrollTo(x, y)
+      return
+    }
+    for (const el of $$('#leaves [data-cell]')) {
+      const [i, n, a] = el.dataset.cell.split(':')
+      if (code(i, +n) !== k) continue
+      const value = field(i, +n, a)
+      if (el.type === 'checkbox') el.checked = !!value
+      else if (el.value !== value) {
+        setField(el, value)
+        if (el.nodeName === 'TEXTAREA') fit(el)
+      }
+    }
+    totals()
+  }
+  return { go, used, validate, refresh, labelFor }
 }

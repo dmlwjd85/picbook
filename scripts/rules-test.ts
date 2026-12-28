@@ -1,6 +1,6 @@
 // Firestore 규칙 시험 본문 — scripts/run-rules-test.mjs가 에뮬레이터 안에서 실행한다 (npm run test:rules)
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import { doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
+import { Bytes, doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../src/lib/firebase'
 import { createCloudUser, fetchCloudUser, pushCloudUser, fetchIsAdmin } from '../src/lib/accountCloudSync'
 import { createPassKey, fetchPasses, listPassKeys, redeemPassKey, normalizePassKey } from '../src/lib/passes'
@@ -49,8 +49,28 @@ await denied('비회원은 가입으로 표시할 수 없음', updateDoc(visit,{
 
 // --- 회원 A 가입
 const a = (await createUserWithEmailAndPassword(auth, loginIdToEmail('alice01'), 'password1')).user
+const diary = collection(db,'users',a.uid,'jamDiaryV1')
+const page = doc(diary,'2026-11-10')
+const entry = {v:1, parts:1, at:serverTimestamp(), body:Bytes.fromUint8Array(new Uint8Array([1,2]))}
+await denied('가입 전 수첩 만들기 거부',setDoc(page,entry))
 await createCloudUser(a.uid, { loginId: 'alice01', nickname: '앨리스', createdAt: now })
 ok('회원 문서 생성·조회', (await fetchCloudUser(a.uid))?.nickname === '앨리스')
+await setDoc(page,entry)
+await setDoc(page,{...entry,v:2})
+ok('본인 수첩 읽기와 목록 조회',(await getDoc(page)).get('v')===2 && (await getDocs(diary)).size===1)
+const chunk = doc(diary,'book:2027:ruled:1~1')
+await setDoc(chunk,{...entry,v:5,parts:2})
+await deleteDoc(chunk)
+await denied('잘못된 쪽 이름 거부',setDoc(doc(diary,'other'),entry))
+await denied('가짜 소유자 거부',setDoc(doc(diary,'book:2027:ruled:1'),{...entry,ownerId:'other'}))
+await denied('본체 삭제 거부',deleteDoc(page))
+await denied('문서 버전 건너뛰기 거부',setDoc(page,{...entry,v:5}))
+await denied('문서 버전 재사용 거부',setDoc(page,{...entry,v:2}))
+for(const [label,patch] of Object.entries({
+  크기:{body:Bytes.fromUint8Array(new Uint8Array(524289))}, 자료형:{body:'bad'}, 임의시각:{at:new Date(0)},
+  필수항목:{body:null}, 분할수:{parts:13}, 추가필드:{extra:1}, 소유권:{ownerId:a.uid}, 관리자:{isAdmin:true}
+})) await denied('수첩 수정 거부 '+label,setDoc(page,{...entry,v:3,...patch}))
+await denied('수첩 본문 누락 거부',setDoc(page,{v:3,at:serverTimestamp(),parts:1}))
 const rare: Discovery = { key: '구句', ch: '구', meaning: '글귀', grade: 10, word: '고구려', at: Date.now() }
 ok('첫 발견만 알림', (await discover(a.uid, [rare])).length === 1)
 ok('반복 발견 제외', (await discover(a.uid, [rare])).length === 0)
@@ -88,6 +108,8 @@ await signOut(auth)
 await denied('로그아웃 후 개인 수정 읽기 거부',getDoc(doc(db,'users',a.uid)))
 ok('검수 전에는 공개 기록 없음',!(await getDoc(boardRef)).exists())
 
+await denied('비회원 수첩 목록 거부',getDocs(diary))
+await denied('비회원 수첩 읽기 거부',getDoc(page))
 // --- 관리자 B
 await signOut(auth)
 const b = (await createUserWithEmailAndPassword(auth, loginIdToEmail('teacher1'), 'password1')).user
@@ -99,6 +121,11 @@ await signup.commit()
 ok('마스터의 비회원 통계 확인', (await getDocs(collection(db,'guestStudyV1'))).size===2 && (await getDoc(visit)).get('outcome')==='signup')
 await denied('집계 임의 삭제 거부',deleteDoc(visit))
 ok('관리자 확인', await fetchIsAdmin(b.uid))
+await denied('관리자도 타인 수첩 조회 불가',getDoc(page))
+await denied('관리자도 타인 수첩 목록 조회 불가',getDocs(diary))
+await denied('관리자도 타인 수첩 만들기 불가',setDoc(doc(diary,'book:2026:ruled:0'),entry))
+await denied('관리자도 타인 수첩 수정 불가',setDoc(page,{...entry,v:3}))
+await denied('관리자도 타인 수첩 삭제 불가',deleteDoc(chunk))
 await setDoc(boardRef,{entries:{one:exampleEdit}})
 ok('검수 관리자는 승인된 뜻만 공개 가능',(await getDoc(boardRef)).get('entries.one.origin')==='水道')
 ok('관리자 주문 조회',(await getDoc(doc(db,'users',a.uid,'orders','test'))).exists())
@@ -196,6 +223,7 @@ const seal = '_accountClosures/' + removed
 await denied('회원 직접 탈퇴 잠금 생성 거부', setDoc(doc(db,seal), {state:'pending'}))
 await denied('회원 직접 삭제 확인서 생성 거부', setDoc(doc(db,'_closurePreviews',removed), {target:removed}))
 await adminRest(seal, { state:{stringValue:'pending'} })
+await denied('탈퇴 계정 수첩 차단',getDocs(collection(db,'users',removed,'jamDiaryV1')))
 await denied('기존 로그인으로 탈퇴 잠금 해제 거부', deleteDoc(doc(db,seal)))
 await denied('기존 로그인으로 학습 정보 변경 거부', updateDoc(doc(db,'users',removed),{nickname:'다시'}))
 await denied('기존 로그인으로 기록 열람 거부', getDoc(doc(db,'users',removed)))

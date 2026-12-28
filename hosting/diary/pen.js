@@ -132,6 +132,13 @@ window.jamPen = function ({
   const shape = (t) => ['line', 'arrow', 'box', 'oval', 'select'].includes(t)
   const valid = (s) =>
     (s.base == null || (Number.isFinite(s.base) && s.base >= 1 && s.base <= 10000)) &&
+    (!s.anchor ||
+      (Array.isArray(s.anchor) &&
+        s.anchor.length === 5 &&
+        ['words', 'photo'].includes(s.anchor[0]) &&
+        s.anchor.slice(1).every((v) => Number.isFinite(v) && v >= 0 && v <= 1) &&
+        s.anchor[3] > 0.001 &&
+        s.anchor[4] > 0.001)) &&
     /^#[a-f0-9]{6}$/i.test(s.c) &&
     (!s.k || kinds.has(s.k))
   const button = (id, t, on, title = '') => btn('pen:' + id, t, on ? 'selected' : '', title)
@@ -250,7 +257,7 @@ window.jamPen = function ({
       if (!marquee) return
       const { set, mx, my } = marquee
       if (id !== 'remove') {
-        clips = [...set]
+        clips = [...set].map((s) => ({ ...project(s), anchor: undefined }))
         clipOrigin = [mx, my]
         msg('옮길 곳을 톡 누르세요. 다른 쪽에서는 필통의 붙이기를 누르세요.')
         waiting = true
@@ -388,6 +395,52 @@ window.jamPen = function ({
   const release = (canvas) => {
     if (canvas) canvas.width = canvas.height = 0
   }
+  // The daily page has a different photo/notes split in portrait. Store its
+  // source frame so annotations on the note stay on the note on a wider PC.
+  let frames = {},
+    projected = new WeakMap()
+  function measure(canvas) {
+    const page = canvas.getBoundingClientRect()
+    frames = {}
+    projected = new WeakMap()
+    if (!page.width || !page.height || !$('#words')) return
+    for (const [name, selector] of [
+      ['words', '#words'],
+      ['photo', '#page .photo'],
+    ]) {
+      const box = $(selector)?.getBoundingClientRect()
+      if (box?.width && box.height)
+        frames[name] = [
+          clamp((box.left - page.left) / page.width),
+          clamp((box.top - page.top) / page.height),
+          clamp(box.width / page.width),
+          clamp(box.height / page.height),
+        ]
+    }
+  }
+  function anchorFor(x, y) {
+    for (const [name, area] of Object.entries(frames)) {
+      const [a, b, u, v] = area
+      if (x >= a && x <= a + u && y >= b && y <= b + v) return [name, ...area]
+    }
+  }
+  function project(s) {
+    if (!s.anchor || !frames[s.anchor[0]]) return s
+    if (projected.has(s)) return projected.get(s)
+    const [name, x, y, u, v] = s.anchor
+    const [a, b, c, d] = frames[name]
+    if (x === a && y === b && c === u && d === v) return s
+    const value = {
+      ...s,
+      p: s.p.map(([px, py, ...rest]) => [
+        clamp(a + ((px - x) * c) / u),
+        clamp(b + ((py - y) * d) / v),
+        ...rest,
+      ]),
+    }
+    projected.set(s, value)
+    return value
+  }
   const observed = new WeakSet()
   function recover(canvas) {
     if (observed.has(canvas)) return
@@ -421,7 +474,9 @@ window.jamPen = function ({
       Math.sqrt(4000000 / (w * h)),
       4096 / Math.max(w, h),
     )
-    const W = Math.max(1, Math.floor(w * ratio)), H = Math.max(1, Math.floor(h * ratio))
+    const W = Math.max(1, Math.floor(w * ratio)),
+      H = Math.max(1, Math.floor(h * ratio))
+    measure(cn)
     if (cn.width !== W || cn.height !== H) {
       cn.width = 1
       cn.height = H
@@ -432,7 +487,7 @@ window.jamPen = function ({
     if (!ctx || ctx.isContextLost?.()) return
     ctx.setTransform(W / w, 0, 0, H / h, 0, 0)
     ctx.clearRect(0, 0, w, h)
-    for (const s of paper().pen) paint(ctx, s, w, h)
+    for (const s of paper().pen) paint(ctx, project(s), w, h)
   }
   let waiting = false
   function unselect(cancel = true) {
@@ -462,6 +517,7 @@ window.jamPen = function ({
     paper().pen.push(
       ...clips.map((s) => ({
         ...s,
+        anchor: anchorFor(s.p[0][0] + dx, s.p[0][1] + dy),
         p: s.p.map(([a, b, ...r]) => [clamp(a + dx), clamp(b + dy), ...r]),
       })),
     )
@@ -479,7 +535,9 @@ window.jamPen = function ({
       H = Math.abs(b - y)
     let set = new Set(
       paper().pen.filter(
-        (t) => t.k !== 'rub' && t.p.some(([u, v]) => u >= X && u <= X + W && v >= Y && v <= Y + H),
+        (t) =>
+          t.k !== 'rub' &&
+          project(t).p.some(([u, v]) => u >= X && u <= X + W && v >= Y && v <= Y + H),
       ),
     )
     if (!set.size) {
@@ -520,6 +578,13 @@ window.jamPen = function ({
           : p.color,
       p: [],
     }
+    if (!['select', 'whole'].includes(k)) {
+      const anchor = anchorFor(
+        (e.clientX - rect.left) / rect.width,
+        (e.clientY - rect.top) / rect.height,
+      )
+      if (anchor) s.anchor = anchor
+    }
     active = { s, rect, p, drawn: 0, prev: null, dirty: false }
     if (k !== 'select' && k !== 'whole') snap()
     if (shape(k) || k === 'high') {
@@ -546,7 +611,8 @@ window.jamPen = function ({
   function erase(x, y) {
     const r = paper(),
       radius = pref().size / 2
-    const next = r.pen.filter((s) => {
+    const next = r.pen.filter((stroke) => {
+      const s = project(stroke)
       if (s.k === 'rub') return true
       let box = bounds.get(s)
       if (!box) {

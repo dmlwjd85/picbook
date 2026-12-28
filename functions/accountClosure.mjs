@@ -117,6 +117,7 @@ export async function finishClosure(db, auth, target) {
   await authStep(() => auth.revokeRefreshTokens(target))
   const family = db.collection('users').doc(target)
   await releaseSeat(db,target)
+  await clearRows(db, family.collection('jamDiaryV1'))
   await clearRows(db, family.collection('records'))
   await clearRows(db, family.collection('passes'))
   // Ranking parents are often missing. listDocuments includes these parent paths.

@@ -165,15 +165,229 @@
     previewTimer = setTimeout(() => (el.hidden = true), ms)
   }
   const notice = (s, err = false) => {
+    if (failed && !err) return
     $('#saved').className = err ? 'bad' : ''
     $('#saved').innerHTML = (err ? '' : ic('check')) + s
   }
+  const readPage = (k) => (k.startsWith('book:') ? books[k] : days[k])
+  const shadows = {}
+  let sync = null,
+    syncState = 'local',
+    composing = false
+  const states = {
+    local: '이 기기에 저장',
+    connecting: '동기화 연결 중',
+    pending: '동기화 중…',
+    synced: '동기화 완료',
+    offline: '오프라인 · 기기 저장',
+    conflict: '겹친 기록 확인',
+    denied: '연결 대기 · 기기 저장',
+    error: '동기화 확인 필요',
+  }
+  const isError = () => ['conflict', 'denied', 'error'].includes(syncState)
+  document.addEventListener('compositionstart', () => {
+    composing = true
+  })
+  document.addEventListener('compositionend', () => {
+    composing = false
+  })
+  function syncInfo() {
+    if (!failed) savedInfo()
+    const status = $('#syncStatus')
+    if (status) status.textContent = states[syncState]
+  }
+  function validPage(k, v) {
+    try {
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return false
+      return isDay(k) ? validDay(v) : notebook.validate({ [k]: v }, validDay)
+    } catch {
+      return false
+    }
+  }
+  function setField(el, value) {
+    if (!el || el.value === value) return
+    const focused = document.activeElement === el
+    const at = el.selectionStart,
+      end = el.selectionEnd,
+      top = el.scrollTop
+    el.value = value
+    if (focused && at != null) el.setSelectionRange(at, end)
+    el.scrollTop = top
+  }
+  function applyPage(k, next, meta) {
+    const isBook = k.startsWith('book:')
+    const old = readPage(k)
+    const stampChanged = old?.stamp !== next.stamp || old?.choice !== next.choice
+    const active = k === (paperId || day)
+    const redraw = active && JSON.stringify(old?.pen) !== JSON.stringify(next.pen)
+    const decorate = active && JSON.stringify(old?.decals) !== JSON.stringify(next.decals)
+    const photo = old?.photo !== next.photo
+    if (old) {
+      // Keep references held by #words and by the active notebook page.
+      if (!next.photo) delete old.photo
+      Object.assign(old, next)
+    } else (isBook ? books : days)[k] = next
+    shadows[k] = meta
+    persist([k], true)
+    if (active && (redraw || decorate)) {
+      undo = []
+      redo = []
+      selIdx = -1
+      kit.unselect()
+      if (redraw) drawAll()
+      if (decorate) stickers()
+      updateTools()
+    }
+    if (paperId) {
+      if (isBook) notebook.refresh(k, setField, photo)
+      return
+    }
+    if (isBook) return
+    if (view === 'diary') {
+      if (active) {
+        setField($('#words'), next.text)
+        fitText()
+        if (stampChanged) station()
+      }
+      if (stampChanged) renderRight()
+    } else if (!sample && (stampChanged || view === 'month')) render()
+  }
+  function startSync() {
+    if (!session.connect || sync) return
+    sync = session.connect({
+      initial: () =>
+        Object.keys({ ...days, ...books }).filter(
+          (k) => shadows[k] || (isDay(k) ? hasEntry(days[k]) : notebook.used(books[k])),
+        ),
+      read: readPage,
+      valid: validPage,
+      base: (k) => shadows[k],
+      busy: () =>
+        !!(
+          busy ||
+          selection ||
+          composing ||
+          $('.selectionActions') ||
+          $('#pop[open] .moneyform') ||
+          (document.activeElement?.matches('#findPage, #fund input') && view === 'budget')
+        ),
+      ack: (k, meta) => {
+        shadows[k] = meta
+        persist([k], true)
+      },
+      apply: applyPage,
+      status: (state) => {
+        if (syncState === state) return
+        syncState = state
+        syncInfo()
+      },
+    })
+    session.disconnect = () => sync?.close()
+  }
+  function enableSync(enable) {
+    closeModal()
+    preferences.sync = enable
+    persist(['options'])
+    if (enable) startSync()
+    else {
+      sync?.close()
+      sync = null
+      syncState = 'local'
+      savedInfo()
+    }
+  }
+  function intro() {
+    show(
+      '이 기기의 기록도 연결할까요?',
+      '<p>지금까지 이 브라우저에만 저장한 일기와 손글씨, 스티커, 교무수첩, 예산을 내 비춤 계정에 올려요. 같은 계정으로 로그인한 다른 기기에도 보여요.</p>' +
+        '<p>겹치는 내용은 직접 고를 수 있어요. 학생 실명이나 민감한 정보가 있다면 먼저 정리해 주세요.</p>' +
+        '<div class="bottomActions">' +
+        btn('syncOff', '이 기기에만 저장', 'action') +
+        btn('syncOn', '자동 동기화 시작', 'primary') +
+        '</div>',
+    )
+  }
+  function reviewSync() {
+    const clash = sync?.conflict()
+    if (!clash) return config()
+    const { key: k, v, conflicts } = clash
+    const name = isDay(k) ? k : notebook.labelFor(k)
+    const display = (name, value) => {
+      if (name === 'ledger')
+        return '담당 업무 ' + value.funds.length + '개 · 거래 ' + value.rows.length + '건'
+      if (name === 'photo') return value ? '사진 있음' : '사진 없음'
+      if (name === 'decals') return value.length + '개'
+      if (name === 'choice' || name === 'stamp') return names[value] || '없음'
+      if (typeof value === 'boolean') return value ? '체크' : '해제'
+      return String(value ?? '') || '(비어 있음)'
+    }
+    const option = (field, title) =>
+      '<section><h3>' +
+      title +
+      '</h3>' +
+      conflicts
+        .map(
+          (c, i) =>
+            '<p class="clashText">' + (i + 1) + '. ' + esc(display(c.name, c[field])) + '</p>',
+        )
+        .join('') +
+      btn('resolve-' + field, title + ' 사용', 'action') +
+      '</section>'
+    show(
+      '겹친 기록 확인',
+      '<p>' +
+        esc(name) +
+        '에서 같은 항목을 양쪽에서 바꿨어요. 이 쪽에서 겹친 항목 ' +
+        conflicts.length +
+        '개에 쓸 내용을 고르세요. 나머지는 합쳐져요.</p><div class="clashGrid">' +
+        option('here', '이 기기') +
+        option('there', '다른 기기') +
+        '</div>' +
+        '<div class="bottomActions">' +
+        btn('savefile', '현재 기기 백업', 'soft') +
+        '</div>',
+    )
+    for (const el of $$('[data-go^="resolve-"]'))
+      el.onclick = async (e) => {
+        e.stopPropagation()
+        closeModal()
+        const ok = await sync?.resolve(k, v, el.dataset.go === 'resolve-there' ? 'remote' : 'local')
+        msg(ok ? '선택한 내용으로 합쳤어요.' : '다른 기기의 새 기록을 다시 확인해 주세요.')
+      }
+  }
+  const syncPanel = () =>
+    !session.connect
+      ? '<div class="syncBlock"><h3>기기 간 자동 동기화</h3><p>현재 이 기기에만 저장하고 있어요. 동기화 연결을 확인하려면 저장 후 다이어리를 다시 열어 주세요.</p><a class="soft" href="/diary/">다시 열기</a></div>'
+      : '<div class="syncBlock"><div class="dialogrow"><h3>기기 간 자동 동기화</h3>' +
+        '<b id="syncStatus">' +
+        states[syncState] +
+        '</b></div>' +
+        (sync
+          ? '<p>같은 비춤 계정으로 로그인하면 글, 손글씨, 스티커, 도장, 수첩과 예산이 함께 보여요. 기기를 바꾸기 전에 동기화 완료를 확인하세요.</p>' +
+            (syncState === 'denied'
+              ? '<p>저장 공간 접근 권한을 확인할 수 없어요. 지금 쓴 기록은 이 기기에 보관하고 있어요.</p>'
+              : '') +
+            (syncState === 'error'
+              ? '<p>일부 페이지를 보내지 못했어요. 백업 후 연결과 페이지 용량을 확인하세요.</p>'
+              : '') +
+            '<div class="bottomActions">' +
+            btn('syncOff', '이 기기에서 끄기', 'soft') +
+            (syncState === 'conflict'
+              ? btn('resolve', '겹친 기록 확인', 'primary')
+              : btn('retrySync', '다시 연결', 'action')) +
+            '</div>'
+          : '<p>이 기기에만 저장하고 있어요. 동기화를 켜면 이전 기록도 내 계정에 연결해요.</p>' +
+            btn('syncIntro', '동기화 설정', 'action')) +
+        '</div>'
   const savedInfo = () =>
     session.demo
       ? notice('체험 중 · 저장 안 됨', true)
       : storage === 'memory'
         ? notice('임시 사용 중 · 설정에서 백업하세요', true)
-        : notice('이 기기에 자동 저장')
+        : notice(
+            syncState === 'synced' && queued.size ? states.pending : states[syncState],
+            isError(),
+          )
   function openStore() {
     return new Promise((yes, no) => {
       const req = indexedDB.open(session.key, 1)
@@ -188,6 +402,7 @@
           let cur = c.result
           if (cur) {
             if (cur.key === 'options') Object.assign(preferences, cur.value)
+            else if (String(cur.key).startsWith('sync:')) shadows[cur.key.slice(5)] = cur.value
             else if (String(cur.key).startsWith('book:')) books[cur.key] = cur.value
             else if (isDay(cur.key)) days[cur.key] = cur.value
             cur.continue()
@@ -207,6 +422,7 @@
         try {
           let v = JSON.parse(localStorage.getItem(session.key) || '{}')
           localStorage.setItem(session.key, JSON.stringify(v))
+          Object.assign(shadows, v.shadows)
           Object.assign(days, v.days)
           Object.assign(books, v.books)
           Object.assign(preferences, v.options)
@@ -221,9 +437,26 @@
     savedInfo()
     navigate(day)
     tick()
+    if (!session.demo && session.connect) {
+      const hasLegacy =
+        Object.values(days).some(hasEntry) || Object.values(books).some(notebook.used)
+      if (preferences.sync == null && hasLegacy) intro()
+      else if (preferences.sync !== false) {
+        if (preferences.sync == null) preferences.sync = true
+        persist(['options'])
+        startSync()
+      }
+      $('#saved').onclick = () => (syncState === 'conflict' ? reviewSync() : config())
+      $('#saved').setAttribute('role', 'button')
+      $('#saved').tabIndex = 0
+      $('#saved').onkeydown = (e) => {
+        if (['Enter', ' '].includes(e.key)) $('#saved').click()
+      }
+    }
   }
   let failed = false
-  function persist(keys = [day]) {
+  function persist(keys = [day], fromCloud = false) {
+    if (!fromCloud && keys.some((k) => k !== 'options')) sync?.changed(keys)
     const error = () => {
       failed = true
       notice('저장 실패 · 백업이 필요해요', true)
@@ -245,7 +478,10 @@
         }
       try {
         if (storage === 'local') {
-          localStorage.setItem(session.key, JSON.stringify({ days, books, options: preferences }))
+          localStorage.setItem(
+            session.key,
+            JSON.stringify({ days, books, shadows, options: preferences }),
+          )
           ok()
           return
         }
@@ -253,8 +489,10 @@
           st = tx.objectStore('pages')
         tx.oncomplete = ok
         tx.onabort = fail
-        for (let k of keys)
-          st.put(k === 'options' ? preferences : k.startsWith('book:') ? books[k] : days[k], k)
+        for (let k of keys) {
+          st.put(k === 'options' ? preferences : readPage(k), k)
+          if (fromCloud) st.put(shadows[k], 'sync:' + k)
+        }
       } catch {
         fail()
       }
@@ -284,7 +522,8 @@
   let paperId = null
   const paper = () => (paperId ? books[paperId] : record())
   // A page can contain thousands of points. Keep IndexedDB cloning off the pen-down path.
-  let idleWrite = 0
+  let idleWrite = 0,
+    idleStart = 0
   const queued = new Set()
   function flushPaper() {
     clearTimeout(idleWrite)
@@ -295,9 +534,14 @@
   }
   function savePaper() {
     if (session.demo) return
+    if (!queued.size) idleStart = performance.now()
+    if (sync && syncState === 'synced') notice('동기화 중…')
     queued.add(paperId || day)
     clearTimeout(idleWrite)
-    idleWrite = setTimeout(flushPaper, 180)
+    idleWrite = setTimeout(
+      flushPaper,
+      Math.min(120, Math.max(0, 600 - (performance.now() - idleStart))),
+    )
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -769,7 +1013,8 @@
     if (!s || s.id !== e.pointerId) return
     e.preventDefault()
     if (s.type === 'sticker') {
-      const [x, y] = pt(e, s.rect), r = paper()
+      const [x, y] = pt(e, s.rect),
+        r = paper()
       let f = r.decals[selIdx]
       if (!f) return
       if (!s.snapped && Math.abs(x - s.x) + Math.abs(y - s.y) > 0.005) {
@@ -1233,7 +1478,7 @@
  ${
    session.demo
      ? ''
-     : `<h3>기록 보관하기</h3><p>이 브라우저에만 저장해요. 기록을 지우거나 기기를 바꾸기 전에 백업하세요. 백업 파일에는 일기, 손글씨, 교무수첩과 예산이 포함되니 안전한 곳에 보관해 주세요.</p>
+     : `${syncPanel()}<h3>기록 보관하기</h3><p>이 브라우저에 남는 기록은 로그아웃해도 지워지지 않아요. 개인용 기기에서 사용하세요. 백업 파일에는 일기, 손글씨, 교무수첩과 예산이 포함되니 안전한 곳에 보관해 주세요.</p>
  <div class="bottomActions">${btn('savefile', ic('download') + ' 백업', 'primary')}${btn('loadfile', '불러오기', 'action')}</div>
  `
  }
@@ -1392,6 +1637,13 @@
     }
     if (cmd.startsWith('pen:')) return kit.action(cmd)
 
+    if (cmd === 'syncIntro') return intro()
+    if (cmd === 'syncOn' || cmd === 'syncOff') return enableSync(cmd === 'syncOn')
+    if (cmd === 'resolve') return reviewSync()
+    if (cmd === 'retrySync') {
+      closeModal()
+      return sync?.retry()
+    }
     if (cmd === 'logout') {
       flushPaper()
       return session.logout()

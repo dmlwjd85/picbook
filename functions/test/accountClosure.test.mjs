@@ -61,6 +61,7 @@ test('withdrawal erases both children, ranks and passes, releases one seat and p
   const room=db.doc('school_classes/'+randomUUID().replaceAll('-','').slice(0,12).toUpperCase())
   const rank=db.collection('rankings').doc().collection('entries')
   const list=[me.ref.collection('passes').doc('invite'),me.ref.collection('records').doc('test'),
+    me.ref.collection('jamDiaryV1').doc('2026-11-10'),me.ref.collection('jamDiaryV1').doc('2026-11-10~1'),
     db.doc('school_members/'+me.uid),rank.doc(me.uid)]
   await room.set({used:2})
   for (const doc of list) await doc.set({uid:me.uid,code:room.id})
