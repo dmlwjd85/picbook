@@ -91,11 +91,51 @@ export async function resumeFinishes(uid, child) {
   return refresh
 }
 
+// One short-lived, private checkpoint per signed-in child. It is separate
+// from guest imports, completed rounds, the wallet and the local reconnect hint.
+function checkpointFor(data, child) {
+  const entry = data?.dongnePauseV1?.[child]
+  if (!entry?.value || entry.value.until <= Date.now()) return null
+  return entry.value
+}
+
+function checkpointStore(ref, uid, child, profile) {
+  let current = checkpointFor(profile, child)
+  let rev = profile.dongnePauseV1?.[child]?.rev ?? null
+  return {
+    get value() { return current },
+    async write(value) {
+      if (value !== null) {
+        if (!value || !['solo','room'].includes(value.mode) || !Number.isSafeInteger(value.until) ||
+          value.until < Date.now() || value.until > Date.now() + 3900000 ||
+          !/^[a-z]{2,24}$/.test(value.pack) || !Number.isSafeInteger(value.turn) ||
+          typeof value.body !== 'string' || new Blob([value.body]).size > 48000) throw Error('invalid checkpoint')
+        value = { mode:value.mode, until:value.until, pack:value.pack, turn:value.turn, body:value.body }
+      }
+      const next = crypto.randomUUID(), expected = rev
+      checkAccount(uid)
+      await runTransaction(ref.firestore, async tx => {
+        const profile = await tx.get(ref)
+        checkAccount(uid)
+        const data = profile.data()
+        childBook(data, child)
+        if ((data.dongnePauseV1?.[child]?.rev ?? null) !== expected) throw Error('newer checkpoint')
+        const entry = { rev:next, value }
+        const pending = { ...data.dongnePauseV1, [child]:entry }
+        if (value && new Blob([JSON.stringify(pending)]).size > 160000) throw Error('large save')
+        tx.update(ref, new FieldPath('dongnePauseV1',child), entry)
+      })
+      current = value
+      rev = next
+    },
+  }
+}
+
 export async function openSave(game, uid, child, gate) {
   if (!game) return { keys: [], progress: { slots: {} }, change() {}, flush() {} }
   const keys = fields[game]
   let progress = cleanProgress(game)
-  let db, ref, base, dirty, writing, retry, timer, lastEnd = 0, conflict = false, wallet, later
+  let db, ref, base, checkpoint, dirty, writing, retry, timer, lastEnd = 0, conflict = false, wallet, later
   const key = uid ? draftKey(uid, child, game) : ''
   if (uid) {
     db = await getPicbookFirestore()
@@ -106,6 +146,7 @@ export async function openSave(game, uid, child, gate) {
     if (!profile.exists()) throw Error('missing account')
     wallet = profile.data().wordverseV1?.[child]?.[coinField] ?? {}
     const saved = childBook(profile.data(), child)[game]
+    if (game === 'dongne') checkpoint = checkpointStore(ref, uid, child, profile.data())
     progress = await unpack(game, saved)
     base = saved?.rev ?? null
     const draft = readDraft(key)
@@ -213,7 +254,7 @@ export async function openSave(game, uid, child, gate) {
     else if (!timer && !writing) timer = setTimeout(flush, 6000)
   }
   if (dirty) void flush()
-  return { keys, progress, change, flush, wallet }
+  return { keys, progress, change, flush, wallet, checkpoint }
 }
 
 async function account(uid) {

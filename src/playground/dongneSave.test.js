@@ -21,6 +21,11 @@ vi.mock('firebase/firestore', () => {
       update(_ref, path, value, ...other) {
         expect(other).toEqual([])
         const [books, child, game] = path.keys
+        if (books === 'dongnePauseV1') {
+          const holds = family.data[books] ??= {}
+          holds[child] = value
+          return
+        }
         expect(books).toBe('playgroundByChildV1')
         const all = family.data[books] ??= {}
         const mine = all[child] ??= {}
@@ -62,4 +67,26 @@ it('기기 복귀 기록은 다른 프로필과 공유하지 않고 3시간이 �
   a.write('BBBB')
   a.write(null)
   expect(a.read()).toBeUndefined()
+})
+
+
+it('잠시 멈춘 판은 해당 아이만 다른 기기에서 이어가며 이전 창이 최신 저장을 지울 수 없다', async () => {
+  const one = 'a'.repeat(32), two = 'b'.repeat(32)
+  family.data = { wordverseV1: { [one]: { name:'하나', planet:1 }, [two]:{ name:'둘', planet:2 } } }
+  const load = (id=one) => openSave('dongne', family.uid, id, null).then(s=>s.checkpoint)
+  const first = await load()
+  const hold = { mode:'room', until:Date.now()+3600000, pack:'dangjin', turn:5, body:'test' }
+  await first.write(hold)
+  localStorage.clear()
+  const second = await load()
+  expect(second.value).toEqual(hold)
+  expect((await load(two)).value).toBeNull()
+  expect((await openSave('dongne', null)).checkpoint).toBeUndefined()
+  await second.write({...hold, turn:6})
+  await expect(first.write(null)).rejects.toThrow('newer checkpoint')
+  expect((await load()).value.turn).toBe(6)
+  vi.useFakeTimers()
+  vi.advanceTimersByTime(3600001)
+  expect((await load()).value).toBeNull()
+  expect(family.data.playgroundByChildV1).toBeUndefined()
 })
