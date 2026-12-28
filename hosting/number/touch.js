@@ -139,9 +139,9 @@ const touchStory = (() => {
       restore(saved.state)
       draw()
     }
-    function remember() {
+    function remember(snapshot = JSON.stringify(game.s)) {
       if (history.length >= 60) history.shift()
-      history.push(JSON.stringify(game.s))
+      history.push(snapshot)
     }
     // Move the actual light, without adding a second light to the count.
     function animateShift(previous) {
@@ -165,6 +165,10 @@ const touchStory = (() => {
         slide(objects.querySelector(dir > 0 ? '.left-room .arrival' : '.right-room .arrival'), dir * 350, -30)
       }
     }
+    function sync() {
+      rewind.disabled = !history.length
+      onChange?.(game.s, query('.insight').textContent, query('.invitation').textContent, history.length > 0)
+    }
     function draw(previous) {
       const [view, insight, ask, actions = []] = game.paint(playing)
       const hint = playing && !guided ? ask : game.hint
@@ -183,7 +187,6 @@ const touchStory = (() => {
       if (!playing) return
       if (query('.insight').textContent !== insight) query('.insight').textContent = insight
       if (query('.invitation').textContent !== ask) query('.invitation').textContent = ask
-      rewind.disabled = !history.length
       keys = actions
       // Keep controls in place while dragging or repeatedly pressing a key.
       while (tools.childElementCount > keys.length) tools.lastElementChild.remove()
@@ -195,7 +198,8 @@ const touchStory = (() => {
         if (on === undefined) el.removeAttribute('aria-pressed')
         else el.setAttribute('aria-pressed', String(on))
       })
-      onChange?.(game.s, insight, ask, history.length > 0)
+      sync()
+      if (guided && n > 1) discovery.refresh(paper)
     }
     function ripple(x, y) {
       const el = document.createElement('span')
@@ -342,6 +346,16 @@ const touchStory = (() => {
       draw()
     }
     draw()
+    if (guided && n > 1)
+      discovery.connect(n, paper, {
+        get model() {
+          return game
+        },
+        remember,
+        draw,
+        restore,
+        sync,
+      })
     // Keep the same light and its position when the story changes the words.
     return {
       selectBranch,

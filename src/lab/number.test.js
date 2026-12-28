@@ -4,7 +4,7 @@ import { afterEach, expect, it } from 'vitest'
 
 const source = (name) => readFileSync(new URL('../../hosting/number/' + name, import.meta.url), 'utf8')
 const lesson = source('index.html').replace(
-  /<script src="\/number\/(balance|touch|language-data|language|first-light|classroom)\.js(?:\?[^"]*)?"><\/script>/g,
+  /<script src="\/number\/(balance|touch|language-data|language|first-light|classroom|discovery)\.js(?:\?[^"]*)?"><\/script>/g,
   (_, script) => '<script>' + source(script + '.js') + '</script>',
 )
 let dom
@@ -488,4 +488,85 @@ it('빛과 그리기는 화면을 돌려도 같은 좌표를 사용하며 단계
   click('#advance')
   expect(find('.language').dataset.part).toBe('read')
   expect(find('.response #current').hidden).toBe(false)
+})
+function encounter(n) {
+  const app = start(n)
+  app.find('.lesson-options').close = function () {
+    this.open = false
+  }
+  const field = app.find('.field')
+  const paper = app.find('.paper')
+  field.getScreenCTM = () => ({ a: 1, d: 1, e: 0, f: 0 })
+  paper.setPointerCapture = () => {}
+  function send(type, clientX, clientY) {
+    paper.dispatchEvent(new dom.window.MouseEvent('pointer' + type, { clientX, clientY, bubbles: true }))
+  }
+  function drag(x, y, u = x, v = y) {
+    send('down', x, y)
+    send('up', u, v)
+  }
+  return { ...app, drag, send }
+}
+
+it('손으로 놀기에서는 빛을 집는 순간 저울이 움직이고 취소하면 복구된다', () => {
+  const { find, click, save, send, drag } = encounter(41)
+  const record = save()
+  const pans = () => [find('.scale').dataset.left, find('.scale').dataset.right].map(Number)
+  const locate = () => {
+    find('.tray-a .weight').getBoundingClientRect = () => ({ x: 90, y: 220, width: 20, height: 20 })
+  }
+  expect(find('.exploring')).toBeTruthy()
+  expect(pans()).toEqual([4, 3])
+  locate()
+  send('down', 100, 230)
+  expect(pans()).toEqual([3, 3])
+  send('cancel', 100, 230)
+  expect(pans()).toEqual([4, 3])
+  expect(find('.rewind').disabled).toBe(true)
+  locate()
+  drag(100, 230, 350, 9)
+  expect(pans()).toEqual([3, 3])
+  expect(find('.level-light')).toBeTruthy()
+  click('.rewind')
+  expect(pans()).toEqual([4, 3])
+  drag(448, 9, 534, 220)
+  expect(pans()).toEqual([4, 4])
+  click('.change-view')
+  expect(find('.exploring')).toBeNull()
+  expect(pans()).toEqual([4, 4])
+  click('.change-view')
+  expect(find('.exploring')).toBeTruthy()
+  expect(save()).toEqual(record)
+})
+
+it('저울에 빛을 따로 짚어 놓을 수 있고, 반대편에 옮기면 전체 개수는 그대로다', () => {
+  const { find, drag } = encounter(41)
+  drag(350, 9)
+  find('.tray-b .weight').getBoundingClientRect = () => ({ x: 490, y: 200, width: 20, height: 20 })
+  drag(500, 210)
+  expect(find('.level-light')).toBeTruthy()
+  find('.tray-b .weight').getBoundingClientRect = () => ({ x: 490, y: 200, width: 20, height: 20 })
+  drag(500, 210, 155, 203)
+  expect(find('.scale').dataset.left).toBe('5')
+  expect(find('.scale').dataset.right).toBe('3')
+})
+
+it('빠르게 한 번에 쓸어도 자의 여섯 칸을 지나고 한 번에 되돌린다', () => {
+  const { find, drag, click } = encounter(35)
+  const before = find('.objects').innerHTML
+  drag(225, 118, 475, 118)
+  expect(find('.objects').querySelectorAll('circle[cy="118"][r="11"]')).toHaveLength(6)
+  click('.rewind')
+  expect(find('.objects').innerHTML).toBe(before)
+})
+
+it('같은 길을 손동작으로만 다른 단위로 덮고 되짚는다', () => {
+  const { find, drag, click } = encounter(31)
+  drag(50, 160, 650, 160)
+  const full = find('.objects').innerHTML
+  drag(72, 85, 134, 85)
+  expect(find('.encounter-layer').querySelectorAll('rect')).toHaveLength(5)
+  expect(find('.objects').innerHTML).not.toBe(full)
+  click('.rewind')
+  expect(find('.objects').innerHTML).toBe(full)
 })

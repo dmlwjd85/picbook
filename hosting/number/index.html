@@ -147,7 +147,8 @@ body.number-boot>*{visibility:hidden}
 </style><link rel="stylesheet" href="/number/touch.css">
 <link rel="stylesheet" href="/number/language.css?v=play-1">
 <link rel="stylesheet" href="/number/first-light.css?v=1">
-<link rel="stylesheet" href="/number/classroom.css?v=1"></head>
+<link rel="stylesheet" href="/number/classroom.css?v=1">
+<link rel="stylesheet" href="/number/discovery.css?v=1"></head>
 <body class="number-boot">
 <svg class="waves" viewBox="0 0 1200 780" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="edge"><stop stop-color="#5ab1df"/><stop offset=".24" stop-color="#6888ab" stop-opacity="0"/><stop offset=".77" stop-color="#6888ab" stop-opacity="0"/><stop offset="1" stop-color="#8a87e2"/></linearGradient><path id="wave" d="M-10 588Q210 297 470 399T1210 274" stroke="url(#edge)" stroke-width="1"/></defs><g opacity=".47"><use href="#wave"/><use href="#wave" y="10"/><use href="#wave" y="20"/><use href="#wave" y="30"/><use href="#wave" y="40"/><use href="#wave" y="50"/></g></svg>
 <header><a class="logo" style="color:inherit;text-decoration:none" href="https://bichum.net/" title="비춤넷 홈"><svg viewBox="0 0 32 28"><path d="M2 21h28M7 26h18M6 17a10 10 0 0 1 20 0M16 1v3M4 6l2 2M28 6l-2 2M1 13l2 .5m28-.5-2 .5" stroke-width="2.3"/></svg>비춤 수학</a>
@@ -609,6 +610,7 @@ function make(){
 function changeNum(d){const r=rec(),[lo,hi,v]=spec(state.n);r.make=lo+((r.make??v)-lo+d+hi-lo+1)%(hi-lo+1);r.reveal=false;show()}
 
 function show(scroll=false,withWords=false){
+ discovery.leave();
  classroom.leave();
  firstLight.leave();
  mathLanguage.leave();
@@ -627,6 +629,7 @@ function show(scroll=false,withWords=false){
  if(state.n>=31&&state.n<=40&&!state.end&&state.mode!=='make')stage.insertAdjacentHTML('beforeend',btn('직접 재어 보기','openMeasure()','lablink'));
  if(!state.end&&balance.includes(state.n))stage.insertAdjacentHTML('beforeend',btn('자유 저울','balance.open()','lablink'));
  classroom.arrange();
+ if(guided && state.n>1)discovery.mount();
  persist();
  if(scroll)window.scrollTo(0,0)
 }
@@ -635,11 +638,12 @@ document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'
 map.addEventListener('click',e=>{if(e.target===map){const r=map.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)map.close()}});
 </script>
 <script src="/number/balance.js"></script>
-<script src="/number/touch.js?v=room-1"></script>
+<script src="/number/touch.js?v=hands-1"></script>
 <script src="/number/language-data.js?v=play-1"></script>
 <script src="/number/language.js?v=room-1"></script>
 <script src="/number/first-light.js?v=1"></script>
 <script src="/number/classroom.js?v=1"></script>
+<script src="/number/discovery.js?v=1"></script>
 <script>show();document.body.classList.remove('number-boot')</script><!-- Copyright 2018 The Jua Project Authors
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
