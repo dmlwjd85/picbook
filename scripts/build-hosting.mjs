@@ -61,6 +61,10 @@ await cp(game,new URL('catchhunter/',out),{recursive:true})
 const numberSrc = new URL('hosting/number/', root)
 await mustDir(numberSrc, 'number')
 await cp(numberSrc, new URL('number/', out), { recursive: true })
+// 문장마다 녹음 파일이 하나씩 있다. 목록에 있는 파일이 빠지면 소리가 나지 않으므로 함께 확인한다.
+const numberVoice = [
+  ...(await readFile(new URL('voice/clips.js', numberSrc), 'utf8')).matchAll(/":"([0-9a-f]+)"/g),
+].map((match) => 'voice/' + match[1] + '.mp3')
 
 // Diary shares the existing Firebase auth bundle but keeps its install scope separate.
 const diary = new URL('diary/', out)
@@ -140,6 +144,9 @@ const missing = [
   ...(await listMissing(new URL('number/', out), [
     'index.html', 'jua.woff', 'touch.css', 'touch.js', 'balance.js',
     'language-data.js', 'language.js', 'language.css', 'first-light.js', 'first-light.css', 'classroom.js', 'classroom.css', 'discovery.js', 'discovery.css', 'scenes/03-1.webp', 'scenes/31-1.webp', 'scenes/40-6.webp',
+    'voice.js', 'voice/clips.js', 'words.js', 'words.css',
+    'art/fox.webp', 'art/bunny.webp', 'art/envelope.webp', 'art/acorn.webp', 'art/carrot.webp', 'art/hill.webp',
+    ...numberVoice,
   ])).map((name) => 'number/' + name),
   ...(await listMissing(new URL('catchhunter/',out),[
     'index.html','rhythm.html','sw.js','manifest.webmanifest','browser.js','join.png',

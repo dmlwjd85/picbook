@@ -19,7 +19,7 @@ const touchStory = (() => {
       <button type="button" class="paper" aria-describedby="experiment-hint">
         ${pic}
         <svg class="field" viewBox="0 0 700 320" hidden aria-hidden="true">
-          <defs>${gradients}</defs><g class="objects"></g><g class="aim"></g>
+          <defs>${gradients}</defs><g class="cast"></g><g class="objects"></g><g class="aim"></g>
         </svg>
         <span class="veil" hidden>머릿속에 그려 봐.<br>여기를 누르면 다시 보여.</span>
       </button>
@@ -78,7 +78,8 @@ const touchStory = (() => {
     const free = host === map
     const weighing = balance.includes(n)
     const masked = () => !free && covered
-    const create = () => (weighing ? balance.activity(n, i, free) : activity(n, i, guided))
+    const create = () =>
+      weighing ? balance.activity(n, i, free) : (guided && words.activity(n, kit)) || activity(n, i, guided)
     const root = query('.touch-story'),
       paper = query('.paper'),
       field = query('.field')
@@ -88,6 +89,7 @@ const touchStory = (() => {
     const rewind = query('.rewind'),
       branches = new Map(),
       fingers = new Map()
+    let scenery = ''
     let game = create(),
       playing = guided || free,
       cursor = null,
@@ -101,6 +103,8 @@ const touchStory = (() => {
       field.setAttribute('viewBox', '0 -80 700 480')
       field.setAttribute('preserveAspectRatio', 'none')
     }
+    // 친구들이 나오는 판은 땅에 발이 닿도록 그림을 바닥에 맞춘다.
+    if (guided && n >= 7 && n <= 10) field.setAttribute('preserveAspectRatio', 'xMidYMax meet')
     if (weighing) {
       paper.classList.add('balance-board')
       field.setAttribute('viewBox', `0 ${top} 700 ${404 - top}`)
@@ -160,6 +164,21 @@ const touchStory = (() => {
           if (last && !(previous.hidden & (1 << k)))
             slide(objects.querySelector('.glow-' + k), last[0] - x, last[1] - y)
         })
+      // 오는 빛은 밖에서 들어오고, 가는 빛은 밖으로 나간다.
+      if (sky && s.lights.length > previous.lights.length)
+        slide(objects.querySelector('.glow-' + (s.lights.length - 1)), 700 - s.lights.at(-1)[0], 0)
+      if (s.move && s.off !== previous.off) {
+        if (s.move === 'come') slide(objects.querySelector('.nine-' + s.last), 330, 0)
+        else {
+          const gone = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+          gone.innerHTML = light(350 + ((s.last % 3) - 1) * 104, 160 + (Math.floor(s.last / 3) - 1) * 104, warm, 25)
+          objects.append(gone)
+          gone.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(330px,0)', opacity: 0 }], {
+            duration: 650,
+            easing: 'ease-in',
+          }).onfinish = () => gone.remove()
+        }
+      }
       if (s.left !== undefined && s.left !== previous.left && !s.hide) {
         const dir = Math.sign(s.left - previous.left)
         slide(objects.querySelector(dir > 0 ? '.left-room .arrival' : '.right-room .arrival'), dir * 350, -30)
@@ -170,7 +189,7 @@ const touchStory = (() => {
       onChange?.(game.s, query('.insight').textContent, query('.invitation').textContent, history.length > 0)
     }
     function draw(previous) {
-      const [view, insight, ask, actions = []] = game.paint(playing)
+      const [view, insight, ask, actions = [], cast = ''] = game.paint(playing)
       const hint = playing && !guided ? ask : game.hint
       paper.dataset.hint = hint
       paper.setAttribute('aria-label', hint)
@@ -182,6 +201,8 @@ const touchStory = (() => {
       if (query('.touch-hint span').textContent !== game.hint) query('.touch-hint span').textContent = game.hint
       const angle = weighing ? objects.querySelector('.scale')?.dataset.angle : null
       objects.innerHTML = view
+      // Friends keep still while the lights move. Repainting them would flicker.
+      if (scenery !== cast) query('.cast').innerHTML = scenery = cast
       if (weighing) balance.animate(objects, angle)
       animateShift(previous)
       if (!playing) return
@@ -542,7 +563,7 @@ const touchStory = (() => {
                 ? `<g transform="translate(${limit(x, 80, 620)} ${limit(y, -20, 340)})" fill="#314765"><g class="sky-piece">
               <rect x="-75" y="-18" width="150" height="62" rx="31"/><circle cx="-13" cy="-12" r="42"/>
               <circle cx="32" cy="-5" r="30"/>${label(0, 21, '?', lav, 49)}</g></g>`
-                : `<g class="glow-${k}"><g class="sky-piece"><g class="spark">${ring(x, y, 41, colors[k])}</g>${light(x, y, colors[k], 24)}</g></g>`,
+                : `<g class="glow-${k}" data-part="${k}"><g class="sky-piece"><g class="spark">${ring(x, y, 41, colors[k])}</g>${light(x, y, colors[k], 24)}</g></g>`,
             )
             .join('')
           const title = !count
@@ -565,7 +586,7 @@ const touchStory = (() => {
           if (!one)
             actions.push(
               count === 1
-                ? ['친구 부르기', summon]
+                ? ['하나 더 부르기', summon]
                 : [has('hidden', 1) ? '파란빛 찾기' : '파란빛 숨기기', () => toggle('hidden', 1)],
             )
           return [
@@ -634,8 +655,13 @@ const touchStory = (() => {
               return beam(...points[j], ...points[k])
             })
             .join('')
+          const part = words.partOf(n, s.edges)
           const nodes = points
-            .map(([x, y], k) => light(x, y, [warm, mint, coral, lav][k], 19) + (s.pick === k ? ring(x, y) : ''))
+            .map(
+              ([x, y], k) =>
+                `<g data-part="${part[k]}">${light(x, y, [warm, mint, coral, lav][k], 19)}</g>` +
+                (s.pick === k ? ring(x, y) : ''),
+            )
             .join('')
           const message =
             s.pick !== -1
@@ -655,7 +681,7 @@ const touchStory = (() => {
             pairs ? '손을 바꿔 잡아 봐. 길이 서로 지나갈 수도 있어.' : '같은 둘을 다시 이으면 길이 사라져.',
             [
               [
-                '길 지우기',
+                guided ? '지우기' : '길 지우기',
                 () => {
                   s.edges = []
                   s.pick = -1
@@ -691,7 +717,10 @@ const touchStory = (() => {
         () => {
           const num = bits(s.off)
           const view = points
-            .map(([x, y], k) => light(x, y, k === 4 && !five ? mint : warm, 22, has('off', k)))
+            .map(
+              ([x, y], k) =>
+                `<g data-part="${has('off', k) ? 1 : 0}">${light(x, y, k === 4 && !five ? mint : warm, 22, has('off', k))}</g>`,
+            )
             .join('')
           return [
             view,
@@ -710,7 +739,7 @@ const touchStory = (() => {
                     },
                   ],
                   [
-                    '다 켜기',
+                    guided ? '모두 보이기' : '다 켜기',
                     () => {
                       s.off = 0
                     },
@@ -957,8 +986,10 @@ const touchStory = (() => {
                       give,
                     ],
                   ]
+            // The light on its way out stops in the friend's paws.
+            const gift = guided && n === 20 && s.total === 19 ? light(350, 268, mint, 14) : ''
             return [
-              unit(180, 0, a, warm) + unit(520, 1, b, cool),
+              unit(180, 0, a, warm) + unit(520, 1, b, cool) + gift,
               n === 20
                 ? `봉투 ${bits(s.packed)}개와 낱개 ${s.total - 10 * bits(s.packed)}개 · 모두 ${s.total}개`
                 : `${a} + ${b} = ${s.total} · 빈칸 ${20 - s.total}개`,
@@ -968,6 +999,7 @@ const touchStory = (() => {
                   ? '안에서 옮기는 것과 밖에서 데려오는 건 어떻게 다를까?'
                   : '가득 찬 판과 봉투를 번갈아 눌러 봐.',
               keys,
+              guided && n === 20 ? words.picture('bunny', 294, 196, 112) : '',
             ]
           },
           (x) => pick(x < 350 ? 0 : 1),
@@ -1018,16 +1050,18 @@ const touchStory = (() => {
             : '빈칸을 채워 한 봉투로 묶어 봐',
         () => {
           const b = outside()
+          const first = guided && n === 10
           const view =
-            (s.sealed ? bag(206, 145, 221) : frame(206, 145, s.a, warm, 61)) +
-            cluster(535, 128, b, cool, 5, 44, 13) +
+            `<g data-part="0">${s.sealed ? bag(206, 145, 221) : frame(206, 145, s.a, warm, 61)}</g>` +
+            `<g data-part="1">${cluster(535, first ? 96 : 128, b, cool, 5, 44, first ? 16 : 13)}</g>` +
             (pointAt && s.focus
               ? seg(s.focus === 'inside' ? 38 : 406, 29, s.focus === 'inside' ? 336 : 255, 207, mint, 'none', 26)
               : '') +
             label(206, 274, s.sealed ? '한 봉투' : s.a, warm, 34) +
             (n === 13
-              ? pane(398, 211, 267, 80, mint) + cluster(532, 251, s.given, mint, 5, 48, 14)
-              : label(535, 274, b, cool, 34))
+              ? pane(398, 211, guided ? 190 : 267, 80, mint) +
+                cluster(guided ? 493 : 532, 251, s.given, mint, 5, guided ? 34 : 48, guided ? 11 : 14)
+              : label(first ? 470 : 535, 274, b, cool, 34))
           const full = s.a === 10
           const keys =
             n === 13
@@ -1036,7 +1070,10 @@ const touchStory = (() => {
                   ['하나 받기', take],
                 ]
               : [
-                  [s.sealed ? '봉투 열기' : !full ? '하나 담기' : '열 개 묶기', shift],
+                  [
+                    s.sealed ? '봉투 열기' : first ? (full ? '봉투에 담기' : '하나 넣기') : full ? '열 개 묶기' : '하나 담기',
+                    shift,
+                  ],
                   ['하나 꺼내기', take],
                 ]
           if (s.outside === 0)
@@ -1057,6 +1094,8 @@ const touchStory = (() => {
                   ? '열 칸이 찼어. 판을 누르면 한 봉투가 돼.'
                   : `${10 - s.a}칸이 비었어. 한 개씩 더 담아 봐.`,
             keys,
+            // 받는 친구가 보여야 ‘친구에게 줘’라는 말이 그림이 된다.
+            guided && (first || n === 13) ? words.picture('bunny', first ? 540 : 586, first ? 172 : 190, first ? 140 : 118) : '',
           ]
         },
         (x) => {
@@ -1116,11 +1155,11 @@ const touchStory = (() => {
       s.a = lift ? [67, 68, 77, 97, 67, 78][i] : [70, 73, 80, 100, 73, 99][i]
       const add = (d) => {
         const v = s.a + d
-        if (v >= (lift ? 60 : 0) && v <= (lift ? 99 : 100)) s.a = v
+        if (v >= (lift ? 61 : 0) && v <= 100) s.a = v
       }
       const set = (x, y) => {
         const col = snap(x, 116, 52, 9)
-        if (lift) s.a = 60 + snap(y, 53, 71, 3) * 10 + col
+        if (lift) s.a = 61 + snap(y, 53, 71, 3) * 10 + col
         else s.a = 1 + snap(y, 26, 29, 9) * 10 + col
       }
       return play(
@@ -1130,17 +1169,18 @@ const touchStory = (() => {
             ? times(40, (k) => {
                 const x = 116 + (k % 10) * 52,
                   y = 53 + Math.floor(k / 10) * 71,
-                  hot = s.a === 60 + k
+                  v = 61 + k,
+                  hot = s.a === v
                 return (
                   seg(
                     x - 24,
                     y - 31,
                     48,
                     62,
-                    hot ? warm : s.a % 10 === k % 10 ? mint : line,
+                    hot ? warm : s.a % 10 === v % 10 ? mint : line,
                     hot ? '#ffdc98' : '#112039',
                     9,
-                  ) + label(x, y + 11, 60 + k, hot ? '#171f32' : cool, 31)
+                  ) + label(x, y + 11, v, hot ? '#171f32' : cool, v > 99 ? 25 : 31)
                 )
               })
             : times(100, (k) =>
@@ -1259,11 +1299,13 @@ const touchStory = (() => {
             if (s.p === 10) keys.push(['상자에 담기', bundle])
             if (total() < 100) keys.push(['하나 더하기', add])
           }
+          const friend = guided && n === 27
           return [
-            view,
+            view + (friend ? cluster(222, 262, Math.min(10, Math.max(0, start - total())), mint, 5, 32, 10) : ''),
             s.box ? '열 봉투가 한 상자에! 모두 100개야.' : `봉투 ${s.p}개와 낱개 ${s.u}개 · 모두 ${total()}개`,
             s.u >= 10 ? '낱개를 눌러 열 개씩 묶어 봐.' : s.p === 10 ? '열 봉투를 상자에 담을 수 있어.' : tip,
             keys,
+            friend ? words.picture('bunny', 18, 200, 118) : '',
           ]
         },
         touch,
@@ -1454,9 +1496,9 @@ const touchStory = (() => {
           const word = n === 31 ? '장' : '걸음'
           return [
             view,
-            `${u}칸씩 ${k}${word} · ${u * k}칸`,
+            `${voice.count(u)} 칸씩 ${voice.count(k)} ${word} · 모두 ${voice.count(u * k)} 칸`,
             full ? '같은 길을 더 크거나 작은 단위로도 재어 봐.' : '한 번씩 톡톡 놓아도 돼. 어디까지 왔을까?',
-            choices.map((v) => [v + '칸씩', () => change(v), v === u]),
+            choices.map((v) => [voice.count(v) + ' 칸씩', () => change(v), v === u]),
           ]
         },
         () => cycle('filled', size / s.unit),
@@ -1936,5 +1978,6 @@ const touchStory = (() => {
       /* The bars also show the durations with audio unavailable. */
     }
   }
-  return { layout, mount, cover }
+  const kit = { light, circle, ring, beam, pane, cluster, frame, nearest, snap, limit, gradients }
+  return { layout, mount, cover, kit }
 })()

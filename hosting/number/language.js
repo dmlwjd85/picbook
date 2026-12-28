@@ -11,8 +11,40 @@ const mathLanguage = (() => {
   const names = (n) =>
     n === 1
       ? ['만나기', '옮기기', '숨기기', '떠올리기', '이름', '이야기']
-      : ['만나기', '말 바꾸기', '떠올리기', '읽어 보기', '내 이야기']
+      : ['만나기', '말 바꾸기', '떠올리기', '읽어 보기', words.has(n) ? '말 만들기' : '내 이야기']
   const size = (n) => names(n).length
+  // 1강에서 화면이 하는 말. 나머지는 language-data.js와 words.js에 있다.
+  const first = {
+    hide: '구름 뒤에 쏙! 빛은 어디 있을까?',
+    count: '빛이 몇 개야? 손가락으로 보여 줘.',
+    gone: '빛이 어디 갔지?',
+    came: '반짝! 빛이 왔어.',
+    dark: '깜깜한 곳을 톡 짚어 봐.',
+    cloud: '구름을 톡 짚어 봐.',
+    move: '빛을 잡고 옮겨 봐.',
+    push: '빛을 잡고 천천히 밀어 봐.',
+    found: '찾았다! 또 숨겨 볼까?',
+    named: '어디로 가도 하나야.',
+    naming: '하나. 일이라고도 읽어.',
+  }
+  // ‘떠올리기’에서 그리고 겹쳐 볼 때 하는 말. 60강이 함께 쓴다.
+  const sketching = {
+    dot: '빛이 있던 자리에 점을 콕 찍어 봐.',
+    draw: '떠오른 그림을 그려 봐. 점은 톡, 선은 쭉!',
+    check: '머릿속 그림과 같은지 확인해 봐.',
+    checkCloud: '구름을 톡 짚어 빛이 있던 곳을 확인해 봐.',
+    meet: '구름을 톡 짚어 봐. 점과 빛이 만날까?',
+    compareSpot: '빛이 있던 곳과 네가 그린 곳을 비교해 봐.',
+    compare: '초록색이 네 그림이야. 원래 그림을 움직여 비교해 봐.',
+    again: '그림을 만져 확인하거나 ‘떠올리기’를 다시 눌러 봐.',
+    alone: '혼자라면 네 말대로 그림을 바꿔 봐.',
+  }
+  const firstHints = [
+    '아무 데나 톡 짚어 봐.',
+    '빛을 잡고 천천히 밀어 봐. 처음 자리도 살펴봐.',
+    '빛이 숨은 자리를 짚어 봐.',
+    '빛이 있던 자리에 점을 찍고 그림을 겹쳐 봐.',
+  ]
   function progress(n, r) {
     if (r.solved) return '✓ 혼자 풀었어'
     if (r.assisted) return '함께 해 보는 중'
@@ -25,41 +57,6 @@ const mathLanguage = (() => {
   // Children's sentences and drawings are intentionally excluded from progress files.
   const drafts = new Map()
   let lastAdvance = -Infinity
-  let voice = null
-  const silence = () => {
-    if (!voice) return
-    voice.onerror = null
-    voice = null
-    window.speechSynthesis.cancel()
-  }
-  function listen(text, report) {
-    silence()
-    report('')
-    const fallback = () => report('기기에 한국어 음성이 있으면 들을 수 있어. 지금은 함께 소리 내어 읽어 보자.')
-    const synth = window.speechSynthesis
-    if (!synth || !window.SpeechSynthesisUtterance) return fallback()
-    const ko = synth.getVoices().find((v) => v.localService && /^ko(-|_|$)/i.test(v.lang))
-    if (!ko) return fallback()
-    const speech = new SpeechSynthesisUtterance(
-      text
-        .replaceAll('−', ' 빼기 ')
-        .replaceAll('=', ' 같다 ')
-        .replaceAll('+', ' 더하기 ')
-        .replaceAll('÷', ' 나누기 ')
-        .replaceAll('→', ' 다음 '),
-    )
-    speech.voice = ko
-    speech.lang = 'ko-KR'
-    speech.rate = 0.86
-    speech.onerror = (e) => {
-      if (!['interrupted', 'canceled'].includes(e.error)) fallback()
-    }
-    speech.onend = () => {
-      if (voice === speech) voice = null
-    }
-    voice = speech
-    synth.speak(speech)
-  }
 
   // Draw on a separate layer. A prediction cannot move a hidden object.
   function sketch(root, paper, changed) {
@@ -148,10 +145,10 @@ const mathLanguage = (() => {
   // New attempts have their own board. Other changes in wording, such as
   // “hide two” and “show only two”, refer to the same live objects.
   const comparisons = new Set([
-    2, 3, 4, 8, 14, 15, 23, 25, 26, 28, 29, 35, 37, 40, 41, 44, 45, 48, 53, 58, 59, 60,
+    2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 23, 25, 26, 28, 29, 35, 37, 40, 41, 44, 45, 48, 53, 58, 59, 60,
   ])
   function secondStart(n, s) {
-    if (n === 2) return { lights: [s.lights[0]] }
+    if (words.second[n]) return words.second[n](s)
     if (n === 15) return { fromRight: true }
     if (n === 35) return { a: s.a, counting: true }
     if (n === 37) return { reverse: true }
@@ -163,10 +160,6 @@ const mathLanguage = (() => {
   // Where the second sentence builds on a specific event, these are the
   // defaults for direct entry and reset. Keep any live work in place.
   const continuations = {
-    5: { off: 24 },
-    7: { left: 7 },
-    9: { off: 455 },
-    10: { a: 10 },
     12: { a: 10 },
     13: { given: 3 },
     20: { packed: 1 },
@@ -216,79 +209,12 @@ const mathLanguage = (() => {
 
   // Describe what the child actually made, including alternative solutions.
   function respond(n, s, second, played, insight, ask) {
+    if (words.has(n)) return words.respond(n, s, second, played)
     if (bundleStarts[n]) return bundles(n, s, second, played)
     const { a, b } = s
     const bits = (value) => value.toString(2).replaceAll('0', '').length
-    const pair = (i, j) => s.edges.some((edge) => edge.includes(i) && edge.includes(j))
     const diff = Math.abs(a - b)
     switch (n) {
-      case 2:
-        if (s.hidden) return '구름에 숨었네. 아래의 찾기 버튼으로 다시 만나 봐.'
-        if (s.lights.length === 2)
-          return second
-            ? Math.hypot(s.lights[0][0] - s.lights[1][0], s.lights[0][1] - s.lights[1][1]) < 115
-              ? '바짝 붙여도 둘이네. 아주 멀리 떼어 볼까?'
-              : '노란빛도 남아 있어! 둘을 바짝 붙여 볼까?'
-            : '친구가 왔네! ‘한 번 뒤로’로 옮길 때와 비교해 봐.'
-        if (second) return '노란빛에서 멀리 떨어진 곳을 톡!'
-        return played
-          ? '손끝을 따라왔네. 처음 있던 자리는 어때?'
-          : '노란빛 위에서 시작해. 손을 떼지 말고 쭉 밀어 봐.'
-      case 3:
-      case 4:
-        if (s.pick !== -1) return '손을 내밀었어. 누구랑 이을까?'
-        if (!s.edges.length) return '빛에서 빛까지 손가락으로 선을 그어 봐.'
-        if (n === 3) {
-          if (s.edges.length > 1) return '길이 여러 개네. 같은 둘을 다시 이으면 그 길만 사라져.'
-          if (pair(0, second ? 2 : 1))
-            return second ? '이번엔 왼쪽이 쉬네. 아까는 누가 쉬었지?' : '둘이 손잡았네. 혼자 쉬는 빛은 어디야?'
-          return '둘이 손잡았어. 쉬는 친구를 바꿔 볼까?'
-        }
-        if (s.edges.length === 1) return '한 쌍이 만났어. 남은 둘도 이어 봐.'
-        if (pair(0, 3)) return '길이 가운데서 만났네. 거기에도 빛이 있니?'
-        return pair(0, 1) ? '가로로 두 쌍이야. 빛은 모두 몇 개지?' : '세로로 두 쌍이네. 다른 짝도 찾아볼까?'
-      case 5: {
-        const hidden = bits(s.off)
-        if (!hidden) return second ? '반짝이는 빛 둘만 남겨 보자.' : '손으로 쓸어도, 하나씩 톡 짚어도 돼.'
-        if (hidden === (second ? 3 : 2))
-          return second ? '둘만 보이네! 손으로 숨은 만큼 보여 줄래?' : '둘이 숨었어! 나머지는 몇 개가 반짝이지?'
-        if (second && hidden === 2) return '지금은 둘이 숨었어. ‘서로 바꾸기’를 해 볼까?'
-        return second
-          ? `지금은 ${5 - hidden}개가 보여. 꺼진 자리도 다시 켤 수 있어.`
-          : `지금은 ${hidden}개가 숨었어. 같은 곳을 누르면 돌아와.`
-      }
-      case 6:
-        if (s.off) return insight + ' · 빈자리를 다시 켜 봐.'
-        if (s.rows !== second) return second ? '‘가로로 묶기’를 눌러 봐.' : '‘세로로 묶기’를 눌러 봐.'
-        return s.rows
-          ? '한 줄만 꺼 봐. 이번엔 몇 개가 같이 숨을까?'
-          : '세로 한 줄을 짚어 봐. 몇 개가 같이 움직일까?'
-      case 7:
-        if (s.hide)
-          return s.left === 7
-            ? '문이 닫힌 방과 텅 빈 방은 어떻게 다를까?'
-            : '왼쪽에 몇 개가 숨었을까? 문을 열어 보자.'
-        if (s.left === 7)
-          return second ? '‘왼쪽 가리기’로 문을 닫아 보자.' : '다 모였네! 오른쪽 방에 남은 빛이 있니?'
-        return '오른쪽 방을 짚으면 왼쪽으로 하나씩 가.'
-      case 8:
-        if (s.hide) return '방을 열어서 두 쪽을 비교해 봐.'
-        return s.left === 5
-          ? second
-            ? '오른쪽 방을 톡 짚어 봐.'
-            : '왼쪽 방을 톡 짚어 봐.'
-          : `왼쪽 ${s.left}개, 오른쪽 ${8 - s.left}개. 차이는 어떻게 됐지?`
-      case 9:
-        if (s.off === 325) return '십자가가 됐네! 두 줄이 함께 쓰는 빛을 찾아 봐.'
-        if (s.off === 455)
-          return second ? '가운데 바로 위와 아래를 켜 봐.' : '가로로 셋! 가운데 빛의 자리를 기억해 둬.'
-        return second ? '‘겹치기’를 눌러 두 줄이 만나는 자리를 보자.' : '‘가로 셋’을 누르거나 모서리부터 꺼 봐.'
-      case 10:
-        return s.sealed
-          ? '한 봉투가 됐어. 열어도 그만큼 있을까?'
-          : a === 10 && !second
-            ? '빈칸이 사라졌어. 낱개가 남았니?'
-            : ask
       case 11:
       case 12:
         if (a !== 10) return `빈칸이 ${10 - a}개야. ‘하나 담기’로 채워 볼까?`
@@ -369,7 +295,7 @@ const mathLanguage = (() => {
       case 34: {
         const size = n === 31 ? 10 : 12
         const unit = second ? (n === 31 ? 10 : 3) : 1
-        if (s.unit !== unit) return `‘${unit}칸씩’을 눌러 같은 길을 다시 재어 봐.`
+        if (s.unit !== unit) return `‘${voice.count(unit)} 칸씩’을 눌러 같은 길을 다시 재어 봐.`
         return s.filled * s.unit === size
           ? insight + ' · 두 끝은 그대로일까?'
           : '왼쪽 끝에서 오른쪽 끝까지 손가락으로 쓸어 봐.'
@@ -497,34 +423,32 @@ const mathLanguage = (() => {
     }
   }
 
+  let leaving, current
   function mount(n) {
-    const first = n === 1
+    const opener = n === 1
+    // Lessons 2–10 read the live picture instead of a fixed example.
+    const early = words.has(n)
     const lesson = languageData[n - 1]
     const labels = names(n)
-    const questions = first
+    const questions = opener
       ? [
           lesson.a,
           lesson.b,
-          '구름 뒤에 쏙! 아까 그 빛은 어디에 있을까?',
+          first.hide,
           lesson.ask,
-          '빛이 몇 개인지 손으로 보여 줄래?',
+          first.count,
           lesson.make,
         ]
       : [lesson.a, lesson.b, lesson.ask, lesson.model, lesson.make]
-    const firstHints = [
-      '아무 곳이나 짚고 손을 떼 봐. 반짝인 곳을 다시 짚어도 돼.',
-      '빛 위에 손을 올리고, 떼지 말고 천천히 밀어 봐. 처음 자리도 살펴봐.',
-      '빛을 어디에 둘지 정해 봐. 구름 뒤로 숨기고 어느 자리에 있는지 짚자.',
-      '어디쯤이었는지 점을 찍고 그림을 겹쳐 봐. 구름을 걷으면 누가 나올까?',
-    ]
     const prediction = labels.length - 3,
       reading = labels.length - 2,
       story = labels.length - 1
     const root = document.createElement('section')
-    root.className = 'language' + (n <= 2 ? ' sky-lesson' : balance.includes(n) ? ' scale-lesson' : '')
+    root.className =
+      'language' + (n <= 2 ? ' sky-lesson' : balance.includes(n) ? ' scale-lesson' : '') + (early ? ' early' : '')
     stage.replaceChildren(root)
     root.innerHTML = `
-      <div class="chip">${first ? '' : '<b>' + n + '강</b>'}${DATA[n].title}</div>
+      <div class="chip">${opener ? '' : '<b>' + n + '강</b>'}${DATA[n].title}</div>
       <div class="vocabulary">${lesson.words}</div>
       <nav class="language-steps" aria-label="말과 그림 놀이">${labels.map((t) => '<button>' + t + '</button>').join('')}</nav>
       <h1 id="say" aria-live="polite"></h1>
@@ -535,9 +459,11 @@ const mathLanguage = (() => {
           <button id="undoInk" aria-label="마지막 획 지우기">한 획 뒤로</button>
           <button id="rub">다 지우기</button><button id="clear">그리기 끝</button>
         </div>
+        <svg id="tell-board" viewBox="0 0 700 320" preserveAspectRatio="xMidYMax meet" role="img" hidden></svg>
       </div>
+      <div id="tell-cards" role="group" aria-label="말 카드" hidden></div>
       <button id="giveName" hidden>이름 열어 보기</button>
-      <div id="symbol" aria-live="polite" hidden>하나　1</div>
+      <div id="cards" hidden></div>
       <p id="current" aria-live="polite" hidden></p>
       <p id="tip" role="status"></p><p id="more" hidden></p>
       <section id="own" hidden>
@@ -550,20 +476,22 @@ const mathLanguage = (() => {
         <button id="help" aria-controls="more">도움말</button>
         <button id="advance"><span></span>${chev(true)}</button>
       </div>
+      <div id="speak"></div>
       <p class="voice-status" role="status" hidden></p>
       <details><summary>함께 보는 어른에게</summary>
         <p>${lesson.watch}</p>
         <p>한 문장을 들려주고 기다려 주세요. 손짓도 답이에요. ‘떠올리기’에서 예상한 모습을 그리고 원래 그림과 겹쳐 보세요.</p>
         ${comparisons.has(n) ? '<p>메뉴에서 ‘만나기’와 ‘말 바꾸기’를 번갈아 눌러 두 그림을 비교해 보세요.</p>' : ''}
-        <p>‘다음’을 누르기 전까지 마음껏 놀 수 있어요. 소리 버튼을 누르면 기기의 한국어 음성이 문장을 읽어요.</p>
-        <p>진도는 이 브라우저에 저장돼요. 수업 지도에서 옮길 수 있어요. 아이가 쓴 글과 그림은 저장하지 않아요.</p>
+        <p>‘다음’을 누르기 전까지 마음껏 놀 수 있어요. 화면이 바뀌면 문장을 저절로 들려줘요. 소리 버튼을 누르면 다시 들려주고, 메뉴에서 저절로 들려주기를 끌 수 있어요. 들려주는 목소리는 AI로 만든 음성이에요.</p>
+        <p>진도는 이 브라우저에 저장돼요. 수업 지도에서 옮길 수 있어요. 아이가 쓴 글과 그림, 녹음한 목소리는 저장하지 않아요.</p>
       </details>`
     const $ = (selector) => root.querySelector(selector)
     const buttons = Array.from($('.language-steps').children)
     const say = $('#say'),
       draft = $('#draft'),
-      paper = $('.paper')
-    let reportTimer
+      paper = $('.paper'),
+      cards = $('#cards')
+    let reportTimer, teller, leaveVoice, speaking, told
     const report = (text) => {
       clearTimeout(reportTimer)
       if (text) reportTimer = setTimeout(() => report(''), 4000)
@@ -580,28 +508,28 @@ const mathLanguage = (() => {
       played
     function tipText() {
       if (root.classList.contains('drawing')) {
-        return first ? '빛이 있던 자리에 점을 콕 찍어 봐.' : '떠오른 그림을 그려 봐. 점은 톡, 선은 쭉!'
+        return opener ? sketching.dot : sketching.draw
       }
       if (root.classList.contains('overlay')) {
         if (!$('.sketch-surface polyline'))
-          return first && board.hidden
-            ? '구름을 톡 짚어 빛이 있던 곳을 확인해 봐.'
-            : '머릿속 그림과 같은지 확인해 봐.'
-        if (first && board.hidden) return '구름을 톡 짚어 봐. 네 점과 빛이 만날까?'
-        return first
-          ? '빛이 있던 곳과 네가 그린 곳을 비교해 봐.'
-          : '초록색이 네 그림이야. 원래 그림을 움직여 비교해 봐.'
+          return opener && board.hidden
+            ? sketching.checkCloud
+            : sketching.check
+        if (opener && board.hidden) return sketching.meet
+        return opener
+          ? sketching.compareSpot
+          : sketching.compare
       }
-      if (part === story) return '혼자라면 네 말대로 그림을 바꿔 봐.'
-      if (part === prediction) return '그림을 만져 확인하거나 ‘떠올리기’를 다시 눌러 봐.'
-      if (first) {
-        if (!board.lights.length) return '깜깜한 곳을 손끝으로 톡 짚어 봐.'
-        if (board.hidden) return '빛이 숨어 있어. 구름을 톡 짚어 봐.'
-        if (part === 0) return '빛을 데리고 밤하늘을 걸어 봐.'
-        if (part === 2) return '찾았다! 다른 곳으로 옮겨서 또 숨겨 봐.'
-        return '빛 위에 손을 올리고 천천히 밀어 봐.'
+      if (part === story) return early ? '' : sketching.alone
+      if (part === prediction) return sketching.again
+      if (opener) {
+        if (!board.lights.length) return first.dark
+        if (board.hidden) return first.cloud
+        if (part === 0) return first.move
+        if (part === 2) return first.found
+        return first.push
       }
-      if (part === reading) return '위의 예문과 지금 그림이 같을까? 직접 바꿔 봐.'
+      if (part === reading) return early ? '' : '위의 말과 지금 그림이 같을까? 직접 바꿔 봐.'
       return respond(n, board, part === 1, played, insight, ask)
     }
     function updateTip() {
@@ -609,12 +537,21 @@ const mathLanguage = (() => {
       const tip = $('#tip')
       if (tip.textContent !== text) tip.textContent = text
       tip.classList.toggle('noticed', played && part < prediction)
+      // Say the answer once the hands have come to rest, and only when it is new.
+      clearTimeout(speaking)
+      const exploring = root.classList.contains('exploring')
+      const line = exploring ? now() : part < prediction ? text : ''
+      if (played && line && line !== told)
+        speaking = setTimeout(() => {
+          told = line
+          voice.auto(line)
+        }, 650)
       paper.setAttribute('aria-label', text)
-      if (first && part === 0) {
+      if (opener && part === 0) {
         const line = board.hidden
-          ? '빛이 어디 갔을까?'
+          ? first.gone
           : board.lights.length
-            ? '반짝! 어디까지 따라올까?'
+            ? first.came
             : lesson.a
         if (say.textContent !== line) say.textContent = line
       }
@@ -625,23 +562,56 @@ const mathLanguage = (() => {
       ask = question
       played = changed
       root.classList.toggle('answering', played)
-      if (!first && $('#current').textContent !== '지금 그림  ·  ' + insight)
+      if (!opener && $('#current').textContent !== '지금 그림  ·  ' + insight)
         $('#current').textContent = '지금 그림  ·  ' + insight
+      if (early && part === reading) readPicture(changed)
       updateTip()
+    }
+    // The words and the sum always belong to the picture that is on the board now.
+    let shown
+    function readPicture(changed) {
+      const { say: line, eq } = words.read(n, board)
+      const key = line + words.written(eq)
+      if (key === shown) return
+      shown = key
+      say.textContent = line
+      words.strip(cards, n, { eq, name: true, sign: true }, $('.field'))
+      clearTimeout(speaking)
+      if (changed) speaking = setTimeout(() => voice.auto(line + ' ' + words.written(eq)), 500)
+    }
+    // Later lessons keep their example, with the sum set apart from the sentence.
+    function readExample() {
+      const text = questions[reading]
+      const at = text.search(/(?:[\d?]+ [+−÷=] )+[\d?]+(?:, (?:[\d?]+ [+−÷=] )+[\d?]+)*$/)
+      if (at > 0) {
+        const sum = document.createElement('span')
+        sum.className = 'formula'
+        sum.textContent = text.slice(at)
+        say.replaceChildren(text.slice(0, at), sum)
+      }
+      const known = words.signs[n],
+        name = words.numberFor(n) !== undefined
+      if (known || name) words.strip(cards, n, { name, sign: Boolean(known) })
+      cards.hidden = !(known || name)
     }
     const game = touchStory.mount(n, lesson.seed, stage, describe)
     const draw = sketch(root, paper, updateTip)
     function change(k) {
-      silence()
+      clearTimeout(speaking)
       report('')
       part = k
+      told = shown = null
+      teller?.leave()
+      teller = null
+      leaveVoice?.()
+      leaveVoice = null
       const r = rec()
       if (r.part !== k) {
         r.part = k
         persist()
       }
       buttons.forEach((b, i) => b.setAttribute('aria-current', i === k ? 'step' : 'false'))
-      $('.vocabulary').hidden = first && k === 0
+      $('.vocabulary').hidden = opener && k === 0
       say.textContent = questions[k]
       // Keep the changed word visible while the child compares the pictures.
       const word = lesson.emphasis?.[k]
@@ -653,10 +623,13 @@ const mathLanguage = (() => {
         span.append(questions[k].slice(0, index), mark, questions[k].slice(index + word.length))
         say.replaceChildren(span)
       }
-      $('#symbol').hidden = true
-      $('#giveName').hidden = !(first && k === reading)
-      $('#current').hidden = first || k !== reading
-      $('#more').textContent = (first && firstHints[k]) || lesson.hint
+      cards.hidden = !(early && (k === reading || k === story))
+      cards.replaceChildren()
+      $('#tell-board').toggleAttribute('hidden', !(early && k === story))
+      $('#tell-cards').hidden = !(early && k === story)
+      $('#giveName').hidden = !(opener && k === reading)
+      $('#current').hidden = opener || early || k !== reading
+      $('#more').textContent = (opener && firstHints[k]) || lesson.hint
       $('#more').hidden = true
       $('#help').setAttribute('aria-expanded', 'false')
       $('#own').hidden = k !== story
@@ -668,13 +641,50 @@ const mathLanguage = (() => {
         'aria-label',
         labels[k + 1] ? '다음 · ' + labels[k + 1] : $('#advance span').textContent,
       )
-      if (k < 2 && comparisons.has(n)) game.selectBranch(k, k === 1 ? secondStart(n, board) : {})
+      if (early) {
+        // Every step opens on a picture that answers its own sentence.
+        const setup = k === 0 ? {} : k === 1 ? secondStart(n, board) : (k === prediction ? words.imagined : words.opening)[n]
+        // ‘둘을 숨겨’와 ‘둘만 보여’는 같은 다섯을 두고 하는 말이라 아이가 만든 그림을 그대로 이어 간다.
+        if (k !== story) game.selectBranch(n === 5 && k === 1 ? 0 : k, setup)
+      } else if (k < 2 && comparisons.has(n)) game.selectBranch(k, k === 1 ? secondStart(n, board) : {})
       if (k < 2 && continuations[n]) game.setOpening(k === 1 ? continuations[n] : {})
-      if (first && k === 0) game.setOpening({})
-      if (first && k > 0) game.revealLight(k === 2 || k === prediction)
+      if (opener && k === 0) game.setOpening({})
+      if (opener && k > 0) game.revealLight(k === 2 || k === prediction)
       draw(k === prediction ? 'draw' : null)
       root.classList.remove('answering')
       root.dataset.part = k === reading ? 'read' : k === story ? 'tell' : k === prediction ? 'draw' : 'play'
+      if (early && k === reading) readPicture()
+      else if (k === reading && !opener) readExample()
+      if (k === story) {
+        if (early) {
+          teller = words.teller(n, {
+            ask: questions[story],
+            say,
+            board: $('#tell-board'),
+            options: $('#tell-cards'),
+            strip: (eq, picture) => words.strip(cards, n, { eq }, picture),
+          })
+        }
+        leaveVoice = voice.recorder($('#speak'))
+      }
+      voice.auto(heard())
+    }
+    // While the hands play without any text, this is the sentence for the picture.
+    const now = () => (early ? words.tell(n, board) : insight)
+    // What the listen button reads: the sentence, then what the picture says now.
+    function heard(more) {
+      if (teller) return (more ? '' : questions[story] + ' ') + teller.text()
+      if (early && part === reading) {
+        const { say: line, eq } = words.read(n, board)
+        return line + ' ' + words.written(eq)
+      }
+      const text = part === reading && !opener ? questions[reading] : say.textContent
+      if (!more) return text
+      return voice.join(
+        text,
+        part === reading && !opener ? $('#current').textContent : played ? $('#tip').textContent : '',
+        !$('#more').hidden && $('#more').textContent,
+      )
     }
     buttons.forEach((b, i) => (b.onclick = () => change(i)))
     $('#advance').onclick = (event) => {
@@ -692,28 +702,53 @@ const mathLanguage = (() => {
       if (part > 0) change(part - 1)
     }
     $('#talk').onclick = () =>
-      listen(
-        (part === story && !draft.hidden && draft.value.trim()) ||
-          [
-            say.textContent,
-            part === reading && !first ? $('#current').textContent : $('#tip').textContent,
-            !$('#more').hidden && $('#more').textContent,
-          ]
-            .filter(Boolean)
-            .join(' '),
-        report,
-      )
+      voice.say((part === story && !draft.hidden && draft.value.trim()) || heard(true), report)
     $('#giveName').onclick = () => {
       $('#giveName').hidden = true
-      $('#symbol').hidden = false
-      say.textContent = '어디로 가도 아까 그 빛이야. 하나라고 불러 보자.'
+      cards.hidden = false
+      words.strip(cards, n, { name: true })
+      say.textContent = first.named
+      voice.auto(first.naming)
     }
     $('#hide').onclick = () => {
       draft.hidden = !draft.hidden
       $('#hide').textContent = draft.hidden ? '내 말 보기' : '내 말 가리기'
     }
     change(labels[rec().part] ? rec().part : 0)
+    current = {
+      now,
+      say: () => voice.auto(heard()),
+      hear: (text) => voice.say(text, report),
+      // From free play into the words: the same sentence starts again on a fresh picture.
+      resume() {
+        $('.restore').click()
+        told = null
+        clearTimeout(speaking)
+        voice.auto(heard())
+      },
+    }
+    leaving = () => {
+      clearTimeout(speaking)
+      teller?.leave()
+      leaveVoice?.()
+    }
   }
-  window.speechSynthesis?.getVoices()
-  return { mount, leave: silence, clear: () => drafts.clear(), progress, units, size }
+  function leave() {
+    leaving?.()
+    leaving = current = null
+    voice.stop()
+  }
+  return {
+    mount,
+    leave,
+    now: () => current?.now() || '',
+    say: () => current?.say(),
+    hear: (text) => current?.hear(text),
+    resume: () => current?.resume(),
+    clear: () => drafts.clear(),
+    progress,
+    units,
+    size,
+    lines: [...Object.values(first), ...firstHints, ...Object.values(sketching)],
+  }
 })()
