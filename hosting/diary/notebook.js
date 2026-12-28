@@ -1479,26 +1479,66 @@ window.jamNotebook = function (api) {
       turn(e.key === 'PageDown' ? 1 : -1)
     }
   })
-  document.addEventListener('pointerdown', (e) => {
-    gesture = null
-    if (
-      e.pointerType !== 'touch' ||
-      !e.isPrimary ||
-      e.target.closest('input,textarea,select,button,.sticker,dialog,#bichum-screen') ||
-      $('#draw.armed') ||
-      !e.target.closest('#book')
-    )
-      return
-    if (e.clientX < 42 || e.clientX > innerWidth - 42 || e.target.closest('.photo'))
-      gesture = { x: e.clientX, y: e.clientY, id: e.pointerId }
-  })
-  document.addEventListener('pointercancel', () => (gesture = null))
-  document.addEventListener('pointerup', (e) => {
-    if (gesture?.id !== e.pointerId) return
-    const x = e.clientX - gesture.x,
-      y = e.clientY - gesture.y
-    gesture = null
-    if (Math.abs(x) > 58 && Math.abs(x) > 2 * Math.abs(y)) turn(x < 0 ? 1 : -1)
-  })
+  // Touch browsers can cancel the pointer stream when a textarea receives a pan.
+  // Observe the completed touch instead, leaving native scroll and pinch intact.
+  document.addEventListener(
+    'touchstart',
+    (e) => {
+      gesture = null
+      if (
+        e.touches.length !== 1 ||
+        e.target.closest('button,input,select,.sticker,dialog,#bichum-screen') ||
+        !e.target.closest('#book') ||
+        $('#draw.armed') ||
+        $('#pop').open
+      )
+        return
+      const finger = e.touches[0]
+      const { clientX: x, clientY: y, touchType, identifier } = finger
+      if (
+        touchType === 'stylus' ||
+        Math.max(finger.radiusX, finger.radiusY) > 25 ||
+        window.visualViewport?.scale > 1.02
+      )
+        return
+      const sheet = e.target.closest('.scrollPaper')
+      if (sheet && sheet.scrollWidth > sheet.clientWidth + 2) return
+      const field = e.target.closest('textarea')
+      if (field && (!field.closest('.longnote') || field === document.activeElement)) return
+      const edge = Math.min(56, innerWidth * 0.105)
+      if (x < edge || x > innerWidth - edge || e.target.closest('.photo'))
+        gesture = { x, y, identifier, started: performance.now(), sheet, scroll: sheet?.scrollTop }
+    },
+    { passive: true },
+  )
+  document.addEventListener('touchcancel', () => (gesture = null), { passive: true })
+  document.addEventListener(
+    'touchend',
+    (e) => {
+      const start = gesture
+      gesture = null
+      const finger = e.changedTouches[0]
+      if (
+        !start ||
+        start.identifier !== finger.identifier ||
+        e.touches.length ||
+        $('#draw.armed') ||
+        performance.now() - start.started > 800
+      )
+        return
+      if (start.sheet && Math.abs(start.sheet.scrollTop - start.scroll) > 8) return
+      const dx = finger.clientX - start.x,
+        dy = finger.clientY - start.y
+      if (Math.abs(dx) > 64 && Math.abs(dx) > 2.4 * Math.abs(dy)) turn(dx < 0 ? 1 : -1)
+    },
+    { passive: true },
+  )
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.pointerType === 'pen') gesture = null
+    },
+    { capture: true },
+  )
   return { go, used, validate }
 }
