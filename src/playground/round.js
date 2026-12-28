@@ -128,6 +128,7 @@ export function openGame([id, app], member, params, player) {
           type: 'bichum:enter', game: id, play, channel, guest: !member, stars: !!gate, owned: !!gate || trial,
           fullscreen: screen ? !!document.fullscreenElement : undefined,
           keys: save.keys, slots: save.progress.slots,
+          ...(save.checkpoint ? { checkpoint:save.checkpoint.value } : {}),
           ...(roomScope ? { roomScope, resume: reconnect.read() } : {}),
         }, host)
       }
@@ -143,6 +144,13 @@ export function openGame([id, app], member, params, player) {
         frame.inert = true
         closeTrial = trialIntro(frame.title, () => { frame.inert = false; start() }, id)
       } else start()
+    } else if (id === 'dongne' && member && save?.checkpoint && active && !closing && channel &&
+      data.channel === channel && data.type === 'bichum:checkpoint' && !data.play && typeof data.request === 'string') {
+      const session = save
+      let ok = false
+      try { await session.checkpoint.write(data.value); ok = true } catch { /* retain the previous save */ }
+      if (active && !closing && session === save && channel === data.channel)
+        frame.contentWindow.postMessage({type:'bichum:checkpoint-ack', game:id, play, channel, request:data.request, ok}, host)
     } else if (roomScope && channel && data.type === 'bichum:resume' && active && !closing &&
       data.channel === channel && play === data.play) {
       reconnect.write(data.value)
