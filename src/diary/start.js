@@ -167,7 +167,8 @@ function wizard(stage) {
     form.onsubmit = (e) => {
       e.preventDefault()
       if (idx === 2 && !draft.name) return warn('별명을 한 글자 이상 입력해 주세요.')
-      if (idx === 3 && draft.start >= draft.end) return warn('퇴근 시간은 시작 시간보다 늦어야 해요.')
+      if (idx === 3 && draft.start >= draft.end)
+        return warn('퇴근 시간은 시작 시간보다 늦어야 해요.')
       advance(idx === 2 ? 'time' : 'ready')
     }
   }
@@ -262,10 +263,13 @@ async function openDiary(animate) {
     reveal.innerHTML = cover(draft.theme, true)
     document.body.append(reveal)
     reveal.onclick = () => reveal.remove()
-    setTimeout(() => reveal.remove(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 10 : 1650)
+    setTimeout(
+      () => reveal.remove(),
+      matchMedia('(prefers-reduced-motion: reduce)').matches ? 10 : 1650,
+    )
   }
   try {
-    await loadScript('sand')
+    await Promise.all(['sand', 'pen', 'fund', 'notebook'].map(loadScript))
     await loadScript('app')
   } catch {
     document.body.replaceChildren(root)

@@ -1,0 +1,723 @@
+window.jamPen = function ({
+  $,
+  $$,
+  btn,
+  esc,
+  image,
+  show,
+  closeModal,
+  msg,
+  paper,
+  savePaper,
+  snap,
+  option,
+  saveOption,
+  update,
+  setMode,
+}) {
+  const types = {
+    ball: '볼펜',
+    fine: '가는 펜',
+    fountain: '만년필',
+    brush: '붓펜',
+    pencil: '연필',
+    chalk: '분필',
+    high: '형광펜',
+    marker: '사인펜',
+    line: '직선',
+    arrow: '화살표',
+    box: '사각형',
+    oval: '타원',
+    select: '영역 선택',
+  }
+  const widths = {
+    ball: 2.4,
+    fine: 1.1,
+    fountain: 3,
+    brush: 6,
+    pencil: 2.3,
+    chalk: 5,
+    high: 16,
+    marker: 5,
+    line: 2,
+    arrow: 2,
+    box: 2,
+    oval: 2,
+  }
+  const colors = [
+    '#204b76',
+    '#272532',
+    '#755244',
+    '#d84355',
+    '#e57626',
+    '#ffc839',
+    '#37a873',
+    '#167883',
+    '#3285dd',
+    '#884ac1',
+    '#f583ac',
+    '#ffffff',
+  ]
+  const pref = () =>
+    (option().nib ??= {
+      type: 'ball',
+      color: colors[0],
+      width: 2.4,
+      pressure: true,
+      smooth: 30,
+      guard: false,
+      eraser: 'whole',
+      size: 18,
+      slots: [],
+    })
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(x, b))
+  const labels = {
+    '쨈 상태':
+      '옮김 완료|옮길 곳 정함|급해요|나중에|기다리는 중|답장 필요|확인 필요|끝!|오늘 할 일|이번 주 안에|중요해요|보류|다시 보기|물어보기|연락 완료|전달 완료|서명 받기|복사 · 인쇄|공문 회신|영수증 챙김|가정통신문|준비물|출석부 대조|정산 끝|진행 중|제출 완료|결재 대기|결재 완료|마감 임박|다음 주로|함께 의논|잊지 말기',
+    '칭찬 · 응원':
+      '최고예요|참 잘했어요|멋져요|고마워요|힘내요|오늘도 수고했어요|반짝반짝|한 뼘 컸어요|잘했어요|생일 축하해요|방학이다|시험 기간|휴업일|입학|현장 체험',
+    '업무 라벨':
+      '공문|제출|결재|회의|연수|출장|예산|품의|NEIS|학부모|안전|행사|방과후|돌봄|생기부|평가|마감|완료|상담|중요|확인 필요|전화하기|보고|체험학습|학부모 안내',
+    '일정 · 행사':
+      '현장체험학습|학부모 상담|상담주간|평가|공개수업|운동회|학예회|방학|개학|생일|재량휴업|졸업식|진단평가|수업장학|전입|전출|학급운영비|건강검진|안전교육|수련회|학부모 총회|사진 촬영|교육과정 설명회|학년 협의|시업식|종업식|교내 대회|독서 행사|교직원 연수|방과후 개강|예방접종|학교 축제',
+    '수업 · 교시':
+      '1교시|2교시|3교시|4교시|5교시|6교시|7교시|국어|수학|사회|과학|영어|음악|미술|체육|도덕|실과|창체|전담',
+    '숫자 · 요일': Array.from({ length: 31 }, (_, i) => i + 1).join('|') + '|월|화|수|목|금|토|일',
+    '빈 라벨 · 테이프': ' | | | | | ',
+    '쨈 병 · 표정': '☺ 좋아|☉ 헉|◡ 쉬는 중|◡ 졸려|☹ 속상해|★ 파이팅|♡ 고마워|✓ 완료',
+    '마음 날씨': '☀|☁|☂|☃|☾|♡|★|☻',
+    메모지: '메모|꼭!|다음에|확인|아이디어|중요',
+    'D-day': 'D-day|D-1|D-2|D-3|D-4|D-5|D-6|D-7|D-10|D-14|D-30|D-100',
+  }
+  const all = Object.values(labels).flatMap((x) => x.split('|'))
+  function tag(i, a = 0) {
+    const text = all[i] || ' '
+    return `<span class="jtag ${text === ' ' ? 'tape' : ''}" style="--h:${[350, 26, 44, 156, 204, 265][i % 6]};transform:rotate(${a}deg);--fs:${Math.min(36, 86 / text.length)}cqw">${esc(text)}</span>`
+  }
+  function stickers() {
+    let i = 0
+    show(
+      '스티커 서랍',
+      `<p>한 장 고르고 붙일 자리를 톡 눌러요. 붙인 후에는 끌어서 옮길 수 있어요.</p><h3>쨈 그림</h3><div class="choiceGrid">${[5, 6, 7, 8, 9, 10, 11, 12, 0, 1, 2, 3, 4].map((n) => btn('dec-' + n, image('t' + n), '', '스티커 ' + (n + 1))).join('')}</div>` +
+        Object.entries(labels)
+          .map(
+            ([k, v]) =>
+              `<details><summary>${k}</summary><div class="labelgrid">${v
+                .split('|')
+                .map((t) => btn('dec-label' + i, tag(i++), '', t.trim() || '테이프'))
+                .join('')}</div></details>`,
+          )
+          .join(''),
+      'pens',
+    )
+  }
+  const decal = (s) =>
+    typeof s.id === 'string'
+      ? tag(+s.id.slice(5), s.a)
+      : `<img src="art/t${s.id}.webp" style="transform:rotate(${s.a}deg)" alt="">`
+  const validSticker = (id) =>
+    (Number.isInteger(id) && id >= 0 && id <= 12) ||
+    (typeof id === 'string' && /^label\d+$/.test(id) && +id.slice(5) < all.length)
+  let active,
+    ctx,
+    cn,
+    w,
+    h,
+    raf = 0,
+    guard = 0,
+    marquee,
+    clips,
+    clipOrigin
+  const kinds = new Set([...Object.keys(types), 'rub'])
+  const shape = (t) => ['line', 'arrow', 'box', 'oval', 'select'].includes(t)
+  const valid = (s) =>
+    (s.base == null || (Number.isFinite(s.base) && s.base >= 1 && s.base <= 10000)) &&
+    /^#[a-f0-9]{6}$/i.test(s.c) &&
+    (!s.k || kinds.has(s.k))
+  const button = (id, t, on, title = '') => btn('pen:' + id, t, on ? 'selected' : '', title)
+  function controls(mode) {
+    const p = pref(),
+      eraser = mode === 'eraser'
+    show(
+      eraser ? '지우개' : '나의 필통',
+      eraser
+        ? `<div class="nibs">${button('whole', '획 전체', p.eraser === 'whole')}${button('rub', '닿는 부분만', p.eraser === 'rub')}</div>`
+        : `<div class="nibs">${Object.entries(types)
+            .map(([k, n]) => button('kind:' + k, n, p.type === k))
+            .join('')}</div>
+ <canvas id="sampleInk" width="780" height="96" aria-label="펜 미리보기"></canvas>
+ <div class="inks">${colors.map((c, i) => button('color:' + i, `<i style="background:${c}"></i>`, p.color === c, ['남색', '먹색', '갈색', '빨강', '주황', '노랑', '연두', '청록', '파랑', '보라', '분홍', '하양'][i])).join('')}<input type="color" id="customInk" value="${p.color}" aria-label="직접 고른 색"></div>`,
+      'pens',
+    )
+    const body = $('#popup')
+    const range = (k, title, a, b, d) =>
+      `<label class="inkrange">${title}<input type="range" min="${a}" max="${b}" step="${d}" value="${p[k]}" data-val="${k}"><output>${p[k]}</output></label>`
+    body.insertAdjacentHTML(
+      'beforeend',
+      (eraser
+        ? range('size', '크기', 4, 65, 1)
+        : range('width', '굵기', 0.5, 32, 0.1) + range('smooth', '떨림 보정', 0, 85, 1)) +
+        `<div class="flags"><label><input type="checkbox" data-val="pressure" ${p.pressure ? 'checked' : ''}> 필압 반영</label><label><input type="checkbox" data-val="guard" ${p.guard ? 'checked' : ''}> 펜만 필기 · 손가락은 이동</label></div>
+ <div class="nibs">${eraser ? button('wipe', '필기만 모두 지우기') : p.slots.map((s, i) => button('slot:' + i, `<b style="color:${s.color}">●</b> ${types[s.type]} ${s.width}`)).join('') + button('pin', '＋ 자주 쓰는 펜') + (clips ? button('paste', '복사한 획 붙이기') : '')}</div>
+ <div class="bottomActions">${btn('pen:ok', eraser ? '지우기 시작' : p.type === 'select' ? '둘러서 선택하기' : '필기 시작', 'primary')}</div>`,
+    )
+    body.querySelectorAll('[data-val],#customInk').forEach((el) => {
+      el.oninput = () => {
+        p[el.dataset.val || 'color'] =
+          el.type === 'checkbox' ? el.checked : el.type === 'color' ? el.value : +el.value
+        if (el.type === 'range') el.nextElementSibling.value = el.value
+        preview()
+        indicate(mode)
+      }
+      el.onchange = saveOption
+    })
+    preview()
+  }
+  function preview() {
+    const c = $('#sampleInk')
+    if (!c) return
+    const g = c.getContext('2d'),
+      p = pref()
+    g.clearRect(0, 0, c.width, c.height)
+    const pts = Array.from({ length: 100 }, (_, i) => [
+      0.06 + i * 0.0088,
+      0.5 + 0.27 * Math.sin(i * 0.145),
+      0.2 + 0.8 * Math.sin(i * 0.032),
+    ])
+    paint(g, { k: p.type, c: p.color, w: p.width, p: pts }, 780, 96, 0)
+  }
+  function indicate(mode) {
+    const p = pref(),
+      b = $('[data-go="tool-ink"]')
+    if (b) {
+      b.style.color = p.color === '#ffffff' ? '#999' : p.color
+      b.title = types[p.type] + ' · ' + p.width + ' · 필통 열기'
+    }
+    $('#page')?.classList.toggle('fingerPan', p.guard && mode !== 'smile')
+  }
+  function action(cmd) {
+    const [, id, val] = cmd.split(':'),
+      p = pref()
+    if (id === 'ok') {
+      saveOption()
+      closeModal()
+      update()
+      return
+    }
+    if (id === 'wipe') {
+      show(
+        '이 쪽의 필기를 지울까요?',
+        `<p>타이핑과 스티커는 남아요. 되돌릴 수 있어요.</p>${btn('pen:clear', '필기 지우기', 'danger')}`,
+      )
+      return
+    }
+    if (id === 'clear') {
+      snap()
+      paper().pen = []
+      closeModal()
+      redraw()
+      update()
+      savePaper()
+      return
+    }
+    if (id === 'rub' || id === 'whole') {
+      p.eraser = id
+      saveOption()
+      controls('eraser')
+      return
+    }
+    if (id === 'kind') {
+      if (p.type === 'high' && val !== 'high') p.color = p.previous || colors[0]
+      if (val === 'high' && p.type !== 'high') {
+        p.previous = p.color
+        p.color = '#ffcf28'
+      }
+      p.type = val
+      p.width = widths[val] || 2
+    }
+    if (id === 'color') p.color = colors[+val]
+    if (id === 'pin') {
+      p.slots.unshift({ type: p.type, width: p.width, color: p.color })
+      p.slots = p.slots.slice(0, 4)
+    }
+    if (id === 'slot') Object.assign(p, p.slots[+val])
+    if (id === 'paste' && clips) {
+      closeModal()
+      place(0.5, 0.5)
+      return
+    }
+    if (id === 'copy' || id === 'cut' || id === 'remove') {
+      if (!marquee) return
+      const { set, mx, my } = marquee
+      if (id !== 'remove') {
+        clips = [...set]
+        clipOrigin = [mx, my]
+        msg('옮길 곳을 톡 누르세요. 다른 쪽에서는 필통의 붙이기를 누르세요.')
+        waiting = true
+      }
+      if (id !== 'copy') {
+        snap()
+        paper().pen = paper().pen.filter((s) => !set.has(s))
+        redraw()
+        savePaper()
+        update()
+      }
+      unselect(false)
+      return
+    }
+    if (id === 'cancel') {
+      unselect()
+      return
+    }
+    saveOption()
+    indicate('ink')
+    controls('ink')
+  }
+  // Stored pages use fractions of sheet width and height. Never rewrite legacy strokes on resize.
+  function paint(g, s, W, H, begin = 0) {
+    const { p, c, k = 'ball' } = s
+    if (!p.length) return
+    const width = Math.max(0.4, (s.w * W) / (s.base || 500))
+    g.save()
+    g.lineCap = 'round'
+    g.lineJoin = 'round'
+    g.lineWidth = width
+    g.strokeStyle = g.fillStyle = c
+    if (k === 'rub') g.globalCompositeOperation = 'destination-out'
+    const [x, y] = [p[0][0] * W, p[0][1] * H],
+      a = p.at(-1)[0] * W,
+      b = p.at(-1)[1] * H
+    if (shape(k)) {
+      g.beginPath()
+      if (k === 'select') {
+        g.setLineDash([6, 5])
+        g.strokeStyle = '#3986bc'
+        g.lineWidth = 2
+      }
+      if (k === 'box' || k === 'select') g.rect(x, y, a - x, b - y)
+      else if (k === 'oval')
+        g.ellipse(
+          (x + a) / 2,
+          (y + b) / 2,
+          Math.abs(x - a) / 2,
+          Math.abs(y - b) / 2,
+          0,
+          0,
+          Math.PI * 2,
+        )
+      else {
+        g.moveTo(x, y)
+        g.lineTo(a, b)
+        if (k === 'arrow') {
+          let r = Math.atan2(y - b, x - a)
+          for (let sign of [-1, 1]) {
+            g.moveTo(a, b)
+            g.lineTo(
+              a + Math.cos(r + sign * 0.5) * (10 + width * 2),
+              b + Math.sin(r + sign * 0.5) * (10 + width * 2),
+            )
+          }
+        }
+      }
+      g.stroke()
+      g.restore()
+      return
+    }
+    if (k === 'high') {
+      g.globalAlpha = g.canvas.id === 'liveInk' ? 1 : 0.36
+      g.lineCap = 'square'
+    }
+    if (k === 'marker') g.lineCap = 'square'
+    const variable = ['fountain', 'brush', 'pencil', 'chalk', 'ball'].includes(k)
+    const sz = (pt, dx = 1, dy = 0) => {
+      let f = pt[2] ?? 0.5
+      if (k === 'brush') return 0.14 + 1.6 * f
+      if (k === 'fountain')
+        return (0.6 + f) * (0.45 + (Math.abs(dx + dy) / Math.max(0.01, Math.hypot(dx, dy))) * 0.56)
+      if (k === 'pencil' || k === 'chalk') return 0.65 + f * 0.6 + (pt[3] || 0) * 1.6
+      if (k === 'ball') return 0.72 + f * 0.56
+      return 1
+    }
+    if (p.length === 1) {
+      g.beginPath()
+      g.arc(x, y, (width * sz(p[0])) / 2, 0, Math.PI * 2)
+      g.fill()
+      g.restore()
+      return
+    }
+    const start = Math.max(1, begin)
+    if (!variable) g.beginPath()
+    for (let i = start; i < p.length; i++) {
+      const v = p[i],
+        u = p[i - 1],
+        X = v[0] * W,
+        Y = v[1] * H,
+        U = u[0] * W,
+        V = u[1] * H
+      if (variable) {
+        g.lineWidth = width * sz(v, X - U, Y - V)
+        g.beginPath()
+      }
+      if (i === start || variable) g.moveTo(U, V)
+      if (k === 'pencil' || k === 'chalk') {
+        const n = k === 'chalk' ? 7 : 4
+        g.globalAlpha = 0.15 + (v[2] || 0.5) * 0.26
+        g.lineTo(X, Y)
+        g.stroke()
+        g.globalAlpha = 0.39
+        g.lineWidth = Math.max(0.45, (width / n) * 0.52)
+        for (let j = 0; j < n; j++) {
+          const offset = (j / n - 0.42) * width,
+            noise = Math.sin(i * 37 + j * 11) * width * 0.17
+          g.beginPath()
+          g.moveTo(U + offset, V - offset)
+          g.lineTo(X + offset + noise, Y - offset + noise)
+          g.stroke()
+        }
+      } else {
+        g.lineTo(X, Y)
+        if (variable) g.stroke()
+      }
+    }
+    if (!variable) g.stroke()
+    g.restore()
+  }
+  function redraw() {
+    cn = $('#draw')
+    if (!cn) return
+    w = cn.clientWidth
+    h = cn.clientHeight
+    if (!w || !h) return
+    const ratio = Math.min(
+      3,
+      Math.max(1.6, devicePixelRatio || 1),
+      Math.sqrt(11200000 / (w * h)),
+      8000 / Math.max(w, h),
+    )
+    cn.width = Math.round(w * ratio)
+    cn.height = Math.round(h * ratio)
+    ctx = cn.getContext('2d', { desynchronized: true })
+    ctx.setTransform(cn.width / w, 0, 0, cn.height / h, 0, 0)
+    for (const s of paper().pen) paint(ctx, s, w, h)
+  }
+  let waiting = false
+  function unselect(cancel = true) {
+    if (cancel) waiting = false
+    marquee = null
+    $('.marquee')?.remove()
+    $('.selectionActions')?.remove()
+  }
+  function place(x, y) {
+    if (!clips) return
+    snap()
+    let dx = x - clipOrigin[0],
+      dy = y - clipOrigin[1]
+    let left = 1,
+      right = 0,
+      top = 1,
+      bottom = 0
+    for (const s of clips)
+      for (const [a, b] of s.p) {
+        left = Math.min(left, a)
+        right = Math.max(right, a)
+        top = Math.min(top, b)
+        bottom = Math.max(bottom, b)
+      }
+    dx = clamp(dx, -left, 1 - right)
+    dy = clamp(dy, -top, 1 - bottom)
+    paper().pen.push(
+      ...clips.map((s) => ({
+        ...s,
+        p: s.p.map(([a, b, ...r]) => [clamp(a + dx), clamp(b + dy), ...r]),
+      })),
+    )
+    waiting = false
+    redraw()
+    savePaper()
+    update()
+  }
+  function select(s) {
+    const [[x, y]] = s.p,
+      [a, b] = s.p.at(-1)
+    const X = Math.min(x, a),
+      Y = Math.min(y, b),
+      W = Math.abs(a - x),
+      H = Math.abs(b - y)
+    let set = new Set(
+      paper().pen.filter(
+        (t) => t.k !== 'rub' && t.p.some(([u, v]) => u >= X && u <= X + W && v >= Y && v <= Y + H),
+      ),
+    )
+    if (!set.size) {
+      msg('획이 들어오게 영역을 그려 주세요.')
+      return
+    }
+    marquee = { set, mx: X + W / 2, my: Y + H / 2 }
+    $('#page').insertAdjacentHTML(
+      'beforeend',
+      `<div class="marquee" style="top:${100 * Y}%;left:${100 * X}%;width:${100 * W}%;height:${100 * H}%"></div>`,
+    )
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `<div class="selectionActions">${set.size}획 ${button('copy', '복사')}${button('cut', '이동')}${button('remove', '삭제')}${button('cancel', '닫기')}</div>`,
+    )
+  }
+  function start(e, rect, type) {
+    if (e.pointerType === 'pen') guard = performance.now() + 350
+    if (!ctx || cn !== $('#draw') || w !== cn.clientWidth || h !== cn.clientHeight) redraw()
+    const p = pref(),
+      k = type === 'eraser' ? p.eraser : p.type
+    if (waiting && k === 'select') {
+      place((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height)
+      return
+    }
+    unselect()
+    const s = {
+      k,
+      base: w,
+      w: type === 'eraser' ? p.size : p.width,
+      c:
+        $('#page.black') && ['#204b76', '#272532', '#755244'].includes(p.color)
+          ? '#fffbea'
+          : p.color,
+      p: [],
+    }
+    active = { s, rect, p, drawn: 0, prev: null, dirty: false }
+    if (k !== 'select' && k !== 'whole') snap()
+    if (shape(k) || k === 'high') {
+      const live = document.createElement('canvas')
+      live.id = 'liveInk'
+      if (k === 'high') live.style.opacity = 0.36
+      live.width = cn.width
+      live.height = cn.height
+      cn.after(live)
+      active.ghost = live.getContext('2d', { desynchronized: true })
+      active.ghost.setTransform(cn.width / w, 0, 0, cn.height / h, 0, 0)
+    }
+    sample(e)
+    flush()
+  }
+  const bounds = new WeakMap()
+  function erase(x, y) {
+    const r = paper(),
+      radius = pref().size / 2
+    const next = r.pen.filter((s) => {
+      if (s.k === 'rub') return true
+      let box = bounds.get(s)
+      if (!box) {
+        box = [1, 1, 0, 0]
+        for (const [a, b] of s.p) {
+          box[0] = Math.min(a, box[0])
+          box[1] = Math.min(b, box[1])
+          box[2] = Math.max(a, box[2])
+          box[3] = Math.max(b, box[3])
+        }
+        bounds.set(s, box)
+      }
+      const [l, t, u, v] = box,
+        R = radius + s.w * 0.55
+      if (x < l * w - R || x > u * w + R || y < t * h - R || y > v * h + R) return true
+      if (s.k === 'box')
+        return (
+          Math.min(
+            Math.abs(x - l * w),
+            Math.abs(x - u * w),
+            Math.abs(y - t * h),
+            Math.abs(y - v * h),
+          ) > R
+        )
+      if (s.k === 'oval')
+        return (
+          (Math.abs(
+            Math.hypot(
+              (x - ((l + u) * w) / 2) / (((u - l) * w) / 2 || 1),
+              (y - ((t + v) * h) / 2) / (((v - t) * h) / 2 || 1),
+            ) - 1,
+          ) *
+            Math.min((u - l) * w, (v - t) * h)) /
+            2 >
+          R
+        )
+      return !s.p.some(([a, b], i) => {
+        const [c, d] = s.p[i + 1] || [a, b],
+          dx = (c - a) * w,
+          dy = (d - b) * h,
+          rx = x - a * w,
+          ry = y - b * h
+        const f = clamp((rx * dx + ry * dy) / (dx * dx + dy * dy || 1))
+        return Math.hypot(rx - f * dx, ry - f * dy) < R
+      })
+    })
+    if (next.length !== r.pen.length) {
+      if (!active.erased) snap()
+      active.erased = true
+      active.dirty = true
+      r.pen = next
+    }
+  }
+  function sample(e, end = false) {
+    const { rect, p, s } = active,
+      last = s.p.at(-1)
+    let x = clamp((e.clientX - rect.left) / rect.width),
+      y = clamp((e.clientY - rect.top) / rect.height)
+    if (s.k === 'whole') {
+      const [a, b] = active.prev || [x, y],
+        n = clamp(Math.ceil(Math.hypot((x - a) * w, (y - b) * h) / (s.w * 0.4)), 1, 60)
+      for (let i = 1; i <= n; i++) erase((a + ((x - a) * i) / n) * w, (b + ((y - b) * i) / n) * h)
+      active.prev = [x, y]
+      return
+    }
+    if (shape(s.k)) {
+      s.p[s.p.length ? 1 : 0] = [x, y]
+      return
+    }
+    let f = e.pointerType === 'pen' && p.pressure ? e.pressure || last?.[2] || 0.5 : 0.5
+    if (last) {
+      let d = Math.hypot((x - last[0]) * w, (y - last[1]) * h)
+      if (d < 0.16) return
+      let q = end ? 0 : (p.smooth * 0.01) / (1 + d * 0.048)
+      x = x * (1 - q) + last[0] * q
+      y = y * (1 - q) + last[1] * q
+      f = f * 0.63 + last[2] * 0.37
+    }
+    const pt = [x, y, f, clamp(Math.hypot(e.tiltX || 0, e.tiltY || 0) / 90)].map(
+      (v) => Math.round(v * 100000) / 100000,
+    )
+    s.p.push(pt)
+  }
+  function move(e) {
+    if (!active) return
+    const batch = e.getCoalescedEvents?.()
+    if (batch?.length) for (const t of batch) sample(t)
+    else sample(e)
+    if (!raf) raf = requestAnimationFrame(flush)
+  }
+  function flush() {
+    raf = 0
+    if (!active) return
+    const { s, ghost, drawn } = active
+    if (s.k === 'whole') {
+      if (active.dirty) {
+        redraw()
+        active.dirty = false
+      }
+      return
+    }
+    if (ghost && s.k === 'high') {
+      if (s.p.length > drawn) {
+        paint(ghost, s, w, h, drawn)
+        active.drawn = s.p.length
+      }
+      return
+    }
+    if (ghost) {
+      ghost.clearRect(0, 0, w, h)
+      paint(ghost, s, w, h)
+      return
+    }
+    if (s.p.length > drawn) {
+      paint(ctx, s, w, h, drawn)
+      active.drawn = s.p.length
+    }
+  }
+  function finish(e) {
+    if (!active) return
+    cancelAnimationFrame(raf)
+    if (e?.type === 'pointerup') sample(e, true)
+    flush()
+    const { s, ghost, erased } = active
+    active = null
+    if (e?.pointerType === 'pen') guard = performance.now() + 260
+    if (ghost) ghost.canvas.remove()
+    if (s.k === 'select') return select(s)
+    if (s.k !== 'whole') {
+      if (ghost) paint(ctx, s, w, h)
+      paper().pen.push(s)
+    }
+    if (s.k !== 'whole' || erased) savePaper()
+  }
+  function leave() {
+    cancelAnimationFrame(raf)
+    raf = 0
+    unselect()
+    active = ctx = cn = null
+    $('#liveInk')?.remove()
+  }
+  function flip(dir) {
+    const source = $('#leaves')
+    if (!source?.children.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    $('.turningSheet')?.remove()
+    const box = source.getBoundingClientRect(),
+      front = source.cloneNode(true)
+    const layer = document.createElement('div')
+    layer.className = 'turningSheet ' + (dir < 0 ? 'backwards' : '')
+    layer.inert = true
+    layer.setAttribute('aria-hidden', 'true')
+    Object.assign(layer.style, {
+      left: box.left + 'px',
+      top: box.top + 'px',
+      width: box.width + 'px',
+      height: box.height + 'px',
+    })
+    front.classList.add('turnCopy')
+    const orig = $$('canvas', source)
+    $$('canvas', front).forEach((c, i) => {
+      if (orig[i]?.width && orig[i]?.height) c.getContext('2d').drawImage(orig[i], 0, 0)
+    })
+    // On a landscape spread the spine stays put. Only the outside leaf turns.
+    const bound =
+      source.children.length === 2 &&
+      source.firstElementChild.matches('.sheet') &&
+      $('#rings').offsetWidth > 0
+    if (bound) {
+      layer.classList.add('bound')
+      const rest = dir < 0 ? front.lastElementChild : front.firstElementChild
+      rest.replaceWith(document.createElement('span'))
+      rest.classList.add('still')
+      layer.append(rest)
+    }
+
+    const leaf = document.createElement('div')
+    leaf.className = 'turnLeaf'
+    leaf.append(front)
+    layer.append(leaf)
+    if (bound) {
+      const spine = $('#rings').cloneNode(true)
+      spine.classList.add('fixedRings')
+      layer.append(spine)
+    }
+    document.body.append(layer)
+    const originalFields = $$('input,select,textarea', source)
+    $$('input,select,textarea', front).forEach((el, i) => {
+      if (el.tagName === 'SELECT') el.selectedIndex = originalFields[i].selectedIndex
+    })
+
+    const old = $('.scrollPaper', source),
+      copy = $('.scrollPaper', front)
+    if (old && copy) {
+      copy.scrollTop = old.scrollTop
+      copy.scrollLeft = old.scrollLeft
+    }
+    layer.addEventListener('animationend', (e) => {
+      if (e.target === leaf) layer.remove()
+    })
+    setTimeout(() => layer.remove(), 650)
+  }
+  return {
+    redraw,
+    action,
+    controls,
+    indicate,
+    start,
+    move,
+    finish,
+    leave,
+    flip,
+    stickers,
+    decal,
+    valid,
+    validSticker,
+    unselect,
+    palm: (e) => performance.now() < guard || e.width > 45 || e.height > 45,
+  }
+}

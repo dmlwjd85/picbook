@@ -22,12 +22,14 @@
     check: 'M4 12l5 5L20 6',
     ink: 'M15 5l4 4 M3 21l5-1L21 7a2.8 2.8 0 0 0-4-4L4 16z M4 16l4 4 M13 21h8',
     write: 'M4 8V4h16v4M12 4v16M8 20h8',
-    eraser: 'M3 15l11-12a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3L11 21H8l-5-4a1.5 1.5 0 0 1 0-2z M8 10l8 7M9 21h12',
+    eraser:
+      'M3 15l11-12a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3L11 21H8l-5-4a1.5 1.5 0 0 1 0-2z M8 10l8 7M9 21h12',
     smile:
       'M20.5 14.5A9.5 9.5 0 1 0 14.5 21L21 14.5 M21 14.5c-5-1-7 2-6.5 6.5M8.5 9v.8 M15.5 9v.8M8 14q2 2.7 5 1.3',
     undo: 'M9 5L3 11l6 6M4 11h9q7 0 8 8',
     redo: 'M15 5l6 6-6 6M20 11h-9q-7 0-8 8',
-    stamp: 'M8 5a4 4 0 1 1 8 0c0 3-3 5-2 8h4a3 3 0 0 1 3 3v2H3v-2a3 3 0 0 1 3-3h4C11 10 8 8 8 5z M5 21h14',
+    stamp:
+      'M8 5a4 4 0 1 1 8 0c0 3-3 5-2 8h4a3 3 0 0 1 3 3v2H3v-2a3 3 0 0 1 3-3h4C11 10 8 8 8 5z M5 21h14',
     rotate: 'M20 7a9 9 0 1 0 1 9 M20 2v6h-6',
     book: 'M12 6Q8 3 2 5v15q5-2 10 0 5-2 10 0V5Q17 3 12 6v14',
     cal: 'M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3M7 3v5M17 3v5M3 11h18 M8 15h.3M13 15h.3',
@@ -122,8 +124,6 @@
     mode = 'write',
     undo = [],
     redo = [],
-    tone = '#204b76',
-    tip = 3,
     chosen = null,
     busy = false,
     ready = false,
@@ -134,6 +134,7 @@
   let db = null,
     storage = 'memory',
     days = {},
+    books = {},
     preferences = { start: '08:30', end: '16:30', auto: true, sound: true },
     selection = null,
     selIdx = -1,
@@ -143,7 +144,8 @@
   const isDay = (s) => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && key(date(s)) === s
   const blank = () => ({ text: '', pen: [], decals: [], choice: null, stamp: null })
   const record = (t = day) => days[t] || (days[t] = blank())
-  const chosenStamp = (t = day) => record(t).stamp ?? record(t).choice ?? (t.endsWith('05-15') ? 3 : 12)
+  const chosenStamp = (t = day) =>
+    record(t).stamp ?? record(t).choice ?? (t.endsWith('05-15') ? 3 : 12)
   const stamped = (y) =>
     Object.keys(days)
       .filter((k) => year(k) === y && days[k].stamp !== null)
@@ -186,6 +188,7 @@
           let cur = c.result
           if (cur) {
             if (cur.key === 'options') Object.assign(preferences, cur.value)
+            else if (String(cur.key).startsWith('book:')) books[cur.key] = cur.value
             else if (isDay(cur.key)) days[cur.key] = cur.value
             cur.continue()
           } else {
@@ -205,6 +208,7 @@
           let v = JSON.parse(localStorage.getItem(session.key) || '{}')
           localStorage.setItem(session.key, JSON.stringify(v))
           Object.assign(days, v.days)
+          Object.assign(books, v.books)
           Object.assign(preferences, v.options)
           storage = 'local'
         } catch {}
@@ -241,7 +245,7 @@
         }
       try {
         if (storage === 'local') {
-          localStorage.setItem(session.key, JSON.stringify({ days, options: preferences }))
+          localStorage.setItem(session.key, JSON.stringify({ days, books, options: preferences }))
           ok()
           return
         }
@@ -249,7 +253,8 @@
           st = tx.objectStore('pages')
         tx.oncomplete = ok
         tx.onabort = fail
-        for (let k of keys) st.put(k === 'options' ? preferences : days[k], k)
+        for (let k of keys)
+          st.put(k === 'options' ? preferences : k.startsWith('book:') ? books[k] : days[k], k)
       } catch {
         fail()
       }
@@ -276,7 +281,119 @@
   function top() {
     window.scrollTo(0, 0)
   }
+  let paperId = null
+  const paper = () => (paperId ? books[paperId] : record())
+  // A page can contain thousands of points. Keep IndexedDB cloning off the pen-down path.
+  let idleWrite = 0
+  const queued = new Set()
+  function flushPaper() {
+    clearTimeout(idleWrite)
+    if (!queued.size) return
+    const keys = Array.from(queued)
+    queued.clear()
+    return persist(keys)
+  }
+  function savePaper() {
+    if (session.demo) return
+    queued.add(paperId || day)
+    clearTimeout(idleWrite)
+    idleWrite = setTimeout(flushPaper, 180)
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      endInk()
+      flushPaper()
+    }
+  })
+  window.addEventListener('pagehide', () => {
+    endInk()
+    flushPaper()
+  })
+
+  const kit = window.jamPen({
+    $,
+    $$,
+    ic,
+    btn,
+    esc,
+    image,
+    show,
+    closeModal,
+    msg,
+    paper,
+    savePaper,
+    snap,
+    option: () => preferences,
+    saveOption: () => persist(['options']),
+    update: () => updateTools(),
+    setMode: (v) => {
+      mode = v
+      selIdx = -1
+      stickers()
+      updateTools()
+    },
+  })
+  const notebook = window.jamNotebook({
+    $,
+    $$,
+    btn,
+    ic,
+    arrow,
+    esc,
+    image,
+    show,
+    closeModal,
+    msg,
+    key,
+    today,
+    dayAdd,
+    date,
+    md,
+    year,
+    profile,
+    isDay,
+    getDay: () => day,
+    goDay: navigate,
+    getBooks: () => books,
+    getDays: () => days,
+    persist,
+    blank,
+    enter: (which, id) => {
+      resetTools()
+      view = which
+      paperId = id
+      document.body.dataset.view = view
+      sample = false
+      $$('nav button').forEach((b) => b.toggleAttribute('aria-current', b.dataset.go === view))
+      $('#sub').innerHTML = ''
+      $('#jump').innerHTML = btn('today', '오늘로 돌아가기 ' + ic('right'))
+      $('#leaves').innerHTML = ''
+      top()
+    },
+    toolbar: () => toolsHTML(),
+    mount: () => {
+      updateTools()
+      drawAll()
+      stickers()
+    },
+    palette: () => tool('smile'),
+    flip: (dir) => kit.flip(dir),
+  })
+  function resetTools() {
+    if (selection) endInk()
+    flushPaper()
+    kit.leave()
+    paperId = null
+    mode = 'write'
+    selIdx = -1
+    chosen = null
+    undo = []
+    redo = []
+  }
   function navigate(t) {
+    if (ready && $('#leaves').children.length && (view !== 'diary' || day !== t))
+      kit.flip(t < day ? -1 : 1)
+    resetTools()
     if (!isDay(t)) return
     day = t
     school = year(day)
@@ -296,6 +413,7 @@
     top()
   }
   function render() {
+    document.body.classList.remove('jamFocus')
     document.body.dataset.view = view
     $$('nav button').forEach((b) => b.toggleAttribute('aria-current', b.dataset.go === view))
     $('#jump').innerHTML =
@@ -309,6 +427,23 @@
       renderRight()
     } else if (view === 'album') renderAlbum()
     else renderMonth()
+  }
+  function toolsHTML() {
+    const strip = [
+      ['write', '키보드 입력'],
+      ['ink', '펜으로 쓰기'],
+      ['eraser', '획 지우개'],
+      ['smile', '스티커 붙이기'],
+      ['undo', '되돌리기'],
+      ['redo', '다시 실행'],
+    ]
+    return (
+      '<div class="tools">' +
+      strip
+        .map(([id, label], j) => (j === 4 ? '<i></i>' : '') + btn('tool-' + id, ic(id), '', label))
+        .join('') +
+      '</div>'
+    )
   }
   function renderDay() {
     const r = record(),
@@ -324,19 +459,12 @@
               : t >= 9 && t <= 11
                 ? 'day7'
                 : 'day10'
-    const strip = [
-      ['write', '키보드 입력'],
-      ['ink', '펜으로 쓰기'],
-      ['eraser', '획 지우개'],
-      ['smile', '스티커 붙이기'],
-      ['undo', '되돌리기'],
-      ['redo', '다시 실행'],
-    ]
-    $('#leaves').innerHTML = `<section class="sheet" id="page" aria-label="오늘의 교실"><div class="inner">
+    $('#leaves').innerHTML =
+      `<section class="sheet" id="page" aria-label="오늘의 교실"><div class="inner">
  <div class="datehead row">${arrow('prevDay', 'left', '전날')}${btn('month', `<h2>${md(day)}</h2><span class="pill">${korean(day)}</span>`, 'daypick', day + ' 달력 열기')}${arrow('nextDay', 'right', '다음 날')}
  ${day === today() ? `<span class="monthlabel today"><span class="wide-year">${day.slice(0, 4)}년</span><span class="small-room">${profile.grade}학년 ${profile.room}반</span></span>` : btn('today', '오늘', 'pillbtn today soft')}</div>
  <div class="photo">${image(profile.theme === 2 ? 'ink' : profile.theme === 1 ? 'forest' : hero, i < 12 ? names[i] : '교실 풍경')}${i < 12 ? '<span class="mini-label">' + names[i] + '</span>' : ''}</div>
- <div class="toolrow between"><h3>오늘의 기록</h3><div class="tools">${strip.map(([id, label], j) => (j === 4 ? '<i></i>' : '') + btn('tool-' + id, ic(id), '', label)).join('')}</div></div>
+ <div class="toolrow between"><button title="이날 더 쓰기 · 학생 누가기록" class="expandToday" data-go="nb:extra:day">오늘의 기록 <small>＋</small></button>${toolsHTML()}</div>
  <div class="note"><textarea spellcheck="false" autocorrect="off" id="words" aria-label="오늘의 기록" placeholder="오늘은 어떤 하루였나요?"></textarea></div>
  <div class="stampbox"></div></div>
  <canvas id="draw"></canvas><div id="decals"></div></section>
@@ -453,13 +581,20 @@
  <div class="seg">${btn('special', '한정판 ' + n + '/12', limit ? 'active' : '')}${btn('all', '모든 도장 ' + a.length, !limit ? 'active' : '')}</div>
  ${limit ? btn('example', sample ? '내 수집책으로' : ic('star') + ' 완성 미리보기', 'soft') : `<div class="step">${arrow('earlier', 'left', '앞 모음', !allPg)}${allPg + 1} / ${count}${arrow('later', 'right', '다음 모음', allPg == count - 1)}</div>`}`
     if (sample)
-      $('#sub').insertAdjacentHTML('beforeend', '<span class="pill">예시 · 내 기록에 저장되지 않아요</span>')
+      $('#sub').insertAdjacentHTML(
+        'beforeend',
+        '<span class="pill">예시 · 내 기록에 저장되지 않아요</span>',
+      )
     $('#leaves').innerHTML = [0, 1]
       .map((termIdx) => {
         const start = (limit ? 0 : allPg * 12) + 6 * termIdx
         let cells = Array.from({ length: 6 }, (_, j) => {
           let id = start + j,
-            k = sample ? school + (id === 11 ? 1 : 0) + '-' + mockDates[id] : limit ? special[id] : a[id]
+            k = sample
+              ? school + (id === 11 ? 1 : 0) + '-' + mockDates[id]
+              : limit
+                ? special[id]
+                : a[id]
           return slot(
             k,
             limit ? id : k ? days[k].stamp : null,
@@ -528,10 +663,9 @@
  }</div>${btn('today', '오늘의 교실로 돌아가기', 'action')}</div></section>`
   }
 
-  const palette = ['#204b76', '#c13539', '#157466', '#75469a', '#3b322d']
   function drawings() {
-    let r = record()
-    return JSON.stringify([r.pen, r.decals])
+    let r = paper()
+    return [r.pen.slice(), r.decals.map((d) => ({ ...d }))]
   }
   function snap() {
     undo.push(drawings())
@@ -541,17 +675,18 @@
   function restoreSnapshot(from, to) {
     if (!from.length) return
     to.push(drawings())
-    let r = record()
-    ;[r.pen, r.decals] = JSON.parse(from.pop())
+    let r = paper()
+    ;[r.pen, r.decals] = from.pop()
     selIdx = -1
     drawAll()
     stickers()
     updateTools()
-    persist()
+    savePaper()
   }
   function updateTools() {
     if (!$('#draw')) return
     let draw = mode !== 'write'
+    kit.indicate(mode)
     $('#draw').classList.toggle('armed', draw)
     $$('.tools button').forEach((b) => {
       let cmd = b.dataset.go.slice(5)
@@ -562,77 +697,32 @@
     $('#page').classList.toggle('drawing', draw)
     $('#page').classList.toggle('inking', mode === 'ink' || mode === 'eraser')
   }
-  function penPopup() {
-    $('.inkopts')?.remove()
-    $('.toolrow').insertAdjacentHTML(
-      'beforeend',
-      `<div class="inkopts">${palette.map((c, i) => btn('tone-' + i, `<small style="background:${c}"></small>`, tone === c ? 'sel' : '', ['남색', '빨강', '초록', '보라', '먹색'][i])).join('')}${[2, 4, 7].map((n) => btn('tip-' + n, `<small style="background:#422e2b;width:${n * 1.7}px;height:${n * 1.7}px"></small>`, tip === n ? 'sel' : '', '굵기 ' + n)).join('')}</div>`,
-    )
-  }
   function tool(which) {
     selIdx = -1
     stickers()
+    kit.unselect()
     if (which === 'undo') return restoreSnapshot(undo, redo)
     if (which === 'redo') return restoreSnapshot(redo, undo)
-    if (which === 'smile') {
-      show(
-        '스티커 고르기',
-        `<p>하나 고른 다음 원하는 자리를 톡 눌러요. 붙인 뒤에도 움직이거나 크기를 바꿀 수 있어요.</p><div class="choiceGrid">${[5, 6, 7, 8, 9, 10, 11, 12, 0, 1, 2, 3, 4].map((n) => btn('dec-' + n, image('t' + n), '', '스티커 ' + (n + 1))).join('')}</div>`,
-      )
-      return
-    }
+    if (which === 'smile') return kit.stickers()
+
     mode = which
     updateTools()
-    if (which === 'write') $('#words').focus()
-    if (which === 'ink') penPopup()
-    if (which === 'eraser') msg('지우고 싶은 획을 문질러 주세요.')
-  }
-  function drawStroke(ctx, stroke, w, h) {
-    let pts = stroke.p
-    if (!pts.length) return
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-    ctx.fillStyle = ctx.strokeStyle = stroke.c
-    ctx.lineWidth = (stroke.w * w) / 500
-    ctx.beginPath()
-    ctx.moveTo(pts[0][0] * w, pts[0][1] * h)
-    if (pts.length === 1) {
-      ctx.arc(pts[0][0] * w, pts[0][1] * h, ctx.lineWidth * 0.5, 0, Math.PI * 2)
-      ctx.fill()
-      return
-    }
-    for (let i = 1; i < pts.length - 1; i++)
-      ctx.quadraticCurveTo(
-        pts[i][0] * w,
-        pts[i][1] * h,
-        ((pts[i][0] + pts[i + 1][0]) * w) / 2,
-        ((pts[i][1] + pts[i + 1][1]) * h) / 2,
-      )
-    ctx.lineTo(pts.at(-1)[0] * w, pts.at(-1)[1] * h)
-    ctx.stroke()
+    if (which === 'ink' || which === 'eraser') kit.controls(which)
+    if (which === 'write' && $('#words')) $('#words').focus()
   }
   function drawAll() {
-    const cn = $('#draw')
-    if (!cn) return
-    const ratio = Math.max(1.5, Math.min(3, devicePixelRatio || 1)),
-      w = cn.clientWidth,
-      h = cn.clientHeight
-    cn.width = Math.round(w * ratio)
-    cn.height = Math.round(h * ratio)
-    const ctx = cn.getContext('2d')
-    ctx.scale(ratio, ratio)
-    record().pen.forEach((s) => drawStroke(ctx, s, w, h))
+    kit.redraw()
   }
   function stickers() {
     const el = $('#decals')
     if (!el) return
-    el.innerHTML = record()
+    el.innerHTML = paper()
       .decals.map(
         (s, i) =>
-          `<span role="button" tabindex="0" aria-label="스티커 편집" data-pos="${i}" class="sticker ${selIdx === i ? 'focus' : ''}" style="width:${s.sz}%;top:${s.y * 100}%;left:${s.x * 100}%"><img src="${asset('t' + s.id)}" style="transform:rotate(${s.a}deg)" alt=""></span>`,
+          `<span role="button" tabindex="0" aria-label="스티커 편집" data-pos="${i}" class="sticker ${selIdx === i ? 'focus' : ''}" style="width:${s.sz}%;top:${s.y * 100}%;left:${s.x * 100}%">${kit.decal(s)}</span>`,
       )
       .join('')
-    let f = record().decals[selIdx]
+    let f = paper().decals[selIdx]
     if (f)
       el.insertAdjacentHTML(
         'beforeend',
@@ -648,7 +738,7 @@
     s.y = clamp(s.y, r * 0.88, 1 - r * 0.88)
   }
   function changeSticker(cmd) {
-    const d = record().decals,
+    const d = paper().decals,
       s = d[selIdx]
     if (!s) return
     if (cmd === 'deselect') {
@@ -668,25 +758,18 @@
     }
     stickers()
     updateTools()
-    persist()
+    savePaper()
   }
   const pt = (ev, r) => [
     +clamp((ev.clientX - r.left) / r.width, 0, 1).toFixed(5),
     +clamp((ev.clientY - r.top) / r.height, 0, 1).toFixed(5),
   ]
-  const dist = (x, y, a, b, c, d) => {
-    let u = c - a,
-      v = d - b,
-      t = clamp(((x - a) * u + (y - b) * v) / (u * u + v * v || 1), 0, 1)
-    return Math.hypot(x - a - u * t, y - b - v * t)
-  }
-  let changedFrame = false
   function dragInk(e) {
     let s = selection
     if (!s || s.id !== e.pointerId) return
     e.preventDefault()
     let [x, y] = pt(e, s.rect),
-      r = record()
+      r = paper()
     if (s.type === 'sticker') {
       let f = r.decals[selIdx]
       if (!f) return
@@ -707,40 +790,36 @@
       }
       return
     }
-    if (s.type === 'eraser') {
-      r.pen = r.pen.filter(
-        (o) =>
-          !o.p.some(([a, b], i) => {
-            const [c, d] = o.p[i + 1] || [a, b]
-            return dist(x, y, a, b, c, d) < 0.028
-          }),
-      )
-    } else {
-      let p = s.stroke.p
-      if (!p.length || Math.hypot(p.at(-1)[0] - x, p.at(-1)[1] - y) > 0.0012) p.push([x, y])
-    }
-    if (!changedFrame) {
-      changedFrame = true
-      requestAnimationFrame(() => {
-        drawAll()
-        changedFrame = false
-      })
-    }
+    kit.move(e)
   }
   function endInk(e) {
     if (!selection || (e && e.pointerId !== selection.id)) return
     let t = selection.type
+    if (t !== 'sticker') kit.finish(e)
     if (selection.directPen) mode = 'write'
     selection = null
-    if (t === 'sticker') stickers()
-    else drawAll()
-    persist()
+    if (t === 'sticker') {
+      stickers()
+      savePaper()
+    }
     updateTools()
   }
   document.addEventListener(
     'pointerdown',
     (e) => {
-      if (busy || view !== 'diary' || !ready || selection || $('#pop').open) return
+      if (busy || !ready || !$('#draw') || $('#pop').open) return
+      if (e.pointerType === 'touch' && (selection || kit.palm(e)) && e.target.closest('#page')) {
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
+      if (selection) return
+      if (
+        e.pointerType === 'touch' &&
+        preferences.nib?.guard &&
+        (mode === 'ink' || mode === 'eraser')
+      )
+        return
       if (!e.target.closest('.toolrow')) $('.inkopts')?.remove()
       if (selIdx >= 0 && !e.target.closest('.sticker,.editstick')) {
         selIdx = -1
@@ -754,53 +833,55 @@
       if (st && mode === 'write') {
         e.preventDefault()
         selIdx = +st.dataset.pos
-        let f = record().decals[selIdx]
+        let f = paper().decals[selIdx]
         selection = { type: 'sticker', id: e.pointerId, x, y, ox: f.x, oy: f.y, rect }
         panel.setPointerCapture(e.pointerId)
         stickers()
         return
       }
-      if (mode !== 'smile' && e.target.closest('button')) return
+      if (mode !== 'smile' && e.target.closest('button,a,select,input[type=checkbox]')) return
       if (mode === 'write' && e.pointerType !== 'pen') return
       if (mode === 'smile' && chosen !== null) {
         e.preventDefault()
         snap()
-        let f = { x, y, id: chosen, sz: 20, a: 0 }
+        let f = { x, y, id: chosen, sz: paperId ? 11 : 20, a: 0 }
         keepSticker(f)
-        selIdx = record().decals.push(f) - 1
+        selIdx = paper().decals.push(f) - 1
         mode = 'write'
         chosen = null
         updateTools()
         stickers()
-        persist()
+        savePaper()
         return
       }
       if (e.button > 0 && e.pointerType !== 'pen') return
       e.preventDefault()
-      snap()
-      let type = mode === 'eraser' || e.button === 5 ? 'eraser' : 'ink'
+      let type = mode === 'eraser' || e.button === 5 || e.buttons & 32 ? 'eraser' : 'ink'
       const directPen = mode === 'write'
-      if (directPen) {
-        mode = 'ink'
-        updateTools()
-      }
       selection = { type, id: e.pointerId, rect, directPen }
-      if (type === 'ink') {
-        let stroke = { c: tone, w: tip, p: [] }
-        record().pen.push(stroke)
-        selection.stroke = stroke
-      }
       panel.setPointerCapture(e.pointerId)
-      dragInk(e)
+      kit.start(e, rect, type)
     },
-    { capture: true },
+    { capture: true, passive: false },
   )
   document.addEventListener('pointermove', dragInk, { passive: false })
   document.addEventListener('pointerup', endInk)
   document.addEventListener('pointercancel', endInk)
+  document.addEventListener('lostpointercapture', endInk)
+  window.addEventListener('blur', () => endInk())
   window.addEventListener('resize', () => {
-    drawAll()
-    fitText()
+    if (!selection) {
+      drawAll()
+      fitText()
+    }
+  })
+  document.addEventListener('keydown', (e) => {
+    if (!$('#draw') || $('#pop').open || selection || e.target.closest('input,textarea,select'))
+      return
+    if ((e.metaKey || e.ctrlKey) && ['z', 'y'].includes(e.key.toLowerCase())) {
+      e.preventDefault()
+      tool(e.shiftKey || e.key.toLowerCase() === 'y' ? 'redo' : 'undo')
+    }
   })
   function stampPicker() {
     const n = collected(school)
@@ -922,7 +1003,8 @@
       before = collected(school).filter(Boolean).length,
       src = $('#station'),
       oldY = src.getBoundingClientRect().top
-    if (oldY < 90 || oldY + src.clientHeight > innerHeight - 8) src.scrollIntoView({ block: 'center' })
+    if (oldY < 90 || oldY + src.clientHeight > innerHeight - 8)
+      src.scrollIntoView({ block: 'center' })
     const sr = src.getBoundingClientRect(),
       x = sr.x + sr.width * 0.5,
       y = sr.y + sr.height * 0.5,
@@ -1052,7 +1134,8 @@
     let done = days[t]?.stamp != null
     const tag = test ? '자동 도장 연습' : done ? '오늘도 수고했어요' : ms ? '퇴근까지' : '퇴근 시간'
     $('#clklabel').textContent = tag
-    $('#remain').textContent = !test && done ? '퇴근 완료' : !test && ms === 0 ? preferences.end : remaining
+    $('#remain').textContent =
+      !test && done ? '퇴근 완료' : !test && ms === 0 ? preferences.end : remaining
     $('#progress').style.width = (test || !done ? ratio * 100 : 0) + '%'
     let proportion = !test && done ? 0 : ratio
     if (
@@ -1087,7 +1170,8 @@
         !selection
       )
         punch()
-      else if (!test && crossed && !done) msg('퇴근 시간이에요. 오늘의 교실에서 도장을 찍을 수 있어요.')
+      else if (!test && crossed && !done)
+        msg('퇴근 시간이에요. 오늘의 교실에서 도장을 찍을 수 있어요.')
     }
     priorTick = now
   }
@@ -1145,7 +1229,7 @@
  ${
    session.demo
      ? ''
-     : `<h3>기록 보관하기</h3><p>이 브라우저에만 저장해요. 기록을 지우거나 기기를 바꾸기 전에 백업하세요. 백업 파일에는 일기와 손글씨가 포함되니 안전한 곳에 보관해 주세요.</p>
+     : `<h3>기록 보관하기</h3><p>이 브라우저에만 저장해요. 기록을 지우거나 기기를 바꾸기 전에 백업하세요. 백업 파일에는 일기, 손글씨, 교무수첩과 예산이 포함되니 안전한 곳에 보관해 주세요.</p>
  <div class="bottomActions">${btn('savefile', ic('download') + ' 백업', 'primary')}${btn('loadfile', '불러오기', 'action')}</div>
  `
  }
@@ -1170,9 +1254,19 @@
     const a = document.createElement('a')
     a.download = 'jjaem-' + today() + '.json'
     a.href = URL.createObjectURL(
-      new Blob([JSON.stringify({ format: 'jam-diary-1', days: items, options: preferences })], {
-        type: 'application/json',
-      }),
+      new Blob(
+        [
+          JSON.stringify({
+            format: 'jam-diary-1',
+            days: items,
+            books: Object.fromEntries(Object.entries(books).filter(([, v]) => notebook.used(v))),
+            options: preferences,
+          }),
+        ],
+        {
+          type: 'application/json',
+        },
+      ),
     )
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 15000)
@@ -1189,15 +1283,17 @@
       Array.isArray(d.decals) &&
       d.pen.every(
         (s) =>
-          palette.includes(s.c) &&
-          good(s.w, 1, 10) &&
+          kit.valid(s) &&
+          good(s.w, 0.2, 80) &&
           Array.isArray(s.p) &&
-          s.p.every((p) => Array.isArray(p) && p.length === 2 && p.every((n) => good(n, 0, 1))),
+          s.p.every(
+            (p) =>
+              Array.isArray(p) && p.length >= 2 && p.length <= 4 && p.every((n) => good(n, 0, 1)),
+          ),
       ) &&
       d.decals.every(
         (s) =>
-          Number.isInteger(s.id) &&
-          good(s.id, 0, 12) &&
+          kit.validSticker(s.id) &&
           good(s.x, 0, 1) &&
           good(s.y, 0, 1) &&
           good(s.a, -360, 360) &&
@@ -1229,12 +1325,19 @@
         !Object.entries(data).every(([k, d]) => isDay(k) && validDay(d))
       )
         throw Error('invalid')
-      incoming = { days: data, options: { start: o.start, end: o.end, auto: o.auto, sound: o.sound } }
+      if (!notebook.validate(indata.books || {}, validDay)) throw Error('invalid')
+      incoming = {
+        days: data,
+        books: indata.books || {},
+        options: { start: o.start, end: o.end, auto: o.auto, sound: o.sound },
+      }
       let keys = Object.keys(data),
-        duplicates = keys.filter((k) => hasEntry(days[k])).length
+        duplicates =
+          keys.filter((k) => hasEntry(days[k])).length +
+          Object.keys(incoming.books).filter((k) => notebook.used(books[k])).length
       show(
         '백업 불러오기',
-        `<p>백업에 ${keys.length}일이 있어요. 현재 기록과 날짜가 겹치는 ${duplicates}일을 어떻게 할까요? 나머지 날짜는 그대로 둡니다. 학급과 시간 설정은 그대로 유지해요.</p><div class="bottomActions">${btn('merge', '새 날짜만 추가', 'primary')}${duplicates ? btn('replace', '겹친 날짜 덮어쓰기', 'danger') : ''}</div>`,
+        `<p>일기 ${keys.length}일과 수첩·예산 ${Object.keys(incoming.books).length}건이 있어요. 겹치는 ${duplicates}건을 어떻게 할까요? 예산은 학년도별로 한 건입니다. 학급과 시간 설정은 그대로 유지해요.</p><div class="bottomActions">${btn('merge', '새 기록만 추가', 'primary')}${duplicates ? btn('replace', '겹친 기록 덮어쓰기', 'danger') : ''}</div>`,
       )
     } catch {
       show(
@@ -1248,15 +1351,22 @@
     if (!incoming) return
     const keys = Object.keys(incoming.days).filter((k) => replace || !hasEntry(days[k]))
     for (let k of keys) days[k] = incoming.days[k]
+    for (let [k, v] of Object.entries(incoming.books))
+      if (replace || !notebook.used(books[k])) {
+        books[k] = v
+        keys.push(k)
+      }
     preferences.sound = incoming.options.sound
     incoming = null
     closeModal()
     navigate(day)
     priorTick = Date.now()
     tick()
-    if (await persist([...keys, 'options'])) msg(keys.length + '일의 기록을 불러왔어요.')
+    if (await persist([...keys, 'options'])) msg(keys.length + '건을 불러왔어요.')
   }
   function showPage(which) {
+    if (which !== view) kit.flip(1)
+    resetTools()
     view = which
     sample = false
     mode = 'write'
@@ -1270,8 +1380,18 @@
     showPage('album')
   }
   function commands(cmd) {
-    if (!ready || busy) return
-    if (cmd === 'logout') return session.logout()
+    if (!ready || busy || selection) return
+    if (cmd === 'notebook' || cmd === 'budget' || cmd.startsWith('nb:')) {
+      closeModal()
+      testDue = 0
+      return notebook.go(cmd)
+    }
+    if (cmd.startsWith('pen:')) return kit.action(cmd)
+
+    if (cmd === 'logout') {
+      flushPaper()
+      return session.logout()
+    }
     if (cmd === 'close') return closeModal()
     if (cmd === 'clock') return settingsClock()
     if (cmd === 'config') {
@@ -1305,7 +1425,10 @@
       return
     }
     if (cmd === 'timeSave') return saveTimer()
-    if (cmd === 'savefile') return download()
+    if (cmd === 'savefile') {
+      flushPaper()
+      return download()
+    }
     if (cmd === 'loadfile') return $('#upload').click()
     if (cmd === 'merge' || cmd === 'replace') return importData(cmd === 'replace')
     if (cmd === 'install' && installEvent) {
@@ -1329,7 +1452,8 @@
       closeModal()
       return navigate(today())
     }
-    if (cmd === 'prevDay' || cmd === 'nextDay') return navigate(dayAdd(day, cmd === 'prevDay' ? -1 : 1))
+    if (cmd === 'prevDay' || cmd === 'nextDay')
+      return navigate(dayAdd(day, cmd === 'prevDay' ? -1 : 1))
     if (cmd === 'month') {
       calMonth = day.slice(0, 7)
       return showPage('month')
@@ -1361,8 +1485,10 @@
       render()
       return
     }
-    if (cmd === 'prevPage' || cmd === 'nextPage') return renderRight(pg + (cmd === 'prevPage' ? -1 : 1))
+    if (cmd === 'prevPage' || cmd === 'nextPage')
+      return renderRight(pg + (cmd === 'prevPage' ? -1 : 1))
     if (cmd === 'mback' || cmd === 'mnext') {
+      kit.flip(cmd === 'mback' ? -1 : 1)
       let t = date(calMonth + '-01')
       t.setMonth(t.getMonth() + (cmd === 'mback' ? -1 : 1))
       calMonth = key(t).slice(0, 7)
@@ -1400,25 +1526,16 @@
     }
     if (cmd.startsWith('select-')) return choose(Number(cmd.slice(7)))
     if (cmd.startsWith('tool-')) return tool(cmd.slice(5))
-    if (cmd.startsWith('tone-')) {
-      tone = palette[+cmd.slice(5)]
-      penPopup()
-      return
-    }
-    if (cmd.startsWith('tip-')) {
-      tip = +cmd.slice(4)
-      penPopup()
-      return
-    }
     if (cmd.startsWith('dec-')) {
-      chosen = +cmd.slice(4)
+      chosen = cmd.startsWith('dec-label') ? cmd.slice(4) : +cmd.slice(4)
       mode = 'smile'
       updateTools()
       closeModal()
       msg('다이어리에 붙일 자리를 눌러 주세요.')
       return
     }
-    if (['turn', 'increase', 'decrease', 'remove', 'deselect'].includes(cmd)) return changeSticker(cmd)
+    if (['turn', 'increase', 'decrease', 'remove', 'deselect'].includes(cmd))
+      return changeSticker(cmd)
   }
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-go]')
@@ -1426,8 +1543,9 @@
     commands(btn.dataset.go)
   })
   document.addEventListener('keydown', (e) => {
-    if ($('#pop').open || busy || view !== 'diary') return
+    if ($('#pop').open || busy || !$('#draw')) return
     if (e.key === 'Escape') {
+      kit.unselect()
       mode = 'write'
       selIdx = -1
       stickers()
@@ -1437,7 +1555,8 @@
       selIdx = +e.target.dataset.pos
       stickers()
     }
-    if (e.target.tagName !== 'TEXTAREA' && e.key === 'Delete' && selIdx >= 0) changeSticker('remove')
+    if (e.target.tagName !== 'TEXTAREA' && e.key === 'Delete' && selIdx >= 0)
+      changeSticker('remove')
   })
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault()
