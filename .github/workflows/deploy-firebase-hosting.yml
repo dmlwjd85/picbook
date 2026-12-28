@@ -18,11 +18,11 @@ on:
         description: 배포 또는 Hosting 관리
         type: choice
         options: [preview, production, usage, promote, prune-live-five]
+        default: preview
       confirmed_versions:
         description: Only the old live-only IDs from a usage run, space-separated
         type: string
         default: ""
-        default: preview
       preview_run:
         description: promote 선택 시 병합된 PR의 성공한 미리보기 실행 번호
         type: string
@@ -37,7 +37,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: firebase-hosting-${{ github.event.pull_request.number || github.event_name == 'pull_request' && github.ref || 'live' }}
+  group: firebase-hosting-${{ inputs.target == 'usage' && 'diary-check' || github.event.pull_request.number || github.event_name == 'pull_request' && github.ref || 'live' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
