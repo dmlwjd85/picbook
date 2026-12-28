@@ -1099,3 +1099,53 @@ html:is([data-theme='1'], [data-theme='2']) body {
     height: 20cqh;
   }
 }
+
+/* Hosting injects the draggable fullscreen control after the diary is built.
+   Dock it next to settings so it never starts on top of the pen tools. */
+body #bichum-screen {
+  --screen-y: calc((var(--bar) - 44px) / 2);
+  right: max(2vw, env(safe-area-inset-right));
+  max-width: 44px;
+  padding: 0 10px;
+  z-index: 21;
+}
+body #bichum-screen span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+body:not(.inside) #bichum-screen:not([style]) {
+  position: absolute;
+}
+body:has(#bichum-screen:not([hidden])) .frontbar {
+  padding-right: calc(max(2vw, env(safe-area-inset-right)) + 56px);
+}
+.inside:has(#bichum-screen:not([hidden])) .tail {
+  margin-right: 52px;
+}
+@media (max-aspect-ratio: 4/5), (max-width: 680px) {
+  body:not(.inside) #bichum-screen {
+    top: var(--screen-y);
+    --screen-y: max(4px, env(safe-area-inset-top));
+  }
+  body:has(#bichum-screen:not([hidden])) .frontbar ol {
+    flex: 0 0 calc(100% + max(2vw, env(safe-area-inset-right)) + 56px - 4vw);
+  }
+  .frontbar:has(ol) {
+    row-gap: 10px;
+    padding-top: 10px;
+  }
+}
+@media (max-width: 690px) {
+  body.inside #bichum-screen {
+    --screen-y: max(4px, env(safe-area-inset-top));
+    top: var(--screen-y);
+  }
+}
+@media (max-width: 350px) {
+  .inside:has(#bichum-screen:not([hidden])) #brand img {
+    display: none;
+  }
+}
