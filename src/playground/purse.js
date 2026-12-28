@@ -109,11 +109,11 @@ export function trialIntro(name, start, game, loginUrl) {
   })
 }
 
-export function trialResult(signup, game, separate = false) {
+export function trialResult(signup, game, separate = false, loginUrl) {
   const info = separate ? '키메라 계정의 기록은 비춤넷과 따로 보관돼요. 비춤넷에 가입하면 아이별로 놀이터를 이용할 수 있어요.'
-    : '가입하면 방금 한 게임을 이어 하고 비춤 어휘에서 놀이터 별도 받을 수 있어요.'
+    : '로그인하면 방금 한 게임을 원하는 아이에게 남길 수 있어요. 처음이라면 가입하고 이어 해요.'
   return panel(turnOf(game).tried, info, {
-    label: '비회원 체험', action: separate ? '비춤넷 가입' : '가입하고 계속', proceed: signup, earn: true,
+    label: '비회원 체험', loginUrl: separate ? undefined : loginUrl, action: separate ? '비춤넷 가입' : '가입하고 계속', proceed: signup, earn: true,
   })
 }
 

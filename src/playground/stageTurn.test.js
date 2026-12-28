@@ -286,3 +286,87 @@ describe('키메라 계정에서 아이별로 한 번 가져오기', () => {
     expect(db.data[booksField][child].chimeraId).toBeDefined()
   })
 })
+
+describe('기존 회원의 비회원 기록 가져오기', () => {
+  const uid = 'parent'
+  const kid = { id:child, name:'새봄', createdAt:1, planet:1 }
+  const other = { id:'b'.repeat(32), name:'하루', createdAt:2, planet:2 }
+  const before = { rev:'original', body:'{}', rounds:8, score:'' }
+  let transfer, progress
+  beforeEach(async () => {
+    sessionStorage.clear()
+    progress = await import('../lib/gameProgress')
+    transfer = await import('./guestTransfer')
+    db.data = {
+      wordverseV1:{ [child]:{ ...kid, coinsV1:{ got:5 } }, [other.id]:other },
+      [booksField]:{ [child]:{} },
+    }
+  })
+  function trial(game) {
+    const k = progress.fields[game][0]
+    progress.saveGuest(game, { rounds:1, score:'4–2', slots:{ ...(k ? { [k]:'game' } : {}), token:'private' } })
+    return transfer.offersFor(uid, db.data).find(item => item.game === game)
+  }
+  const take = (offer,target=kid) => transfer.acceptGuest(uid,[{ offer,target }])
+  it.each(['starlight','chimera','dongne','hockey','chess','janggi','aquarium','lens','mafia','dhs'])(
+    '%s 기존 세이브와 따로 이어가고 다른 아이에게 중복 지급하지 않는다', async game => {
+      db.data[booksField][child][game] = before
+      const offer = trial(game)
+      const cache = sessionStorage.getItem('bichum:guest-save:1:'+game)
+      const [{slot}] = await take(offer)
+      expect(progress.baseGame(slot)).toBe(game)
+      expect(progress.guestGame(slot)).toBe(game)
+      const record = await openSave(slot,uid,child,null)
+      expect(record.progress.rounds).toBe(1)
+      expect(record.progress.slots.token).toBeUndefined()
+      expect(record.progress.score).toBe(game==='hockey'?'4–2':'')
+      expect(record.keys).toEqual(progress.fields[game])
+      record.change(record.progress.slots,true)
+      await vi.waitFor(() => expect(db.data[booksField][child][slot].rounds).toBe(2))
+      expect(db.data[booksField][child][game]).toEqual(before)
+      expect(wallet()).toEqual({got:5})
+      expect(transfer.offersFor(uid,db.data)).toHaveLength(0)
+      sessionStorage.setItem('bichum:guest-save:1:'+game,cache)
+      await expect(take(offer,other)).rejects.toThrow('already')
+      expect(transfer.offersFor(uid,db.data)).toHaveLength(0)
+      expect(db.data[booksField][other.id]).toBeUndefined()
+    })
+  it('서버에 먼저 도착한 기록과 기기 임시 저장을 보존하고 남매가 나눠 가져간다',async () => {
+    const chess = trial('chess'), lens = trial('lens'), hockey = trial('hockey')
+    db.data[booksField][child].chess = before
+    localStorage.setItem('bichum:game-draft:2:parent:'+other.id+':lens','unsent')
+    const result = await transfer.acceptGuest(uid, [{ offer:chess,target:kid },{ offer:lens,target:other }])
+    expect(result.map(x=>x.separate)).toEqual([true,true])
+    expect(transfer.offersFor(uid,db.data)).toEqual([hockey])
+    expect(db.data[booksField][child].chess).toEqual(before)
+    expect(db.data[booksField][other.id].lens).toBeUndefined()
+    await take(hockey,other)
+    expect(db.data[booksField][other.id].hockey.score).toBe('4–2')
+  })
+  it('취소, 통신 실패, 변경된 아이와 다른 계정에서는 기록을 소비하지 않는다',async () => {
+    const a = trial('mafia'), b = trial('dongne')
+    const old = structuredClone(db.data)
+    expect(transfer.offersFor('another',db.data)).toEqual([])
+    expect(await progress.guestBook()).toEqual({})
+    expect(progress.loadGuest('dongne')).toBeUndefined()
+    await expect(transfer.acceptGuest(uid,[{ offer:a,target:kid },{ offer:b,target:{ ...other, name:'가을' } }])).rejects.toThrow('child')
+    db.offline = true
+    await expect(take(a)).rejects.toThrow('unavailable')
+    db.offline = false
+    expect(transfer.offersFor(uid,db.data)).toHaveLength(2)
+    expect(db.data).toEqual(old)
+    await take(b)
+    expect(transfer.offersFor(uid,db.data)).toEqual([a])
+  })
+  it('공용 기록과 진행 중인 판은 새로 가져온 동네방네와 겹치지 않는다', async () => {
+    db.data.playgroundV1 = { dongne:before }
+    db.data.dongnePauseV1 = { [child]:{ rev:'prev',value:{until:Date.now()+60000,body:'earlier'} } }
+    const [{slot}] = await take(trial('dongne'))
+    const session = await openSave(slot,uid,child,null)
+    expect(session.checkpoint.value).toBeNull()
+    await session.checkpoint.write({ mode:'solo',turn:1,until:Date.now()+50000,pack:'asan',body:'later' })
+    expect(db.data.dongnePauseV1[child].value.body).toBe('earlier')
+    expect(db.data.playgroundV1.dongne).toEqual(before)
+    expect((await openSave(slot,uid,child,null)).checkpoint.value.body).toBe('later')
+  })
+})

@@ -3,8 +3,7 @@ import { starKey } from '../lib/starGifts'
 import { doc, deleteField, FieldPath, serverTimestamp, getDocFromServer, onSnapshot, runTransaction } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../lib/firebase'
 import { settle } from '../lib/roundCoins'
-import { isChimera } from '../lib/chimeraRecords'
-import { cleanProgress, fields, saveFields, loadGuest, saveGuest, pack, unpack } from '../lib/gameProgress'
+import { cleanProgress, fields, saveFields, baseGame, guestGame, saveKeys, loadGuest, saveGuest, pack, unpack } from '../lib/gameProgress'
 import { appendCoin, logField } from '../lib/coinLog'
 import { coins, booksField, sharedField, childBook, checkSize, draftKey, splitCoins, familyGame, coinField } from '../lib/playgroundFamily'
 const pending = 'bichum:game-draft:1:'
@@ -64,7 +63,7 @@ async function persist(ref, uid, child, game, next) {
     const field = name => new FieldPath('wordverseV1', child, coinField, name)
     // Never replace got, including rewards arriving from vocabulary in another tab.
     const log = appendCoin(data.wordverseV1[child][logField], {
-      kind: result.paid === 'free' ? 'free' : 'play', ref: isChimera(game) ? 'chimera' : game,
+      kind: result.paid === 'free' ? 'free' : 'play', ref: baseGame(game),
       delta: result.paid === 'free' ? 0 : -1, left: coins(result.wallet),
     }, serverTimestamp())
     tx.update(ref, path, packed, field(key), result.wallet[key], field('lastPaid'), result.paid,
@@ -73,9 +72,9 @@ async function persist(ref, uid, child, game, next) {
   })
 }
 
-export async function resumeFinishes(uid, child) {
+export async function resumeFinishes(uid, child, book = {}) {
   let refresh = false
-  for (const game of Object.keys(saveFields)) {
+  for (const game of [...Object.keys(saveFields), ...Object.keys(book).filter(guestGame)]) {
     const key = draftKey(uid, child, game)
     const draft = readDraft(key)
     if (!draft?.rev || !draft.charge) continue
@@ -100,9 +99,10 @@ function checkpointFor(data, child) {
   return entry.value
 }
 
-function checkpointStore(ref, uid, child, profile) {
-  let current = checkpointFor(profile, child)
-  let rev = profile.dongnePauseV1?.[child]?.rev ?? null
+function checkpointStore(ref, uid, child, profile, slot) {
+  const scope = slot === 'dongne' ? child : child + '_' + slot
+  let current = checkpointFor(profile, scope)
+  let rev = profile.dongnePauseV1?.[scope]?.rev ?? null
   return {
     get value() { return current },
     async write(value) {
@@ -120,11 +120,11 @@ function checkpointStore(ref, uid, child, profile) {
         checkAccount(uid)
         const data = profile.data()
         childBook(data, child)
-        if ((data.dongnePauseV1?.[child]?.rev ?? null) !== expected) throw Error('newer checkpoint')
+        if ((data.dongnePauseV1?.[scope]?.rev ?? null) !== expected) throw Error('newer checkpoint')
         const entry = { rev:next, value }
-        const pending = { ...data.dongnePauseV1, [child]:entry }
+        const pending = { ...data.dongnePauseV1, [scope]:entry }
         if (value && new Blob([JSON.stringify(pending)]).size > 160000) throw Error('large save')
-        tx.update(ref, new FieldPath('dongnePauseV1',child), entry)
+        tx.update(ref, new FieldPath('dongnePauseV1',scope), entry)
       })
       current = value
       rev = next
@@ -134,7 +134,7 @@ function checkpointStore(ref, uid, child, profile) {
 
 export async function openSave(game, uid, child, gate) {
   if (!game) return { keys: [], progress: { slots: {} }, change() {}, flush() {} }
-  const keys = saveFields[game]
+  const keys = saveKeys(game)
   let progress = cleanProgress(game)
   let db, ref, base, checkpoint, dirty, writing, retry, timer, lastEnd = 0, conflict = false, wallet, later
   const key = uid ? draftKey(uid, child, game) : ''
@@ -147,7 +147,7 @@ export async function openSave(game, uid, child, gate) {
     if (!profile.exists()) throw Error('missing account')
     wallet = profile.data().wordverseV1?.[child]?.[coinField] ?? {}
     const saved = childBook(profile.data(), child)[game]
-    if (game === 'dongne') checkpoint = checkpointStore(ref, uid, child, profile.data())
+    if (baseGame(game) === 'dongne') checkpoint = checkpointStore(ref, uid, child, profile.data(), game)
     progress = await unpack(game, saved)
     base = saved?.rev ?? null
     const draft = readDraft(key)
@@ -239,7 +239,7 @@ export async function openSave(game, uid, child, gate) {
       score: (finish && detail) || progress.score,
     })
     if (!finish && JSON.stringify(next.slots) === JSON.stringify(progress.slots)) return
-    const cityChange = game === 'dongne' && (next.slots['dongne-wallet'] !== progress.slots['dongne-wallet']
+    const cityChange = baseGame(game) === 'dongne' && (next.slots['dongne-wallet'] !== progress.slots['dongne-wallet']
       || next.slots['dongne-pack'] !== progress.slots['dongne-pack'])
     progress = next
     if (!uid) {
@@ -252,7 +252,7 @@ export async function openSave(game, uid, child, gate) {
       completed: finish || dirty?.completed || false }
     remember()
     if (finish || cityChange) void flush()
-    else if (!timer && !writing) timer = setTimeout(flush, isChimera(game) ? 1200 : 6000)
+    else if (!timer && !writing) timer = setTimeout(flush, baseGame(game) === 'chimera' ? 1200 : 6000)
   }
   if (dirty) void flush()
   return { keys, progress, change, flush, wallet, checkpoint }

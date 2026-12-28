@@ -54,7 +54,7 @@ async function resume(uid: string, registering: boolean) {
   await useUserAccountStore.getState().syncAuthSession()
   requireUser(uid)
   if (useUserAccountStore.getState().sessionKey !== uid) throw Error('offline')
-  if (!registering) await noteGuestLogin().catch(() => {})
+  if (!registering) await noteGuestLogin(uid).catch(() => {})
   requireUser(uid)
 }
 

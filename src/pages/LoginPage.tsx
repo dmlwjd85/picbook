@@ -10,6 +10,7 @@ import { reviewDeviceStudy } from '../lib/deviceStudy'
 import SchoolFrame from '../components/SchoolFrame'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { isFirebaseEnabled } from '../lib/firebase'
+import { guestOffers, practiceStars } from '../lib/gameProgress'
 import { usePlaygroundReturn } from './usePlaygroundReturn'
 import { useUserAccountStore } from '../state/userAccountStore'
 
@@ -51,6 +52,7 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
   const [nickname, setNickname] = useState('')
   const [agreed, setAgreed] = useState(false)
   const [continued, setContinued] = useState(false)
+  const [guestFamily, setGuestFamily] = useState('')
   const showId = find && !continued && !!account && !loading
   const playground = usePlaygroundReturn(school ? '' : location.search, sessionKey, loading || showId)
   const goToUniverse = universe && !playground
@@ -58,6 +60,15 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
     setError('')
     setPassword('')
     setMode('login')
+  }
+
+  function afterLogin() {
+    const uid = useUserAccountStore.getState().sessionKey
+    if (!school && !playground && uid && !uid.startsWith('local:') && (guestOffers(uid).length || practiceStars())) {
+      setGuestFamily(uid)
+      return
+    }
+    proceed()
   }
 
   function proceed() {
@@ -71,6 +82,17 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
       navigate(from, { replace: true })
     }
   }
+
+  if (guestFamily && sessionKey === guestFamily && !loading) return (
+    <Frame>
+      <div className="mx-auto max-w-md px-5 py-12">
+        <h1 className="font-display text-2xl text-stone-900">비회원으로 놀던 기록이 있어요</h1>
+        <p className="mt-3 leading-relaxed text-stone-600">놀이터에서 게임마다 받을 아이를 고를 수 있어요. 원래 하던 게임 기록은 그대로 남아요.</p>
+        <a className="mt-6 block rounded-xl bg-orange-600 py-3 text-center font-bold text-white" href="/playground/?guest=review">받을 아이 고르기</a>
+        <button className="mt-2 w-full py-3 font-bold text-stone-700" onClick={() => { setGuestFamily(''); proceed() }}>나중에</button>
+      </div>
+    </Frame>
+  )
 
   if (sessionKey && !loading && !playground && !showId && !goToUniverse) return <Navigate to={from} replace />
 
@@ -93,7 +115,7 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
       const result = await login(find ? ids[selected] : loginId, password)
       if (!result.ok) return setError(result.error)
       setPassword('')
-      if (!find) proceed()
+      if (!find) afterLogin()
     })
   }
 
@@ -102,7 +124,7 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
       setPassword('')
       const next = await googleLogin()
       if (next) setPending(next)
-      else if (!find) proceed()
+      else if (!find) afterLogin()
     })
   }
 
@@ -116,7 +138,7 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
         <h1 className="font-display text-3xl text-stone-900">{title}</h1>
         {!pending && !showId && <p className="mt-2 text-sm leading-relaxed text-stone-600">
           {find ? '이 브라우저에 남은 아이디를 골라 비밀번호를 확인하면 전체 아이디가 보여요.'
-            : playground ? '로그인하면 놀이터로 돌아가요.' : universe ? '로그인하면 비춤 어휘에서 탐험을 이어 가요.'
+            : playground ? '놀이터로 돌아가면 방금 한 게임을 원하는 아이에게 남길 수 있어요.' : universe ? '로그인하면 비춤 어휘에서 탐험을 이어 가요.'
               : '비춤 어휘와 픽쳐북은 같은 계정으로 이용해요.'}
         </p>}
         <div className="mt-5 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6" aria-busy={loading}>

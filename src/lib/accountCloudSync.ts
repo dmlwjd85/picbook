@@ -1,4 +1,4 @@
-import { clearGuestGames, guestBook } from './gameProgress'
+import { clearGuestGames, guestBook, guestOffers } from './gameProgress'
 import { closeGuest, guestKey, visits } from './guestKey'
 import { doc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore'
 import type { PanelSceneEdit } from '../types/sceneEdit'
@@ -83,8 +83,8 @@ export async function createCloudUser(
   if (newRegistration) clearGuestGames()
 }
 
-export async function noteGuestLogin() {
-  clearGuestGames()
+export async function noteGuestLogin(uid: string) {
+  guestOffers(uid)
   const guest = guestKey()
   if (!guest) return
   closeGuest(guest.id)

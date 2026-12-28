@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { dongneRoomScope, cleanProgress, clearGuestGames, guestBook, loadGuest, pack, saveGuest, unpack } from './gameProgress'
+import { dongneRoomScope, cleanProgress, clearGuestGames, guestBook, guestOffers, sameGuest, loadGuest, pack, saveGuest, unpack } from './gameProgress'
 
 function tab() {
   const data = new Map<string,string>()
@@ -22,6 +22,20 @@ describe('놀이터 기록', () => {
     expect((await unpack('hockey', book.hockey)).score).toBe('3–1')
     clearGuestGames()
     expect(await guestBook()).toEqual({})
+  })
+  it('업데이트 전 체험도 같은 가족만 선택하고, 확인 화면에서 기한이 지나면 가져오지 않는다', () => {
+    tab()
+    vi.useFakeTimers()
+    const old = { at:Date.now(), progress:{ slots:{}, rounds:1, score:'2–1' } }
+    sessionStorage.setItem('bichum:guest-save:1:hockey', JSON.stringify(old))
+    const [offer] = guestOffers('first')
+    expect(offer.id).toMatch(/^[a-f0-9]{32}$/)
+    expect(sameGuest('first', offer)).toBe(true)
+    expect(guestOffers('other')).toEqual([])
+    expect(guestOffers('first')).toEqual([offer])
+    vi.advanceTimersByTime(3 * 3600_000)
+    expect(sameGuest('first', offer)).toBe(false)
+    expect(guestOffers('first')).toEqual([])
   })
   it('방 참가 정보, 다른 게임, 인증 정보가 저장되지 않는다', () => {
     const slots = { 'mafia-case-archive-v1':'{}', 'mafia-player-key':'device', 'mafia-host-code':'123456', 'shw.book.1':'{}', token:'no' }

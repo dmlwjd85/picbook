@@ -2,7 +2,7 @@ import { boardPath, boardShelf, playgroundAuthQuery, playgroundPath } from '../l
 
 import { rememberGame } from './returnGame'
 import { boardTitle } from './catalog.ts'
-import { dongneRoomScope, roomCache } from '../lib/gameProgress'
+import { baseGame, dongneRoomScope, roomCache } from '../lib/gameProgress'
 import { openSave, showStatus, watchWallet } from './saves.js'
 import { installedApp, roundGate, trialIntro, trialResult, offerStars } from './purse.js'
 import { setupGameScreen } from './screen.js'
@@ -42,8 +42,7 @@ export function openGame([id, app], member, params, player) {
   frame.allow = 'fullscreen; clipboard-write; screen-wake-lock'
   frame.allowFullscreen = true
   frame.referrerPolicy = 'origin'
-  const roomScope = id === 'dongne' ? dongneRoomScope(member, player?.id) : undefined
-  const reconnect = roomCache(roomScope)
+  let roomScope, reconnect
   const gate = roundGate(player, frame, id)
   const trial = !member && !installedApp()
   const store = trial && storage()
@@ -81,7 +80,7 @@ export function openGame([id, app], member, params, player) {
     closing = true
     frame.inert = true
     document.exitFullscreen?.().catch(() => {})
-    trialResult(signup, id, separateTrial)
+    trialResult(signup, id, separateTrial, loginUrl)
   }
   const message = async event => {
     if (event.origin !== host || event.source !== frame.contentWindow) return
@@ -113,10 +112,14 @@ export function openGame([id, app], member, params, player) {
         const game = board ? play : id
         const choice = await player?.prepare(game)
         if (choice === false) return
-        const slot = id === 'chimera' && choice ? choice : game
+        const slot = choice && baseGame(choice) === game ? choice : game
         if (turn !== generation || !frame.isConnected) return
         const loaded = await openSave(slot, member, player?.id, gate)
         if (turn !== generation || !frame.isConnected) return
+        if (id === 'dongne') {
+          roomScope = dongneRoomScope(member, slot === game ? player?.id : player.id + '_' + slot)
+          reconnect = roomCache(roomScope)
+        }
         save = loaded
       } catch {
         if (turn === generation) {

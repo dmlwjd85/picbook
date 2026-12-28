@@ -5,7 +5,9 @@ import { activeChild, chooseReader } from '../lib/familyProfile'
 import { coins, draftKey, playerList, childBook, sharedField } from '../lib/playgroundFamily'
 import { logField } from '../lib/coinLog'
 import { chimeraLabels, summary, saveKey } from '../lib/chimeraRecords'
-import { fields, unpack } from '../lib/gameProgress'
+import { offersFor } from './guestTransfer'
+import { reviewGames, shouldOffer, when } from './guestPicker'
+import { fields, guestGame, unpack } from '../lib/gameProgress'
 import { playgroundPath } from '../lib/playgroundEntry'
 import { playgroundCards } from './catalog'
 import { playingMode, caption as policy, earnPath, studyLabel } from './purse'
@@ -151,6 +153,26 @@ export async function playerSession(uid, welcome, direct) {
   let data = await familySnapshot(uid)
   let players = playerList(data)
   let selected = players.find(p => p.id === activeChild(uid)) || (players.length === 1 ? players[0] : null)
+  const query = new URLSearchParams(location.search)
+  const offered = offersFor(uid, data)
+  const review = (query.get('guest') === 'review' && offered.length) || shouldOffer(uid, offered)
+  if (query.has('guest')) {
+    const url = new URL(location.href)
+    url.searchParams.delete('guest')
+    history.replaceState(history.state, '', url)
+  }
+  if (!players.length) {
+    selected = await pick(uid, players)
+    if (!selected) { location.replace('/'); return }
+    data = await familySnapshot(uid)
+    players = playerList(data)
+  }
+  if (review) {
+    const dest = await reviewGames(uid, data, query.get('play') || query.get('game'))
+    data = await familySnapshot(uid)
+    players = playerList(data)
+    selected = players.find(p => p.id === (dest || selected)?.id)
+  }
   if (!selected) {
     selected = await pick(uid, players)
     if (!selected) { location.replace('/'); return }
@@ -164,7 +186,7 @@ export async function playerSession(uid, welcome, direct) {
     selected = players.find(p => p.id === id)
     if (!selected) throw Error('missing child')
   }
-  if (await resumeFinishes(uid, id)) await refresh()
+  if (await resumeFinishes(uid, id, childBook(data,id))) await refresh()
   const wallet = d => d.wordverseV1[id]?.coinsV1 ?? {}
   const reward = async day => {
     if (activeChild(uid) && activeChild(uid) !== id) return
@@ -189,47 +211,55 @@ export async function playerSession(uid, welcome, direct) {
   // Only offer the old family game when this child has no save. Never mix
   // progress across siblings or silently replace a game on a second device.
   async function prepare(game) {
-    if (game === 'chimera') {
-      const saved = childBook(data, id)
-      const slots = Object.keys(chimeraLabels).filter(key => Object.hasOwn(saved, key))
-      if (slots.some(key => key !== 'chimera')) {
-        const shared = sharedGames(data).includes(game)
-        // Never hide an unfinished original draft on this device.
-        let original = shared
-        try { original ||= !!localStorage.getItem(draftKey(uid, id, game)) } catch { /* unavailable */ }
-        if (original && !slots.includes(game)) slots.unshift(game)
-        if (slots.length === 1) return slots[0]
-        const choices = await Promise.all(slots.map(async key => {
-          const entry = saved[key] ?? data[sharedField]?.[key]
-          if (!entry) return { key, detail: '저장 대기 중' }
-          try {
-            const raw = (await unpack(key, entry)).slots[saveKey]
-            if (!raw) return { key, detail: '처음부터' }
-            const stats = summary(raw)
-            return { key, detail: '깬 스테이지 ' + stats.cleared + ' · 별 ' + stats.stars + ' · 에센스 ' + stats.essence }
-          } catch { return { key, detail: '기록을 확인할 수 없어요', blocked: true } }
-        }))
-        const slot = await ask(selected.name + '의 키메라', '어떤 기록을 이어 갈까요? 고른 기록에만 저장돼요.', (dlg, done) => {
-          for (const {key, detail, blocked} of choices) {
-            const row = button(dlg, '', () => done(key), 'orbit-player')
-            make(row, 'strong', '', chimeraLabels[key])
-            make(row, 'small', '', detail)
-            row.disabled = !!blocked
+    const saved = childBook(data, id)
+    const imports = game ? Object.keys(saved).filter(key => guestGame(key) === game) : []
+    const slots = (game === 'chimera' ? Object.keys(chimeraLabels) : [game])
+      .filter(key => Object.hasOwn(saved, key)).concat(imports)
+    if (slots.some(key => key !== game)) {
+      let original = sharedGames(data).includes(game)
+      try { original ||= !!localStorage.getItem(draftKey(uid, id, game)) } catch { /* unavailable */ }
+      if (original && !slots.includes(game)) slots.unshift(game)
+      if (slots.length === 1) return slots[0]
+      const receipts = Object.values(data.playgroundGuestImportsV1 || {})
+      const choices = await Promise.all(slots.map(async key => {
+        const entry = saved[key] ?? data[sharedField]?.[key]
+        if (!entry) return { key, detail:'저장 대기 중' }
+        const time = receipts.find(r => r.slot === key && r.child === id)?.at?.toMillis?.()
+        const extra = time && guestGame(key) ? ' · ' + when(time) : ''
+        try {
+          const record = await unpack(key,entry)
+          if (game !== 'chimera') {
+            const status = record.rounds ? record.rounds + '판' : '진행 중'
+            return { key, detail:status + (record.score ? ' · ' + record.score : '') + extra }
           }
-          button(dlg, '놀이터로 돌아가기', () => done(null), 'orbit-minor')
-        })
-        if (!slot) { location.replace(playgroundPath()); return false }
-        if (slot !== game) return slot
-      }
+          const raw = record.slots[saveKey]
+          if (!raw) return { key, detail:'처음부터' }
+          const stats = summary(raw)
+          return { key, detail:'깬 스테이지 ' + stats.cleared + ' · 별 ' + stats.stars + ' · 에센스 ' + stats.essence + extra }
+        } catch { return { key, detail:'기록을 확인할 수 없어요', blocked:true } }
+      }))
+      const slot = await ask(selected.name + '의 ' + title(game), '어떤 기록을 이어 갈까요? 고른 기록에만 저장돼요.', (dlg, done) => {
+        for (const {key, detail, blocked} of choices) {
+          const row = button(dlg, '', () => done(key), 'orbit-player')
+          const label = guestGame(key) ? '비회원 기록' + (imports.length > 1 ? ' ' + (imports.indexOf(key)+1) : '') :
+            key === game && !saved[key] && data[sharedField]?.[key] ? '가족 기록' : chimeraLabels[key] || '비춤넷 기록'
+          make(row, 'strong', '', label)
+          make(row, 'small', '', detail)
+          row.disabled = !!blocked
+        }
+        button(dlg, '놀이터로 돌아가기', () => done(null), 'orbit-minor')
+      })
+      if (!slot) { location.replace(playgroundPath()); return false }
+      if (slot !== game) return slot
     }
     if (!game || !sharedGames(data).includes(game) || childBook(data, id)[game]) return
-    const saved = data[sharedField][game]
+    const familySaved = data[sharedField][game]
     const choice = await ask(title(game) + ' 기록이 있어요', '이전에 가족 계정으로 플레이한 기록이에요. ' + selected.name + '의 우주에 새 기록을 저장하면 이 우주로는 이전 기록을 옮길 수 없어요.', (dlg, done) => {
       button(dlg, '가족 기록 이어받기', () => done('claim'), 'orbit-action')
       button(dlg, '가족 기록은 남겨 두고 새로 시작', () => done('fresh'), 'orbit-minor')
       button(dlg, '놀이터로 돌아가기', () => done(null), 'orbit-minor')
     })
-    if (choice === 'claim' && !await move({ game, rev: saved.rev })) return prepare(game)
+    if (choice === 'claim' && !await move({ game, rev: familySaved.rev })) return prepare(game)
     if (!choice) { location.replace(playgroundPath()); return false }
   }
   let book, loading = false
@@ -271,6 +301,23 @@ export async function playerSession(uid, welcome, direct) {
     if (!mode.exempt && !selected.balance) {
       const earn = make(rule, 'a', 'earn-stars', studyLabel)
       earn.href = earnPath
+    }
+    if (offersFor(uid, data).length) {
+      const take = button(actions, '비회원 기록 가져오기', async () => {
+        take.disabled = true
+        try {
+          await refresh()
+          const dest = await reviewGames(uid, data)
+          if (dest) {
+            chooseReader(uid, dest)
+            location.reload()
+          } else {
+            await refresh()
+            render()
+          }
+        } catch { showStatus('연결을 확인하고 다시 시도해 주세요.', true) }
+        finally { take.disabled = false }
+      }, 'orbit-share')
     }
     const old = sharedGames(data).length
     const left = coins(data.coinsV1)

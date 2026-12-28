@@ -132,7 +132,7 @@ async function openQR({ id, name, share }, url) {
   const gameName = id === 'dongne' && params.get('pack') === chosen ? name + ' ' + trips.find(([key]) => key === chosen)[1] + '편' : name
   q('#guide-title').textContent = gameName + ' QR 코드'
   content.innerHTML = `<div class="qr-panel">QR 코드 준비 중…</div>
-    <p>${id === 'catchhunter' ? '로그인 없이 계속 즐길 수 있어요.' : '한 판을 마친 뒤 가입하면 기록이 이어져요.'} ${share}</p>
+    <p>${id === 'catchhunter' ? '로그인 없이 계속 즐길 수 있어요.' : '한 판을 마치고 로그인하거나 가입하면 기록을 남길 수 있어요.'} ${share}</p>
     <div class="copy-row"><input readonly aria-label="게임 주소"><button type="button">주소 복사</button></div>`
   const panel = q('.qr-panel')
   const field = q('.copy-row input')

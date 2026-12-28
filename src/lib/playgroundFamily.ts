@@ -1,5 +1,5 @@
 import { readers } from './familyProfile'
-import { fields, saveFields, type GameBook, type GameData } from './gameProgress'
+import { fields, saveFields, guestGame, type GameBook, type GameData } from './gameProgress'
 
 export const booksField = 'playgroundByChildV1'
 export const sharedField = 'playgroundV1'
@@ -54,6 +54,6 @@ export function checkSize(data: Profile, child: string, game: string, packed: Ga
 }
 
 export function draftKey(uid: string, child: string, game: string) {
-  if (!/^[a-f0-9]{32}$/.test(child) || !Object.hasOwn(saveFields, game)) throw Error('invalid player')
+  if (!/^[a-f0-9]{32}$/.test(child) || (!Object.hasOwn(saveFields, game) && !guestGame(game))) throw Error('invalid player')
   return 'bichum:game-draft:2:' + uid + ':' + child + ':' + game
 }

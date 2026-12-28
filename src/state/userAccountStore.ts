@@ -248,7 +248,7 @@ export const useUserAccountStore = create<UserAccountStore>()(
             }
         const [isAdmin, passes] = await Promise.all([fetchIsAdmin(uid), fetchPasses(uid)])
         if (auth.currentUser?.uid !== uid) return { ok: false, error: '로그인 계정이 변경되었어요.' }
-        await noteGuestLogin().catch(() => {})
+        await noteGuestLogin(uid).catch(() => {})
         if (auth.currentUser?.uid !== uid) return { ok: false, error: '로그인 계정이 변경되었어요.' }
         if (cloud) importCloudMasterData(cloud)
         set((s) => ({ accounts: { ...s.accounts, [uid]: account }, sessionKey: uid, isAdmin, passes }))

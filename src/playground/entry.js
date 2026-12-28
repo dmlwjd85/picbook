@@ -41,10 +41,10 @@ else setupHeader(async (user, error) => {
   if (error) return unavailable()
   const member = user && !user.isAnonymous ? user.uid : null
   if (!member) {
-    if (game) document.querySelector('#game-launch span').textContent = turnOf(game[0]).unit + ' 맛보기 · 가입하면 이 기록이 이어져요'
+    if (game) document.querySelector('#game-launch span').textContent = turnOf(game[0]).unit + ' 맛보기 · 로그인하고 내 기록으로 남겨요'
     login.href = account + 'login' + query
     login.textContent = '로그인'
-    welcome.innerHTML = '<p><b>캐치헌터는 자유롭게, 다른 게임은 한 판씩</b>한 판을 마친 뒤 이 창에서 가입하면 기록이 이어져요. 로그인하면 다른 기기에서도 이어서 즐길 수 있어요.</p><a>회원가입</a>'
+    welcome.innerHTML = '<p><b>캐치헌터는 자유롭게, 다른 게임은 한 판씩</b>이 창에서 로그인하면 방금 한 게임을 원하는 아이에게 남길 수 있어요.</p><a>회원가입</a>'
     if (installedApp()) {
       if (game) document.querySelector('#game-launch span').textContent = '설치 앱 · 별을 쓰지 않고 놀아요'
       welcome.querySelector('p').textContent = '설치 앱에서는 별을 쓰지 않고 놀 수 있어요. 로그인하면 내 우주에 기록이 저장돼요.'

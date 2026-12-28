@@ -20,21 +20,35 @@ export const fields: Record<string, string[]> = {
 // Imported records have their own revision, drafts and settlement. They are
 // never enumerated for browser guest imports or shared-family transfers.
 export const saveFields: Record<string, string[]> = { ...fields, chimeraId: fields.chimera, chimeraGoogle: fields.chimera }
+// A collision gets a new playable save, with the same field allowlist as
+// the base game. Imported slots can never become public game routes.
+export function guestGame(slot: string): string | undefined {
+  const base = /^trial_([a-z]+)_[a-f0-9]{32}$/.exec(slot)?.[1]
+  if (base && Object.hasOwn(fields, base)) return base
+}
+export function baseGame(slot: string) {
+  return guestGame(slot) ?? (slot === 'chimeraId' || slot === 'chimeraGoogle' ? 'chimera' : slot)
+}
+export function saveKeys(slot: string) {
+  if (Object.hasOwn(saveFields, slot)) return saveFields[slot]
+  const game = guestGame(slot)
+  if (!game) throw Error('unknown game')
+  return fields[game]
+}
 export type Progress = { slots: Record<string,string>, rounds: number, score: string }
 export type GameData = { rev: string, body: string, rounds: number, score: string }
 export type GameBook = Record<string,GameData>
 const PREFIX = 'bichum:guest-save:1:'
 const limit = 1600000
 export function cleanProgress(game: string, raw?: Partial<Progress>): Progress {
-  if (!Object.hasOwn(saveFields, game)) throw Error('unknown game')
   const slots: Record<string,string> = {}
-  for (const key of saveFields[game]) {
+  for (const key of saveKeys(game)) {
     const value = raw?.slots?.[key]
     if (typeof value === 'string') slots[key] = value
   }
   if (JSON.stringify(slots).length > limit) throw Error('large save')
   const rounds = Number.isSafeInteger(raw?.rounds) && (raw?.rounds ?? 0) > 0 ? raw!.rounds! : 0
-  const score = game === 'hockey' && typeof raw?.score === 'string' && /^\d{1,2}–\d{1,2}$/.test(raw.score) ? raw.score : ''
+  const score = baseGame(game) === 'hockey' && typeof raw?.score === 'string' && /^\d{1,2}–\d{1,2}$/.test(raw.score) ? raw.score : ''
   return { slots, rounds, score }
 }
 
@@ -76,15 +90,77 @@ export function roomCache(scope?: string) {
   }
 }
 
+const lifetime = 3 * 3600_000
+type GuestRecord = { at: number; id: string; owner?: string; progress: Progress }
+function newId() { return crypto.randomUUID().replaceAll('-', '') }
+function readGuest(game: string): GuestRecord | undefined {
+  if (!Object.hasOwn(fields, game)) return
+  try {
+    const key = PREFIX + game
+    const saved = JSON.parse(sessionStorage.getItem(key) || 'null')
+    if (!saved) return
+    const age = Date.now() - saved.at
+    if (!Number.isSafeInteger(saved.at) || age < 0 || age >= lifetime) {
+      sessionStorage.removeItem(key)
+      return
+    }
+    const progress = cleanProgress(game, saved.progress)
+    if (typeof saved.id !== 'string' || !/^[a-f0-9]{32}$/.test(saved.id)) {
+      saved.id = newId() // upgrade trials started before this release
+      sessionStorage.setItem(key, JSON.stringify(saved))
+    }
+    return { at:saved.at, id:saved.id, owner:saved.owner, progress }
+  } catch { /* No import on blocked storage or malformed data. */ }
+}
 export function saveGuest(game: string, progress: Progress) {
-  sessionStorage.setItem(PREFIX + game, JSON.stringify({ at: Date.now(), progress: cleanProgress(game, progress) }))
+  if (!Object.hasOwn(fields, game)) throw Error('unknown game')
+  const before = readGuest(game)
+  const id = before && !before.owner ? before.id : newId()
+  sessionStorage.setItem(PREFIX + game, JSON.stringify({ id, at: Date.now(), progress: cleanProgress(game, progress) }))
 }
 export function loadGuest(game: string): Progress | undefined {
+  const row = readGuest(game)
+  return row?.owner ? undefined : row?.progress
+}
+
+// Bind offers to the first signed-in family, especially on shared tablets.
+// Never expose a skipped offer to a later guest or a different family.
+export function guestOffers(uid: string) {
+  const offers: (GuestRecord & {game:string})[] = []
+  if (!uid) return offers
+  for (const game of Object.keys(fields)) {
+    const row = readGuest(game)
+    if (!row || (row.owner && row.owner !== uid)) continue
+    if (!row.owner) {
+      row.owner = uid
+      try { sessionStorage.setItem(PREFIX + game, JSON.stringify(row)) } catch { continue }
+    }
+    const { rounds, slots } = row.progress
+    if (!rounds && !Object.keys(slots).some(k => game !== 'chimera' || k === 'chimera-defense-save-v1')) continue
+    offers.push({ ...row, game })
+  }
+  return offers.sort((a,b) => b.at - a.at)
+}
+export type GuestOffer = ReturnType<typeof guestOffers>[number]
+export function sameGuest(uid: string, offer: GuestOffer) {
+  const row = readGuest(offer.game)
+  return !!row && row.owner === uid && row.id === offer.id && row.at === offer.at &&
+    JSON.stringify(row.progress) === JSON.stringify(offer.progress)
+}
+export function finishGuest(uid: string, offer: GuestOffer) {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(PREFIX + game) || 'null')
-    if (saved && Date.now() - saved.at < 3 * 3600_000) return cleanProgress(game, saved.progress)
-    sessionStorage.removeItem(PREFIX + game)
-  } catch { /* A blocked session store cannot provide a handoff. */ }
+    if (sameGuest(uid, offer)) sessionStorage.removeItem(PREFIX + offer.game)
+  } catch { /* A committed receipt is authoritative even if cleanup fails. */ }
+}
+export function practiceStars() {
+  try {
+    const raw = sessionStorage.getItem('hunt.review.1.prism-stars-v1.guest')
+    if (!raw) return
+    const stars = Object.values<{counts?:number[]}>(JSON.parse(raw)).filter(s => Array.isArray(s?.counts) &&
+      s.counts.length === 3 && s.counts.some(n => Number.isSafeInteger(n) && n > 0)).length
+    if (!stars) return
+    return { game:'catchhunter', stars, id:'practice-' + stars, raw }
+  } catch { /* Not available in this tab. */ }
 }
 export function clearGuestGames() {
   for (const game of Object.keys(fields)) {
