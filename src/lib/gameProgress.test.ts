@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanProgress, clearGuestGames, guestBook, loadGuest, pack, saveGuest, unpack } from './gameProgress'
+import { dongneRoomScope, cleanProgress, clearGuestGames, guestBook, loadGuest, pack, saveGuest, unpack } from './gameProgress'
 
 function tab() {
   const data = new Map<string,string>()
@@ -42,4 +42,30 @@ describe('놀이터 기록', () => {
     vi.advanceTimersByTime(3 * 3600_000)
     expect(loadGuest('dongne')).toBeUndefined()
   })
+})
+
+it('첫 지역과 삼척 여행을 이어받고 멀티 자리 정보는 넘기지 않는다', async () => {
+  tab()
+  const wallet = JSON.stringify({ startRegion: 'samcheok', open: ['samcheok'], free: 'samcheok' })
+  const slots = { 'dongne-wallet': wallet, 'dongne-pack': 'samcheok', 'dongne-tour-v2-36-samcheok': 'stamp' }
+  saveGuest('dongne', { rounds: 0, score: '', slots: { ...slots, 'dongne-guest': '1234' } })
+  const book = await guestBook()
+  expect((await unpack('dongne', book.dongne)).slots).toEqual(slots)
+})
+
+it('같은 브라우저에서도 아이디와 프로필마다 익명 멀티 세션을 분리한다', () => {
+  tab()
+  vi.stubGlobal('localStorage', sessionStorage)
+  const token = dongneRoomScope('account-one', 'first')
+  expect(token).toMatch(/^[0-9a-f-]{36}$/)
+  expect(dongneRoomScope('account-one','first')).toBe(token)
+  expect(dongneRoomScope('account-one','second')).not.toBe(token)
+  expect(dongneRoomScope('account-two','first')).not.toBe(token)
+  expect(dongneRoomScope(null)).not.toBe(token)
+})
+
+it('신규 충남 5개 도시의 여행 기록을 모두 저장한다', () => {
+  const cities = ['asan','gyeryong','gongju','nonsan','boryeong']
+  const slots = Object.fromEntries(cities.map(city => ['dongne-tour-v2-36-' + city, 'stamp']))
+  expect(cleanProgress('dongne', {slots}).slots).toEqual(slots)
 })

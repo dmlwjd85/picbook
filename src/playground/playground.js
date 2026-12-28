@@ -63,19 +63,23 @@ for (const [id, name] of trips) {
 }
 
 function select(id) {
-  if (chosen === id) return
+  if (chosen === id && params.has('pack')) return
   const [, name, first, second] = trips.find(([key]) => key === id)
   if (chosen) {
     const url = new URL(location.href)
     url.searchParams.set('pack', id)
     history.replaceState(null, '', url)
+    params.set('pack', id)
   }
   chosen = id
   for (const btn of places.children) btn.setAttribute('aria-pressed', String(btn.dataset.pack === id))
   q('#sights').innerHTML = `<b>${name}편</b> ${first} · ${second}`
-  start.href = playgroundPath('dongne', id)
-  start.querySelector('span').textContent = name + '편으로 가기'
-  start.setAttribute('aria-label', '동네방네 ' + name + '편으로 가기')
+  // A preview on first render must not override the player's saved board.
+  const explicit = params.get('pack') === id
+  start.href = playgroundPath('dongne', explicit ? id : null)
+  const action = explicit ? name + '편으로 가기' : '게임 열기'
+  start.querySelector('span').textContent = action
+  start.setAttribute('aria-label', '동네방네 ' + action)
   const board = new Image()
   board.alt = ''
   board.onload = () => {
@@ -103,7 +107,7 @@ dialog.addEventListener('click', (event) => {
 const guides = {
   play: [
     '놀이 방법',
-    '게임에서 사는 곳을 고르면 우리 고장이나 가까운 지역 한 곳이 무료로 열려요. 다른 지역은 이겨서 모은 포인트로 열 수 있어요.',
+    '시작 지역을 고르면 그곳이나 가까운 지역 한 곳이 무료로 열려요. 로그인하면 지역과 진행 기록이 선택한 프로필에 저장돼요. 다른 지역은 이겨서 모은 포인트로 열 수 있어요.',
     '열린 지역판에서 ‘이 기기로’를 누르고 친구나 AI와 함께할 자리를 정해요.',
     '역사 인물을 고르고 주사위를 굴려요. 빈 땅에 도착하면 땅만 사거나 한옥까지 함께 지을 수 있어요.',
     '내 땅과 명소를 키우고 통행료를 받아요. 처음에는 ‘튜토리얼’이나 ‘시티투어’로 한 바퀴 둘러봐도 좋아요.',
@@ -111,7 +115,7 @@ const guides = {
   class: [
     '교실에서 함께하기',
     '큰 화면에서 동네방네를 열어요. 열린 지역판에서 ‘방 만들기’를 누르고 ‘교실 (큰 화면)’을 선택해요.',
-    '방을 만들고 네 자리 방 번호를 알려 주세요. 학생들은 각자 기기에서 동네방네를 열어요. 사는 곳은 나중에 골라도 돼요.',
+    '방을 만들고 네 자리 방 번호를 알려 주세요. 학생들은 각자 기기에서 동네방네를 열어요. 시작 지역은 나중에 골라도 돼요.',
     '‘참가하기’에 같은 번호를 입력해요. 최대 네 명이 한 판에 참여할 수 있어요.',
   ],
 }
@@ -125,7 +129,7 @@ for (const button of document.querySelectorAll('[data-guide]')) {
   }
 }
 async function openQR({ id, name, share }, url) {
-  const gameName = id === 'dongne' ? name + ' ' + trips.find(([key]) => key === chosen)[1] + '편' : name
+  const gameName = id === 'dongne' && params.get('pack') === chosen ? name + ' ' + trips.find(([key]) => key === chosen)[1] + '편' : name
   q('#guide-title').textContent = gameName + ' QR 코드'
   content.innerHTML = `<div class="qr-panel">QR 코드 준비 중…</div>
     <p>${id === 'catchhunter' ? '로그인 없이 계속 즐길 수 있어요.' : '한 판을 마친 뒤 가입하면 기록이 이어져요.'} ${share}</p>

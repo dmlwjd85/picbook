@@ -2,6 +2,7 @@ import { boardPath, boardShelf, playgroundAuthQuery, playgroundPath } from '../l
 
 import { rememberGame } from './returnGame'
 import { boardTitle } from './catalog.ts'
+import { dongneRoomScope, roomCache } from '../lib/gameProgress'
 import { openSave, showStatus, watchWallet } from './saves.js'
 import { installedApp, roundGate, trialIntro, trialResult, offerStars } from './purse.js'
 import { setupGameScreen } from './screen.js'
@@ -41,6 +42,8 @@ export function openGame([id, app], member, params, player) {
   frame.allow = 'fullscreen; clipboard-write; screen-wake-lock'
   frame.allowFullscreen = true
   frame.referrerPolicy = 'origin'
+  const roomScope = id === 'dongne' ? dongneRoomScope(member, player?.id) : undefined
+  const reconnect = roomCache(roomScope)
   const gate = roundGate(player, frame, id)
   const trial = !member && !installedApp()
   const store = trial && storage()
@@ -125,6 +128,7 @@ export function openGame([id, app], member, params, player) {
           type: 'bichum:enter', game: id, play, channel, guest: !member, stars: !!gate, owned: !!gate || trial,
           fullscreen: screen ? !!document.fullscreenElement : undefined,
           keys: save.keys, slots: save.progress.slots,
+          ...(roomScope ? { roomScope, resume: reconnect.read() } : {}),
         }, host)
       }
       if (gate && (!board || play)) {
@@ -139,6 +143,9 @@ export function openGame([id, app], member, params, player) {
         frame.inert = true
         closeTrial = trialIntro(frame.title, () => { frame.inert = false; start() }, id)
       } else start()
+    } else if (roomScope && channel && data.type === 'bichum:resume' && active && !closing &&
+      data.channel === channel && play === data.play) {
+      reconnect.write(data.value)
     } else if (screen && channel && data.type === 'bichum:screen' && active && !closing &&
       data.channel === channel && play === data.play) {
       void screen(data.op)

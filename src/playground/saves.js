@@ -197,6 +197,8 @@ export async function openSave(game, uid, child, gate) {
       score: (finish && detail) || progress.score,
     })
     if (!finish && JSON.stringify(next.slots) === JSON.stringify(progress.slots)) return
+    const cityChange = game === 'dongne' && (next.slots['dongne-wallet'] !== progress.slots['dongne-wallet']
+      || next.slots['dongne-pack'] !== progress.slots['dongne-pack'])
     progress = next
     if (!uid) {
       try { saveGuest(game, next) }
@@ -207,7 +209,7 @@ export async function openSave(game, uid, child, gate) {
     dirty = { rev: crypto.randomUUID(), base, prior: writing || undefined, progress, charge,
       completed: finish || dirty?.completed || false }
     remember()
-    if (finish) void flush()
+    if (finish || cityChange) void flush()
     else if (!timer && !writing) timer = setTimeout(flush, 6000)
   }
   if (dirty) void flush()

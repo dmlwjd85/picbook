@@ -431,8 +431,8 @@
   color:#fff1bd; font-size:15px; line-height:1.45; word-break:keep-all;
 }
 #welcome.orbit-bar .orbit-rule a {
-  color:#94fae3; background:none; padding:2px 0; text-decoration:underline;
-  text-underline-offset:4px; font-size:14px;
+  color:#623600; background:linear-gradient(165deg,#fff2c3,#ffd570);
+  padding:12px 16px; border-radius:13px; text-decoration:none; font-size:16px; font-weight:750;
 }
 .round-sheet {
   position:fixed; inset:auto 0 max(18px,env(safe-area-inset-bottom)); margin:0 auto;
@@ -472,6 +472,8 @@
   background:linear-gradient(165deg,#fff2c3,#ffd570); text-decoration:none;
 }
 a.earn-stars::before { color:#af5a05; text-shadow:0 1px 0 white }
+.round-sheet.out-of-stars a.earn-stars { min-height:52px; font-size:18px }
+.round-sheet.out-of-stars p { overflow-wrap:anywhere }
 .round-sheet .with-stars button { background:#294968; border:1px solid #8cadc5 }
 .round-sheet>.back-to-games {
   position:absolute; top:7px; left:9px; padding:6px 9px; min-height:38px;

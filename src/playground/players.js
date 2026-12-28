@@ -7,7 +7,7 @@ import { logField } from '../lib/coinLog'
 import { fields } from '../lib/gameProgress'
 import { playgroundPath } from '../lib/playgroundEntry'
 import { playgroundCards } from './catalog'
-import { playingMode, caption as policy, earnPath } from './purse'
+import { playingMode, caption as policy, earnPath, studyLabel } from './purse'
 import { familySnapshot, resumeFinishes, transfer, showStatus, watchWallet } from './saves'
 
 const title = id => playgroundCards.find(card => card.id === id)?.name ||
@@ -235,7 +235,7 @@ export async function playerSession(uid, welcome, direct) {
     const rule = make(welcome, 'div', 'orbit-rule')
     make(rule, 'strong', '', policy(mode, wallet(data)))
     if (!mode.exempt && !selected.balance) {
-      const earn = make(rule, 'a', '', '별 따러 가기 ›')
+      const earn = make(rule, 'a', 'earn-stars', studyLabel)
       earn.href = earnPath
     }
     const old = sharedGames(data).length
