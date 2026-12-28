@@ -61,7 +61,8 @@ const heroContent = `<div class="wrap hero">
 <div class="mini"><i></i>BICHUM LANGUAGE LAB</div>
 <h1>${title}</h1>
 <p>수학의 <button class="counting" aria-label="수학의 셈 수 비추기">수</button>는 셈, 수영의 <button class="water" aria-label="수영의 물 수 비추기">수</button>는 물을 뜻해요.<br>비춤은 같은 소리에 담긴 여러 뜻을 색으로 보여 줍니다.</p>
-<div class="actions">${demo}<button class="night-toggle" type="button" aria-pressed="false">별빛 모드</button></div></div>
+<div class="actions">${demo}<button class="night-toggle" type="button" aria-pressed="false">별빛 모드</button></div>
+<a class="diary-door" href="${siteLink(apps.diary.href)}"><img alt="" width="38" height="38" src="${siteLink(apps.diary.image)}"><b>쨈 교실</b><span>선생님 다이어리</span>${mark('go')}</a></div>
 <div class="instrument">${prism()}<button class="dial" aria-label="돋보기의 빛을 바꾸기"><span class="letter">수</span><span class="inscription"></span></button>${newSample}</div>
 </div>`
 const paragraph = `<section id="values" class="values"><div class="wrap">
@@ -104,7 +105,7 @@ const appList = `<section class="wrap app-list" id="apps" aria-labelledby="apps-
 <a href="${siteLink('/apps/')}">설치형 앱 보기 ${mark('arrow')}</a></div>
 <div class="others">${Object.entries(apps).map(([id, app]) => {
   const href = app.game ? playgroundPath(id) : app.href
-  const art = app.image ? `<img src="${app.image}" loading="lazy" alt="">` : `<div class="school">${mark(app.icon)}</div>`
+  const art = app.image ? `<img src="${id === 'diary' ? siteLink(app.image) : app.image}" loading="lazy" alt="">` : `<div class="school">${mark(app.icon)}</div>`
   return `<a href="${siteLink(href)}" data-app="${id}">${art}<div><h3>${app.name} ${mark('go')}</h3><p>${app.summary}</p></div></a>`
 }).join('')}</div></section>`
 const home = q('#home')

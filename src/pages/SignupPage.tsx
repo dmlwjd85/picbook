@@ -6,6 +6,7 @@ import { reviewDeviceStudy } from '../lib/deviceStudy'
 import SchoolFrame from '../components/SchoolFrame'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { LOGIN_ID_HINT, NICKNAME_HINT, PASSWORD_HINT } from '../lib/accountRules'
+import { useDiaryReturn } from './useDiaryReturn'
 import { usePlaygroundReturn } from './usePlaygroundReturn'
 import { useUserAccountStore } from '../state/userAccountStore'
 import { LocalModeNotice, fieldClass } from './LoginPage'
@@ -29,9 +30,10 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
   const [loading, setLoading] = useState(false)
 
   const playground = usePlaygroundReturn(school ? '' : search, sessionKey, loading)
-  if (sessionKey && !loading && !playground) return <Navigate to={from} replace />
+  const diary = useDiaryReturn(school ? '' : search, sessionKey, loading)
+  if (sessionKey && !loading && !playground && !diary) return <Navigate to={from} replace />
 
-  const loginUrl = school ? '/school/login' : '/login' + (playground?.query ?? (fromUniverse ? '?universe=1' : ''))
+  const loginUrl = school ? '/school/login' : '/login' + (playground?.query ?? (diary ? '?from=diary' : fromUniverse ? '?universe=1' : ''))
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -48,6 +50,7 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
     void register(loginId, nickname, password).then((result) => {
       setLoading(false)
       if (!result.ok) setError(result.error)
+      else if (diary) return
       else if (playground) {
         if (useUserAccountStore.getState().sessionKey?.startsWith('local:'))
           setError('놀이터에 들어가려면 비춤 통합 계정으로 로그인해 주세요.')
@@ -62,7 +65,7 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
       <div className="mx-auto w-full max-w-md px-4 py-12">
         <h1 className="font-display text-3xl text-stone-900">회원가입</h1>
         <p className="mt-2 text-sm text-stone-600">
-          {playground ? '이 창에서 가입하면 방금 마친 게임 기록을 새 계정에 저장해요. 기존 회원은 로그인 후 받을 아이를 고를 수 있어요.' : school
+          {diary ? '비춤 통합 계정을 만들면 쨈 교실로 돌아가요. 이미 가입했다면 로그인해 주세요.' : playground ? '이 창에서 가입하면 방금 마친 게임 기록을 새 계정에 저장해요. 기존 회원은 로그인 후 받을 아이를 고를 수 있어요.' : school
             ? '가입 후 선생님이 준 코드를 등록해 주세요. 실명 대신 별명을 써요.'
             : '하나의 아이디로 비춤 어휘와 픽쳐북을 이용하고 학습 기록을 이어 가요.'}
         </p>

@@ -114,6 +114,12 @@
     ],
     "headers": [
       {
+        "source": "/diary/**",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
         "source": "**",
         "headers": [
           {

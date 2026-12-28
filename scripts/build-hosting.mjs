@@ -62,6 +62,12 @@ const numberSrc = new URL('hosting/number/', root)
 await mustDir(numberSrc, 'number')
 await cp(numberSrc, new URL('number/', out), { recursive: true })
 
+// Diary shares the existing Firebase auth bundle but keeps its install scope separate.
+const diary = new URL('diary/', out)
+await cp(new URL('hosting/diary/', root), diary, { recursive: true })
+await cp(new URL('diary.html', picbookDist), new URL('index.html', diary))
+await rm(new URL('picbook/diary.html', out))
+
 const appsSrc = new URL('hosting/apps/', root)
 await mustDir(appsSrc, 'apps')
 await cp(appsSrc, new URL('apps/', out), { recursive: true })

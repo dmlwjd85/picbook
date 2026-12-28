@@ -11,6 +11,7 @@ import SchoolFrame from '../components/SchoolFrame'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { isFirebaseEnabled } from '../lib/firebase'
 import { guestOffers, practiceStars } from '../lib/gameProgress'
+import { useDiaryReturn } from './useDiaryReturn'
 import { usePlaygroundReturn } from './usePlaygroundReturn'
 import { useUserAccountStore } from '../state/userAccountStore'
 
@@ -63,7 +64,8 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
   const [guestFamily, setGuestFamily] = useState('')
   const showId = find && !continued && !!account && !loading
   const playground = usePlaygroundReturn(school ? '' : location.search, sessionKey, loading || showId)
-  const goToUniverse = universe && !playground
+  const diary = useDiaryReturn(school ? '' : location.search, sessionKey, loading || showId)
+  const goToUniverse = universe && !playground && !diary
   const back = () => {
     setError('')
     setPassword('')
@@ -72,7 +74,7 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
 
   function afterLogin() {
     const uid = useUserAccountStore.getState().sessionKey
-    if (!school && !playground && uid && !uid.startsWith('local:') && (guestOffers(uid).length || practiceStars())) {
+    if (!school && !playground && !diary && uid && !uid.startsWith('local:') && (guestOffers(uid).length || practiceStars())) {
       setGuestFamily(uid)
       return
     }
@@ -81,7 +83,9 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
 
   function proceed() {
     const uid = useUserAccountStore.getState().sessionKey
-    if (playground) {
+    if (diary) {
+      setContinued(true)
+    } else if (playground) {
       if (uid?.startsWith('local:')) setError('놀이터에 들어가려면 비춤 통합 계정으로 로그인해 주세요.')
       else setContinued(true)
     } else if (goToUniverse) {
@@ -102,7 +106,7 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
     </Frame>
   )
 
-  if (sessionKey && !loading && !playground && !showId && !goToUniverse) return <Navigate to={from} replace />
+  if (sessionKey && !loading && !playground && !diary && !showId && !goToUniverse) return <Navigate to={from} replace />
 
   async function run(task: () => Promise<void>) {
     if (loading) return
@@ -149,7 +153,7 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
         </p>}
         {!pending && !showId && <p className="mt-2 text-sm leading-relaxed text-stone-600">
           {find ? '이 브라우저에 남은 아이디를 골라 비밀번호를 확인하면 전체 아이디가 보여요.'
-            : playground ? '놀이터로 돌아가면 방금 한 게임을 원하는 아이에게 남길 수 있어요.' : universe ? '로그인하면 비춤 어휘에서 탐험을 이어 가요.'
+            : diary ? '비춤 계정으로 로그인하면 쨈 교실로 돌아가요.' : playground ? '놀이터로 돌아가면 방금 한 게임을 원하는 아이에게 남길 수 있어요.' : universe ? '로그인하면 비춤 어휘에서 탐험을 이어 가요.'
               : '비춤 어휘와 픽쳐북은 같은 계정으로 이용해요.'}
         </p>}
         <div className="mt-5 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6" aria-busy={loading}>
@@ -214,7 +218,7 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
             {mode !== 'login' && !(mode === 'google' && available === false) ? <button disabled={loading} className={textButton + ' mt-1'} onClick={back}>아이디 로그인으로 돌아가기</button>
               : <div className="mt-1 flex items-center justify-between">
                 <button type="button" disabled={loading} className={textButton} onClick={() => { setMode('find'); setPassword(''); setError('') }}>아이디 찾기</button>
-                <Link state={{ from }} to={school ? '/school/signup' : '/signup' + (playground?.query ?? (universe ? '?universe=1' : ''))}
+                <Link state={{ from }} to={school ? '/school/signup' : '/signup' + (playground?.query ?? (diary ? '?from=diary' : universe ? '?universe=1' : ''))}
                   className={textButton}>회원가입</Link>
               </div>}
             {isFirebaseEnabled() && <div className="mt-3 border-t border-stone-200 pt-4">
@@ -229,7 +233,7 @@ export default function LoginPage({ school = false }: { school?: boolean }) {
           </>}
           {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{error}</p>}
         </div>
-        {!playground && !pending && !account && !find && <Link to={school ? '/school/' : '/together'}
+        {!diary && !playground && !pending && !account && !find && <Link to={school ? '/school/' : '/together'}
           className="mt-3 block rounded-xl border border-stone-300 py-3 text-center text-sm font-bold text-stone-700 hover:bg-stone-50">
           회원가입 없이 체험해 보기
         </Link>}
