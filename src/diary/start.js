@@ -34,7 +34,9 @@ function accountChanged() {
   if (leaving) return
   leaving = true
   // Redact private pages before loading the next session, including restores via Back.
-  document.body.replaceChildren()
+  // Keep timer and pending IndexedDB callbacks attached until the document unloads.
+  document.body.inert = true
+  document.body.hidden = true
   location.replace('/diary/')
 }
 window.addEventListener('pageshow', (e) => {
