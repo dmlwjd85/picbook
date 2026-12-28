@@ -202,9 +202,88 @@ window.jamPen = function ({
     }
     $('#page')?.classList.toggle('fingerPan', p.guard && mode !== 'smile')
   }
+  // Desktop test browsers cannot show what a real tablet does. Keep a few
+  // numbers from this visit so they can be read from 설정 › 필기 점검.
+  const stat = {
+    strokes: 0,
+    cut: 0,
+    lost: 0,
+    back: 0,
+    paint: 0,
+    slow: 0,
+    draws: 0,
+    by: {},
+  }
+  function report() {
+    const yes = (v) => (v ? '예' : '아니요')
+    const rows = [
+      ['기기', navigator.userAgent],
+      ['화면 배율', String(devicePixelRatio || 1)],
+    ]
+    if (cn?.width && ctx) {
+      const a = ctx.getContextAttributes?.() || {}
+      let clear = false
+      try {
+        clear = [
+          [0, 0],
+          [cn.width - 1, 0],
+          [0, cn.height - 1],
+          [cn.width - 1, cn.height - 1],
+        ].some(([x, y]) => ctx.getImageData(x, y, 1, 1).data[3] < 255)
+      } catch {
+        /* Reading can fail after the graphics context is lost. */
+      }
+      rows.push(
+        ['필기판', `${cn.width}×${cn.height} (보이는 크기 ${w}×${h})`],
+        ['빈 곳이 투명한가', clear ? '예' : '아니요 · 검은 화면 가능성'],
+        [
+          '투명 · 지연 줄이기 · 읽기 우선',
+          [a.alpha, a.desynchronized, a.willReadFrequently].map(yes).join(' · '),
+        ],
+      )
+    } else rows.push(['필기판', '아직 열지 않았어요. 필기할 쪽을 연 다음 다시 눌러 주세요.'])
+    const names = { pen: '펜', touch: '손가락', mouse: '마우스' }
+    for (const [type, v] of Object.entries(stat.by))
+      rows.push([
+        names[type] || type,
+        `${v.strokes}획 · 1초에 ${v.ms > 0 ? Math.round((v.samples * 1000) / v.ms) : 0}번 입력 · 가장 긴 끊김 ${Math.round(v.gap)}ms · 필압 ${yes(v.force)} · 기울기 ${yes(v.tilt)}`,
+      ])
+    rows.push(
+      ['쓴 획', `${stat.strokes}획 중 도중에 끊긴 획 ${stat.cut}`],
+      [
+        '그리는 시간',
+        stat.draws
+          ? `평균 ${(stat.paint / stat.draws).toFixed(2)}ms · 가장 길 때 ${stat.slow.toFixed(1)}ms`
+          : '아직 쓴 획이 없어요',
+      ],
+      ['필기판 꺼짐 · 되살아남', `${stat.lost} · ${stat.back}`],
+      [
+        '묶음 입력 · 예측 입력',
+        ['getCoalescedEvents', 'getPredictedEvents']
+          .map((k) => yes(typeof PointerEvent !== 'undefined' && k in PointerEvent.prototype))
+          .join(' · '),
+      ],
+    )
+    return rows.map(([k, v]) => k + ': ' + v).join('\n')
+  }
   function action(cmd) {
     const [, id, val] = cmd.split(':'),
       p = pref()
+    if (id === 'check') {
+      show(
+        '필기 점검',
+        `<p>펜으로 몇 글자 쓴 다음 이 창을 열면 이 기기의 필기 상태가 보여요. 문제가 있을 때 아래 내용을 복사해 알려 주세요. 쓴 내용은 들어가지 않아요.</p><pre id="penReport" style="white-space:pre-wrap;word-break:break-all;user-select:text;font-size:13px;line-height:1.6;text-align:left">${esc(report())}</pre><div class="bottomActions">${btn('pen:copy', '복사', 'primary')}</div>`,
+      )
+      return
+    }
+    if (id === 'copy') {
+      const text = $('#penReport')?.textContent || report()
+      Promise.resolve(navigator.clipboard?.writeText(text)).then(
+        () => msg(navigator.clipboard ? '복사했어요.' : '길게 눌러 직접 복사해 주세요.'),
+        () => msg('길게 눌러 직접 복사해 주세요.'),
+      )
+      return
+    }
     if (id === 'ok') {
       saveOption()
       closeModal()
@@ -446,9 +525,11 @@ window.jamPen = function ({
     if (observed.has(canvas)) return
     observed.add(canvas)
     canvas.addEventListener('contextlost', () => {
+      stat.lost++
       canvas.style.visibility = 'hidden'
     })
     canvas.addEventListener('contextrestored', () => {
+      stat.back++
       if (canvas !== cn || !canvas.isConnected) return
       redraw()
       if (active && !active.ghost && active.s.k !== 'whole') {
@@ -585,7 +666,19 @@ window.jamPen = function ({
       )
       if (anchor) s.anchor = anchor
     }
-    active = { s, rect, p, drawn: 0, prev: null, dirty: false }
+    active = {
+      s,
+      rect,
+      p,
+      drawn: 0,
+      prev: null,
+      dirty: false,
+      type: e.pointerType || 'mouse',
+      began: e.timeStamp,
+      seen: e.timeStamp,
+      count: 1,
+      gap: 0,
+    }
     if (k !== 'select' && k !== 'whole') snap()
     if (shape(k) || k === 'high') {
       const live = document.createElement('canvas')
@@ -703,6 +796,9 @@ window.jamPen = function ({
     const batch = e.getCoalescedEvents?.()
     if (batch?.length) for (const t of batch) sample(t)
     else sample(e)
+    active.count += batch?.length || 1
+    active.gap = Math.max(active.gap, e.timeStamp - active.seen)
+    active.seen = e.timeStamp
     // A stylus already arrives in hardware batches. Show the newest real
     // sample immediately. Bound the work per frame for costly erase/shape previews.
     if (e.pointerType === 'pen' && active.s.k !== 'whole' && !shape(active.s.k)) flush()
@@ -732,8 +828,13 @@ window.jamPen = function ({
       return
     }
     if (s.p.length > drawn) {
+      const began = performance.now()
       paint(ctx, s, w, h, drawn)
       active.drawn = s.p.length
+      const took = performance.now() - began
+      stat.draws++
+      stat.paint += took
+      stat.slow = Math.max(stat.slow, took)
     }
   }
   function finish(e) {
@@ -742,6 +843,22 @@ window.jamPen = function ({
     if (e?.type === 'pointerup') sample(e, true)
     flush()
     const { s, ghost, erased } = active
+    if (!shape(s.k) && s.k !== 'whole') {
+      const v = (stat.by[active.type] ??= {
+        strokes: 0,
+        samples: 0,
+        ms: 0,
+        gap: 0,
+      })
+      stat.strokes++
+      if (e?.type !== 'pointerup') stat.cut++
+      v.strokes++
+      v.samples += active.count
+      v.ms += active.seen - active.began
+      v.gap = Math.max(v.gap, active.gap)
+      v.force ||= s.p.some((q) => q[2] !== s.p[0][2])
+      v.tilt ||= s.p.some((q) => q[3] > 0)
+    }
     active = null
     if (e?.pointerType === 'pen') guard = performance.now() + 260
     if (ghost) {

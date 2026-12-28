@@ -1107,12 +1107,31 @@
       e.preventDefault()
       let type = mode === 'eraser' || e.button === 5 || e.buttons & 32 ? 'eraser' : 'ink'
       const directPen = mode === 'write'
-      selection = { type, id: e.pointerId, rect, directPen, touch: e.pointerType === 'touch' }
+      selection = {
+        type,
+        id: e.pointerId,
+        rect,
+        directPen,
+        touch: e.pointerType === 'touch',
+        pen: e.pointerType === 'pen',
+      }
       panel.setPointerCapture(e.pointerId)
       kit.start(e, rect, type)
     },
     { capture: true, passive: false },
   )
+  // Outside ink mode the page still allows native panning. A pen stroke that
+  // starts there would be taken over as a scroll and cancelled after a few
+  // pixels, so claim the touch sequence while the pen is writing. This also
+  // keeps iPadOS Scribble from turning the stroke into typed text.
+  for (const type of ['touchstart', 'touchmove'])
+    document.addEventListener(
+      type,
+      (e) => {
+        if (selection?.pen && e.cancelable) e.preventDefault()
+      },
+      { capture: true, passive: false },
+    )
   document.addEventListener('pointermove', dragInk, { passive: false })
   document.addEventListener('pointerup', endInk)
   document.addEventListener('pointercancel', endInk)
@@ -1475,6 +1494,7 @@
  ${session.demo ? '<p>체험 기록은 창을 닫으면 사라져요. 저장하려면 비춤 계정으로 시작해 주세요.</p>' : ''}
  <label class="setting">도장 소리<input type="checkbox" id="sound" ${preferences.sound ? 'checked' : ''}></label>
  <div class="dialogrow">퇴근 타이머${btn('clock', preferences.start + ' – ' + preferences.end + ' ' + ic('right'), 'soft')}</div>
+ <div class="dialogrow">펜 필기가 이상할 때${btn('pen:check', '필기 점검', 'soft')}</div>
  ${
    session.demo
      ? ''
