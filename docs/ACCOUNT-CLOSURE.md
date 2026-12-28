@@ -12,7 +12,7 @@
 ## 운영 연결 순서
 
 1. 운영 규칙과 저장소의 차이를 먼저 검토하고 `firestore.rules`의 계정 잠금 규칙을 반영한다. 운영 프로젝트에서 기존 권한 규칙을 통째로 바꾸지 않는다. 활성화 전에 폐기된 UID로 회원 문서와 랭킹을 복원할 수 없는지 확인한다. 계정 잠금 확인에는 Firestore의 종속 문서 읽기가 추가될 수 있다.
-2. `_closurePreviews`와 `_accountClosures`에서 `expiresAt`을 Firestore TTL 필드로 설정한다. 확인서는 5분 뒤 만료되며 완료 표시에는 기존 로그인 토큰 만료를 고려해 2시간 뒤 삭제 시각을 기록한다. 미완료 작업에는 만료 필드가 없다. TTL은 즉시 삭제를 보장하지 않으므로 유효 시간은 서버에서도 검사한다.
+2. `_closurePreviews`와 `_accountClosures`의 `expiresAt` 필드는 기본 단일 필드 색인을 유지한다. 주문 서버가 만료된 확인서와 완료 표시를 5분마다 각각 최대 200건씩 정리한다. 확인서의 유효 시간은 5분이다. 완료 표시는 기존 로그인 토큰 만료를 고려해 2시간 동안 유지한다. 미완료 작업은 정리 대상에서 제외한다. 무료 요금제에서 관리형 TTL을 켤 필요가 없다. 읽기와 삭제는 Firestore 사용량에 포함된다.
 3. 주문 서버의 Express JSON 처리 뒤 `POST /accounts/preview`, `POST /accounts/confirm`과 해당 OPTIONS를 `functions/accountClosure.mjs`의 `closureHandler({db:getFirestore,auth:getAuth,env:process.env})`에 연결한다. 경로를 잘라내지 않는다. 원본 주문 서명 검증은 기존 주문 핸들러에 유지한다. Firebase 함수로 운영하는 경우 `functions/index.mjs`에 이미 두 경로가 연결돼 있다. Firebase Hosting 무료 사이트만으로는 이 API가 실행되지 않는다.
 4. 주문 서버와 재시도 프로세스에만 해당 Firebase 프로젝트의 계정 조회·비활성화·토큰 취소·삭제, 관련 Firestore 문서 읽기와 쓰기 권한을 부여한다. 웹과 웹 배포 계정에 관리자 자격을 전달하지 않는다. 인증 헤더와 요청 본문은 접근 로그에서 제외한다. 운영용 서비스 계정으로 테스트 회원 한 가족을 준비해 코드·프로젝트·권한을 확인한 뒤에만 서버의 `ACCOUNT_CLOSURE_ENABLED=rules-v1` 설정을 사용한다.
 5. `functions/tools/payment-push.mjs`가 같은 설정에서 중단된 작업을 재개한다. 별도 주문 서버라면 상시 프로세스 한 곳에서 `startClosureRetries(db,auth,process.env)`를 호출한다. 5분마다 2분 넘게 대기한 작업만 처리한다. 재시도 실패 시 권한과 서버 상태를 점검한다. 잠금 문서를 수동 삭제하거나 사용자 UID를 재사용하지 않는다. 승인된 삭제를 처리하는 중에 관리자 역할을 부여하지 않는다.

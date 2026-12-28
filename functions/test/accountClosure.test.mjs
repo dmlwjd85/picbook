@@ -4,7 +4,7 @@ import { initializeApp, deleteApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
 import { randomUUID } from 'node:crypto'
-import { closureHandler, finishClosure } from '../accountClosure.mjs'
+import { closureHandler, expireClosures, finishClosure } from '../accountClosure.mjs'
 
 const host = '127.0.0.1:9099'
 const skip = process.env.FIREBASE_AUTH_EMULATOR_HOST !== host ||
@@ -132,4 +132,21 @@ test('payment hold and stale preview block deletion, only committed failures can
   assert.equal((await auth.getUser(me.uid)).disabled,true)
   assert.equal(await finishClosure(db,auth,me.uid),true)
   assert.equal((await me.ref.get()).exists,false)
+})
+
+test('seller sweep expires only old challenges and completed seals, never pending work or live sessions', {skip}, async t => {
+  const {db}=await family(t)
+  const expired = new Date(Date.now() - 10000), future = new Date(Date.now() + 7200000)
+  const challenge=db.collection('_closurePreviews').doc()
+  const current=db.collection('_closurePreviews').doc()
+  const done=db.collection('_accountClosures').doc()
+  const recent=db.collection('_accountClosures').doc()
+  const pending=db.collection('_accountClosures').doc()
+  await challenge.set({expiresAt:expired})
+  await current.set({expiresAt:future})
+  await done.set({state:'done',expiresAt:expired})
+  await recent.set({state:'done',expiresAt:future})
+  await pending.set({state:'pending'})
+  await expireClosures(db)
+  assert.deepEqual((await db.getAll(challenge,current,done,recent,pending)).map(x=>x.exists),[false,true,false,true,true])
 })

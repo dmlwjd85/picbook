@@ -169,6 +169,22 @@ export function closureHandler({db, auth, env}) {
   }
 }
 
+// Spark has no managed Firestore TTL. Only touch the two private collections.
+// A simultaneous new preview wins over a stale cleanup snapshot.
+export async function expireClosures(db, now = new Date()) {
+  for (const name of ['_closurePreviews','_accountClosures']) {
+    const expired = await db.collection(name).where('expiresAt','<=',now).limit(200).get()
+    const batch = db.batch()
+    let count = 0
+    for (const row of expired.docs) {
+      if (name === '_accountClosures' && row.get('state') !== 'done') continue
+      batch.delete(row.ref, {lastUpdateTime:row.updateTime})
+      count++
+    }
+    if (count) await batch.commit()
+  }
+}
+
 // Run alongside the persistent seller listener. A timeout midway through a
 // large family is recoverable even when its sign-in is already disabled.
 export function startClosureRetries(db, auth, env) {
@@ -184,7 +200,8 @@ export function startClosureRetries(db, auth, env) {
         try { await finishClosure(db,auth,job.id) }
         catch { console.error('account-closure: retry failed, check permissions and pending jobs') }
       }
-    } catch { console.error('account-closure: retry scan unavailable') }
+      await expireClosures(db)
+    } catch { console.error('account-closure: retry or expiry scan unavailable') }
     finally { running = false }
   }
   const timer = setInterval(check, 5*60000)
