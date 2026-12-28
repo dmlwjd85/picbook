@@ -34,6 +34,18 @@ export function activeChild(uid?: string) {
   }
   return undefined
 }
+// Catch Hunter restores its tab selection before reading the playground child.
+// Invalidate only a stale child shortcut, never a bag, login or master preview.
+function forgetOtherHunter(uid: string, child: string) {
+  const session = 'bichum.hunter.session'
+  const raw = sessionStorage.getItem(session)
+  if (!raw) return
+  let last: unknown
+  try { last = JSON.parse(raw) } catch { return }
+  if (Array.isArray(last) && last[0] === uid && !last[2] && last[1] !== child)
+    sessionStorage.removeItem(session)
+}
+
 export function chooseReader(uid: string, child?: Reader) {
   try {
     const old = activeChild(uid)
@@ -42,6 +54,7 @@ export function chooseReader(uid: string, child?: Reader) {
       if (!validId(child.id)) return false
       sessionStorage.setItem(key(uid), child.id)
       sessionStorage.setItem(key(uid) + ':' + child.id, child.name)
+      forgetOtherHunter(uid, child.id)
     } else {
       sessionStorage.removeItem(key(uid))
     }

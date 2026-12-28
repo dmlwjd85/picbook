@@ -60,7 +60,7 @@ export const apps: Record<string, LabApp> = {
       compact: true,
       category: '인형 스티커북', cover: starlight, action: '꾸미기 시작',
       description: '옷과 소품을 골라서\n나만의 인형을 꾸며요.',
-      share: '작품은 꾸민 기기의 브라우저에 저장돼요. 다른 기기에서 보려면 완성한 그림을 내려받으세요.',
+      share: '로그인하고 같은 아이의 우주를 고르면 다른 기기에서도 작품집과 꾸민 방을 이어서 볼 수 있어요.',
     },
   },
   catchhunter: {
