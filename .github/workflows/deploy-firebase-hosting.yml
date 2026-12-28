@@ -48,8 +48,8 @@ jobs:
       - uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PICBOOK }}
-      - name: Hosting 채널과 버전 수만 확인
-        run: node scripts/hosting-usage.mjs
+      - name: 다이어리 Firestore 유형과 규칙 배포 가능 여부만 확인
+        run: node scripts/diary-db-check.mjs
 
   promote:
     name: 검증된 미리보기 버전을 운영에 반영
