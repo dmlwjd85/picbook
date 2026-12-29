@@ -1487,7 +1487,7 @@ hr {
   pointer-events: none;
 }
 #page {
-  touch-action: pan-y pinch-zoom;
+  touch-action: pan-y;
 }
 #page.drawing {
   touch-action: none;

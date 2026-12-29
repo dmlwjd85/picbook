@@ -78,3 +78,119 @@ it('기존 펜과 새 펜의 백업을 읽되 임의의 스타일이나 깨진 �
   expect(ink.validSticker('label9')).toBe(true)
   expect(ink.validSticker('label999999')).toBe(false)
 })
+it('그림 문자 스티커는 코드로 기억하고, 글자나 깨진 코드는 받지 않는다', async () => {
+  for (const id of ['u1f353', 'u2764_fe0f', 'u1f468_200d_1f3eb', 'ua9'])
+    expect(ink.validSticker(id)).toBe(true)
+  for (const id of [
+    'u61',
+    'ud800',
+    'u110000',
+    'u1f353_',
+    'uzz',
+    'u',
+    'u1f353_1f353_1f353_1f353_1f353_1f353_1f353_1f353_1f353',
+  ])
+    expect(ink.validSticker(id)).toBe(false)
+  expect([
+    ink.size('u1f353', false),
+    ink.size('u1f353', true),
+    ink.size(3, false),
+    ink.size('label2', true),
+  ]).toEqual([10, 5, 20, 11])
+  await import('../../hosting/diary/emoji.js')
+  const ids = window.jamEmoji.flatMap(([, list]) =>
+    list.split('|').map((t) => {
+      const ch = t.slice(0, t.indexOf(' '))
+      expect(t.slice(t.indexOf(' ') + 1).trim()).not.toBe('')
+      return 'u' + Array.from(ch, (c) => c.codePointAt(0).toString(16)).join('_')
+    }),
+  )
+  expect(ids.length).toBeGreaterThanOrEqual(300)
+  expect(new Set(ids).size).toBe(ids.length)
+  for (const id of ids) expect(ink.validSticker(id)).toBe(true)
+})
+it('오늘 한눈에: 주간 계획이 먼저, 없으면 평소 시간표, 쉬는 날과 방학에는 비운다', async () => {
+  vi.stubGlobal('document', { addEventListener() {} })
+  await import('../../hosting/diary/notebook.js')
+  const pad = (n) => String(n).padStart(2, '0')
+  const date = (t) => new Date(t + 'T12:00:00')
+  const key = (d) => [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join('-')
+  const books = {}
+  const page = (id, f) =>
+    (books['book:2027:' + id] = { text: '', pen: [], decals: [], choice: null, stamp: null, f })
+  const planner = window.jamNotebook({
+    ...years,
+    date,
+    key,
+    dayAdd: (t, n) => {
+      const d = date(t)
+      d.setDate(d.getDate() + n)
+      return key(d)
+    },
+    today: () => '2027-06-10',
+    md: (t) => +t.slice(5, 7) + '월 ' + +t.slice(8) + '일',
+    getDay: () => '2027-06-10',
+    getBooks: () => books,
+    profile: {},
+  })
+  page('timetable:0', { p0_3: '영어', p1_3: '국어', p5_3: '실과' })
+  page('timetable:1', { p0_0: '도덕' })
+  page('term:0', { dates5: '2027-07-21', dates6: '2027-05-26' })
+  page('term:1', { dates0: '2027-08-17', dates3: '2027-12-24' })
+  // 2027-06-10 is a Thursday in the 19th week of the planner year.
+  let g = planner.glance('2027-06-10')
+  expect(g.links.week).toBe('nb:week:18')
+  expect([g.usual, g.rest, g.lessons.map((v) => v.text)]).toEqual([
+    true,
+    '',
+    ['영어', '국어', '', '', '실과'],
+  ])
+  expect(g.links).toMatchObject({
+    timetable: 'nb:timetable:0',
+    monthly: 'nb:monthly:4',
+    att: 'nb:att:3',
+  })
+  expect(g.soon.map((v) => [v.name, v.left])).toEqual([
+    ['여름방학식', 41],
+    ['2학기 개학식', 68],
+    ['겨울방학식', 197],
+  ])
+  page('week:18', {
+    class0_3: '영어 평가',
+    tt0_3: true,
+    class3_3: '체육',
+    s0_3: '독서록',
+    s2_3: ' ',
+    w: '주간학습안내',
+    x1: '금요일 공문',
+  })
+  page('monthly:4', { day9: '학부모 공개수업 다음 날' })
+  g = planner.glance('2027-06-10')
+  expect(g.usual).toBe(false)
+  expect(g.lessons).toEqual([
+    { text: '영어 평가', away: true },
+    { text: '국어', away: false },
+    { text: '', away: false },
+    { text: '체육', away: false },
+    { text: '실과', away: false },
+  ])
+  expect([g.notes, g.todo, g.due, g.event]).toEqual([
+    [['알림장', '독서록']],
+    '주간학습안내',
+    '금요일 공문',
+    '학부모 공개수업 다음 날',
+  ])
+  // days off never borrow the usual timetable
+  expect(planner.glance('2027-08-03')).toMatchObject({ rest: '방학', lessons: [] })
+  expect(planner.glance('2027-09-15')).toMatchObject({ rest: '추석', holiday: '추석', lessons: [] })
+  expect(planner.glance('2027-07-19')).toMatchObject({ rest: '대체공휴일', lessons: [] })
+  expect(planner.glance('2028-01-10')).toMatchObject({ rest: '방학', lessons: [] })
+  expect(planner.glance('2027-06-12').lessons).toEqual([])
+  // the second term has its own timetable, and February still belongs to this school year
+  expect(planner.glance('2027-08-23').lessons.map((v) => v.text)).toEqual(['도덕'])
+  expect(planner.glance('2028-02-07').links).toMatchObject({
+    timetable: 'nb:timetable:1',
+    monthly: 'nb:monthly:12',
+    att: 'nb:att:11',
+  })
+})
