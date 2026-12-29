@@ -1,0 +1,73 @@
+.growth {
+  position: relative;
+  margin-top: 1.5rem;
+  border-radius: 22px;
+  padding: clamp(18px, 4vw, 26px);
+  color: white;
+  background: radial-gradient(ellipse at top right, #3d538f, transparent 62%), #172749;
+  scroll-margin-top: 100px;
+  word-break: keep-all;
+}
+.growth svg {
+  position: absolute;
+  top: 8px;
+  right: 20px;
+  width: min(24%, 116px);
+  pointer-events: none;
+}
+.growth h2 {
+  margin: 0 24% 8px 0;
+  font-size: 1.28rem;
+  font-weight: 800;
+}
+.growth p {
+  color: #e1eafa;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.growth-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.growth-actions > * {
+  flex: 1 1 175px;
+  min-width: 0;
+  border-radius: 12px;
+  padding: 12px;
+  font-weight: 700;
+  color: #172749;
+}
+.growth-actions select {
+  background-color: white;
+}
+.growth-actions button {
+  background: #ffda8a;
+}
+.growth button:disabled {
+  opacity: 0.64;
+}
+.growth button:enabled {
+  cursor: pointer;
+}
+.growth button:enabled:hover {
+  filter: brightness(1.08);
+}
+.growth [role='status']:not(:empty) {
+  margin-top: 12px;
+}
+.growth small {
+  display: block;
+  color: #c5d5ed;
+  line-height: 1.5;
+  font-size: 0.79rem;
+}
+.growth a,
+.growth [role='status'] button {
+  color: #ffdc96;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

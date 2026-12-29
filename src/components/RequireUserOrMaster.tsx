@@ -13,7 +13,7 @@ export function RequireUserOrMaster({ children }: Props) {
   const masterLoggedIn = useMasterAuthStore((s) => s.isLoggedIn)
 
   if (!sessionKey && !masterLoggedIn) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    return <Navigate to="/login" replace state={{ from: location.pathname + (location.hash === '#growth' ? location.hash : '') }} />
   }
 
   return children

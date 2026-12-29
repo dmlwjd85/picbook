@@ -8,6 +8,7 @@ export type BookProps = {
   name: string
   balance: number
   log: unknown
+  familyLink?: boolean
   today?: () => number
   close: () => void
 }
@@ -23,7 +24,7 @@ function Mark({ type }: { type: string }) {
       : <path d="M7 6H17Q20 6 21 11L22 17Q21 21 18 18L15 15H9L6 18Q3 21 2 17L3 11Q4 6 7 6ZM6 11H10M8 9V13M15 12H15.4M18 10H18.4" />}
   </svg>
 }
-export function CoinBook({ name, balance, log, today = koreaDay, close }: BookProps) {
+export function CoinBook({ name, balance, log, today = koreaDay, close, familyLink }: BookProps) {
   const dlg = useRef<HTMLDialogElement>(null)
   const [day, setDay] = useState(today)
   const [filter, select] = useState('all')
@@ -72,6 +73,7 @@ export function CoinBook({ name, balance, log, today = koreaDay, close }: BookPr
         )}
       </div>
       <div className="cb-scroll" ref={scroller} tabIndex={0} role="region" aria-label="코인 내역">
+        {familyLink && <a className="cb-growth" href={import.meta.env.BASE_URL + 'mypage#growth'}>성장 기록 PDF</a>}
         {!list.length && <div className="cb-empty">{!items.length ?
           <>아직 적힌 내역이 없어요.<small>매일 접속하면 2별, 새 어휘 수업을 마치면 1별을 받아요.</small></> :
           '최근 30일 동안 이 내역이 없어요.'}</div>}

@@ -73,6 +73,7 @@ export default function AccountClosure({protectedAccount, onFinish, ...subject}:
       {blocked ? <p>마스터 계정은 보호되어 있어요. 이 화면에서 삭제할 수 없어요.</p> : <>
         <p>{master ? '이 가족의 비춤 통합 계정과 모든 아이의 기록이 함께 삭제돼요.' :
           '탈퇴하면 이 계정에 등록한 모든 아이의 기록이 함께 사라져요.'}</p>
+        {!master && <p><a className="font-bold underline" href="#growth">탈퇴 전에 아이별 성장 기록 PDF 받기</a></p>}
         {!endpoint && <p>아직 {title}를 신청할 수 없어요. 계정과 기록은 그대로 유지돼요.</p>}
         {!preview ? <button type="button" disabled={!endpoint || busy || !login} className="closure-start" onClick={open}>
           {busy ? '회원 확인 중…' : title + ' 전 확인하기'}</button> :

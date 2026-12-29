@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { readerKey, readerLabel, activeChild } from '../lib/familyProfile'
 import { DiscoveryCollection } from '../components/DiscoveryCollection'
+import GrowthPanel from '../components/GrowthPanel'
 import AccountClosure from '../components/AccountClosure'
 import GoogleAccount from '../components/GoogleAccount'
 import { googleOnly } from '../lib/loginHints'
@@ -73,6 +74,8 @@ export default function MyPage({ school = false }: { school?: boolean }) {
           <Stat label="최고 타수" value={best ? `${best}타` : '-'} />
           <Stat label="평균 정확도" value={records.length ? `${avgAccuracy}%` : '-'} />
         </div>
+
+        {!account.uid.startsWith('local:') && <GrowthPanel key={'growth:' + account.uid} uid={account.uid} />}
 
         {!account.uid.startsWith('local:') && <GoogleAccount key={'google:' + account.uid} uid={account.uid} />}
 
