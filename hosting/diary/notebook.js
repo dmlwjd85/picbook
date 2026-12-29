@@ -25,7 +25,6 @@ window.jamNotebook = function (api) {
     persist,
     blank,
     enter,
-    toolbar,
     mount,
     palette,
     flip,
@@ -77,7 +76,6 @@ window.jamNotebook = function (api) {
     current,
     route = '',
     group = -1,
-    zoom = 1,
     back = [],
     focusMode = false
   const code = (i, p = 0, y = Y) => 'book:' + y + ':' + i + ':' + p
@@ -185,7 +183,11 @@ window.jamNotebook = function (api) {
     const task = Array.from({ length: 10 }, (_, p) =>
       Array.from({ length: 7 }, (_, j) => +!!field('jam', p, 'ok' + j)).reduce((a, b) => a + b, 0),
     ).reduce((a, b) => a + b, 0)
-    return `<div class="indexTop"><div><small>${esc(profile.name)} 선생님 · ${profile.grade}학년 ${profile.room}반</small><h2>쨈 교무수첩</h2>${input('target', '올해 우리 반 한 줄 목표', 'home', 0)}</div><aside>${image(cover)}</aside><div class="bookLinks">${jump('jam', '쨈 메모 · ' + task + '/70') + jump('week', '이번 주') + jump('find') + jump('att') + jump('todo') + jump('black', '수업 모드')}</div></div>
+    // In February the closing year and the coming year are both in use.
+    const now = today(),
+      other =
+        +now.slice(5, 7) === 2 && [year(now), year(now) + 1].includes(Y) ? 2 * year(now) + 1 - Y : 0
+    return `${other ? `<p class="helper twoYears">2월에는 두 학년도 수첩을 함께 써요. 지금은 <b>${Y}학년도</b> ${Y === year(now) ? '마무리' : '준비'} 수첩이에요. ${btn('nb:year:' + other, other + '학년도 ' + (other > Y ? '준비' : '마무리') + ' 수첩 열기', 'soft')}</p>` : ''}<div class="indexTop"><div><small>${esc(profile.name)} 선생님 · ${profile.grade}학년 ${profile.room}반</small><h2>쨈 교무수첩</h2>${input('target', '올해 우리 반 한 줄 목표', 'home', 0)}</div><aside>${image(cover)}</aside><div class="bookLinks">${jump('jam', '쨈 메모 · ' + task + '/70') + jump('week', '이번 주') + jump('find') + jump('att') + jump('todo') + jump('black', '수업 모드')}</div></div>
  <div class="monthsRow">${list(13, (n) => jump('monthly', (n === 0 || n === 12 ? String(Y + (n === 12 ? 1 : 0)).slice(2) + '.' : '') + Number(mon(n).slice(5)) + '월', n, n === suggestedMonth() ? 'selMonth' : ''))}</div>
  <div class="indexHeading"><h3>전체 목차</h3><input type="search" id="findPage" placeholder="서식 이름으로 찾기" aria-label="서식 찾기"></div>
  <div class="indexGroups">${directory()}</div>`
@@ -263,8 +265,10 @@ window.jamNotebook = function (api) {
   const holidays = {
     '01-01': '새해 첫날',
     '03-01': '삼일절',
+    '05-01': '노동절',
     '05-05': '어린이날',
     '06-06': '현충일',
+    '07-17': '제헌절',
     '08-15': '광복절',
     '10-03': '개천절',
     '10-09': '한글날',
@@ -292,6 +296,10 @@ window.jamNotebook = function (api) {
     '2028-01-28': '설 연휴',
   }
   const holiday = (t) => specialDays[t] || holidays[t.slice(5)] || ''
+  const schoolDates = [
+    '시업식 · 입학식|학부모 총회|1학기 상담주간|현장체험학습|재량휴업일|여름방학식|수학여행|졸업앨범 단체 촬영|진로 체험 · 중학교 탐방',
+    '2학기 개학식|2학기 상담주간|학예회 · 발표회|겨울방학식|종업식|재량휴업일|중학교 배정 원서|졸업앨범 개인 촬영|중학교 배정 발표|졸업식',
+  ].map(parts)
   function calendar(n, mini = false) {
     const first = (date(dayOf(n, 1)).getDay() + 6) % 7
     return `<div class="monthGrid ${mini ? 'miniMonth' : ''}">${weekdays.map((d) => '<b>' + d + '</b>').join('')}${'<div></div>'.repeat(first)}${list(
@@ -410,12 +418,7 @@ window.jamNotebook = function (api) {
           box(
             '학교에서 확인할 날',
             form(
-              (page
-                ? '2학기 개학식|2학기 상담주간|학예회 · 발표회|겨울방학식|종업식|재량휴업일|중학교 배정 원서|졸업앨범 개인 촬영|중학교 배정 발표|졸업식'
-                : '시업식 · 입학식|학부모 총회|1학기 상담주간|현장체험학습|재량휴업일|여름방학식|수학여행|졸업앨범 단체 촬영|진로 체험 · 중학교 탐방'
-              )
-                .split('|')
-                .map((t) => '@' + t),
+              schoolDates[page ? 1 : 0].map((t) => '@' + t),
               'dates',
               3,
             ),
@@ -1236,12 +1239,16 @@ window.jamNotebook = function (api) {
     persist([code(i, +p)])
     if (cell.nodeName === 'TEXTAREA') fit(cell)
     if (i === 'att' && k.startsWith('d')) {
-      const wrap = $('.scrollPaper'),
-        [x, y] = [wrap.scrollLeft, wrap.scrollTop]
-      draw()
-      const next = $('.scrollPaper')
-      next.scrollLeft = x
-      next.scrollTop = y
+      // Only this cell's look and this student's four totals change. Building
+      // the whole month again for one mark makes a tablet wait a second.
+      const mark = +v || 0,
+        row = cell.closest('tr'),
+        counts = [0, 0, 0, 0]
+      cell.className = 'att' + mark
+      cell.title = attendanceLabels[mark] || '출석'
+      for (const el of $$('select[data-cell]', row))
+        if (+el.value) counts[Math.max(+el.value - 4, 0)]++
+      counts.forEach((n, j) => (row.children[row.children.length - 4 + j].textContent = n))
     }
     totals()
   }
@@ -1298,7 +1305,7 @@ window.jamNotebook = function (api) {
         ? ''
         : `<div class="pager">${arrow('nb:previous', 'left', '이전 쪽', page === 0)}<select id="pickPage" aria-label="쪽 선택">${list(max, (n) => `<option value="${n}" ${page === n ? 'selected' : ''}>${esc(label(id, n))}</option>`)}</select>${arrow('nb:next', 'right', '다음 쪽', page >= max - 1)}</div>`
     return `<div class="paperBar"><div>${back.length ? arrow('nb:back', 'left', '이전 화면') : ''}${yearbar()}<h2>${id === 'budget' ? '업무 예산' : id === 'home' ? '전체 보기' : format(id)}</h2>${nav}</div>
- ${['budget', 'home'].includes(id) ? '' : `<div class="paperActions">${btn('nb:tagging', '#', 'icon', '태그 붙이기')}${btn('nb:zoom', Math.round(zoom * 100) + '%', 'zoom', '보기 크기')}${btn('nb:focus', focusMode ? '나가기' : '집중', 'zoom', '집중 모드')}${toolbar()}</div>`}</div>`
+ ${['budget', 'home'].includes(id) ? '' : `<div class="paperActions">${btn('nb:tagging', '#', 'icon', '태그 붙이기')}${btn('nb:focus', focusMode ? '나가기' : '집중', 'zoom', '집중 모드')}</div>`}</div>`
   }
   function draw(step = '') {
     const isBudget = id === 'budget'
@@ -1314,7 +1321,7 @@ window.jamNotebook = function (api) {
           ? '<div id="fund"></div>'
           : id === 'home'
             ? '<div class="indexBody">' + home() + '</div>'
-            : `<article id="page" class="workPaper ${id}" style="--tint:${hue(catalog[id].g)};zoom:${zoom}">
+            : `<article id="page" class="workPaper ${id}" style="--tint:${hue(catalog[id].g)}">
  <div class="paperContent">${
    studentIds.includes(id)
      ? links(
@@ -1420,6 +1427,10 @@ window.jamNotebook = function (api) {
     if (!['budget', 'notebook'].includes(document.body.dataset.view)) Y = year(getDay())
     if (cmd === 'notebook') return open('home')
     if (cmd === 'budget') return open('budget', 0, 'all')
+    if (i === 'year') {
+      if (/^\d{4}$/.test(v)) Y = +v
+      return open('home', 0, '', false)
+    }
     if (i === 'group') {
       group = +v
       return show(groups[group], directory(group), 'bookMenu')
@@ -1441,9 +1452,8 @@ window.jamNotebook = function (api) {
       if (n >= 0 && n < length(id)) open(id, n)
       return
     }
-    if (i === 'zoom' || i === 'focus') {
-      if (i === 'zoom') zoom = zoom === 1 ? 0.75 : zoom === 0.75 ? 0.55 : zoom === 0.55 ? 1.25 : 1
-      else focusMode = !focusMode
+    if (i === 'focus') {
+      focusMode = !focusMode
       const wrap = $('.scrollPaper'),
         x = wrap.scrollLeft,
         y = wrap.scrollTop
@@ -1540,6 +1550,72 @@ window.jamNotebook = function (api) {
     },
     { capture: true },
   )
+  // What the planner already holds about one day, for the daily page: typed
+  // cells only, since handwriting cannot be read.
+  function glance(t) {
+    const keep = Y
+    Y = year(t)
+    try {
+      const n = weekN(t),
+        d = (date(t).getDay() + 6) % 7,
+        half = +t.slice(5, 7) >= 3 && +t.slice(5, 7) <= 7 ? 0 : 1,
+        month = (+t.slice(0, 4) - Y) * 12 + +t.slice(5, 7) - 2
+      const week = (k) => String(field('week', n, k) || '').trim()
+      // The usual timetable stands in for a week not yet planned, but not on
+      // a public holiday or between a closing ceremony and the next opening.
+      const on = (p, j) =>
+        isDay(field('term', p, 'dates' + j)) ? field('term', p, 'dates' + j) : ''
+      const [summer, autumn, winter] = [on(0, 5), on(1, 0), on(1, 3)]
+      const rest =
+        holiday(t) ||
+        ((summer && autumn && t > summer && t < autumn) || (winter && t > winter) ? '방학' : '')
+      const usual = (j) =>
+        d < 5 && !rest
+          ? String(field('timetable', half, 'p' + (j < 4 ? j : j + 1) + '_' + d) || '').trim()
+          : ''
+      let planned = false
+      const lessons = Array.from({ length: 7 }, (_, j) => {
+        const text = d < 5 ? week('class' + j + '_' + d) : ''
+        planned ||= !!text
+        return { text: text || usual(j), away: d < 5 && !!field('week', n, 'tt' + j + '_' + d) }
+      })
+      while (lessons.length && !lessons.at(-1).text && !lessons.at(-1).away) lessons.pop()
+      const soon = []
+      for (const p of [0, 1])
+        schoolDates[p].forEach((name, j) => {
+          const on = field('term', p, 'dates' + j)
+          if (isDay(on) && on >= t)
+            soon.push({ name, on, left: Math.round((date(on) - date(t)) / 86400000) })
+        })
+      soon.sort((a, b) => a.left - b.left)
+      return {
+        holiday: holiday(t),
+        rest,
+        usual: lessons.length > 0 && !planned,
+        event: String(field('monthly', month, 'day' + (+t.slice(8) - 1)) || '').trim(),
+        lessons,
+        notes:
+          d < 5
+            ? ['알림장', '전달', '준비물', '숙제']
+                .map((name, j) => [name, week('s' + j + '_' + d)])
+                .filter((v) => v[1])
+            : [['주말 메모', week(d === 5 ? 'sat' : 'sun')]].filter((v) => v[1]),
+        todo: week('w'),
+        due: week('x1'),
+        soon: soon.slice(0, 3),
+        links: {
+          week: 'nb:week:' + n,
+          timetable: 'nb:timetable:' + half,
+          monthly: 'nb:monthly:' + month,
+          term: 'nb:term:' + half,
+          att: 'nb:att:' + Math.max(0, Math.min(11, month - 1)),
+          todo: 'nb:todo:0',
+        },
+      }
+    } finally {
+      Y = keep
+    }
+  }
   function labelFor(key) {
     const [, y, i, n] = key.split(':')
     return y + '학년도 · ' + (i === 'budget' ? '업무 예산' : format(i)) + ' ' + (+n + 1) + '쪽'
@@ -1573,5 +1649,5 @@ window.jamNotebook = function (api) {
     }
     totals()
   }
-  return { go, used, validate, refresh, labelFor }
+  return { go, used, validate, refresh, labelFor, glance }
 }

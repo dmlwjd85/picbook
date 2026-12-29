@@ -292,7 +292,7 @@ async function openDiary(animate) {
     )
   }
   try {
-    await Promise.all(['sand', 'pen', 'fund', 'notebook'].map(loadScript))
+    await Promise.all(['sand', 'emoji', 'pen', 'fund', 'notebook'].map(loadScript))
     await loadScript('app')
   } catch {
     document.body.replaceChildren(root)

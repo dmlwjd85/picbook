@@ -1,6 +1,7 @@
 window.jamPen = function ({
   $,
   $$,
+  ic,
   btn,
   esc,
   image,
@@ -94,30 +95,135 @@ window.jamPen = function ({
     const text = all[i] || ' '
     return `<span class="jtag ${text === ' ' ? 'tape' : ''}" style="--h:${[350, 26, 44, 156, 204, 265][i % 6]};transform:rotate(${a}deg);--fs:${Math.min(36, 86 / text.length)}cqw">${esc(text)}</span>`
   }
-  function stickers() {
-    let i = 0
-    show(
-      '스티커 서랍',
-      `<p>한 장 고르고 붙일 자리를 톡 눌러요. 붙인 후에는 끌어서 옮길 수 있어요.</p><h3>쨈 그림</h3><div class="choiceGrid">${[5, 6, 7, 8, 9, 10, 11, 12, 0, 1, 2, 3, 4].map((n) => btn('dec-' + n, image('t' + n), '', '스티커 ' + (n + 1))).join('')}</div>` +
-        Object.entries(labels)
-          .map(
-            ([k, v]) =>
-              `<details><summary>${k}</summary><div class="labelgrid">${v
-                .split('|')
-                .map((t) => btn('dec-label' + i, tag(i++), '', t.trim() || '테이프'))
-                .join('')}</div></details>`,
-          )
-          .join(''),
-      'pens',
+  // System emoji as stickers. The id is 'u' and the code points, so a placed
+  // sticker does not depend on the order of the drawer's list.
+  const emojiId = (ch) => 'u' + Array.from(ch, (c) => c.codePointAt(0).toString(16)).join('_')
+  const emojiOk = (id) =>
+    /^u[0-9a-f]{2,6}(_[0-9a-f]{2,6}){0,7}$/.test(id) &&
+    id
+      .slice(1)
+      .split('_')
+      .every((v) => {
+        const n = parseInt(v, 16)
+        return n >= 0xa9 && n <= 0x10ffff && (n < 0xd800 || n > 0xdfff)
+      })
+  const emojiOf = (id) =>
+    String.fromCodePoint(
+      ...id
+        .slice(1)
+        .split('_')
+        .map((v) => parseInt(v, 16)),
     )
-  }
-  const decal = (s) =>
-    typeof s.id === 'string'
-      ? tag(+s.id.slice(5), s.a)
-      : `<img src="art/t${s.id}.webp" style="transform:rotate(${s.a}deg)" alt="">`
+  const emoji = (id) => typeof id === 'string' && id[0] === 'u'
   const validSticker = (id) =>
     (Number.isInteger(id) && id >= 0 && id <= 12) ||
-    (typeof id === 'string' && /^label\d+$/.test(id) && +id.slice(5) < all.length)
+    (typeof id === 'string' &&
+      ((/^label\d+$/.test(id) && +id.slice(5) < all.length) || emojiOk(id)))
+  const decal = (s) =>
+    typeof s.id !== 'string'
+      ? `<img src="art/t${s.id}.webp" style="transform:rotate(${s.a}deg)" alt="">`
+      : emoji(s.id)
+        ? `<span class="emo" style="transform:rotate(${s.a}deg)">${esc(emojiOf(s.id))}</span>`
+        : tag(+s.id.slice(5), s.a)
+  // Width of a new sticker in percent of the page. Notebook pages are wide.
+  const size = (id, wide) => (emoji(id) ? (wide ? 5 : 10) : wide ? 11 : 20)
+  const thumb = (id) =>
+    typeof id !== 'string'
+      ? image('t' + id)
+      : emoji(id)
+        ? `<span class="emo">${esc(emojiOf(id))}</span>`
+        : tag(+id.slice(5))
+  function used(id) {
+    const p = pref()
+    p.recent = [id, ...(p.recent || []).filter((v) => v !== id)].slice(0, 16)
+    saveOption()
+  }
+  const stickersOpen = () => !!$('#stickerbox') && !$('#stickerbox').hidden
+  // The drawer stays beside the page instead of covering it, so stickers can
+  // be taken one after another from any page.
+  function stickers(open = !stickersOpen()) {
+    let box = $('#stickerbox')
+    if (!open) {
+      if (box) box.hidden = true
+      return
+    }
+    if (!box) {
+      box = document.createElement('aside')
+      box.id = 'stickerbox'
+      box.setAttribute('aria-label', '스티커 서랍')
+      document.body.append(box)
+      box.addEventListener('input', (e) => {
+        if (e.target.id !== 'findSticker') return
+        const q = e.target.value.trim().toLowerCase()
+        let any = false
+        for (const part of $$('section', box)) {
+          let n = 0
+          for (const b of $$('button', part)) {
+            b.hidden = !!q && !b.title.toLowerCase().includes(q)
+            if (!b.hidden) n++
+          }
+          part.hidden = !n
+          any ||= !!n
+        }
+        $('.nothing', box).hidden = any
+      })
+      box.addEventListener('click', (e) => {
+        const tab = e.target.closest('nav [data-pack]')
+        if (!tab) return
+        const part = $(`section[data-pack="${tab.dataset.pack}"]`, box)
+        if (part) part.parentElement.scrollTop = part.offsetTop
+      })
+    }
+    const packs = [],
+      recent = (pref().recent || []).filter(validSticker)
+    if (recent.length)
+      packs.push([
+        'recent',
+        '최근',
+        'stickgrid',
+        recent.map((id) => btn('dec-' + id, thumb(id), '', '최근에 쓴 스티커')).join(''),
+      ])
+    packs.push([
+      'jam',
+      '쨈 그림',
+      'stickgrid art',
+      [5, 6, 7, 8, 9, 10, 11, 12, 0, 1, 2, 3, 4]
+        .map((n) => btn('dec-' + n, image('t' + n), '', '쨈 그림 ' + (n + 1)))
+        .join(''),
+    ])
+    ;(window.jamEmoji || []).forEach(([name, list], j) =>
+      packs.push([
+        'e' + j,
+        name,
+        'stickgrid',
+        list
+          .split('|')
+          .map((t) => {
+            const cut = t.indexOf(' '),
+              ch = t.slice(0, cut)
+            return btn('dec-' + emojiId(ch), `<span class="emo">${ch}</span>`, '', t.slice(cut + 1))
+          })
+          .join(''),
+      ]),
+    )
+    let i = 0
+    Object.entries(labels).forEach(([name, list], j) =>
+      packs.push([
+        'l' + j,
+        name,
+        'labelgrid',
+        list
+          .split('|')
+          .map((t) => btn('dec-label' + i, tag(i++), '', t.trim() || '테이프'))
+          .join(''),
+      ]),
+    )
+    box.innerHTML = `<div class="between"><h2>스티커</h2><input type="search" id="findSticker" placeholder="이름으로 찾기" aria-label="스티커 찾기" autocomplete="off">${btn('pen:shut', ic('close'), 'icon', '스티커 서랍 닫기')}</div>
+ <nav class="packs" aria-label="스티커 묶음">${packs.map(([k, name]) => `<button type="button" data-pack="${k}">${name}</button>`).join('')}</nav>
+ <div class="packbody">${packs.map(([k, name, cls, html]) => `<section data-pack="${k}"><h3>${name}</h3><div class="${cls}">${html}</div></section>`).join('')}<p class="nothing" hidden>찾는 스티커가 없어요.</p></div>
+ <p class="stickhelp">고른 다음 붙일 자리를 눌러요. 붙인 스티커는 글쓰기(T)에서 끌어 옮겨요.</p>`
+    box.hidden = false
+  }
   let active,
     ctx,
     cn,
@@ -166,6 +272,7 @@ window.jamPen = function ({
         : range('width', '굵기', 0.5, 32, 0.1) + range('smooth', '떨림 보정', 0, 85, 1)) +
         `<div class="flags"><label><input type="checkbox" data-val="pressure" ${p.pressure ? 'checked' : ''}> 필압 반영</label><label><input type="checkbox" data-val="guard" ${p.guard ? 'checked' : ''}> 펜만 필기 · 손가락은 이동</label></div>
  <div class="nibs">${eraser ? button('wipe', '필기만 모두 지우기') : p.slots.map((s, i) => button('slot:' + i, `<b style="color:${s.color}">●</b> ${types[s.type]} ${s.width}`)).join('') + button('pin', '＋ 자주 쓰는 펜') + (clips ? button('paste', '복사한 획 붙이기') : '')}</div>
+ <details class="howto"><summary>펜 쓰는 법</summary><ul><li>글쓰기(T)에서 펜을 <b>톡</b> 대면 그 칸을 누른 것이고, <b>끌면</b> 바로 손글씨가 돼요.</li><li>손글씨를 쓰는 중에 찍는 짧은 점은 글씨로 남아요.</li><li>펜 단추를 고르면 닿는 대로 모두 글씨예요. 펜이나 지우개 단추를 한 번 더 누르면 이 창이 열려요.</li><li>두 손가락으로 쪽을 옮기고, 벌리면 커져요. 도구 막대의 −, ＋ 단추도 같아요.</li></ul></details>
  <div class="bottomActions">${btn('pen:ok', eraser ? '지우기 시작' : p.type === 'select' ? '둘러서 선택하기' : '필기 시작', 'primary')}</div>`,
     )
     body.querySelectorAll('[data-val],#customInk').forEach((el) => {
@@ -198,7 +305,7 @@ window.jamPen = function ({
       b = $('[data-go="tool-ink"]')
     if (b) {
       b.style.color = p.color === '#ffffff' ? '#999' : p.color
-      b.title = types[p.type] + ' · ' + p.width + ' · 필통 열기'
+      b.title = types[p.type] + ' ' + p.width + ' · 한 번 더 누르면 필통'
     }
     $('#page')?.classList.toggle('fingerPan', p.guard && mode !== 'smile')
   }
@@ -234,7 +341,10 @@ window.jamPen = function ({
         /* Reading can fail after the graphics context is lost. */
       }
       rows.push(
-        ['필기판', `${cn.width}×${cn.height} (보이는 크기 ${w}×${h})`],
+        [
+          '필기판',
+          `${cn.width}×${cn.height} (쪽 크기 ${w}×${h} · 확대 ${Math.round(box().z * 100)}%${seen ? ' · 보이는 부분만 그림' : ''})`,
+        ],
         ['빈 곳이 투명한가', clear ? '예' : '아니요 · 검은 화면 가능성'],
         [
           '투명 · 지연 줄이기 · 읽기 우선',
@@ -242,6 +352,14 @@ window.jamPen = function ({
         ],
       )
     } else rows.push(['필기판', '아직 열지 않았어요. 필기할 쪽을 연 다음 다시 눌러 주세요.'])
+    // How much this page's handwriting weighs, to judge storage on a real pen.
+    const ink = paper()?.pen || [],
+      dots = ink.reduce((n, v) => n + v.p.length, 0)
+    if (ink.length)
+      rows.push([
+        '이 쪽의 필기',
+        `${ink.length}획 · 점 ${dots}개 · 획마다 평균 ${Math.round(dots / ink.length)}점 · 약 ${Math.round(JSON.stringify(ink).length / 1024)}KB`,
+      ])
     const names = { pen: '펜', touch: '손가락', mouse: '마우스' }
     for (const [type, v] of Object.entries(stat.by))
       rows.push([
@@ -287,6 +405,11 @@ window.jamPen = function ({
     if (id === 'ok') {
       saveOption()
       closeModal()
+      update()
+      return
+    }
+    if (id === 'shut') {
+      stickers(false)
       update()
       return
     }
@@ -477,31 +600,51 @@ window.jamPen = function ({
   // The daily page has a different photo/notes split in portrait. Store its
   // source frame so annotations on the note stay on the note on a wider PC.
   let frames = {},
+    reach = {},
     projected = new WeakMap()
-  function measure(canvas) {
-    const page = canvas.getBoundingClientRect()
+  // Where the writing area of the page is on screen, and how much the page is
+  // magnified. The canvas is laid over this box, or over the part of it on screen.
+  function box() {
+    const host = (cn?.isConnected ? cn : $('#draw'))?.parentElement
+    if (!host) return { left: 0, top: 0, width: 1, height: 1, z: 1 }
+    const r = host.getBoundingClientRect(),
+      z = host.offsetWidth ? r.width / host.offsetWidth : 1
+    return {
+      left: r.left + host.clientLeft * z,
+      top: r.top + host.clientTop * z,
+      width: host.clientWidth * z,
+      height: host.clientHeight * z,
+      z,
+    }
+  }
+  function measure(page) {
     frames = {}
+    reach = {}
     projected = new WeakMap()
     if (!page.width || !page.height || !$('#words')) return
-    for (const [name, selector] of [
-      ['words', '#words'],
-      ['photo', '#page .photo'],
+    // The note once ended above a stamp box. Strokes stay tied to that
+    // shorter frame, so handwriting from before keeps its place and its
+    // proportions now that the note runs to the foot of the page.
+    const was = ($('#page .was')?.offsetHeight || 0) * page.z
+    for (const [name, selector, cut] of [
+      ['words', '#words', was],
+      ['photo', '#page .photo', 0],
     ]) {
       const box = $(selector)?.getBoundingClientRect()
-      if (box?.width && box.height)
-        frames[name] = [
-          clamp((box.left - page.left) / page.width),
-          clamp((box.top - page.top) / page.height),
-          clamp(box.width / page.width),
-          clamp(box.height / page.height),
-        ]
+      if (!box?.width || !box.height) continue
+      const area = (tall) => [
+        clamp((box.left - page.left) / page.width),
+        clamp((box.top - page.top) / page.height),
+        clamp(box.width / page.width),
+        clamp(tall / page.height),
+      ]
+      reach[name] = area(box.height)
+      frames[name] = area(Math.max(box.height - cut, box.height * 0.2))
     }
   }
   function anchorFor(x, y) {
-    for (const [name, area] of Object.entries(frames)) {
-      const [a, b, u, v] = area
-      if (x >= a && x <= a + u && y >= b && y <= b + v) return [name, ...area]
-    }
+    for (const [name, [a, b, u, v]] of Object.entries(reach))
+      if (x >= a && x <= a + u && y >= b && y <= b + v) return [name, ...frames[name]]
   }
   function project(s) {
     if (!s.anchor || !frames[s.anchor[0]]) return s
@@ -539,25 +682,81 @@ window.jamPen = function ({
       canvas.style.visibility = ''
     })
   }
+  const bounds = new WeakMap()
+  function extent(s) {
+    let area = bounds.get(s)
+    if (!area) {
+      area = [1, 1, 0, 0]
+      for (const [a, b] of s.p) {
+        area[0] = Math.min(a, area[0])
+        area[1] = Math.min(b, area[1])
+        area[2] = Math.max(a, area[2])
+        area[3] = Math.max(b, area[3])
+      }
+      bounds.set(s, area)
+    }
+    return area
+  }
+  // The part of a magnified page that the canvas holds, in page px: x, y,
+  // width, height. Null while the canvas covers the whole page.
+  let seen = null
+  function onScreen(page) {
+    const port = (cn.closest('.scrollPaper') || $('#book'))?.getBoundingClientRect()
+    if (!port) return null
+    const z = page.z,
+      edge = 64 / z
+    // The size follows the frame, not the scroll position, so that moving
+    // around the page never allocates a new canvas.
+    const u = Math.min(w, Math.ceil(Math.min(port.width, innerWidth) / z + 2 * edge)),
+      v = Math.min(h, Math.ceil(Math.min(port.height, innerHeight) / z + 2 * edge))
+    return [
+      clamp(Math.floor((Math.max(port.left, 0) - page.left) / z - edge), 0, w - u),
+      clamp(Math.floor((Math.max(port.top, 0) - page.top) / z - edge), 0, h - v),
+      u,
+      v,
+    ]
+  }
+  function inSight(s) {
+    const [l, t, r, b] = extent(s),
+      m = (s.w * w) / (s.base || 500) + 18
+    return (
+      r * w + m >= seen[0] &&
+      l * w - m <= seen[0] + seen[2] &&
+      b * h + m >= seen[1] &&
+      t * h - m <= seen[1] + seen[3]
+    )
+  }
   function redraw() {
     const next = $('#draw')
     if (cn && cn !== next) release(cn)
     cn = next
     if (!cn) return
-    w = cn.clientWidth
-    h = cn.clientHeight
+    const host = cn.parentElement
+    w = host.clientWidth
+    h = host.clientHeight
     if (!w || !h) return
+    const page = box()
     // Only resize when dimensions change. Repeated allocations while erasing
     // can exhaust WebKit's total canvas budget before garbage collection.
-    const ratio = Math.min(
-      2.25,
-      Math.max(1.5, devicePixelRatio || 1),
-      Math.sqrt(4000000 / (w * h)),
-      4096 / Math.max(w, h),
+    const want = Math.min(2.25, Math.max(1.5, devicePixelRatio || 1)) * page.z
+    const fit = (a, b) => Math.min(want, Math.sqrt(4000000 / (a * b)), 4096 / Math.max(a, b))
+    let ratio = fit(w, h)
+    seen = null
+    if (page.z > 1.01 && ratio < want * 0.92) {
+      // The whole magnified page would be soft. Hold only what is on screen.
+      seen = onScreen(page)
+      if (seen) ratio = fit(seen[2], seen[3])
+    }
+    const [x, y, u, v] = seen || [0, 0, w, h]
+    const W = Math.max(1, Math.floor(u * ratio)),
+      H = Math.max(1, Math.floor(v * ratio))
+    Object.assign(
+      cn.style,
+      seen
+        ? { left: x + 'px', top: y + 'px', width: u + 'px', height: v + 'px' }
+        : { left: '', top: '', width: '', height: '' },
     )
-    const W = Math.max(1, Math.floor(w * ratio)),
-      H = Math.max(1, Math.floor(h * ratio))
-    measure(cn)
+    measure(page)
     if (cn.width !== W || cn.height !== H) {
       cn.width = 1
       cn.height = H
@@ -566,9 +765,12 @@ window.jamPen = function ({
     ctx = cn.getContext('2d', contextOptions)
     recover(cn)
     if (!ctx || ctx.isContextLost?.()) return
-    ctx.setTransform(W / w, 0, 0, H / h, 0, 0)
-    ctx.clearRect(0, 0, w, h)
-    for (const s of paper().pen) paint(ctx, project(s), w, h)
+    ctx.setTransform(W / u, 0, 0, H / v, (-x * W) / u, (-y * H) / v)
+    ctx.clearRect(x, y, u, v)
+    for (const stroke of paper().pen) {
+      const s = project(stroke)
+      if (!seen || inSight(s)) paint(ctx, s, w, h)
+    }
   }
   let waiting = false
   function unselect(cancel = true) {
@@ -635,9 +837,19 @@ window.jamPen = function ({
       `<div class="selectionActions">${set.size}획 ${button('copy', '복사')}${button('cut', '이동')}${button('remove', '삭제')}${button('cancel', '닫기')}</div>`,
     )
   }
-  function start(e, rect, type) {
+  function start(e, rect, type, quiet = false) {
     if (e.pointerType === 'pen') guard = performance.now() + 350
-    if (!ctx || cn !== $('#draw') || w !== cn.clientWidth || h !== cn.clientHeight) redraw()
+    const host = $('#draw')?.parentElement,
+      px = ((e.clientX - rect.left) / rect.width) * w,
+      py = ((e.clientY - rect.top) / rect.height) * h
+    if (
+      !ctx ||
+      cn !== $('#draw') ||
+      w !== host?.clientWidth ||
+      h !== host?.clientHeight ||
+      (seen && (px < seen[0] || py < seen[1] || px > seen[0] + seen[2] || py > seen[1] + seen[3]))
+    )
+      redraw()
     if (!ctx) {
       msg('필기 화면을 열 수 없어요. 다른 탭을 닫고 다시 시도해 주세요.')
       return
@@ -673,6 +885,8 @@ window.jamPen = function ({
       drawn: 0,
       prev: null,
       dirty: false,
+      quiet,
+      z: rect.width / w || 1,
       type: e.pointerType || 'mouse',
       began: e.timeStamp,
       seen: e.timeStamp,
@@ -683,6 +897,7 @@ window.jamPen = function ({
     if (shape(k) || k === 'high') {
       const live = document.createElement('canvas')
       live.id = 'liveInk'
+      live.style.cssText = cn.style.cssText
       if (k === 'high') live.style.opacity = 0.36
       live.width = cn.width
       live.height = cn.height
@@ -695,30 +910,18 @@ window.jamPen = function ({
         msg('그림을 표시할 수 없어요. 다른 탭을 닫고 다시 시도해 주세요.')
         return
       }
-      active.ghost.setTransform(cn.width / w, 0, 0, cn.height / h, 0, 0)
+      active.ghost.setTransform(ctx.getTransform())
     }
     sample(e)
     flush()
   }
-  const bounds = new WeakMap()
   function erase(x, y) {
     const r = paper(),
       radius = pref().size / 2
     const next = r.pen.filter((stroke) => {
       const s = project(stroke)
       if (s.k === 'rub') return true
-      let box = bounds.get(s)
-      if (!box) {
-        box = [1, 1, 0, 0]
-        for (const [a, b] of s.p) {
-          box[0] = Math.min(a, box[0])
-          box[1] = Math.min(b, box[1])
-          box[2] = Math.max(a, box[2])
-          box[3] = Math.max(b, box[3])
-        }
-        bounds.set(s, box)
-      }
-      const [l, t, u, v] = box,
+      const [l, t, u, v] = extent(s),
         R = radius + s.w * 0.55
       if (x < l * w - R || x > u * w + R || y < t * h - R || y > v * h + R) return true
       if (s.k === 'box')
@@ -777,7 +980,7 @@ window.jamPen = function ({
     }
     let f = e.pointerType === 'pen' && p.pressure ? e.pressure || last?.[2] || 0.5 : 0.5
     if (last) {
-      let d = Math.hypot((x - last[0]) * w, (y - last[1]) * h)
+      const d = Math.hypot((x - last[0]) * w, (y - last[1]) * h) * active.z
       if (d < 0.16) return
       // Steady a slow stroke without dragging behind quick Korean pen turns.
       const q = end ? 0 : (p.smooth * 0.01) / (1 + d * d * 0.033)
@@ -808,6 +1011,8 @@ window.jamPen = function ({
     raf = 0
     if (!active) return
     const { s, ghost, drawn } = active
+    // A pen that has only touched down in typing mode may be a tap.
+    if (active.quiet && s.p.length < 2) return
     if (s.k === 'whole') {
       if (active.dirty) {
         redraw()
@@ -841,6 +1046,7 @@ window.jamPen = function ({
     if (!active) return
     cancelAnimationFrame(raf)
     if (e?.type === 'pointerup') sample(e, true)
+    active.quiet = false
     flush()
     const { s, ghost, erased } = active
     if (!shape(s.k) && s.k !== 'whole') {
@@ -878,7 +1084,7 @@ window.jamPen = function ({
     unselect()
     release(cn)
     release(active?.ghost?.canvas)
-    active = ctx = cn = null
+    active = ctx = cn = seen = null
     $('#liveInk')?.remove()
   }
   function flip(dir) {
@@ -959,24 +1165,35 @@ window.jamPen = function ({
     start,
     move,
     finish,
+    // Drops the stroke in hand. True when the page itself is unchanged.
     cancelTouch() {
-      if (!active) return
+      if (!active) return false
       cancelAnimationFrame(raf)
       raf = 0
-      if (active.ghost) {
-        release(active.ghost.canvas)
-        active.ghost.canvas.remove()
+      const { ghost, erased, quiet, drawn } = active
+      if (ghost) {
+        release(ghost.canvas)
+        ghost.canvas.remove()
       }
       active = null
-      redraw()
+      if (!quiet || drawn || erased) redraw()
+      return !erased
     },
     leave,
     flip,
     stickers,
+    stickersOpen,
+    picked() {
+      if (matchMedia('(max-width: 780px), (orientation: portrait)').matches) stickers(false)
+    },
+    used,
+    size,
     decal,
     valid,
     validSticker,
     unselect,
+    box,
+    windowed: () => !!seen,
     palm: (e) => performance.now() < guard || e.width > 45 || e.height > 45,
   }
 }

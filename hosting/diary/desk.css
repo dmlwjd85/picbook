@@ -112,14 +112,16 @@ body.inside nav button {
   border-radius: 10px;
   font-weight: 650;
 }
+/* Two fingers move and magnify the page inside the diary, so the browser
+   must not zoom the whole screen as well. */
 #page.fingerPan,
 #page.fingerPan #draw.armed {
-  touch-action: pan-x pan-y pinch-zoom;
+  touch-action: pan-x pan-y;
 }
 #page,
 .photo,
 #book {
-  touch-action: pan-y pinch-zoom;
+  touch-action: pan-y;
 }
 dialog.pens,
 .moneybox,
@@ -664,10 +666,10 @@ body.inside .paperBar .tools button {
 }
 .workPaper:not(.drawing),
 .workPaper:not(.drawing) textarea {
-  touch-action: pan-x pan-y pinch-zoom;
+  touch-action: pan-x pan-y;
 }
 .workPaper.fingerPan.drawing #draw {
-  touch-action: pan-x pan-y pinch-zoom;
+  touch-action: pan-x pan-y;
 }
 .paperContent {
   display: grid;
@@ -1573,3 +1575,797 @@ body.inside .bound.backwards #leaves.turnCopy {
 #syncStatus { font-size:13px; color:var(--red); }
 .clashGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 .clashText { white-space:pre-wrap; overflow-wrap:anywhere; max-height:25vh; overflow:auto; }
+
+/* One tool bar for every writable page. It takes its own strip on the chosen
+   edge of the screen, so it never covers the paper. */
+.inside main {
+  display: grid;
+  grid-template: 'sub' auto 'book' minmax(0, 1fr) 'foot' auto / minmax(0, 1fr);
+}
+.inside main[data-dock='top'] {
+  grid-template: 'sub' auto 'dock' auto 'book' minmax(0, 1fr) 'foot' auto / minmax(0, 1fr);
+}
+.inside main[data-dock='bottom'] {
+  grid-template: 'sub' auto 'book' minmax(0, 1fr) 'dock' auto 'foot' auto / minmax(0, 1fr);
+}
+.inside main[data-dock='left'] {
+  grid-template: 'sub sub' auto 'dock book' minmax(0, 1fr) 'foot foot' auto / auto minmax(0, 1fr);
+}
+.inside main[data-dock='right'] {
+  grid-template: 'sub sub' auto 'book dock' minmax(0, 1fr) 'foot foot' auto / minmax(0, 1fr) auto;
+}
+#sub {
+  grid-area: sub;
+}
+#book {
+  grid-area: book;
+  min-width: 0;
+}
+#foot {
+  grid-area: foot;
+}
+#dock {
+  grid-area: dock;
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 5px 10px;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  background: var(--milk);
+  border-bottom: 1px solid var(--edge);
+  color: var(--sub);
+}
+#dock > :first-child {
+  margin-left: auto;
+}
+#dock > :last-child {
+  margin-right: auto;
+}
+main[data-dock='bottom'] #dock {
+  border-bottom: 0;
+  border-top: 1px solid var(--edge);
+}
+#dock[aria-orientation='vertical'] {
+  flex-direction: column;
+  padding: 10px 5px;
+  border-bottom: 0;
+}
+#dock[aria-orientation='vertical'] > :first-child {
+  margin: auto 0 0;
+}
+#dock[aria-orientation='vertical'] > :last-child {
+  margin: 0 0 auto;
+}
+main[data-dock='left'] #dock {
+  border-right: 1px solid var(--edge);
+}
+main[data-dock='right'] #dock {
+  border-left: 1px solid var(--edge);
+}
+#dock .tools,
+#dock .zoomer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+#dock[aria-orientation='vertical'] :is(.tools, .zoomer) {
+  flex-direction: column;
+}
+body.inside #dock button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 22px;
+  color: inherit;
+}
+body.inside #dock button:not(:disabled):hover {
+  background: var(--cream);
+}
+body.inside #dock button[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--red);
+  box-shadow: inset 0 0 0 1.5px var(--red);
+}
+#dock button:disabled {
+  opacity: 0.35;
+}
+/* The pen or eraser in hand opens its settings when pressed again. */
+#dock [data-go='tool-ink'][aria-pressed='true']::after,
+#dock [data-go='tool-eraser'][aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  border: 4px solid transparent;
+  border-right-color: var(--red);
+  border-bottom-color: var(--red);
+}
+#dock .tools i {
+  display: block;
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--edge);
+}
+#dock[aria-orientation='vertical'] .tools i {
+  width: 22px;
+  height: 1px;
+  margin: 4px 0;
+}
+body.inside #dock .zoomval {
+  width: auto;
+  min-width: 54px;
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+body.inside #dock[aria-orientation='vertical'] .zoomval {
+  width: 44px;
+  min-width: 0;
+  padding: 0;
+  font-size: 12px;
+}
+body.inside #dock .grip {
+  display: grid;
+  grid-template-columns: repeat(2, 4px);
+  gap: 3px;
+  place-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+#dock .grip i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+body.dockMoving #dock .grip {
+  cursor: grabbing;
+}
+#dockzone {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--red) 22%, transparent);
+  border: 2px dashed var(--red);
+  transition:
+    left 0.12s,
+    top 0.12s,
+    width 0.12s,
+    height 0.12s;
+}
+.dockmap {
+  display: grid;
+  grid-template: 'top top top' 46px 'left mid right' 118px 'bottom bottom bottom' 46px / 72px 1fr 72px;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+.dockmap button {
+  justify-content: center;
+  border: 1.5px dashed var(--edge);
+  border-radius: 12px;
+  background: var(--milk);
+  font-weight: 700;
+}
+.dockmap .at-top {
+  grid-area: top;
+}
+.dockmap .at-bottom {
+  grid-area: bottom;
+}
+.dockmap .at-left {
+  grid-area: left;
+}
+.dockmap .at-right {
+  grid-area: right;
+}
+.dockmap span {
+  grid-area: mid;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--sub);
+}
+.dockmap .selected,
+.dockmap button:hover {
+  border-style: solid;
+  border-color: transparent;
+  background: var(--red);
+  color: white;
+}
+@media (max-width: 520px) {
+  body.inside #dock button {
+    width: 38px;
+    height: 38px;
+    font-size: 20px;
+  }
+  #dock {
+    gap: 2px 6px;
+    padding: 4px 6px;
+  }
+  body.inside #dock .zoomval {
+    min-width: 46px;
+    font-size: 13px;
+  }
+}
+
+/* A magnified page scrolls inside the book. The sheet is scaled as a whole. */
+#book.zoomed {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#book.zoomed::before,
+#book.zoomed #rings,
+#book.zoomed #ribbon {
+  display: none;
+}
+#book.zoomed,
+#book.zoomed #page:not(.drawing),
+#book.zoomed .photo,
+#book.zoomed #page:not(.drawing) #words {
+  touch-action: pan-x pan-y;
+}
+
+/* The sticker drawer stays open beside the page. */
+#stickerbox {
+  position: fixed;
+  z-index: 19;
+  right: 12px;
+  top: calc(var(--bar) + 12px);
+  bottom: 46px;
+  width: min(372px, 46vw);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--cream);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  box-shadow: 0 10px 32px #3d1b0a3d;
+}
+main[data-dock='top'] ~ #stickerbox {
+  top: calc(var(--bar) + 68px);
+}
+main[data-dock='bottom'] ~ #stickerbox {
+  bottom: 102px;
+}
+main[data-dock='right'] ~ #stickerbox {
+  right: 68px;
+}
+#stickerbox > .between {
+  gap: 8px;
+  padding: 12px 10px 8px 16px;
+}
+#stickerbox h2 {
+  font: 21px/1.2 Jua;
+  white-space: nowrap;
+}
+#findSticker {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--milk);
+  color: var(--coffee);
+  font-size: 14px;
+}
+#stickerbox .packs {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  padding: 0 12px 8px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+#stickerbox .packs button {
+  flex: none;
+  padding: 6px 11px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--milk);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+#stickerbox .packs button:hover {
+  background: var(--red);
+  border-color: transparent;
+  color: white;
+}
+#stickerbox .packbody {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0 12px 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#stickerbox h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 8px 2px 6px;
+  background: var(--cream);
+  font: 16px/1.2 Jua;
+}
+.stickgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 4px;
+}
+.stickgrid.art {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+}
+.stickgrid button {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  border-radius: 12px;
+  container-type: inline-size;
+}
+.stickgrid button:hover,
+#stickerbox .labelgrid button:hover {
+  background: var(--milk);
+}
+.stickgrid img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#stickerbox .labelgrid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  padding: 2px 0 8px;
+}
+.emo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  font:
+    400 76cqw/1 'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Noto Color Emoji',
+    sans-serif;
+  letter-spacing: 0;
+  user-select: none;
+}
+.stickhelp {
+  flex: none;
+  margin: 0;
+  padding: 8px 14px;
+  border-top: 1px dashed var(--edge);
+  color: var(--sub);
+  font-size: 12.5px;
+}
+#stickerbox .nothing {
+  padding: 28px 0;
+  text-align: center;
+  color: var(--sub);
+}
+@media (max-width: 780px), (orientation: portrait) {
+  #stickerbox,
+  main[data-dock] ~ #stickerbox {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: calc(40px + var(--safe));
+    width: auto;
+    height: min(48dvh, 440px);
+  }
+  main[data-dock='bottom'] ~ #stickerbox {
+    bottom: calc(98px + var(--safe));
+  }
+}
+.howto ul {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* The day's page: a small seal in the date line shows whether the day was
+   stamped and opens the 퇴근 도장 screen. */
+#seal {
+  display: contents;
+}
+.sealbtn {
+  flex: none;
+  width: clamp(34px, 8.6cqmin, 58px);
+  height: clamp(34px, 8.6cqmin, 58px);
+  margin-left: 0.6cqw;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.sealbtn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 1px 1px #78332326);
+}
+.sealbtn.empty {
+  border: 1.5px dashed #dfb493;
+  background: #fff9ee;
+  color: #c2895f;
+}
+.sealbtn.empty svg {
+  width: 54%;
+  height: 54%;
+}
+.sealbtn:hover {
+  background: var(--milk);
+}
+/* How much taller the note became when the stamp box left the page. The pen
+   and the ruled lines read this to keep earlier pages as they were. */
+.inside .was {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  width: 0;
+  height: 20.8cqh;
+}
+@media (max-width: 780px), (orientation: portrait) {
+  .inside .was {
+    height: calc(min(19cqh, 28cqw) + 2.8cqh);
+  }
+}
+
+/* 퇴근 도장 screen */
+#stampsheet .daypick {
+  display: inline-flex;
+  align-items: center;
+}
+.inside #stampsheet .stampbox {
+  height: 27cqh;
+  margin-top: 0.6cqh;
+  gap: 5cqw;
+}
+.inside #stampsheet #station {
+  width: min(25cqh, 34cqw);
+  height: min(25cqh, 34cqw);
+  min-width: 92px;
+  min-height: 92px;
+}
+.inside #stampsheet .stampacts {
+  width: min(50cqw, 44cqh);
+  gap: 0.9cqh;
+  justify-items: start;
+}
+.inside #stampsheet .stampacts button {
+  width: 100%;
+}
+.stampname {
+  font: clamp(21px, 5.6cqmin, 42px) Jua;
+  color: var(--coffee);
+  line-height: 1.15;
+}
+:is([data-theme='1'], [data-theme='2']) .inside .stampname {
+  font-family: Georgia, 'Noto Serif CJK KR', serif;
+  font-weight: 600;
+}
+#stampstate {
+  font-size: clamp(13px, 2.9cqmin, 21px);
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+  min-height: 1.3em;
+}
+#stampstate.done {
+  color: #317064;
+  font-weight: 650;
+}
+.stampchoice {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 2fr);
+  gap: 0.7cqh;
+}
+.stampchoice h3 {
+  font: clamp(14px, 3.3cqmin, 24px) Jua;
+  color: var(--coffee);
+  display: flex;
+  align-items: baseline;
+  gap: 1.2cqw;
+  border-top: 1px dashed #e7d0b7;
+  padding-top: 1cqh;
+}
+.stampchoice h3 small {
+  font: 500 clamp(11px, 2.3cqmin, 15px) / 1.2 inherit;
+  font-family: Pretendard, 'Noto Sans KR', sans-serif;
+  color: var(--sub);
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.5cqmin;
+  min-height: 0;
+}
+.choices button {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.5cqmin 0.2cqmin;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  position: relative;
+  font-size: clamp(10px, 2.25cqmin, 15px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--coffee);
+}
+.choices img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.choices button:hover {
+  background: var(--milk);
+}
+.choices button.selected {
+  border-color: #d8534b;
+  background: #ffecdb;
+}
+.choices .have:before {
+  content: '✓';
+  position: absolute;
+  top: 2%;
+  right: 4%;
+  display: grid;
+  place-items: center;
+  width: clamp(14px, 3.4cqmin, 22px);
+  height: clamp(14px, 3.4cqmin, 22px);
+  border-radius: 50%;
+  background: #28776c;
+  color: #fff;
+  font-size: clamp(9px, 2cqmin, 13px);
+  z-index: 1;
+}
+.monthstep {
+  justify-content: center;
+  gap: 2cqw;
+  font-size: clamp(14px, 3.2cqmin, 22px);
+  color: var(--coffee);
+}
+.inside .stampcal .calday {
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 0.3cqmin 0.9cqmin;
+  font-size: clamp(11px, 2.5cqmin, 18px);
+  text-decoration: none;
+}
+.inside .stampcal .calday img {
+  inset: 0;
+  margin: auto;
+  width: min(86%, 11cqh);
+  height: 86%;
+  object-fit: contain;
+  opacity: 0.96;
+}
+.inside .stampcal .calday.isToday {
+  box-shadow: inset 0 -3px var(--red);
+}
+
+/* The page beside the day's record */
+.glance {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: 1.7cqh;
+  font-size: clamp(13px, 3cqmin, 22px);
+  color: var(--ink);
+}
+.glance h3 {
+  font: clamp(15px, 3.6cqmin, 26px) Jua;
+  color: var(--coffee);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5cqh;
+}
+.glink {
+  font:
+    600 clamp(11px, 2.4cqmin, 16px) Pretendard,
+    'Noto Sans KR',
+    sans-serif;
+  color: var(--sub);
+  gap: 2px;
+}
+.glink svg {
+  width: 1em;
+  height: 1em;
+}
+.gday {
+  background: #ffe6dc;
+  color: #b23431;
+  font-weight: 650;
+  border-radius: 12px;
+  padding: 0.9cqh 2.2cqw;
+}
+.gtable {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gtable li {
+  display: grid;
+  grid-template-columns: 2.1em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.55cqh 0;
+  border-bottom: 1px dashed #e7d0b7;
+}
+.gtable b {
+  width: 1.65em;
+  height: 1.65em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffe6dc;
+  color: #b23431;
+  font-size: 0.82em;
+}
+.gtable span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gtable .away span {
+  color: var(--sub);
+}
+.gtable em {
+  font-style: normal;
+  font-size: 0.72em;
+  font-weight: 650;
+  color: #317064;
+  background: #e4f1df;
+  border-radius: 20px;
+  padding: 0.15em 0.7em;
+}
+.gnotes {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5cqh 1em;
+}
+.gnotes dt {
+  font-weight: 650;
+  color: #95592e;
+  white-space: nowrap;
+}
+.gnotes dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.gsoon {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5cqh;
+}
+.gsoon li {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5em;
+}
+.gsoon b {
+  text-align: center;
+  background: var(--red);
+  color: #fff;
+  border-radius: 20px;
+  font-size: 0.78em;
+  padding: 0.18em 0;
+}
+.gsoon small {
+  color: var(--sub);
+  font-size: 0.82em;
+}
+.gnone {
+  color: var(--sub);
+  line-height: 1.55;
+  display: grid;
+  gap: 1cqh;
+  justify-items: start;
+}
+.glinks {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8cqmin;
+  border-top: 1px dashed #e7d0b7;
+  padding-top: 1.3cqh;
+}
+.glinks .soft {
+  font-size: clamp(12px, 2.6cqmin, 17px);
+  padding: 0.9cqmin 2cqmin;
+}
+#rightpage .albumheading .pillbtn {
+  font-size: clamp(11px, 2.5cqmin, 15px);
+  padding: 0.5cqmin 1.8cqmin;
+}
+@media (max-width: 430px) {
+  body.inside #dock button {
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+    border-radius: 10px;
+  }
+  body.inside #dock .grip {
+    width: 26px;
+  }
+  #dock {
+    gap: 2px 4px;
+    padding: 4px;
+  }
+  #dock .tools,
+  #dock .zoomer {
+    gap: 2px;
+  }
+  #dock .tools i {
+    margin: 0 2px;
+  }
+  body.inside #dock .zoomval {
+    min-width: 40px;
+    padding: 0 2px;
+    font-size: 12px;
+  }
+  body.inside #dock[aria-orientation='vertical'] .zoomval {
+    width: 34px;
+    font-size: 11px;
+  }
+}
+
+.glance h3 small {
+  font:
+    600 0.6em Pretendard,
+    'Noto Sans KR',
+    sans-serif;
+  color: var(--sub);
+  margin-left: 0.4em;
+}
+.twoYears {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+:is([data-theme='1'], [data-theme='2']) .inside .choices button.selected,
+:is([data-theme='1'], [data-theme='2']) .inside .calday.selected {
+  border-color: var(--red);
+  background: var(--milk);
+}
+:is([data-theme='1'], [data-theme='2']) .inside :is(.gtable b, .gday) {
+  background: var(--milk);
+  color: var(--coffee);
+}
+:is([data-theme='1'], [data-theme='2']) .inside .gnotes dt {
+  color: var(--sub);
+}
