@@ -43,6 +43,23 @@ export function valid(s: Setup): boolean {
 export function activePass(pass?: { state?: string; expiresAt?: string }, now = Date.now()) {
   return pass?.state === 'active' && (!pass.expiresAt || Date.parse(pass.expiresAt) > now)
 }
+// The last confirmed visit may open the diary while the server is out of reach:
+// same account, finished settings and a pass that would still hold today.
+export function canReopen(
+  last: { uid?: string; setup?: Setup; pass?: { state?: string; expiresAt?: string } | null } | null,
+  uid: string,
+  now = Date.now(),
+) {
+  return (
+    !!last &&
+    !!uid &&
+    last.uid === uid &&
+    !!last.setup &&
+    valid(last.setup) &&
+    last.setup.step === 'ready' &&
+    (last.setup.pilotId === pilot || activePass(last.pass ?? undefined, now))
+  )
+}
 export function change(prev: Setup | undefined, next: Setup, action: 'activate' | 'save'): Setup {
   if (action === 'activate') {
     if (prev?.pilotId === pilot) return prev
