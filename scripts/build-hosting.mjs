@@ -109,6 +109,8 @@ for (const scene of cases) for (const root of scene.root) checkExample(scene.wor
 await cp(new URL('lab.html', picbookDist), new URL('index.html', out))
 await mkdir(new URL('playground/', out))
 await cp(new URL('playground.html', picbookDist), new URL('playground/index.html', out))
+await mkdir(new URL('tools/', out))
+await cp(new URL('tools.html', picbookDist), new URL('tools/index.html', out))
 await attachScreens(out)
 
 await writeFile(
@@ -165,7 +167,7 @@ const missing = [
     'icons/boardgameworld.webp',
     'icons/starlight-wardrobe.webp',
   ])).map((name) => 'apps/' + name),
-  ...(await listMissing(out, ['index.html', 'ads.txt', 'playground/index.html'])),
+  ...(await listMissing(out, ['index.html', 'ads.txt', 'playground/index.html', 'tools/index.html'])),
 ]
 if (missing.length) throw new Error('호스팅 산출물에 필요한 파일이 없습니다: ' + missing.join(', '))
 

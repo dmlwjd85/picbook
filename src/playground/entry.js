@@ -16,7 +16,7 @@ if (game) {
 const query = playgroundAuthQuery(game?.[0], params.get('pack'), params)
 const account = import.meta.env.BASE_URL
 const welcome = document.querySelector('#welcome')
-document.querySelector('#home').insertAdjacentHTML('afterbegin', labHeader(true))
+document.querySelector('#home').insertAdjacentHTML('afterbegin', labHeader('playground'))
 document.querySelector('footer .logo').innerHTML = logo
 const login = document.querySelector('a.login')
 login.href = account + 'login' + query

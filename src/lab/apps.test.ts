@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import playground from '../../playground.html?raw'
+import toolbox from '../../tools.html?raw'
 import { boardShelf, playgroundPath, playgroundReturn } from '../lib/playgroundEntry'
-import { apps, games, siteLink, shareLink } from './apps.ts'
+import { apps, games, siteLink, shareLink, tools } from './apps.ts'
 
 describe('비춤 연구소 앱 등록', () => {
   it('모든 앱은 공개 주소와 이름, 설명, 아이콘을 제공한다', () => {
@@ -50,8 +51,20 @@ describe('비춤 연구소 앱 등록', () => {
     expect(playground).not.toMatch(/href="https:\/\/dmlwjd85|href="\/catchhunter\//)
   })
 
-  it('수업용 놀이터에 광고 스크립트나 광고 단위를 넣지 않는다', () => {
-    expect(playground).not.toMatch(/adsbygoogle|googlesyndication|doubleclick|data-ad-slot/i)
+  it('수업용 놀이터와 선생님 도구모음에 광고 스크립트나 광고 단위를 넣지 않는다', () => {
+    for (const page of [playground, toolbox])
+      expect(page).not.toMatch(/adsbygoogle|googlesyndication|doubleclick|data-ad-slot/i)
+  })
+
+  it('도구는 저장한 내용이 남아 있는 원래 주소로 열고 연습은 가상 자료만 쓴다', () => {
+    expect(tools.map(([id]) => id)).toContain('assignment')
+    for (const [, { game, tool }] of tools) {
+      expect(game).toBeUndefined()
+      expect([tool.category, tool.cover, tool.action, tool.description].every(Boolean)).toBe(true)
+    }
+    const { href, tool } = apps.assignment
+    expect(siteLink(href, 'bichum.net')).toBe('https://dmlwjd85.github.io/sb/class/')
+    expect(tool?.practice?.href).toMatch(/^https:\/\/dmlwjd85\.github\.io\/sb\/class\/practice\.html\?/)
   })
 
   it('캐치헌터는 비춤 세션을 유지하고 QR은 공식 주소만 공유한다', () => {

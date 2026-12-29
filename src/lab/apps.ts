@@ -1,5 +1,6 @@
 // Public launch links only. Every entry appears in 비춤 연구소 → 비춤 앱.
 // Adding a game also publishes its start button and classroom QR in 놀이터.
+// Adding a tool also publishes its card in 도구모음.
 import planet from './p5.webp'
 import pages from './pages.svg'
 import numberArt from './number.svg'
@@ -10,6 +11,8 @@ import chimera from '../../hosting/apps/icons/chimera-defense.webp'
 import boardgame from '../../hosting/apps/icons/boardgameworld.webp'
 import starlight from '../../hosting/apps/icons/starlight-wardrobe.webp'
 import river from '../playground/previews/river.webp'
+import classroom from '../tools/classroom.webp'
+import assignment from '../tools/assignment.svg'
 
 type Game = {
   compact?: boolean
@@ -19,6 +22,14 @@ type Game = {
   description: string
   share: string
 }
+type Tool = {
+  category: string
+  cover: string
+  action: string
+  description: string
+  // A trial with made-up data. Never link to a real school from here.
+  practice?: { name: string; href: string }
+}
 type LabApp = {
   name: string
   href: string
@@ -26,6 +37,7 @@ type LabApp = {
   image?: string
   icon?: string
   game?: Game
+  tool?: Tool
 }
 
 export const apps: Record<string, LabApp> = {
@@ -82,10 +94,22 @@ export const apps: Record<string, LabApp> = {
       share: '친구들과 함께할 때는 동네방네에서 ‘참가하기’를 누르고 방 번호를 입력해요.',
     },
   },
+  // The roster drafts live in this origin's browser storage. Open the original address
+  // instead of copying or framing it, or teachers lose sight of their saved work.
+  assignment: {
+    name: '쨈\'s 반배정 노트', href: 'https://dmlwjd85.github.io/sb/class/', image: assignment,
+    summary: '우리 반 명단부터 새 학년 반배정까지 도와요.',
+    tool: {
+      category: '새 학년 준비', cover: classroom, action: '반배정 열기',
+      description: '담임 선생님이 명단과 조건을 적으면\n부장 선생님이 모아서 반을 나눠요.',
+      practice: { name: '가상 명단으로 연습', href: 'https://dmlwjd85.github.io/sb/class/practice.html?role=tour&new=1' },
+    },
+  },
   school: { name: '학교에서 비춤 쓰기', href: '/picbook/school/', icon: 'book', summary: '우리 교실의 학습 공간으로 들어가요.' },
 }
 
 export const games = Object.entries(apps).filter((entry): entry is [string, LabApp & { game: Game }] => !!entry[1].game)
+export const tools = Object.entries(apps).filter((entry): entry is [string, LabApp & { tool: Tool }] => !!entry[1].tool)
 export function siteLink(href: string, host = location.hostname) {
   return host.endsWith('.github.io') && href.startsWith('/') ? 'https://bichum.net' + href : href
 }
