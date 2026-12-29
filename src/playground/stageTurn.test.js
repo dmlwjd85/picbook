@@ -425,3 +425,31 @@ describe('한눈탐정의 테마별 코인과 하트', () => {
     expect((await reopen()).hearts()).toEqual({ 'spot-1':3 })
   })
 })
+
+describe('완벽한 탐정 배지 저장', () => {
+  it.each(['lens', 'mansion'])('%s 배지를 아이별로 저장하고 생명과 별 잔액은 바꾸지 않는다', async game => {
+    const other = 'b'.repeat(32)
+    const key = game + '-perfect-v1'
+    const theme = game === 'lens' ? 'spot-0' : 'park'
+    const earned = JSON.stringify({ [theme]:true })
+    db.data = { wordverseV1: {
+      [child]: { name:'여름', planet:1, coinsV1:{ got:2 } },
+      [other]: { name:'가을', planet:2, coinsV1:{ got:1 } },
+    } }
+    const open = id => openSave(game, 'parent', id, null)
+    const save = await open(child)
+    await save.startTheme(theme,20815)
+    save.change({ [key]: earned })
+    await save.flush()
+    expect((await open(child)).progress.slots[key]).toBe(earned)
+    expect((await open(other)).progress.slots[key]).toBeUndefined()
+    save.lose(theme,2)
+    await save.flush()
+    save.change({},true)
+    await save.flush()
+    const stored = await open(child)
+    expect(stored.progress.slots[key]).toBe(earned)
+    expect(stored.hearts()[theme]).toBe(2)
+    expect(wallet().used).toBe(1)
+  })
+})

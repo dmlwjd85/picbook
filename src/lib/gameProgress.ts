@@ -10,12 +10,12 @@ export const fields: Record<string, string[]> = {
   chess: ['bgw-chess-game-v1','bgw-chess-school-v1-progress','bgw-chess-ai-v1'],
   janggi: ['bgw-janggi-school-v1-match','bgw-janggi-school-v1-progress'],
   aquarium: ['bgw-pond-garden-1','bgw-pond-1','bgw-pond-mode','bgw-pond-theme'],
-  lens: ['lens-stamps','lens-replays-v3'],
+  lens: ['lens-stamps','lens-replays-v3','lens-perfect-v1'],
   mafia: ['mafia-case-archive-v1','mafia-solo-level'],
   dhs: ['dhs-journey','dhs-records','gems-solo-daehaengsu'],
   gems: ['gems-solo-geosang'],
   rr: [],
-  mansion: ['mansion-room', ...rooms.flatMap(id => ['found-','recent-','pages-','deep-','best-'].map(k => 'mansion-' + k + id).concat('mansion-best-' + id + '-deep'))],
+  mansion: ['mansion-room','mansion-perfect-v1', ...rooms.flatMap(id => ['found-','recent-','pages-','deep-','best-'].map(k => 'mansion-' + k + id).concat('mansion-best-' + id + '-deep'))],
 }
 // Imported records have their own revision, drafts and settlement. They are
 // never enumerated for browser guest imports or shared-family transfers.

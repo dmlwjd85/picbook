@@ -282,14 +282,20 @@ export async function openSave(game, uid, child, gate) {
     }
     if (!gate && finish && Date.now() - lastEnd < 1500) finish = false
     if (finish) lastEnd = Date.now()
+    // The collectible belongs to the same child and record as the game.
+    // An older frame may still be sending just its stamps and replay history.
+    const badgeKey = play === 'lens' || play === 'mansion' ? play + '-perfect-v1' : null
+    const updated = { ...(slots ?? progress.slots), [themeSlot]:lives ?? progress.slots[themeSlot] }
+    if (badgeKey && updated[badgeKey] == null) updated[badgeKey] = progress.slots[badgeKey]
     const next = cleanProgress(game, {
-      slots: { ...(slots ?? progress.slots), [themeSlot]:lives ?? progress.slots[themeSlot] },
+      slots: updated,
       rounds: progress.rounds + Number(finish),
       score: (finish && detail) || progress.score,
     })
     if (!finish && JSON.stringify(next.slots) === JSON.stringify(progress.slots)) return
     const cityChange = baseGame(game) === 'dongne' && (next.slots['dongne-wallet'] !== progress.slots['dongne-wallet']
       || next.slots['dongne-pack'] !== progress.slots['dongne-pack'])
+    const badgeChange = badgeKey && next.slots[badgeKey] !== progress.slots[badgeKey]
     progress = next
     if (!uid) {
       try { saveGuest(game, next) }
@@ -300,7 +306,7 @@ export async function openSave(game, uid, child, gate) {
     dirty = { rev: crypto.randomUUID(), base, prior: writing || undefined, progress, charge,
       completed: finish || dirty?.completed || false }
     remember()
-    if (finish || cityChange) void flush()
+    if (finish || cityChange || badgeChange) void flush()
     else if (!timer && !writing) timer = setTimeout(flush, baseGame(game) === 'chimera' ? 1200 : 6000)
   }
   if (dirty) void flush()
