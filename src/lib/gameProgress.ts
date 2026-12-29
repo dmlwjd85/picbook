@@ -1,7 +1,11 @@
 // Each child owns their game progress. Never copy all of a browser's storage or send
 // profile data, credentials, invitation codes or classroom rosters to a game.
 const tours = ['dangjin','gyeongju','chungnam','pyeongtaek','seosan','suncheon','daejeon','seoul','cheonan','busan','samcheok','asan','gyeryong','gongju','nonsan','boryeong']
-const rooms = ['dining','hall','library','kitchen','bedroom','nursery']
+// Both Perfect Detective themes have ten places each.
+const rooms = [
+  'dining','hall','library','kitchen','bedroom','nursery','bathroom','attic','cellar','greenhouse',
+  'carousel','mirror','ghosttrain','dressing','circus','wheel','shooting','puppet','bumper','candy',
+]
 export const fields: Record<string, string[]> = {
   starlight: ['shw.book.1','shw.rooms.1'],
   chimera: ['chimera-defense-save-v1','chimera-mute','chimera-music-mute','chimera-novibe'],
@@ -15,7 +19,7 @@ export const fields: Record<string, string[]> = {
   dhs: ['dhs-journey','dhs-records','gems-solo-daehaengsu'],
   gems: ['gems-solo-geosang'],
   rr: [],
-  mansion: ['mansion-room','mansion-perfect-v1', ...rooms.flatMap(id => ['found-','recent-','pages-','deep-','best-'].map(k => 'mansion-' + k + id).concat('mansion-best-' + id + '-deep'))],
+  mansion: ['mansion-room','mansion-room-mansion','mansion-room-park','mansion-perfect-v1', ...rooms.flatMap(id => ['found-','recent-','pages-','deep-','best-'].map(k => 'mansion-' + k + id).concat('mansion-best-' + id + '-deep'))],
 }
 // Imported records have their own revision, drafts and settlement. They are
 // never enumerated for browser guest imports or shared-family transfers.

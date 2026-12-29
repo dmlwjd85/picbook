@@ -83,3 +83,14 @@ it('신규 충남 5개 도시의 여행 기록을 모두 저장한다', () => {
   const slots = Object.fromEntries(cities.map(city => ['dongne-tour-v2-36-' + city, 'stamp']))
   expect(cleanProgress('dongne', {slots}).slots).toEqual(slots)
 })
+
+it('완벽한 탐정은 두 테마의 스무 장소와 마지막으로 연 방을 함께 보존한다', () => {
+  const rooms = ['dining','hall','library','kitchen','bedroom','nursery','bathroom','attic','cellar','greenhouse',
+    'carousel','mirror','ghosttrain','dressing','circus','wheel','shooting','puppet','bumper','candy']
+  const slots = Object.fromEntries(rooms.flatMap(place =>
+    ['found-', 'pages-', 'best-', 'recent-', 'deep-'].map(part => ['mansion-' + part + place, '1'])))
+  slots['mansion-room-park'] = '"carousel"'
+  slots['mansion-room-mansion'] = '"greenhouse"'
+  slots['mansion-perfect-v1'] = '{"park":true}'
+  expect(cleanProgress('mansion', { slots:{ ...slots, 'mansion-unrelated':'ignore' } }).slots).toEqual(slots)
+})
