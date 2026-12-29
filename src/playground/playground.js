@@ -44,6 +44,9 @@ for (const game of playgroundCards) {
       <a href="${href}"><span>${action}</span>${mark('arrow')}</a>
       <button type="button" aria-haspopup="dialog" class="show-qr" aria-label="${name} QR 코드">${qrIcon}QR 코드</button>
     </div>`
+  if (id === 'lens' && q('#welcome')?.dataset.themeCost === 'coin') {
+    card.querySelector('.game-copy p').textContent = '테마 시작에 1코인\n하트가 남으면 계속 도전!'
+  }
   if (id === 'dongne') {
     card.querySelector('.game-art').append(q('#board-art').content.cloneNode(true))
   }

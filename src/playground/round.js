@@ -5,6 +5,7 @@ import { boardTitle } from './catalog.ts'
 import { baseGame, dongneRoomScope, roomCache } from '../lib/gameProgress'
 import { openSave, showStatus, watchWallet } from './saves.js'
 import { installedApp, roundGate, trialIntro, trialResult, offerStars } from './purse.js'
+import { detectiveSession } from './detective'
 import { setupGameScreen } from './screen.js'
 
 const host = 'https://dmlwjd85.github.io'
@@ -47,7 +48,7 @@ export function openGame([id, app], member, params, player) {
   const trial = !member && !installedApp()
   const store = trial && storage()
   let closeTrial
-  let watching = false
+  let watching = false, detective = null, themed = false
   const key = () => 'bichum:trial:v1:' + id + (play ? ':' + play : '')
   const spent = () => trial && (!board || play) && store?.getItem(key()) === '1'
   const loginUrl = import.meta.env.BASE_URL + 'login' + playgroundAuthQuery(id, pack, params)
@@ -80,7 +81,7 @@ export function openGame([id, app], member, params, player) {
     closing = true
     frame.inert = true
     document.exitFullscreen?.().catch(() => {})
-    trialResult(signup, id, separateTrial, loginUrl)
+    trialResult(signup, themed ? 'lens' : id, separateTrial, loginUrl)
   }
   const message = async event => {
     if (event.origin !== host || event.source !== frame.contentWindow) return
@@ -88,7 +89,9 @@ export function openGame([id, app], member, params, player) {
     if (data?.game !== id || typeof data.play !== 'string') return
     if (data.play && (!board || !boardPath(data.play))) return
     if (data.type === 'bichum:ready') {
-      if (closing || gate?.pending) return
+      if (closing || gate?.pending || detective?.busy) return
+      themed = data.themePlay === 1 && board && ['lens','mansion'].includes(data.play)
+      detective = null
       if (board && boardShelf(data.play, params.get('view'))) return toPlayground()
       closeTrial?.()
       const turn = ++generation
@@ -114,13 +117,18 @@ export function openGame([id, app], member, params, player) {
         if (choice === false) return
         const slot = choice && baseGame(choice) === game ? choice : game
         if (turn !== generation || !frame.isConnected) return
-        const loaded = await openSave(slot, member, player?.id, gate)
+        const loaded = await openSave(slot, member, player?.id, themed ? null : gate)
         if (turn !== generation || !frame.isConnected) return
         if (id === 'dongne') {
           roomScope = dongneRoomScope(member, slot === game ? player?.id : player.id + '_' + slot)
           reconnect = roomCache(roomScope)
         }
         save = loaded
+        if (themed && gate) {
+          detective = detectiveSession(save,player,play,
+            message => frame.contentWindow.postMessage({ ...message, game:id, play, channel },host),
+            () => turn === generation && !closing && active && frame.isConnected)
+        }
       } catch {
         if (turn === generation) {
           showStatus('계정 기록을 불러오지 못했어요. 안전하게 다시 열려면 눌러 주세요.', true)
@@ -141,23 +149,30 @@ export function openGame([id, app], member, params, player) {
           type: 'bichum:enter', game: id, play, channel, guest: !member, stars: !!gate, owned: !!member || trial,
           fullscreen: screen ? !!document.fullscreenElement : undefined,
           ...(id === 'chimera' && member ? { records: true } : {}),
-          keys: save.keys, slots: save.progress.slots,
+          keys: save.keys, slots: Object.fromEntries(save.keys.map(k => [k,save.progress.slots[k]]).filter(([,v]) => v !== undefined)),
+          ...(themed ? { themePlay:1, trial, hearts:detective ? save.hearts() : {} } : {}),
           ...(save.checkpoint ? { checkpoint:save.checkpoint.value } : {}),
           ...(roomScope ? { roomScope, resume: reconnect.read() } : {}),
         }, host)
       }
       if (gate && (!board || play)) {
-        gate.enter(save.wallet, start)
+        if (detective) start()
+        else gate.enter(save.wallet, start)
         if (!watching) {
           watching = true
           void watchWallet(member, player.id, profile => {
-            gate.update(profile.wordverseV1?.[player.id]?.coinsV1 ?? {})
+            const wallet = profile.wordverseV1?.[player.id]?.coinsV1 ?? {}
+            if (detective) detective.update(wallet)
+            else gate.update(wallet)
           }).catch(() => { watching = false })
         }
       } else if (trial && (!board || play)) {
         frame.inert = true
-        closeTrial = trialIntro(frame.title, () => { frame.inert = false; start() }, id, id === 'chimera' ? loginUrl : undefined)
+        closeTrial = trialIntro(frame.title, () => { frame.inert = false; start() }, themed ? 'lens' : id, id === 'chimera' ? loginUrl : undefined)
       } else start()
+    } else if (detective && active && !closing && data.channel === channel && data.play === play &&
+      (data.type === 'bichum:theme' || data.type === 'bichum:heart')) {
+      await detective.receive(data)
     } else if (id === 'chimera' && member && active && !closing && channel &&
       data.channel === channel && !data.play && data.type === 'bichum:records') {
       return toPlayground(true)
@@ -186,7 +201,7 @@ export function openGame([id, app], member, params, player) {
     } else if (active && data.channel === channel && play === data.play && (!board || play) &&
       (data.type === 'bichum:finish' || data.type === 'bichum:save')) {
       const finish = data.type === 'bichum:finish'
-      if (gate && !gate.playing && (finish || !gate.resting)) return
+      if (gate && !detective && !gate.playing && (finish || !gate.resting)) return
       if ((closing || tried) && finish) return
       const rest = data.rest === true
       // A separate Chimera account still consumes its guest trial, but never
@@ -195,6 +210,7 @@ export function openGame([id, app], member, params, player) {
       if (separate && finish) separateTrial = true
       try { if (!separate) save.change(data.slots, finish, data.detail, rest) }
       catch { showStatus('게임 기록을 저장할 수 없어요. 저장 용량을 확인해 주세요.', true) }
+      if (finish && detective) return offerStars()
       if (!finish || gate) return
       if (!trial) return offerStars()
       try { store?.setItem(key(), '1') } catch { /* Still show signup. */ }

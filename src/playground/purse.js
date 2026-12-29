@@ -259,3 +259,48 @@ export function roundGate(player, frame, game) {
     },
   }
 }
+
+// Display the quote in the trusted parent. The game only gets a yes/no and hearts.
+export function confirmTheme(name, title, left, key, play) {
+  const dialog = document.createElement('dialog')
+  dialog.className = 'round-sheet round-intro detective-quote'
+  dialog.setAttribute('aria-labelledby','theme-title')
+  const tag = document.createElement('span')
+  tag.className = 'round-tag'
+  tag.textContent = name + ' · 한눈탐정'
+  const heading = document.createElement('h2')
+  heading.id = 'theme-title'
+  heading.textContent = title
+  heading.tabIndex = -1
+  heading.autofocus = true
+  const rule = document.createElement('p')
+  rule.textContent = key.endsWith('-party') ? '여럿이 함께하는 다섯 밤에 1코인을 써요.'
+    : '이 테마에서 ' + (play === 'lens' ? '하트' : '촛불') + ' 3개를 다 쓸 때까지 계속 도전해요.'
+  const quote = document.createElement('strong')
+  quote.setAttribute('aria-live','polite')
+  const actions = document.createElement('div')
+  const cancel = document.createElement('button')
+  cancel.textContent = '취소'
+  const buy = document.createElement('button')
+  buy.textContent = '1코인 쓰고 시작'
+  const study = earnLink(actions,true)
+  actions.prepend(cancel)
+  actions.append(buy)
+  dialog.append(tag,heading,rule,quote,actions)
+  const update = n => {
+    left = n
+    quote.textContent = n ? '내 코인  ' + n + '개  →  ' + (n-1) + '개' : '새 테마를 시작하려면 1코인이 필요해요.'
+    buy.disabled = buy.hidden = !n
+    study.hidden = !!n
+  }
+  update(left)
+  const result = new Promise(resolve => {
+    function done(ok) { dialog.close(); dialog.remove(); resolve(ok) }
+    dialog.oncancel = e => { e.preventDefault(); done(false) }
+    cancel.onclick = () => done(false)
+    buy.onclick = () => done(left > 0)
+  })
+  document.body.append(dialog)
+  dialog.showModal()
+  return { result, update }
+}

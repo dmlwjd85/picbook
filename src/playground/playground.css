@@ -563,3 +563,8 @@ a.earn-stars::before { color:#af5a05; text-shadow:0 1px 0 white }
 .guest-controls { position:sticky; bottom:-16px; background:white; padding:5px 0 10px; margin:0; display:block; box-shadow:0 -6px 8px #ffffffce }
 .guest-picker .guest-controls button { margin:5px 0 0 }
 .guest-done { background:#eefaf7; color:#0d6358; padding:12px; border-radius:12px; font-weight:700; margin-bottom:7px }
+.round-sheet.detective-quote { inset:0; margin:auto; max-height:92dvh; overflow:auto }
+.round-sheet.detective-quote::backdrop { background:#070e26a8 }
+.detective-quote strong { display:block; margin:0 0 17px; padding:13px; background:#ffffff10; border-radius:14px; font-size:18px; color:#ffda83; font-variant-numeric:tabular-nums }
+.detective-quote [hidden] { display:none !important }
+.detective-quote div button:first-child { flex:.55 }

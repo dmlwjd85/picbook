@@ -37,6 +37,15 @@ const round = {
   spent: '한 판 완료',
 }
 const turns: Record<string, typeof round> = {
+  mansion: { ...round, spent: '테마 도전' },
+  lens: {
+    ...round,
+    unit: '테마 도전',
+    rule: '한 테마에 1코인 · 생명을 다 쓸 때까지 이어서 도전',
+    trial: '테마 하나를 무료로 체험해 봐요',
+    tried: '테마 체험 완료!',
+    spent: '테마 도전',
+  },
   chimera: {
     unit: '스테이지 한 번',
     title: '비춤 별 1개로 스테이지 한 번 도전!',

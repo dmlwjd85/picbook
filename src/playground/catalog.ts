@@ -25,7 +25,7 @@ const boards = [
   },
   {
     id: 'lens', name: '한눈탐정', category: '그림 찾기', cover: lens,
-    description: '눈을 크게 뜨고\n그림 속 단서를 찾아요.',
+    description: '하트가 남아 있다면\n같은 테마에서 계속 도전!',
     share: '틀린 그림, 숨은 그림, 수상한 그림 중에서 무엇을 찾을지 골라요.',
   },
   {
@@ -58,7 +58,7 @@ export function boardTitle(play: string) {
 export const playgroundCards = games.flatMap<Card>(([id, app]) => {
   if (id === 'boardgame') {
     return boards.map(board => ({
-      ...board, compact: true, action: '바로 시작',
+      ...board, compact: true, action: board.id === 'lens' ? '테마 고르기' : '바로 시작',
       href: playgroundPath(id, null, new URLSearchParams({ play: board.id })),
     }))
   }

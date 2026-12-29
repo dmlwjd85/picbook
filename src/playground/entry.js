@@ -41,7 +41,7 @@ else setupHeader(async (user, error) => {
   if (error) return unavailable()
   const member = user && !user.isAnonymous ? user.uid : null
   if (!member) {
-    if (game) document.querySelector('#game-launch span').textContent = turnOf(game[0]).unit + ' 맛보기 · 로그인하고 내 기록으로 남겨요'
+    if (game) document.querySelector('#game-launch span').textContent = turnOf(game[0] === 'boardgame' ? params.get('play') : game[0]).unit + ' 맛보기 · 로그인하고 내 기록으로 남겨요'
     login.href = account + 'login' + query
     login.textContent = '로그인'
     welcome.innerHTML = '<p><b>캐치헌터는 자유롭게, 다른 게임은 한 판씩</b>이 창에서 로그인하면 방금 한 게임을 원하는 아이에게 남길 수 있어요.</p><a>회원가입</a>'
@@ -59,6 +59,7 @@ else setupHeader(async (user, error) => {
     if (attempt !== current || (member && !player)) return
     if (game) return openGame(game, member, new URLSearchParams(query), player)
     welcome.hidden = false
+    if (player && !player.mode.exempt) welcome.dataset.themeCost = 'coin'
     await import('./playground.js')
     if (member && player && attempt === current) {
       const records = await import('./chimeraImport').catch(() => null)

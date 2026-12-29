@@ -1,3 +1,4 @@
+import { readThemes, themeSlot, validTheme } from './themeLives'
 import { collectDaily } from '../lib/attendance'
 import { starKey } from '../lib/starGifts'
 import { doc, deleteField, FieldPath, serverTimestamp, getDocFromServer, onSnapshot, runTransaction } from 'firebase/firestore'
@@ -162,10 +163,18 @@ export async function openSave(game, uid, child, gate) {
     progress = loadGuest(game) || progress
   }
 
+  const play = baseGame(game)
+  const hearts = () => readThemes(play, progress.slots)
+  let settling, buying
   function remember() {
     try { localStorage.setItem(key, JSON.stringify(dirty)) } catch { /* online writes still work */ }
   }
-  async function flush() {
+  function flush() {
+    if (buying) return buying
+    if (writing) return settling
+    return settling = write()
+  }
+  async function write() {
     clearTimeout(timer)
     timer = null
     if (!uid || !dirty || writing || conflict) return
@@ -223,8 +232,48 @@ export async function openSave(game, uid, child, gate) {
       change(slots)
     }
   }
-  function change(slots, finish, detail, rest) {
+  // The receipt and the three lives share one revision. A failed start is
+  // never queued for an automatic debit later, unlike a completed offline round.
+  function startTheme(theme, day) {
+    if (!uid || !validTheme(play, theme) || conflict) throw Error('theme unavailable')
+    if (buying) return buying
+    buying = (async () => {
+      if (writing) await settling
+      if (conflict || dirty?.charge || hearts()[theme]) throw Error('refresh theme')
+      clearTimeout(timer)
+      timer = null
+      const slots = { ...progress.slots, [themeSlot]:JSON.stringify({ ...hearts(), [theme]:3 }) }
+      const next = { base, rev:crypto.randomUUID(), progress:{ ...progress, slots }, charge:{ day, price:'coin' } }
+      const receipt = await persist(ref,uid,child,game,next)
+      if (dirty) removeDraft(key,dirty.rev)
+      progress = next.progress
+      base = next.rev
+      dirty = null
+      retry = false
+      return receipt
+    })().finally(() => {
+      buying = null
+      if (later) {
+        const slots = later
+        later = null
+        change(slots)
+      }
+      if (dirty) void flush()
+    })
+    return buying
+  }
+  function lose(theme, remaining) {
+    const map = hearts()
+    if (!uid || !validTheme(play,theme) || !map[theme] || buying || !Number.isInteger(remaining) ||
+        remaining < 0 || remaining >= map[theme]) return
+    if (remaining) map[theme] = remaining
+    else delete map[theme]
+    change(progress.slots, false, '', false, JSON.stringify(map))
+    void flush()
+  }
+  function change(slots, finish, detail, rest, lives) {
     if (conflict) return
+    if (buying) { later = slots; return }
     // Upgrades made on the result screen wait for the priced revision to settle.
     // Joining them to it would carry the same price into a second revision.
     if (gate && !finish && dirty?.charge) {
@@ -234,7 +283,7 @@ export async function openSave(game, uid, child, gate) {
     if (!gate && finish && Date.now() - lastEnd < 1500) finish = false
     if (finish) lastEnd = Date.now()
     const next = cleanProgress(game, {
-      slots: slots ?? progress.slots,
+      slots: { ...(slots ?? progress.slots), [themeSlot]:lives ?? progress.slots[themeSlot] },
       rounds: progress.rounds + Number(finish),
       score: (finish && detail) || progress.score,
     })
@@ -255,7 +304,7 @@ export async function openSave(game, uid, child, gate) {
     else if (!timer && !writing) timer = setTimeout(flush, baseGame(game) === 'chimera' ? 1200 : 6000)
   }
   if (dirty) void flush()
-  return { keys, progress, change, flush, wallet, checkpoint }
+  return { keys, progress, change, flush, wallet, checkpoint, hearts, startTheme, lose }
 }
 
 async function account(uid) {

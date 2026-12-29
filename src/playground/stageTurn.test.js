@@ -370,3 +370,58 @@ describe('기존 회원의 비회원 기록 가져오기', () => {
     expect((await openSave(slot,uid,child,null)).checkpoint.value.body).toBe('later')
   })
 })
+
+describe('한눈탐정의 테마별 코인과 하트', () => {
+  const reopen = () => openSave('lens', 'parent', child, null)
+  function detective(got = 2) {
+    db.data = { wordverseV1: { [child]: { name: '여름', planet: 1, coinsV1: { got } } } }
+    return reopen()
+  }
+  it('연속 탭은 한 번만 결제하고 이어서 푸는 그림과 종료 때에는 더 쓰지 않는다', async () => {
+    const save = await detective(1)
+    await Promise.all([save.startTheme('spot-0',20815), save.startTheme('spot-0',20815)])
+    expect(wallet().used).toBe(1)
+    expect(db.data.wordverseV1[child].coinLogV1.head).toMatchObject({ ref:'lens', delta:-1, left:0 })
+    save.lose('spot-0',2)
+    await save.flush()
+    const resumed = await reopen()
+    expect(resumed.hearts()).toEqual({ 'spot-0':2 })
+    resumed.change({},true)
+    await resumed.flush()
+    expect((await reopen()).hearts()).toEqual({ 'spot-0':2 })
+    resumed.lose('spot-0',0)
+    await resumed.flush()
+    expect((await reopen()).hearts()).toEqual({})
+    await expect(resumed.startTheme('spot-0',20815)).rejects.toThrow('round unavailable')
+    expect(wallet().used).toBe(1)
+  })
+  it('여러 테마의 생명을 따로 보존하고 게임 저장으로 하트를 늘리지 않는다', async () => {
+    const save = await detective()
+    await save.startTheme('spot-0',20815)
+    save.lose('spot-0',1)
+    await save.startTheme('gallery-1',20815)
+    save.lose('spot-0',3)
+    save.change({ 'bichum-theme-lives-v1':'{"spot-0":3}' })
+    await save.flush()
+    expect((await reopen()).hearts()).toEqual({ 'spot-0':1, 'gallery-1':3 })
+    expect(wallet().used).toBe(2)
+  })
+  it('결제 실패는 하트도 나중에 자동 차감할 예약도 남기지 않는다', async () => {
+    const save = await detective()
+    db.offline = true
+    await expect(save.startTheme('seek',20815)).rejects.toThrow('unavailable')
+    db.offline = false
+    await save.flush()
+    expect((await reopen()).hearts()).toEqual({})
+    expect(wallet().used).toBeUndefined()
+    expect(() => save.startTheme('gallery-99',20815)).toThrow('theme unavailable')
+  })
+  it('다른 기기가 같은 테마를 시작한 뒤에는 오래된 탭에서 또 결제되지 않는다', async () => {
+    const first = await detective()
+    const second = await reopen()
+    await first.startTheme('spot-1',20815)
+    await expect(second.startTheme('spot-1',20815)).rejects.toThrow('newer save')
+    expect(wallet().used).toBe(1)
+    expect((await reopen()).hearts()).toEqual({ 'spot-1':3 })
+  })
+})

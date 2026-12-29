@@ -46,6 +46,10 @@ export function cleanProgress(game: string, raw?: Partial<Progress>): Progress {
     const value = raw?.slots?.[key]
     if (typeof value === 'string') slots[key] = value
   }
+  // Host-owned, not a key in the game's virtual localStorage.
+  const lives = raw?.slots?.['bichum-theme-lives-v1']
+  if (['lens','mansion'].includes(baseGame(game)) && typeof lives === 'string' && lives.length < 2048)
+    slots['bichum-theme-lives-v1'] = lives
   if (JSON.stringify(slots).length > limit) throw Error('large save')
   const rounds = Number.isSafeInteger(raw?.rounds) && (raw?.rounds ?? 0) > 0 ? raw!.rounds! : 0
   const score = baseGame(game) === 'hockey' && typeof raw?.score === 'string' && /^\d{1,2}–\d{1,2}$/.test(raw.score) ? raw.score : ''
@@ -105,6 +109,7 @@ function readGuest(game: string): GuestRecord | undefined {
       return
     }
     const progress = cleanProgress(game, saved.progress)
+    delete progress.slots['bichum-theme-lives-v1']
     if (typeof saved.id !== 'string' || !/^[a-f0-9]{32}$/.test(saved.id)) {
       saved.id = newId() // upgrade trials started before this release
       sessionStorage.setItem(key, JSON.stringify(saved))
