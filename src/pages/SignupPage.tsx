@@ -1,3 +1,5 @@
+import { currentVisit } from '../lib/inflow'
+import { setMeasuring } from '../lib/guestKey'
 import { useGoogleAvailable } from '../hooks/useGoogleAvailable'
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -25,6 +27,7 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
   const [nickname, setNickname] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [track, toggleTrack] = useState(() => !!currentVisit())
   const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -129,6 +132,7 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
               별명에는 실명을 쓰지 마세요.
             </p>
             <p className="mt-1">비밀번호를 잊으면 되찾을 수 없으니 꼭 기억해 주세요.</p>
+            {track && <p className="mt-2">가입 시 유입처와 경로 유형, 첫 화면의 종류를 기록해요. <button type="button" className="underline" onClick={() => { setMeasuring(false); toggleTrack(false) }}>이 기기에서 통계 끄기</button></p>}
             <label className="mt-3 flex items-start gap-2 text-sm font-semibold text-stone-800">
               <input
                 type="checkbox"

@@ -1,3 +1,4 @@
+import { InflowPanel } from './InflowPanel'
 import AccountClosure from '../components/AccountClosure'
 import type { Outcome } from '../lib/accountClosure'
 import { PaymentInbox } from '../components/PaymentInbox'
@@ -218,12 +219,12 @@ const filters = [
   '14일 이상 쉰 아이',
   '아이 미등록',
 ]
-const sections = ['회원 · 진도', '진도 분석', '비회원 전환', '이용권 · 학교']
+const sections = ['회원 · 진도', '진도 분석', '비회원 전환', '이용권 · 학교', '유입 경로']
 const sorts = ['최근 학습순', '최근 가입순', '최고 도달순', '오래된 학습순', '이름순']
 const review = (m: DirectoryEntry) => m.people.some(c => !!reviewReason(c))
 function Directory({ admin }: { admin: string }) {
   const [view, setView] = useState<DirectoryState>({ rows: [] })
-  const [section, setSection] = useState(0)
+  const [section, setSection] = useState(() => location.hash === '#inflow' ? 4 : 0)
   const [sort, setSort] = useState(0)
   const [shown, setShown] = useState(PAGE)
   const [allPasses, checkPasses] = useState(false)
@@ -348,7 +349,11 @@ function Directory({ admin }: { admin: string }) {
   const matchingChildren = candidates.reduce((n, { m }) => n + m.people.filter(
     c => normalizeMember(c.name).includes(query),
   ).length, 0)
-  const tab = (n: number) => { setSection(n); setShown(PAGE) }
+  const tab = (n: number) => {
+    if(n === 4 || location.hash === '#inflow') history.replaceState(history.state, '', location.pathname + location.search + (n === 4 ? '#inflow' : ''))
+    setSection(n)
+    setShown(PAGE)
+  }
   const children = data.flatMap(m => m.people)
   const liveFamilies = list.filter(v => v.lamp).length
   const flagged = children.filter(c => reviewReason(c)).length
@@ -397,6 +402,7 @@ function Directory({ admin }: { admin: string }) {
         {sections.map((s,i) => <button key={s} aria-current={section === i ? 'page' : undefined}
           onClick={() => tab(i)}>{s}</button>)}
       </nav>
+      {section === 4 && total != null && !error && <InflowPanel key={revision} admin={admin} now={now} members={data} connected={state === 'live'} />}
       {section === 2 && total != null && !error && <GuestPanel key={revision} admin={admin} now={now} connected={state === 'live'} />}
       {section === 1 && <div className="md-analysis">
         <div className="md-split">

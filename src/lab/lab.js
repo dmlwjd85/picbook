@@ -1,3 +1,4 @@
+import { measuring, privacyMode, setMeasuring } from '../lib/guestKey.ts'
 import { markFor } from '../school/rarity'
 import '../school/stars.css'
 import { openSchool } from '../school/open'
@@ -99,7 +100,7 @@ const dict = `<section id="dictionary" class="dictionary wrap">
 <div class="dictionary-links"><a href="/picbook/?study=classroom" target="_blank" rel="noopener">수업판 · 낱말 퀴즈와 뜻 비교 ↗</a><button type="button" id="star-sample">별 표시 예문 보기</button><a href="https://github.com/dmlwjd85/wordverse/releases/tag/bichum-filter-v1.7.1" target="_blank" rel="noopener noreferrer">크롬용 비춤 필터 받기 ↗</a></div></div>
 <div class="lookups"><form id="search"><input name="sentence" type="text" maxlength="1200" aria-label="사전에서 비춰 볼 문장" placeholder="낱말이나 문장을 입력하세요" autocomplete="off" required><button class="primary" aria-label="비춤 사전에서 확인">${mark('search')}<span>비추기</span></button></form>
 <div class="eg"><span>바로 검색</span>${['수영', '수온', '수도', '부상'].map((word) => '<button type="button" data-query="' + word + '">' + word + '</button>').join('')}</div></div>
-</div></section>`
+</div><div class="dictionary-links"><a href="${siteLink('/words/susang/')}">수상 스키와 수상하다 ↗</a><a href="${siteLink('/words/sudo/')}">두 가지 수도 ↗</a><a href="${siteLink('/words/su/')}">수의 열 가지 뜻 ↗</a></div></section>`
 const appList = `<section class="wrap app-list" id="apps" aria-labelledby="apps-title">
 <div class="app-heading"><h2 id="apps-title">비춤 앱</h2>
 <a href="${siteLink('/apps/')}">설치형 앱 보기 ${mark('arrow')}</a></div>
@@ -113,7 +114,7 @@ home.innerHTML = `${labHeader()}
 <main><section class="first" id="light">${heroContent}${band}</section>
 ${serviceBlock}${tryout}${dict}${paragraph}${appList}</main>
 <footer><div class="wrap"><div><a href="#home" class="logo">${logo}</a><p>한글로 읽고, 빛으로 뜻을 발견합니다.</p></div>
-<div class="footlinks"><a href="${pb}signup" id="signup">회원가입</a><a href="${pb}passes/">코드 등록</a><a href="${pb}together/">비춤 설치</a><a href="https://dmlwjd85.github.io/picbook/migrate/" rel="noreferrer">이전 기록 가져오기</a><a href="${pb}migrate/">기록 옮기기</a><button id="qr">홈 QR 코드</button></div>
+<div class="footlinks"><a href="${pb}signup" id="signup">회원가입</a><a href="${pb}passes/">코드 등록</a><a href="${pb}together/">비춤 설치</a><a href="https://dmlwjd85.github.io/picbook/migrate/" rel="noreferrer">이전 기록 가져오기</a><a href="${pb}migrate/">기록 옮기기</a><button id="qr">홈 QR 코드</button><button id="metrics">통계 설정</button></div>
 </div></footer>
 <dialog id="modal"></dialog><div id="status" role="status" aria-live="polite"></div>`
 const attr = (el, active) => el.setAttribute('aria-pressed', String(active))
@@ -421,11 +422,21 @@ qa('[data-video]').forEach(
         .catch(() => {})
     }),
 )
+q('#metrics').onclick = () => {
+  popup('<h2>통계 설정</h2><p>방문 시각과 유입처, 경로 유형, 처음 연 화면의 종류를 기록해요. 가입하면 회원 정보에도 세 가지 분류가 남아요. 방문 통계에 검색어, 원본 주소나 아이 이름은 남기지 않아요.</p><p>이 기기에서 유입 통계와 비회원 학습 통계를 함께 끌 수 있어요. 학습 기록은 유지돼요.</p><button type="button" class="primary" id="measure"></button>', 'qrcode')
+  const toggle = q('#measure')
+  const show = () => {
+    toggle.disabled = privacyMode()
+    toggle.textContent = privacyMode() ? '브라우저에서 통계 차단 중' : measuring() ? '통계 끄기' : '통계 켜기'
+  }
+  toggle.onclick = () => { setMeasuring(!measuring()); show() }
+  show()
+}
 q('#qr').onclick = () =>
   popup(
     '<h2>비춤 통합 홈</h2><img width="264" height="264" src="' +
-      pb +
-      'bichum-home-qr.png" alt="비춤넷 통합 홈 QR"><a href="' +
+      siteLink('/home-qr.svg') +
+      '" alt="비춤넷 통합 홈 QR"><a href="' +
       site +
       '/">bichum.net</a>',
     'qrcode',

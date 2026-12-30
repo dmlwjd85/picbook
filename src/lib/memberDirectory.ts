@@ -1,3 +1,4 @@
+import {readOrigin, type Origin} from './inflow'
 import { starPrefix } from './starGifts'
 import {
   collection,
@@ -16,7 +17,7 @@ import { getPicbookAuth, getPicbookFirestore } from './firebase'
 import { readSignals, type Signal } from './studyStatus'
 import { summarizeFunnel } from './progressFunnel'
 import { DAY, GIFT, asPass, isActive, summarizeFamily, type FamilySummary, type PassInfo } from './membership'
-export type DirectoryEntry = FamilySummary & { passes: PassInfo[] | null | undefined; signals: Signal[] }
+export type DirectoryEntry = FamilySummary & { origin?: Origin; passes: PassInfo[] | null | undefined; signals: Signal[] }
 
 export async function verifiedDB(uid: string) {
   const db = await getPicbookFirestore()
@@ -114,6 +115,7 @@ export function watchMembers(
             const data = d.data()
             families.set(d.id, {
               ...summarizeFamily(d.id, data),
+              origin: readOrigin(data.originV1),
               signals: readSignals(data.studyNowV1),
               passes: families.get(d.id)?.passes,
             })

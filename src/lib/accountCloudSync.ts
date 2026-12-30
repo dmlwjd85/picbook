@@ -1,3 +1,4 @@
+import { currentVisit, readOrigin, sourceCollection, type Origin } from './inflow'
 import { clearGuestGames, guestBook, guestOffers } from './gameProgress'
 import { closeGuest, guestKey, visits } from './guestKey'
 import { doc, getDoc, setDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore'
@@ -9,6 +10,7 @@ import { getPicbookFirestore, isFirebaseEnabled } from './firebase'
 export const USERS_COLLECTION = 'users'
 
 export type CloudUserDoc = {
+  originV1?: Origin
   loginId: string
   nickname: string
   unlockedIds: string[]
@@ -54,7 +56,9 @@ export async function createCloudUser(
   const ref = doc(db, USERS_COLLECTION, uid)
   const source = new URLSearchParams(typeof location === 'undefined' ? '' : location.search)
   const carry = newRegistration && source.get('from') === 'playground' ? await guestBook() : {}
+  const visit = newRegistration ? currentVisit() : undefined
   const profile = {
+    ...(visit ? { originV1: readOrigin(visit) } : {}),
     ...(Object.keys(carry).length ? { playgroundV1: carry } : {}),
     ...data,
     unlockedIds: [],
@@ -64,21 +68,27 @@ export async function createCloudUser(
   } satisfies CloudUserDoc
   // Profile repair on a returning login must never count as a new registration.
   const guest = newRegistration ? guestKey() : undefined
-  if (guest && !guest.sent) closeGuest(guest.id)
-  if (guest?.sent) {
+  // Record a conversion only in the atomic write that creates this account.
+  // A stale guest key or an unavailable metrics collection cannot block signup.
+  const study = guest?.sent ? guest.id : undefined
+  const entry = visit?.sent ? visit.id : undefined
+  const attempts = study && entry ? [[study,entry],[study,null],[null,entry]] : [[study,entry]]
+  for (const [studyId,entryId] of attempts) {
+    if (!studyId && !entryId) break
     try {
       const batch = writeBatch(db)
       batch.set(ref, profile)
-      batch.update(doc(db, visits, guest.id), { outcome: 'signup', ended: serverTimestamp() })
+      if (studyId) batch.update(doc(db, visits, studyId), { outcome: 'signup', ended: serverTimestamp() })
+      if (entryId) batch.update(doc(db, sourceCollection, entryId), { joined: serverTimestamp() })
       await batch.commit()
-      if (newRegistration) clearGuestGames()
+      if (guest) closeGuest(guest.id)
+      clearGuestGames()
       return
     } catch {
-      // A missing, expired or already closed visit must never prevent registration.
-    } finally {
-      closeGuest(guest.id)
+      // Retry independently, then use the original profile-only path.
     }
   }
+  if (guest) closeGuest(guest.id)
   await setDoc(ref, profile)
   if (newRegistration) clearGuestGames()
 }

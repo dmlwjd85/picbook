@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { senses, cases } from '../src/lab/notes.js'
+import { publishDiscovery } from './discovery.mjs'
 import { attachScreens } from './screens.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -159,6 +160,7 @@ await mkdir(new URL('playground/', out))
 await cp(new URL('playground.html', picbookDist), new URL('playground/index.html', out))
 await mkdir(new URL('tools/', out))
 await cp(new URL('tools.html', picbookDist), new URL('tools/index.html', out))
+await publishDiscovery(out)
 await attachScreens(out)
 // 화면 파일이 모두 정해진 다음에 판 번호를 매긴다.
 await offlineDiary()

@@ -20,6 +20,7 @@ const trips = [
   ['seoul', '서울', '경복궁', '남산서울타워'],
   ['cheonan', '천안', '독립기념관', '천안삼거리'],
 ]
+q('#game-index')?.remove()
 q('main').append(q('#members').content.cloneNode(true))
 
 const dialog = q('#guide')

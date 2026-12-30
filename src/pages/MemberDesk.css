@@ -27,7 +27,7 @@ body:has(.md-desk), main:has(.md-desk) {background:#f5f7fb}
 .md-cards button span {font-size:15px;font-weight:700}
 .md-cards button strong {display:block;font-size:32px;line-height:1.35;margin:6px 0;letter-spacing:-.04em}
 .md-cards button em {font-size:14px;font-weight:600;font-style:normal;color:var(--muted)}
-.md-tabs {gap:26px;border-bottom:1px solid #d8dfea;margin-bottom:18px}
+.md-tabs {gap:18px;flex-wrap:wrap;border-bottom:1px solid #d8dfea;margin-bottom:18px}
 .md-tabs button {padding:10px 3px 13px;font-size:16px;font-weight:700;color:#53627c;border-bottom:3px solid transparent;margin-bottom:-1px}
 .md-tabs button[aria-current],.md-tabs button:hover {color:var(--violet);border-color:var(--violet)}
 .md-desk .mm-totals {justify-content:flex-start;gap:24px;margin:0 0 14px}
@@ -103,7 +103,7 @@ body:has(.md-desk), main:has(.md-desk) {background:#f5f7fb}
   .md-cards button small {font-size:12px}
   .md-heading .mm-refresh {font-size:0;gap:0;padding:11px}
   .md-heading .md-stats {font-size:14px;padding:9px 11px}
-  .md-tabs {display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-bottom:12px}
+  .md-tabs {display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-bottom:12px}
   .md-tabs button {padding:10px 0;font-size:clamp(12px,3.4vw,15px)}
   .md-desk .mm-totals {gap:8px;justify-content:space-between;font-size:13px}
   .md-tools,.md-analysis {padding:13px}

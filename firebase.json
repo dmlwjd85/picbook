@@ -122,6 +122,18 @@
     ],
     "headers": [
       {
+        "source": "/picbook/@(members|admin|master|stats|myaccount|mypage|passes|checkout|migrate|login|signup|setup|school|editor|play|bookshelf|family|review|ranking){,/**}",
+        "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      },
+      {
+        "source": "/@(admin|api|hunter|lens){,/**}",
+        "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      },
+      {
+        "source": "/@(robots.txt|sitemap.xml)",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=900" }]
+      },
+      {
         "source": "/diary/**",
         "headers": [
           { "key": "Cache-Control", "value": "no-cache" }
