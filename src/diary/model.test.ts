@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { activePass, change, fromDiary, initial, pilot, valid } from './model'
+import { activePass, canReopen, change, fromDiary, initial, pilot, valid } from './model'
 
 it('등록 재전송은 기존 화면과 설정을 바꾸지 않는다', () => {
   const begun = change(undefined, initial(), 'activate')
@@ -33,4 +33,20 @@ it('비춤넷의 확인된 이용권과 고정된 복귀 경로만 사용한다'
   expect(fromDiary('?from=diary')).toBe(true)
   expect(fromDiary('?from=playground')).toBe(false)
   expect(fromDiary('?from=diary/elsewhere')).toBe(false)
+})
+it('인터넷 없이 열기: 같은 계정이 확인해 둔 이용권이 오늘도 유효할 때만', () => {
+  const now = Date.parse('2027-04-16')
+  const setup = { ...initial(), step: 'ready' as const, name: '한봄', pilotId: pilot }
+  const paid = { ...setup, pilotId: undefined }
+  const pass = { state: 'active', expiresAt: '2027-05-01' }
+  expect(canReopen({ uid: 'a', setup }, 'a', now)).toBe(true)
+  expect(canReopen({ uid: 'a', setup: paid, pass }, 'a', now)).toBe(true)
+  expect(canReopen({ uid: 'a', setup: paid, pass }, 'a', Date.parse('2027-05-02'))).toBe(false)
+  expect(canReopen({ uid: 'a', setup: paid, pass: null }, 'a', now)).toBe(false)
+  expect(canReopen({ uid: 'a', setup }, 'b', now)).toBe(false)
+  expect(canReopen({ uid: 'a', setup }, '', now)).toBe(false)
+  expect(canReopen({ uid: 'a', setup: { ...setup, step: 'time' } }, 'a', now)).toBe(false)
+  expect(canReopen({ uid: 'a', setup: { ...setup, grade: 9 } }, 'a', now)).toBe(false)
+  expect(canReopen({ uid: 'a' }, 'a', now)).toBe(false)
+  expect(canReopen(null, 'a', now)).toBe(false)
 })

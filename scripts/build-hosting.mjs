@@ -1,6 +1,7 @@
 // 비춤 픽쳐북, 비춤 어휘, 앱 모음 페이지를 한 Firebase Hosting 산출물(dist-store)로 모은다.
 // /lens/, /hunter/ 는 만들지 않는다. VITE_MEDIA_ORIGIN이 있으면 25MB 초과 1080p 원본은 올리지 않는다.
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -68,6 +69,53 @@ await cp(new URL('hosting/diary/', root), diary, { recursive: true })
 await cp(new URL('diary.html', picbookDist), new URL('index.html', diary))
 await rm(new URL('picbook/diary.html', out))
 
+// 다이어리를 인터넷 없이도 열 수 있게, 화면 파일의 목록과 내용 지문을 서비스 워커에 넣는다.
+// 화면(index.html)이 부르는 코드와 스타일에는 판 번호를 붙여 서로 다른 판이 섞이지 않게 한다.
+async function offlineDiary() {
+  const digest = (data) => createHash('sha256').update(data).digest('base64')
+  const fill = (text, from, to) => {
+    if (text.split(from).length !== 2) throw new Error('다이어리 화면에서 바꿀 곳을 찾지 못했습니다: ' + from)
+    return text.replace(from, () => to)
+  }
+  const art = (await readdir(new URL('art/', diary))).filter((name) => !name.endsWith('.txt')).sort()
+  const code = (await readdir(diary)).filter((name) => /\.(js|css)$/.test(name) && name !== 'sw.js').sort()
+  const modules = JSON.parse(await readFile(new URL('diary-files.json', picbookDist), 'utf8'))
+  await rm(new URL('picbook/diary-files.json', out))
+  if (!modules.length) throw new Error('다이어리 시작 코드 목록이 비어 있습니다.')
+
+  const hashes = async (names, base, at) =>
+    Promise.all(names.map(async (name) => [at + name, 'sha256-' + digest(await readFile(new URL(name, base)))]))
+  let page = await readFile(new URL('index.html', diary), 'utf8')
+  const worker = await readFile(new URL('sw.js', diary), 'utf8')
+  const scripts = await hashes(modules, picbookDist, '/picbook/')
+  const own = await hashes(code, diary, '/diary/')
+  const pictures = await hashes(art, new URL('art/', diary), '/diary/art/')
+  const version = createHash('sha256')
+    .update(JSON.stringify([page, worker, scripts, own, pictures]))
+    .digest('hex')
+    .slice(0, 12)
+
+  page = fill(page, '<html lang="ko">', `<html lang="ko" data-build="${version}">`)
+  for (const name of code.filter((v) => v.endsWith('.css')))
+    page = fill(page, `href="/diary/${name}"`, `href="/diary/${name}?v=${version}"`)
+  await writeFile(new URL('index.html', diary), page)
+  // Without the fonts and code nothing can be written. Pictures may follow later.
+  const font = ([url]) => url.endsWith('.woff')
+  const build = {
+    version,
+    core: Object.fromEntries([
+      ...scripts,
+      ...own.map(([url, hash]) => [url + '?v=' + version, hash]),
+      ...pictures.filter(font),
+    ]),
+    art: Object.fromEntries(pictures.filter((v) => !font(v))),
+  }
+  await writeFile(
+    new URL('sw.js', diary),
+    fill(worker, 'const build = null', 'const build = ' + JSON.stringify(build)),
+  )
+}
+
 const appsSrc = new URL('hosting/apps/', root)
 await mustDir(appsSrc, 'apps')
 await cp(appsSrc, new URL('apps/', out), { recursive: true })
@@ -112,6 +160,8 @@ await cp(new URL('playground.html', picbookDist), new URL('playground/index.html
 await mkdir(new URL('tools/', out))
 await cp(new URL('tools.html', picbookDist), new URL('tools/index.html', out))
 await attachScreens(out)
+// 화면 파일이 모두 정해진 다음에 판 번호를 매긴다.
+await offlineDiary()
 
 await writeFile(
   new URL('404.html', out),
@@ -158,6 +208,7 @@ const missing = [
   ])).map((name) => 'picbook/' + name),
   ...(await listMissing(wordverseDist, ['index.html'])).map((name) => 'wordverse-src/' + name),
   ...(await listMissing(new URL('wordverse/', out), ['index.html'])).map((name) => 'wordverse/' + name),
+  ...(await listMissing(diary, ['index.html', 'sw.js', 'app.js', 'emoji.js', 'pen.js', 'notebook.js', 'fund.js', 'sand.js'])).map((name) => 'diary/' + name),
   ...(await listMissing(new URL('apps/', out), [
     'index.html',
     'apps.css',

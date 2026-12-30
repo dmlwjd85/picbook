@@ -2000,6 +2000,7 @@
  <label class="setting">도장 소리<input type="checkbox" id="sound" ${preferences.sound ? 'checked' : ''}></label>
  <div class="dialogrow">퇴근 타이머${btn('timer', preferences.start + ' – ' + preferences.end + ' ' + ic('right'), 'soft')}</div>
  <div class="dialogrow">펜 필기가 이상할 때${btn('pen:check', '필기 점검', 'soft')}</div>
+ ${session.demo || !session.offlineCopy ? '' : '<div class="dialogrow">인터넷 없이 열기<b id="offlineState">확인 중</b></div><p id="offlineNote">한 번 열어 둔 기기는 인터넷이 없어도 다이어리가 열려요.</p>'}
  ${
    session.demo
      ? ''
@@ -2022,11 +2023,36 @@
  <p>학생의 실명과 민감한 정보는 적지 마세요. 개인 기기에서 사용해 주세요.</p>
  <div class="bottomActions"><a class="soft" href="/">비춤넷 홈</a>${session.demo ? '<a class="primary" href="/picbook/login?from=diary">비춤넷 로그인</a>' : btn('logout', '비춤넷 로그아웃', 'action')}</div>`,
     )
+    offlineInfo()
     $('#sound').onchange = (e) => {
       preferences.sound = e.target.checked
       persist(['options'])
       if (preferences.sound) play('pop')
     }
+  }
+  // Whether this device could open the diary with no connection at all.
+  async function offlineInfo() {
+    if (!$('#offlineState')) return
+    const copy = await session.offlineCopy().catch(() => null),
+      el = $('#offlineState'),
+      note = $('#offlineNote')
+    if (!el) return
+    if (!copy?.ready) {
+      el.textContent = '아직 준비 안 됨'
+      note.textContent =
+        '인터넷이 될 때 다이어리를 잠시 열어 두면 화면을 이 기기에 받아 둬요(약 6MB). 현장학습 전에 여기에서 ‘준비됨’을 확인하세요.'
+    } else {
+      el.textContent = copy.done < copy.total ? '그림 받는 중' : '준비됨'
+      note.textContent =
+        '인터넷이 없어도 이 기기에서 열고 쓸 수 있어요. 쓴 기록은 기기에 남고, 연결되면 ' +
+        (sync ? '자동으로 동기화해요.' : '백업해 두세요.') +
+        ' 다른 기기에서 쓴 새 기록은 연결된 뒤에 보여요.'
+    }
+    if (session.newer)
+      note.insertAdjacentHTML(
+        'afterend',
+        `<div class="dialogrow">새 버전이 나왔어요${btn('reopen', '다시 열기', 'primary')}</div>`,
+      )
   }
   function download() {
     const items = Object.fromEntries(Object.entries(days).filter(([k, v]) => hasEntry(v)))
@@ -2187,6 +2213,10 @@
     if (cmd === 'syncIntro') return intro()
     if (cmd === 'syncOn' || cmd === 'syncOff') return enableSync(cmd === 'syncOn')
     if (cmd === 'resolve') return reviewSync()
+    if (cmd === 'reopen') {
+      persist().then(() => location.assign('/diary/'))
+      return
+    }
     if (cmd === 'retrySync') {
       closeModal()
       return sync?.retry()
@@ -2384,6 +2414,16 @@
     if (!document.hidden) tick()
   })
   init().then(() => {
+    session.onnewer = () =>
+      $('#pop').open ? offlineInfo() : msg('새 버전이 나왔어요. 설정에서 다시 열면 바뀌어요.', 4200)
+    if (session.newer) session.onnewer()
+    if (session.offline)
+      return msg(
+        sync
+          ? '연결이 안 되어 이 기기의 기록으로 열었어요. 연결되면 동기화해요.'
+          : '연결이 안 되어 이 기기의 기록으로 열었어요.',
+        4200,
+      )
     if (!session.demo && !matchMedia('(display-mode: standalone)').matches) {
       try {
         const hint = session.key + ':install'

@@ -1,8 +1,8 @@
 import { connectDiary } from './sync'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
-import { doc, getDocFromServer, runTransaction } from 'firebase/firestore'
+import { doc, getDocFromServer, getFirestore, runTransaction } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../lib/firebase'
-import { initial, themes, pilot, change, activePass, valid } from './model'
+import { initial, themes, pilot, change, activePass, canReopen, valid } from './model'
 
 const root = document.querySelector('#start')
 const auth = getPicbookAuth()
@@ -24,14 +24,94 @@ let current,
   editing = false,
   demo = false,
   busy = false,
-  cloudAvailable = false
+  cloudAvailable = false,
+  offline = false,
+  live
 let installPrompt
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault()
   installPrompt = e
 })
-if ('serviceWorker' in navigator)
+const build = document.documentElement.dataset.build || ''
+// Asks the worker about the offline copy: 'fill' also downloads what is missing.
+async function offlineCopy(ask = 'state') {
+  const registration = await navigator.serviceWorker?.getRegistration('/diary/')
+  const worker = registration?.active
+  if (!worker || !build) return null
+  return new Promise((resolve) => {
+    const { port1, port2 } = new MessageChannel()
+    const timer = setTimeout(() => resolve(null), ask === 'fill' ? 120000 : 4000)
+    port1.onmessage = (e) => {
+      clearTimeout(timer)
+      resolve(e.data)
+    }
+    worker.postMessage(ask, [port2])
+  })
+}
+if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/diary/sw.js', { scope: '/diary/' }).catch(() => {})
+  // A worker that takes over while this page is open is never an older one.
+  navigator.serviceWorker.addEventListener('controllerchange', async () => {
+    const copy = await offlineCopy()
+    if (!copy?.version || !window.jamSession) return
+    if (copy.version === build) return keepCopy()
+    window.jamSession.newer = true
+    window.jamSession.onnewer?.()
+  })
+  // A tablet may keep the diary open for days without loading it again.
+  let looked = Date.now()
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || !navigator.onLine || Date.now() - looked < 30 * 60000) return
+    looked = Date.now()
+    const registration = await navigator.serviceWorker.getRegistration('/diary/')
+    registration?.update().catch(() => {})
+  })
+}
+// Keep this version for days without a connection.
+async function keepCopy() {
+  if (demo || !build || !navigator.onLine) return
+  const copy = await offlineCopy()
+  if (!copy) return
+  if (copy.version === build) return offlineCopy('fill')
+  // The page came fresh from the network, ahead of its worker.
+  const registration = await navigator.serviceWorker.getRegistration('/diary/')
+  await registration?.update().catch(() => {})
+}
+
+// What this device needs to open the diary while it cannot ask the server: the
+// settings and pass confirmed at the last visit. No records and no credentials.
+// It counts only for the account that is still signed in here.
+const lastVisit = 'jam-teacher-last'
+function remember(setup, pass) {
+  try {
+    localStorage.setItem(
+      lastVisit,
+      JSON.stringify({
+        uid: account.uid,
+        setup,
+        sync: cloudAvailable,
+        pass: pass ? { state: pass.state ?? '', expiresAt: pass.expiresAt ?? '' } : null,
+      }),
+    )
+  } catch {
+    /* Without storage the diary simply needs a connection. */
+  }
+}
+function forget() {
+  try {
+    localStorage.removeItem(lastVisit)
+  } catch {
+    /* Nothing was kept. */
+  }
+}
+function remembered() {
+  try {
+    const last = JSON.parse(localStorage.getItem(lastVisit) || 'null')
+    return canReopen(last, account.uid) ? last : null
+  } catch {
+    return null
+  }
+}
 function accountChanged() {
   if (leaving) return
   leaving = true
@@ -47,20 +127,104 @@ window.addEventListener('pageshow', (e) => {
 })
 
 async function start() {
-  if (auth) await auth.authStateReady()
+  if (auth) {
+    const ready = auth.authStateReady()
+    // With a signal but no answer, checking the account alone can take a minute.
+    if ((await Promise.race([ready, pause(3000)])) === 'late') {
+      account = await signedInHere()
+      const last = account && remembered()
+      if (last) {
+        watchAccount()
+        return reopen(last)
+      }
+      await ready
+    }
+  }
   account = auth?.currentUser
   if (account?.isAnonymous) account = null
-  if (auth)
-    onAuthStateChanged(auth, (user) => {
-      if ((user && !user.isAnonymous ? user.uid : null) !== (account?.uid ?? null)) accountChanged()
-    })
+  if (auth) watchAccount()
   if (!account) {
-    if (params.get('open') === 'today' && auth) return location.replace(login)
+    forget()
+    if (params.get('open') === 'today' && auth && navigator.onLine) return location.replace(login)
     return showOffer()
   }
   db = await getPicbookFirestore()
   ref = doc(db, 'users', account.uid)
-  const [profile, pass, canSync] = await Promise.all([
+  const last = remembered()
+  if (last && !navigator.onLine) return reopen(last)
+  let answer
+  try {
+    answer = await (last ? Promise.race([ask(), pause(4000)]) : ask())
+  } catch (err) {
+    // Only silence counts as being offline. A refusal is an answer.
+    if (last && ['unavailable', 'deadline-exceeded'].includes(err.code)) return reopen(last)
+    throw err
+  }
+  if (answer === 'late') return reopen(last)
+  const [profile, pass, canSync] = answer
+  cloudAvailable = canSync
+  if (!profile.exists()) throw Error('profile')
+  current = profile.data().jamClassroomV1
+  if (current && !valid(current)) throw Error('broken')
+  if (!activePass(pass.data()) && current?.pilotId !== pilot) {
+    forget()
+    return showOffer()
+  }
+  draft = { ...(current || initial()) }
+  if (draft.step === 'ready') {
+    remember(draft, pass.data())
+    if (params.has('edit')) {
+      editing = true
+      return wizard('theme')
+    }
+    return openDiary(false)
+  }
+  wizard(draft.step)
+}
+const pause = (ms) => new Promise((resolve) => setTimeout(() => resolve('late'), ms))
+function watchAccount() {
+  onAuthStateChanged(auth, (user) => {
+    if ((user && !user.isAnonymous ? user.uid : null) !== (account?.uid ?? null)) accountChanged()
+    // Opened before the account was confirmed: sync may start now.
+    else live?.retry()
+  })
+}
+// The account Firebase itself keeps on this device, read before it has finished
+// asking the server about it. Any surprise means waiting for the real answer.
+function signedInHere() {
+  return new Promise((resolve) => {
+    try {
+      const open = indexedDB.open('firebaseLocalStorageDb')
+      open.onerror = () => resolve(null)
+      open.onupgradeneeded = () => open.transaction.abort()
+      open.onsuccess = () => {
+        const store = open.result
+        const done = (value) => {
+          store.close()
+          resolve(value)
+        }
+        try {
+          const { apiKey } = auth.app.options
+          const get = store
+            .transaction('firebaseLocalStorage')
+            .objectStore('firebaseLocalStorage')
+            .get(`firebase:authUser:${apiKey}:${auth.app.name}`)
+          get.onerror = () => done(null)
+          get.onsuccess = () => {
+            const user = get.result?.value
+            done(user?.uid && !user.isAnonymous ? { uid: user.uid } : null)
+          }
+        } catch {
+          done(null)
+        }
+      }
+    } catch {
+      resolve(null)
+    }
+  })
+}
+function ask() {
+  return Promise.all([
     getDocFromServer(ref),
     getDocFromServer(doc(ref, 'passes', 'jamDiary')),
     // No content can be written to this reserved ID. A denied rollout must
@@ -70,20 +234,15 @@ async function start() {
       () => false,
     ),
   ])
-  cloudAvailable = canSync
-  if (!profile.exists()) throw Error('profile')
-  current = profile.data().jamClassroomV1
-  if (current && !valid(current)) throw Error('broken')
-  if (!activePass(pass.data()) && current?.pilotId !== pilot) return showOffer()
-  draft = { ...(current || initial()) }
-  if (draft.step === 'ready') {
-    if (params.has('edit')) {
-      editing = true
-      return wizard('theme')
-    }
-    return openDiary(false)
-  }
-  wizard(draft.step)
+}
+// Records are on this device already. Sync starts by itself once the server answers.
+function reopen(last) {
+  db ??= getFirestore(auth.app)
+  cloudAvailable = last.sync
+  current = last.setup
+  draft = { ...last.setup }
+  offline = true
+  return openDiary(false)
 }
 
 async function commit(next, action = 'save') {
@@ -105,6 +264,7 @@ async function commit(next, action = 'save') {
 }
 async function logout() {
   window.jamSession?.disconnect?.()
+  forget()
   if (!demo && auth) await signOut(auth)
   accountChanged()
 }
@@ -201,7 +361,10 @@ async function advance(stage, activation = false) {
     if (activation) draft = await commit(initial(), 'activate')
     else if (editing && stage !== 'ready') draft.step = stage
     else draft = await commit({ ...draft, step: stage })
-    if (draft.step === 'ready') return await openDiary(!editing)
+    if (draft.step === 'ready') {
+      if (!demo) remember(draft, remembered()?.pass)
+      return await openDiary(!editing)
+    }
     wizard(draft.step)
   } catch (e) {
     if (['conflict', 'broken', 'pass'].includes(e.message)) failure(e)
@@ -240,7 +403,8 @@ root.addEventListener('click', (e) => {
 function loadScript(name) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script')
-    script.src = '/diary/' + name + '.js'
+    // One version throughout: the page, its code and its styles.
+    script.src = '/diary/' + name + '.js' + (build ? '?v=' + build : '')
     script.onload = resolve
     script.onerror = reject
     document.head.append(script)
@@ -258,21 +422,25 @@ async function openDiary(animate) {
       demo || !cloudAvailable
         ? null
         : (local) =>
-            connectDiary(
+            (live = connectDiary(
               {
                 db,
                 uid: account.uid,
                 authorized: () => !leaving && auth.currentUser?.uid === account.uid,
               },
               local,
-            ),
+            )),
     logout,
+    offline,
+    offlineCopy,
     get installer() {
       return installPrompt
     },
     updateTime: async (start, end) => {
       draft = await commit({ ...draft, start, end })
       window.jamSession.profile = draft
+      const last = remembered()
+      if (last) remember(draft, last.pass)
     },
   }
   document.body.classList.add('inside')
@@ -294,6 +462,7 @@ async function openDiary(animate) {
   try {
     await Promise.all(['sand', 'emoji', 'pen', 'fund', 'notebook'].map(loadScript))
     await loadScript('app')
+    navigator.serviceWorker?.ready.then(() => setTimeout(keepCopy, 3000))
   } catch {
     document.body.replaceChildren(root)
     document.body.classList.remove('inside')
