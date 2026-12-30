@@ -2,6 +2,8 @@ rules_version = '2';
 
 // 비춤 픽쳐북 전용 Firebase 프로젝트의 Firestore 규칙.
 // 배포: firebase deploy --only firestore:rules  (docs/FIREBASE_SETUP.md)
+// guestSourcesV1/{32 hex}: required immutable source, medium, landing (enums),
+// at (server timestamp). Optional joined is a one-time signup timestamp.
 service cloud.firestore {
   match /databases/{database}/documents {
     // An accepted closure seals this UID even for an ID token issued before
@@ -90,6 +92,39 @@ service cloud.firestore {
     }
 
     // 회원 문서 — 본인만. 아이디와 가입일은 바꿀 수 없다.
+    // BEGIN guestSourcesV1
+    // One public entry per random session. Strict categories, no referrer,
+    // account ID, search terms or free text. Only a new signup can mark it once.
+    match /guestSourcesV1/{sid} {
+      function validEntry(d) {
+        return sid.matches('^[a-f0-9]{32}$')
+          && d.keys().hasAll(['source','medium','landing','at'])
+          && d.keys().hasOnly(['source','medium','landing','at','joined'])
+          && d.source is string && d.source.size() <= 16
+          && d.source in ['naver','naver_blog','naver_cafe','google','daum','bing','youtube','kakao','instagram','facebook','indischool','teacher','school','qr','other','direct']
+          && d.medium is string && d.medium.size() <= 12
+          && d.medium in ['search','social','referral','qr','paid','link','direct']
+          && d.landing is string && d.landing.size() <= 16
+          && d.landing in ['home','experiment','dictionary','wordverse','picbook','number','diary','catchhunter','tools','apps','playground','school','signup','lens','chimera','mafia','hockey','aquarium','dhs','chess','janggi','starlight','dongne']
+          && d.at is timestamp;
+      }
+      function registerVisit(d) {
+        let account = /databases/$(database)/documents/users/$(request.auth.uid);
+        return !('joined' in resource.data) && d.joined == request.time
+          && d.diff(resource.data).affectedKeys().hasOnly(['joined'])
+          && request.time <= resource.data.at + duration.value(1, 'd')
+          && !exists(account) && existsAfter(account)
+          && getAfter(account).data.originV1 == { 'source': d.source, 'medium': d.medium, 'landing': d.landing };
+      }
+      allow read: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && !exists(/databases/$(database)/documents/_accountClosures/$(request.auth.uid));
+      allow create: if request.auth == null && validEntry(request.resource.data)
+        && !('joined' in request.resource.data) && request.resource.data.at == request.time;
+      allow update: if request.auth != null && validEntry(request.resource.data) && registerVisit(request.resource.data);
+      allow delete: if false;
+    }
+    // END guestSourcesV1
+
     // BEGIN guestStudyV1
     // One opaque browser key. No names, account identifiers, text or answers.
     match /guestStudyV1/{key} {

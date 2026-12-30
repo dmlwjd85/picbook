@@ -1,6 +1,6 @@
 // Firestore 규칙 시험 본문 — scripts/run-rules-test.mjs가 에뮬레이터 안에서 실행한다 (npm run test:rules)
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import { Bytes, doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
+import { where, query, Timestamp, Bytes, doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../src/lib/firebase'
 import { createCloudUser, fetchCloudUser, pushCloudUser, fetchIsAdmin } from '../src/lib/accountCloudSync'
 import { createPassKey, fetchPasses, listPassKeys, redeemPassKey, normalizePassKey } from '../src/lib/passes'
@@ -29,6 +29,25 @@ const auth = getPicbookAuth()!
 const db = (await getPicbookFirestore())!
 const now = new Date().toISOString()
 
+// Visit telemetry is separate from study activity and contains no member ID.
+const attribution = { source:'naver', medium:'search', landing:'wordverse' }
+const traffic = collection(db, 'guestSourcesV1')
+const origin = doc(traffic,'9'.repeat(32))
+const arrival = { ...attribution, at:serverTimestamp() }
+await setDoc(origin,arrival)
+await denied('방문 중복 기록 금지', setDoc(origin,arrival))
+await denied('비회원 유입 열람 금지', getDoc(origin))
+await denied('비회원 유입 목록 금지', getDocs(traffic))
+await denied('유입 경로 변조 금지', updateDoc(origin,{ source:'google' }))
+await denied('방문 가입 표시 변조 금지',updateDoc(origin,{ joined:serverTimestamp() }))
+await denied('기존 UID 형태 금지',setDoc(doc(traffic,'bad-id'),arrival))
+for (const patch of [{ at:Timestamp.fromMillis(1000) },{ uid:'test' },{ admin:true },{ joined:serverTimestamp() },
+  { landing:42 },{ source:'https://example.org/?q=secret' },{ medium:'z'.repeat(2048) },{ landing:'private' }]) {
+  await denied('유입 유형·시각·추가 필드 검증',setDoc(doc(traffic,'7'.repeat(32)),{ ...arrival, ...patch }))
+}
+await denied('방문 시각 필수',setDoc(doc(traffic,'7'.repeat(32)),attribution))
+await denied('방문 하위 경로 쓰기 금지',setDoc(doc(origin,'extra','doc'),arrival))
+
 // Guest reporting is write-only to the visitor. The conversion must be in
 // the same commit as a genuinely new family document.
 const visit = doc(db,'guestStudyV1','b'.repeat(48))
@@ -49,6 +68,9 @@ await denied('비회원은 가입으로 표시할 수 없음', updateDoc(visit,{
 
 // --- 회원 A 가입
 const a = (await createUserWithEmailAndPassword(auth, loginIdToEmail('alice01'), 'password1')).user
+await denied('회원 유입 통계 차단',getDocs(traffic))
+await denied('회원 가입 표시만 조작 금지',updateDoc(origin,{ joined:serverTimestamp() }))
+await denied('회원의 타 경로 갱신 금지',updateDoc(origin,{ ...arrival, source:'google', joined:serverTimestamp() }))
 const diary = collection(db,'users',a.uid,'jamDiaryV1')
 const page = doc(diary,'2026-11-10')
 const entry = {v:1, parts:1, at:serverTimestamp(), body:Bytes.fromUint8Array(new Uint8Array([1,2]))}
@@ -115,9 +137,13 @@ await signOut(auth)
 const b = (await createUserWithEmailAndPassword(auth, loginIdToEmail('teacher1'), 'password1')).user
 await adminRest(`admins/${b.uid}`, { v: { integerValue: 1 } })
 const signup = writeBatch(db)
-signup.set(doc(db,'users',b.uid),{loginId:'teacher1',nickname:'선생님',createdAt:now,updatedAt:now})
+signup.set(doc(db,'users',b.uid),{loginId:'teacher1',nickname:'선생님',createdAt:now,updatedAt:now,originV1:attribution})
+signup.update(origin,{joined:serverTimestamp()})
 signup.update(visit,{outcome:'signup',ended:serverTimestamp()})
 await signup.commit()
+ok('마스터 유입 기간 조회 및 가입 연결', (await getDocs(query(traffic,where('at','>=',Timestamp.fromMillis(1))))).docs[0].get('joined') instanceof Timestamp)
+await denied('마스터 임의 삭제 차단',deleteDoc(origin))
+await denied('중복 가입 표시 차단',updateDoc(origin,{joined:serverTimestamp()}))
 ok('마스터의 비회원 통계 확인', (await getDocs(collection(db,'guestStudyV1'))).size===2 && (await getDoc(visit)).get('outcome')==='signup')
 await denied('집계 임의 삭제 거부',deleteDoc(visit))
 ok('관리자 확인', await fetchIsAdmin(b.uid))
