@@ -450,6 +450,7 @@
     preferences.start = profile.start
     preferences.end = profile.end
     ready = true
+    if (!session.demo && storage === 'idb') readSlips()
     if (!session.demo && storage === 'idb' && anyRecord()) keepStorage()
     $('#config').innerHTML = ic('gear')
     $('#rings').innerHTML = '<span></span>'.repeat(6)
@@ -579,17 +580,81 @@
     if (!queued.size) return
     const keys = Array.from(queued)
     queued.clear()
-    return persist(keys)
+    const noted = keys.map((k) => [k, slips[k]?.length || 0])
+    return persist(keys).then((ok) => {
+      if (!ok || storage !== 'idb') return ok
+      for (const [k, n] of noted) if (slips[k]) slips[k].splice(0, n)
+      writeSlips()
+      return ok
+    })
   }
-  function savePaper() {
+  // A database write that starts while the app is being closed is lost. Each
+  // new stroke is therefore jotted down at once on a small slip, and put back
+  // on its page at the next start if the page itself was not saved in time.
+  const slips = {},
+    slipKey = session.key + ':ink'
+  function writeSlips() {
+    if (storage !== 'idb') return
+    for (const k of Object.keys(slips)) if (!slips[k].length) delete slips[k]
+    try {
+      if (Object.keys(slips).length) localStorage.setItem(slipKey, JSON.stringify(slips))
+      else localStorage.removeItem(slipKey)
+    } catch {
+      /* Without room for the slip the page is still saved a moment later. */
+    }
+  }
+  function saveInk(stroke) {
+    const k = paperId || day
+    if (stroke) (slips[k] ??= []).push(stroke)
+    else if (slips[k]) {
+      // An undone or erased stroke must not come back.
+      const now = new Set(paper().pen)
+      slips[k] = slips[k].filter((s) => now.has(s))
+    }
+    writeSlips()
+    savePaper(stroke ? 650 : 120)
+  }
+  function readSlips() {
+    let kept
+    try {
+      kept = JSON.parse(localStorage.getItem(slipKey) || 'null')
+      localStorage.removeItem(slipKey)
+    } catch {
+      return
+    }
+    const back = []
+    for (const [k, list] of Object.entries(kept || {})) {
+      const isBook = k.startsWith('book:')
+      if (!Array.isArray(list) || !(isBook || isDay(k))) continue
+      const page = readPage(k) || { ...blank(), ...(isBook ? { f: {} } : {}) },
+        known = new Set(page.pen.map((s) => JSON.stringify(s))),
+        lost = list.filter((s) => !known.has(JSON.stringify(s)))
+      const next = { ...page, pen: [...page.pen, ...lost] }
+      if (!lost.length || !validPage(k, next)) continue
+      if (isBook) books[k] = next
+      else days[k] = next
+      back.push(k)
+    }
+    if (back.length) persist(back)
+  }
+  function savePaper(rest = 120) {
     if (session.demo) return
     if (!queued.size) idleStart = performance.now()
     if (sync && syncState === 'synced') notice('동기화 중…')
     queued.add(paperId || day)
+    saveLater(rest)
+  }
+  // Saving copies the whole page. On a full page that holds a tablet up for a
+  // tenth of a second, long enough to swallow the start of the next stroke.
+  // So handwriting waits until the pen rests. A save never begins while the pen
+  // is down and is not put off for more than a few seconds. Leaving the app
+  // saves at once.
+  function saveLater(rest) {
     clearTimeout(idleWrite)
+    const left = 6000 - (performance.now() - idleStart)
     idleWrite = setTimeout(
-      flushPaper,
-      Math.min(120, Math.max(0, 600 - (performance.now() - idleStart))),
+      () => (selection ? saveLater(rest) : flushPaper()),
+      Math.min(rest, Math.max(selection ? 80 : 0, left)),
     )
   }
   document.addEventListener('visibilitychange', () => {
@@ -614,7 +679,7 @@
     closeModal,
     msg,
     paper,
-    savePaper,
+    savePaper: saveInk,
     snap,
     option: () => preferences,
     saveOption: () => persist(['options']),
@@ -1157,7 +1222,7 @@
     drawAll()
     stickers()
     updateTools()
-    savePaper()
+    saveInk()
   }
   function updateTools() {
     const bar = $('#dock'),
@@ -1446,6 +1511,7 @@
         selection = null
       }
       if (selection) return
+      if (e.pointerType === 'pen' && !preferences.nib?.met) meetPen()
       if (
         e.pointerType === 'touch' &&
         preferences.nib?.guard &&
@@ -1507,6 +1573,13 @@
     },
     { capture: true, passive: false },
   )
+  // On a device with a pen the hand that rests on the page should not write.
+  // Turn that on the first time a pen is used. The pen case can turn it off.
+  function meetPen() {
+    kit.meet()
+    if (session.demo) return
+    msg('펜이 있어서 손가락은 쪽을 옮기는 데만 써요. 필통에서 바꿀 수 있어요.', 4200)
+  }
   // Outside ink mode the page still allows native panning. A pen stroke that
   // starts there would be taken over as a scroll and cancelled after a few
   // pixels, so claim the touch sequence while the pen is writing. This also

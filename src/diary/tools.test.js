@@ -194,3 +194,57 @@ it('오늘 한눈에: 주간 계획이 먼저, 없으면 평소 시간표, 쉬�
     att: 'nb:att:11',
   })
 })
+
+// A pen as Safari reports it: whole px only, many times a second.
+const stairs = (at, n) => {
+  const raw = []
+  for (let i = 0; i <= n; i++) {
+    const [u, v] = at(i / n),
+      x = Math.round(u),
+      y = Math.round(v),
+      last = raw.at(-1)
+    if (last && last.x === x && last.y === y) continue
+    raw.push({ x, y, f: 0.4, lean: 0, a: last ? last.a + Math.hypot(x - last.x, y - last.y) : 0 })
+  }
+  return raw
+}
+it('1픽셀 단위로 들어온 동그라미를 매끄러운 동그라미로 되돌린다', () => {
+  const at = (t) => [40 + 9 * Math.cos(t * 6.1), 40 + 9 * Math.sin(t * 6.1)]
+  const raw = stairs(at, 90),
+    off = (q) => Math.abs(Math.hypot(q.x - 40, q.y - 40) - 9)
+  const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length
+  const line = raw.map((_, i) => ink.line.steady(raw, i, 11, 0.52))
+  expect(mean(line.map(off))).toBeLessThan(mean(raw.map(off)) * 0.6)
+  expect(Math.max(...line.map(off))).toBeLessThan(0.75)
+})
+it('다듬어도 ㄱ의 모서리는 뭉개지지 않는다', () => {
+  const at = (t) => (t < 0.5 ? [10 + t * 60, 10] : [40, 10 + (t - 0.5) * 60])
+  const raw = stairs(at, 160)
+  const line = raw.map((_, i) => ink.line.steady(raw, i, 11, 0.52))
+  expect(Math.min(...line.map((q) => Math.hypot(q.x - 40, q.y - 10)))).toBeLessThan(1.2)
+  // The line never swings past the corner.
+  expect(Math.max(...line.map((q) => q.x))).toBeLessThan(40.7)
+  expect(Math.min(...line.map((q) => q.y))).toBeGreaterThan(9.3)
+})
+it('점을 솎아도 선의 모양과 굵기 변화가 남는다', () => {
+  const n = 240,
+    q = { x: [], y: [], f: [] }
+  for (let i = 0; i < n; i++) {
+    q.x.push(20 + i * 0.35)
+    q.y.push(50 + 12 * Math.sin(i / 21))
+    q.f.push(0.3 + 0.3 * Math.sin(i / 40))
+  }
+  const kept = ink.line.thin(q, 0.1, 0.08)
+  expect(kept[0]).toBe(0)
+  expect(kept.at(-1)).toBe(n - 1)
+  expect(kept.length).toBeLessThan(n / 5)
+  for (let k = 1; k < kept.length; k++) {
+    const [a, b] = [kept[k - 1], kept[k]]
+    expect(Math.hypot(q.x[b] - q.x[a], q.y[b] - q.y[a])).toBeLessThan(9.5)
+    for (let i = a + 1; i < b; i++) {
+      const t = (q.x[i] - q.x[a]) / (q.x[b] - q.x[a])
+      expect(Math.abs(q.y[i] - q.y[a] - t * (q.y[b] - q.y[a]))).toBeLessThan(0.15)
+      expect(Math.abs(q.f[i] - q.f[a] - t * (q.f[b] - q.f[a]))).toBeLessThan(0.1)
+    }
+  }
+})

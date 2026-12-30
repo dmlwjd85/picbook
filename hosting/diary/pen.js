@@ -45,6 +45,11 @@ window.jamPen = function ({
     box: 2,
     oval: 2,
   }
+  // Smoothing distance in screen px for positions given in whole px (Safari)
+  // and with a fraction, and how many ms the line is drawn ahead of the pen.
+  const COARSE = 11,
+    FINE = 8,
+    AHEAD = 9
   const colors = [
     '#204b76',
     '#272532',
@@ -272,7 +277,7 @@ window.jamPen = function ({
         : range('width', '굵기', 0.5, 32, 0.1) + range('smooth', '떨림 보정', 0, 85, 1)) +
         `<div class="flags"><label><input type="checkbox" data-val="pressure" ${p.pressure ? 'checked' : ''}> 필압 반영</label><label><input type="checkbox" data-val="guard" ${p.guard ? 'checked' : ''}> 펜만 필기 · 손가락은 이동</label></div>
  <div class="nibs">${eraser ? button('wipe', '필기만 모두 지우기') : p.slots.map((s, i) => button('slot:' + i, `<b style="color:${s.color}">●</b> ${types[s.type]} ${s.width}`)).join('') + button('pin', '＋ 자주 쓰는 펜') + (clips ? button('paste', '복사한 획 붙이기') : '')}</div>
- <details class="howto"><summary>펜 쓰는 법</summary><ul><li>글쓰기(T)에서 펜을 <b>톡</b> 대면 그 칸을 누른 것이고, <b>끌면</b> 바로 손글씨가 돼요.</li><li>손글씨를 쓰는 중에 찍는 짧은 점은 글씨로 남아요.</li><li>펜 단추를 고르면 닿는 대로 모두 글씨예요. 펜이나 지우개 단추를 한 번 더 누르면 이 창이 열려요.</li><li>두 손가락으로 쪽을 옮기고, 벌리면 커져요. 도구 막대의 −, ＋ 단추도 같아요.</li></ul></details>
+ <details class="howto"><summary>펜 쓰는 법</summary><ul><li>글쓰기(T)에서 펜을 <b>톡</b> 대면 그 칸을 누른 것이고, <b>끌면</b> 바로 손글씨가 돼요.</li><li>손글씨를 쓰는 중에 찍는 짧은 점은 글씨로 남아요.</li><li>펜 단추를 고르면 닿는 대로 모두 글씨예요. 펜이나 지우개 단추를 한 번 더 누르면 이 창이 열려요.</li><li>펜을 한 번 쓰면 손바닥과 손가락은 글씨를 쓰지 않고 쪽만 옮겨요. 위의 ‘펜만 필기’를 끄면 손가락으로도 쓸 수 있어요.</li><li>두 손가락으로 쪽을 옮기고, 벌리면 커져요. 도구 막대의 −, ＋ 단추도 같아요.</li></ul></details>
  <div class="bottomActions">${btn('pen:ok', eraser ? '지우기 시작' : p.type === 'select' ? '둘러서 선택하기' : '필기 시작', 'primary')}</div>`,
     )
     body.querySelectorAll('[data-val],#customInk').forEach((el) => {
@@ -298,7 +303,7 @@ window.jamPen = function ({
       0.5 + 0.27 * Math.sin(i * 0.145),
       0.2 + 0.8 * Math.sin(i * 0.032),
     ])
-    paint(g, { k: p.type, c: p.color, w: p.width, p: pts }, 780, 96, 0)
+    paint(g, { v: 2, k: p.type, c: p.color, w: p.width, p: pts }, 780, 96)
   }
   function indicate(mode) {
     const p = pref(),
@@ -319,6 +324,8 @@ window.jamPen = function ({
     paint: 0,
     slow: 0,
     draws: 0,
+    raw: 0,
+    kept: 0,
     by: {},
   }
   function report() {
@@ -374,6 +381,15 @@ window.jamPen = function ({
           ? `평균 ${(stat.paint / stat.draws).toFixed(2)}ms · 가장 길 때 ${stat.slow.toFixed(1)}ms`
           : '아직 쓴 획이 없어요',
       ],
+      [
+        '펜 위치',
+        Object.entries(coarse)
+          .map(
+            ([k, v]) => (names[k] || k) + ' ' + (v ? '1픽셀 단위 → 곡선으로 다듬음' : '소수점까지'),
+          )
+          .join(' · ') || '아직 몰라요',
+      ],
+      ['저장한 점', stat.raw ? `${stat.raw}개 중 ${stat.kept}개` : '아직 쓴 획이 없어요'],
       ['필기판 꺼짐 · 되살아남', `${stat.lost} · ${stat.back}`],
       [
         '묶음 입력 · 예측 입력',
@@ -483,113 +499,389 @@ window.jamPen = function ({
     controls('ink')
   }
   // Stored pages use fractions of sheet width and height. Never rewrite legacy strokes on resize.
-  function paint(g, s, W, H, begin = 0) {
+  const straight = (k) => k === 'rub'
+  // How wide the nib is at one point, as a share of the chosen width.
+  function nib(k, f, lean, dx, dy) {
+    if (k === 'ball') return 0.72 + f * 0.56
+    if (k === 'brush') return 0.14 + 1.6 * f
+    if (k === 'fountain') return (0.6 + f) * (0.45 + Math.abs(dx + dy) * 0.56)
+    if (k === 'pencil' || k === 'chalk') return 0.65 + f * 0.6 + lean * 1.6
+    return 1
+  }
+  // Graphite and chalk are a grain in the paper, so that writing slowly or
+  // on a tablet with a faster sensor does not make the same line darker.
+  const grains = new Map()
+  function grain(g, k, c, level) {
+    const name = k + c + level
+    let tile = grains.get(name)
+    if (!tile) {
+      const n = 96,
+        size = k === 'chalk' ? 4 : 3
+      const at = (x, y, r) => {
+        const v = Math.sin((x % (n / r)) * 127.1 + (y % (n / r)) * 311.7 + r * 17) * 43758.5453
+        return v - Math.floor(v)
+      }
+      // Soft spots of the paper, a few px wide, with a fine speckle on top.
+      const spot = (x, y, r) => {
+        const X = (x / r) | 0,
+          Y = (y / r) | 0,
+          a = (x % r) / r,
+          b = (y % r) / r
+        return (
+          (at(X, Y, r) * (1 - a) + at(X + 1, Y, r) * a) * (1 - b) +
+          (at(X, Y + 1, r) * (1 - a) + at(X + 1, Y + 1, r) * a) * b
+        )
+      }
+      tile = document.createElement('canvas')
+      tile.width = tile.height = n
+      const t = tile.getContext('2d'),
+        data = t.createImageData(n, n),
+        rgb = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
+      for (let i = 0; i < n * n; i++) {
+        const x = i % n,
+          y = (i / n) | 0,
+          v = spot(x, y, size) * 0.62 + at(x, y, 1) * 0.38
+        data.data.set(rgb, i * 4)
+        data.data[i * 4 + 3] =
+          k === 'chalk'
+            ? 70 + 185 * clamp((v - 0.2 + level * 0.06) * 2.2)
+            : 104 + 122 * clamp((v - 0.2 + level * 0.12) * 1.7)
+      }
+      t.putImageData(data, 0, 0)
+      if (grains.size > 40) grains.clear()
+      grains.set(name, tile)
+    }
+    const fill = g.createPattern(tile, 'repeat')
+    fill?.setTransform?.(new DOMMatrix([0.5, 0, 0, 0.5, 0, 0]))
+    return fill || c
+  }
+  // Draws points `from`..`to` of a stroke as one smooth line. x and y are page
+  // px, n is how many points there are. The curve passes through every point
+  // and its bends reach no further than the nearer neighbour allows, so a
+  // sharp Korean corner stays sharp instead of swinging past its end.
+  function trail(g, k, c, width, x, y, f, lean, n, from, to, dense) {
+    // Lines were once drawn piece over piece, which thickened their soft edge a
+    // little. Add that much, so that pages from before look the same.
+    const bleed = k === 'ball' || k === 'fountain' || k === 'brush' ? 0.18 / dense : 0,
+      slack = Math.max(0.1, width * 0.045),
+      rough = k === 'pencil' || k === 'chalk',
+      flat = straight(k)
+    let X = x[from],
+      Y = y[from],
+      lw = 0,
+      shade = -1,
+      open = false
+    const line = (u, v, W, tone) => {
+      if (!open || Math.abs(W - lw) > slack || tone !== shade) {
+        if (open) g.stroke()
+        if (tone !== shade) g.strokeStyle = grain(g, k, c, (shade = tone))
+        g.beginPath()
+        g.moveTo(X, Y)
+        g.lineWidth = lw = W
+        open = true
+      }
+      g.lineTo(u, v)
+      X = u
+      Y = v
+    }
+    // Direction of the line at point j, and the length to each neighbour.
+    const heading = (j) => {
+      const la = j ? Math.hypot(x[j] - x[j - 1], y[j] - y[j - 1]) : 0,
+        lb = j < n - 1 ? Math.hypot(x[j + 1] - x[j], y[j + 1] - y[j]) : 0
+      const ax = la ? (x[j] - x[j - 1]) / la : 0,
+        ay = la ? (y[j] - y[j - 1]) / la : 0,
+        bx = lb ? (x[j + 1] - x[j]) / lb : ax,
+        by = lb ? (y[j + 1] - y[j]) / lb : ay
+      if (!la) return { la: lb, lb, tx: bx, ty: by, corner: false }
+      let tx = ax * lb + bx * la,
+        ty = ay * lb + by * la
+      const l = Math.hypot(tx, ty)
+      if (!lb || !l) return { la, lb: lb || la, tx: ax, ty: ay, corner: !!lb }
+      return { la, lb, tx: tx / l, ty: ty / l, corner: ax * bx + ay * by < 0.3 }
+    }
+    const tone = (j) => (rough ? Math.round(clamp(f[j] * 3.2 - 0.3, 0, 2)) : -1)
+    let was = heading(from),
+      W = width * nib(k, f[from], lean[from], was.tx, was.ty) + bleed
+    for (let j = from + 1; j <= to; j++) {
+      const now = heading(j),
+        U = x[j - 1],
+        V = y[j - 1],
+        L = now.la,
+        next = width * nib(k, f[j], lean[j], now.tx, now.ty) + bleed
+      if (!L) continue
+      const dx = (x[j] - U) / L,
+        dy = (y[j] - V) / L
+      const [p, q] = was.corner || j === 1 ? [dx, dy] : [was.tx, was.ty],
+        [r, s] = now.corner || j === n - 1 ? [dx, dy] : [now.tx, now.ty]
+      const bend = Math.abs(p * dy - q * dx) + Math.abs(r * dy - s * dx)
+      const steps = clamp(
+        Math.ceil(
+          Math.max(
+            flat || bend < 0.04 || L * dense < 2.5 ? 1 : (L * dense) / 3,
+            Math.abs(next - W) / slack,
+          ),
+        ),
+        1,
+        24,
+      )
+      if (steps === 1) line(x[j], y[j], next, tone(j))
+      else {
+        const h = Math.min(L, 2 * was.la) / 3,
+          i = Math.min(L, 2 * now.lb) / 3,
+          a = U + p * h,
+          b = V + q * h,
+          e = x[j] - r * i,
+          d = y[j] - s * i
+        for (let m = 1; m <= steps; m++) {
+          const t = m / steps,
+            z = 1 - t,
+            k0 = z * z * z,
+            k1 = 3 * z * z * t,
+            k2 = 3 * z * t * t,
+            k3 = t * t * t
+          line(
+            flat ? U + (x[j] - U) * t : k0 * U + k1 * a + k2 * e + k3 * x[j],
+            flat ? V + (y[j] - V) * t : k0 * V + k1 * b + k2 * d + k3 * y[j],
+            W + (next - W) * t,
+            tone(j),
+          )
+        }
+      }
+      was = now
+      W = next
+    }
+    if (open) g.stroke()
+  }
+  function dot(g, k, c, width, x, y, f, lean) {
+    if (k === 'pencil' || k === 'chalk') g.fillStyle = grain(g, k, c, 1)
+    g.beginPath()
+    g.arc(x, y, (width * nib(k, f, lean, 0.7, 0.7)) / 2, 0, Math.PI * 2)
+    g.fill()
+  }
+  function dip(g, k, c) {
+    g.lineCap = k === 'high' || k === 'marker' ? 'square' : 'round'
+    g.lineJoin = 'round'
+    g.strokeStyle = g.fillStyle = c
+  }
+  let room = 0,
+    PX,
+    PY,
+    PF,
+    PL
+  function paint(g, s, W, H, begin = 0, dense = 2) {
     const { p, c, k = 'ball' } = s
     if (!p.length) return
     const width = Math.max(0.4, (s.w * W) / (s.base || 500))
     g.save()
-    g.lineCap = 'round'
-    g.lineJoin = 'round'
+    dip(g, k, c)
     g.lineWidth = width
-    g.strokeStyle = g.fillStyle = c
     if (k === 'rub') g.globalCompositeOperation = 'destination-out'
+    if (shape(k)) figure(g, k, width, p, W, H)
+    else if (!s.v && p.length > 1 && (k === 'pencil' || k === 'chalk'))
+      oldGrain(g, k, width, p, W, H, begin)
+    else {
+      if (k === 'high') g.globalAlpha = 0.36
+      const n = p.length
+      if (n > room) {
+        room = Math.max(n, 2 * room, 512)
+        ;[PX, PY, PF, PL] = Array.from({ length: 4 }, () => new Float64Array(room))
+      }
+      for (let i = 0; i < n; i++) {
+        PX[i] = p[i][0] * W
+        PY[i] = p[i][1] * H
+        PF[i] = p[i][2] ?? 0.5
+        PL[i] = p[i][3] || 0
+      }
+      if (n === 1) dot(g, k, c, width, PX[0], PY[0], PF[0], PL[0])
+      else trail(g, k, c, width, PX, PY, PF, PL, n, Math.max(0, begin - 1), n - 1, dense)
+    }
+    g.restore()
+  }
+  function figure(g, k, width, p, W, H) {
     const [x, y] = [p[0][0] * W, p[0][1] * H],
       a = p.at(-1)[0] * W,
       b = p.at(-1)[1] * H
-    if (shape(k)) {
-      g.beginPath()
-      if (k === 'select') {
-        g.setLineDash([6, 5])
-        g.strokeStyle = '#3986bc'
-        g.lineWidth = 2
-      }
-      if (k === 'box' || k === 'select') g.rect(x, y, a - x, b - y)
-      else if (k === 'oval')
-        g.ellipse(
-          (x + a) / 2,
-          (y + b) / 2,
-          Math.abs(x - a) / 2,
-          Math.abs(y - b) / 2,
-          0,
-          0,
-          Math.PI * 2,
-        )
-      else {
-        g.moveTo(x, y)
-        g.lineTo(a, b)
-        if (k === 'arrow') {
-          let r = Math.atan2(y - b, x - a)
-          for (let sign of [-1, 1]) {
-            g.moveTo(a, b)
-            g.lineTo(
-              a + Math.cos(r + sign * 0.5) * (10 + width * 2),
-              b + Math.sin(r + sign * 0.5) * (10 + width * 2),
-            )
-          }
+    g.beginPath()
+    if (k === 'select') {
+      g.setLineDash([6, 5])
+      g.strokeStyle = '#3986bc'
+      g.lineWidth = 2
+    }
+    if (k === 'box' || k === 'select') g.rect(x, y, a - x, b - y)
+    else if (k === 'oval')
+      g.ellipse(
+        (x + a) / 2,
+        (y + b) / 2,
+        Math.abs(x - a) / 2,
+        Math.abs(y - b) / 2,
+        0,
+        0,
+        Math.PI * 2,
+      )
+    else {
+      g.moveTo(x, y)
+      g.lineTo(a, b)
+      if (k === 'arrow') {
+        let r = Math.atan2(y - b, x - a)
+        for (let sign of [-1, 1]) {
+          g.moveTo(a, b)
+          g.lineTo(
+            a + Math.cos(r + sign * 0.5) * (10 + width * 2),
+            b + Math.sin(r + sign * 0.5) * (10 + width * 2),
+          )
         }
       }
-      g.stroke()
-      g.restore()
-      return
     }
-    if (k === 'high') {
-      g.globalAlpha = g.canvas.id === 'liveInk' ? 1 : 0.36
-      g.lineCap = 'square'
-    }
-    if (k === 'marker') g.lineCap = 'square'
-    const variable = ['fountain', 'brush', 'pencil', 'chalk', 'ball'].includes(k)
-    const sz = (pt, dx = 1, dy = 0) => {
-      let f = pt[2] ?? 0.5
-      if (k === 'brush') return 0.14 + 1.6 * f
-      if (k === 'fountain')
-        return (0.6 + f) * (0.45 + (Math.abs(dx + dy) / Math.max(0.01, Math.hypot(dx, dy))) * 0.56)
-      if (k === 'pencil' || k === 'chalk') return 0.65 + f * 0.6 + (pt[3] || 0) * 1.6
-      if (k === 'ball') return 0.72 + f * 0.56
-      return 1
-    }
-    if (p.length === 1) {
-      g.beginPath()
-      g.arc(x, y, (width * sz(p[0])) / 2, 0, Math.PI * 2)
-      g.fill()
-      g.restore()
-      return
-    }
-    const start = Math.max(1, begin)
-    if (!variable) g.beginPath()
-    for (let i = start; i < p.length; i++) {
+    g.stroke()
+  }
+  // Pencil and chalk strokes from before keep the texture they were written with.
+  function oldGrain(g, k, width, p, W, H, begin) {
+    for (let i = Math.max(1, begin); i < p.length; i++) {
       const v = p[i],
         u = p[i - 1],
         X = v[0] * W,
         Y = v[1] * H,
         U = u[0] * W,
         V = u[1] * H
-      if (variable) {
-        g.lineWidth = width * sz(v, X - U, Y - V)
+      g.lineWidth = width * nib(k, v[2] ?? 0.5, v[3] || 0)
+      g.beginPath()
+      g.moveTo(U, V)
+      const n = k === 'chalk' ? 7 : 4
+      g.globalAlpha = 0.15 + (v[2] || 0.5) * 0.26
+      g.lineTo(X, Y)
+      g.stroke()
+      g.globalAlpha = 0.39
+      g.lineWidth = Math.max(0.45, (width / n) * 0.52)
+      for (let j = 0; j < n; j++) {
+        const offset = (j / n - 0.42) * width,
+          noise = Math.sin(i * 37 + j * 11) * width * 0.17
         g.beginPath()
-      }
-      if (i === start || variable) g.moveTo(U, V)
-      if (k === 'pencil' || k === 'chalk') {
-        const n = k === 'chalk' ? 7 : 4
-        g.globalAlpha = 0.15 + (v[2] || 0.5) * 0.26
-        g.lineTo(X, Y)
+        g.moveTo(U + offset, V - offset)
+        g.lineTo(X + offset + noise, Y - offset + noise)
         g.stroke()
-        g.globalAlpha = 0.39
-        g.lineWidth = Math.max(0.45, (width / n) * 0.52)
-        for (let j = 0; j < n; j++) {
-          const offset = (j / n - 0.42) * width,
-            noise = Math.sin(i * 37 + j * 11) * width * 0.17
-          g.beginPath()
-          g.moveTo(U + offset, V - offset)
-          g.lineTo(X + offset + noise, Y - offset + noise)
-          g.stroke()
-        }
-      } else {
-        g.lineTo(X, Y)
-        if (variable) g.stroke()
       }
     }
-    if (!variable) g.stroke()
-    g.restore()
+  }
+
+  // ── From pen positions to a line ─────────────────────────────────────────
+  // Safari reports the pen in whole px, so a small round letter arrives as a
+  // staircase. Each point is moved onto the curve that fits its surroundings
+  // best. A point can only be judged once the pen has gone a little past it:
+  // until then it is provisional, and the end of the line is drawn anew.
+  //
+  // raw: { x, y, f, lean, a } with a = distance travelled, in page px.
+  function steady(raw, i, reach, loose) {
+    const at = raw[i].a,
+      end = raw.at(-1).a
+    let r = reach
+    for (let turn = 0; ; turn++) {
+      const m = clamp(Math.min(at, end - at) / r),
+        R = r * (0.5 + 0.5 * m)
+      let s0 = 0,
+        s1 = 0,
+        s2 = 0,
+        s3 = 0,
+        s4 = 0,
+        x0 = 0,
+        x1 = 0,
+        x2 = 0,
+        y0 = 0,
+        y1 = 0,
+        y2 = 0,
+        f = 0,
+        lean = 0,
+        n = 0
+      const add = (q) => {
+        const d = (q.a - at) / R
+        if (d <= -1 || d >= 1) return false
+        const e = 1 - d * d,
+          g = e * e,
+          X = q.x - raw[i].x,
+          Y = q.y - raw[i].y
+        s0 += g
+        s1 += g * d
+        s2 += g * d * d
+        s3 += g * d * d * d
+        s4 += g * d * d * d * d
+        x0 += g * X
+        x1 += g * d * X
+        x2 += g * d * d * X
+        y0 += g * Y
+        y1 += g * d * Y
+        y2 += g * d * d * Y
+        f += g * q.f
+        lean += g * q.lean
+        n++
+        return true
+      }
+      let lo = i,
+        hi = i
+      while (lo >= 0 && add(raw[lo])) lo--
+      while (++hi < raw.length && add(raw[hi]));
+      if (n < 3) return { x: raw[i].x, y: raw[i].y, f: f / s0, lean: lean / s0 }
+      // Weighted fit of x and y to c0 + c1·d + c2·d². Near an end of the
+      // stroke there is no far side to hold the bend, so it is held back.
+      const S4 = s4 * (1.02 + 3 * (1 - m) * (1 - m)) + 1e-6,
+        S2 = s2 + 1e-6
+      const D = s0 * (S2 * S4 - s3 * s3) - s1 * (s1 * S4 - s3 * s2) + s2 * (s1 * s3 - S2 * s2)
+      const solve = (b0, b1, b2) => [
+        (b0 * (S2 * S4 - s3 * s3) - s1 * (b1 * S4 - s3 * b2) + s2 * (b1 * s3 - S2 * b2)) / D,
+        (s0 * (b1 * S4 - s3 * b2) - b0 * (s1 * S4 - s3 * s2) + s2 * (s1 * b2 - b1 * s2)) / D,
+        (s0 * (S2 * b2 - b1 * s3) - s1 * (s1 * b2 - b1 * s2) + b0 * (s1 * s3 - S2 * s2)) / D,
+      ]
+      const [a0, a1, a2] = solve(x0, x1, x2),
+        [b0, b1, b2] = solve(y0, y1, y2)
+      // A fit that misses its own points has run across a corner. Look closer.
+      if (turn < 3) {
+        let miss = 0
+        for (let j = lo + 1; j < hi; j++) {
+          const d = (raw[j].a - at) / R,
+            e = (1 - d * d) ** 2
+          miss +=
+            e *
+            ((raw[j].x - raw[i].x - a0 - a1 * d - a2 * d * d) ** 2 +
+              (raw[j].y - raw[i].y - b0 - b1 * d - b2 * d * d) ** 2)
+        }
+        if (Math.sqrt(miss / s0) > loose) {
+          r *= 0.62
+          continue
+        }
+      }
+      return { x: raw[i].x + a0, y: raw[i].y + b0, f: f / s0, lean: lean / s0 }
+    }
+  }
+  // Which points a finished stroke needs to be drawn the same again.
+  function thin(q, near, press) {
+    const n = q.x.length,
+      keep = new Uint8Array(n),
+      todo = [[0, n - 1]]
+    keep[0] = keep[n - 1] = 1
+    while (todo.length) {
+      const [a, b] = todo.pop()
+      if (b - a < 2) continue
+      const dx = q.x[b] - q.x[a],
+        dy = q.y[b] - q.y[a],
+        l2 = dx * dx + dy * dy
+      let worst = Math.sqrt(l2) > 9 ? 1 : 0,
+        at = (a + b) >> 1
+      for (let i = a + 1; i < b; i++) {
+        const t = l2 ? clamp(((q.x[i] - q.x[a]) * dx + (q.y[i] - q.y[a]) * dy) / l2) : 0
+        const off = Math.max(
+          Math.hypot(q.x[i] - q.x[a] - t * dx, q.y[i] - q.y[a] - t * dy) / near,
+          Math.abs(q.f[i] - q.f[a] - t * (q.f[b] - q.f[a])) / press,
+        )
+        if (off > worst) {
+          worst = off
+          at = i
+        }
+      }
+      if (worst < 1) continue
+      keep[at] = 1
+      todo.push([a, at], [at, b])
+    }
+    const out = []
+    for (let i = 0; i < n; i++) if (keep[i]) out.push(i)
+    return out
   }
   // Keep the ink transparent in the normal compositor. Desynchronized front
   // buffers can turn the whole layer black on mobile GPUs and embedded browsers.
@@ -675,7 +967,10 @@ window.jamPen = function ({
       stat.back++
       if (canvas !== cn || !canvas.isConnected) return
       redraw()
-      if (active && !active.ghost && active.s.k !== 'whole') {
+      if (active?.q) {
+        active.drawn = 0
+        flush()
+      } else if (active && !active.ghost && active.s.k !== 'whole') {
         paint(ctx, active.s, w, h)
         active.drawn = active.s.p.length
       }
@@ -769,7 +1064,7 @@ window.jamPen = function ({
     ctx.clearRect(x, y, u, v)
     for (const stroke of paper().pen) {
       const s = project(stroke)
-      if (!seen || inSight(s)) paint(ctx, s, w, h)
+      if (!seen || inSight(s)) paint(ctx, s, w, h, 0, W / u)
     }
   }
   let waiting = false
@@ -894,17 +1189,27 @@ window.jamPen = function ({
       gap: 0,
     }
     if (k !== 'select' && k !== 'whole') snap()
+    // A freehand line is kept as raw pen positions and as the line made of them.
+    if (!shape(k) && k !== 'whole' && k !== 'rub') {
+      s.v = 2
+      active.raw = []
+      active.q = { x: [], y: [], f: [], lean: [] }
+      active.fixed = 0
+      active.dense = cn.width / (seen ? seen[2] : w)
+    }
     if (shape(k) || k === 'high') {
-      const live = document.createElement('canvas')
+      const live = document.createElement('div'),
+        sheet = document.createElement('canvas')
       live.id = 'liveInk'
-      live.style.cssText = cn.style.cssText
+      sheet.style.cssText = cn.style.cssText
       if (k === 'high') live.style.opacity = 0.36
-      live.width = cn.width
-      live.height = cn.height
+      sheet.width = cn.width
+      sheet.height = cn.height
+      live.append(sheet)
       cn.after(live)
-      active.ghost = live.getContext('2d', contextOptions)
+      active.ghost = sheet.getContext('2d', contextOptions)
       if (!active.ghost) {
-        release(live)
+        release(sheet)
         live.remove()
         active = null
         msg('그림을 표시할 수 없어요. 다른 탭을 닫고 다시 시도해 주세요.')
@@ -978,21 +1283,228 @@ window.jamPen = function ({
       s.p[s.p.length ? 1 : 0] = [x, y]
       return
     }
-    let f = e.pointerType === 'pen' && p.pressure ? e.pressure || last?.[2] || 0.5 : 0.5
+    if (active.q) return gather(e, x * w, y * h, end)
+    // The partial eraser follows the pen point by point.
     if (last) {
       const d = Math.hypot((x - last[0]) * w, (y - last[1]) * h) * active.z
       if (d < 0.16) return
-      // Steady a slow stroke without dragging behind quick Korean pen turns.
       const q = end ? 0 : (p.smooth * 0.01) / (1 + d * d * 0.033)
       x = x * (1 - q) + last[0] * q
       y = y * (1 - q) + last[1] * q
-      const weight = clamp(0.42 + d * 0.045, 0.42, 0.82)
-      f = last[2] + (f - last[2]) * weight
     }
-    const pt = [x, y, f, clamp(Math.hypot(e.tiltX || 0, e.tiltY || 0) / 90)].map(
-      (v) => Math.round(v * 100000) / 100000,
-    )
-    s.p.push(pt)
+    s.p.push([x, y, 0.5].map((v) => Math.round(v * 100000) / 100000))
+  }
+  // Safari gives whole px only. Known per kind of pointer once one has a fraction.
+  const coarse = {}
+  function gather(e, x, y, end) {
+    const { raw, p, s, z, type } = active,
+      last = raw.at(-1)
+    if (e.clientX % 1 || e.clientY % 1) coarse[type] = false
+    else coarse[type] ??= true
+    const real = type === 'pen' && p.pressure,
+      d = last ? Math.hypot(x - last.x, y - last.y) : 0
+    let f = real ? e.pressure || last?.f || 0.5 : 0.5
+    if (last && d * z < 0.16) {
+      last.at = Math.max(last.at, e.timeStamp)
+      if (raw.length === 1) last.f = Math.max(last.f, f)
+      return
+    }
+    // Without pressure, a brush or fountain pen thins as it goes faster.
+    if (type !== 'pen' && p.pressure && last && (s.k === 'brush' || s.k === 'fountain')) {
+      const fast = (d * z) / Math.max(1, e.timeStamp - last.at)
+      f = last.f + (clamp(0.72 - fast * 0.34, 0.2, 0.72) - last.f) * 0.3
+    }
+    // The lift itself carries no pressure and rarely a new place.
+    if (end && last && d * z < 1.5) return
+    raw.push({
+      x,
+      y,
+      f,
+      lean: clamp(Math.hypot(e.tiltX || 0, e.tiltY || 0) / 90),
+      a: last ? last.a + d : 0,
+      at: e.timeStamp,
+    })
+  }
+  // How far around itself a point looks to find the line it belongs to.
+  function around(i) {
+    const { raw, z, p, type } = active,
+      near = raw[Math.max(0, i - 2)],
+      far = raw[Math.min(raw.length - 1, i + 2)],
+      apart = (far.a - near.a) / Math.max(1, Math.min(i, 2) + Math.min(raw.length - 1 - i, 2)),
+      steadyBy = 0.35 + (p.smooth ?? 30) / 46
+    return coarse[type] === false
+      ? Math.max((FINE * steadyBy) / z, Math.min(apart * 1.2, 3 / z))
+      : Math.max((COARSE * steadyBy) / z, Math.min(apart * 2.2, 9 / z))
+  }
+  function refine(all = false) {
+    const { raw, q, z, type } = active,
+      end = raw.at(-1).a,
+      loose = (coarse[type] === false ? 0.25 : 0.52) / z
+    let settled = true
+    for (let i = active.fixed; i < raw.length; i++) {
+      const r = around(i),
+        v = steady(raw, i, r, loose)
+      q.x[i] = clamp(v.x, 0, w)
+      q.y[i] = clamp(v.y, 0, h)
+      q.f[i] = clamp(v.f)
+      q.lean[i] = v.lean
+      settled &&= all || (end - raw[i].a >= r && i < raw.length - 2)
+      if (settled) active.fixed = i + 1
+    }
+    q.x.length = q.y.length = q.f.length = q.lean.length = raw.length
+  }
+  // Where the pen will be when this frame reaches the glass. Only while it
+  // keeps its course, and never further than it would get at this speed.
+  function ahead() {
+    const { raw, q, z } = active,
+      n = raw.length - 1,
+      now = raw[n].at
+    if (n < 4 || active.idle) return null
+    let j = n,
+      i
+    while (j > 0 && now - raw[j].at < 14) j--
+    i = j
+    while (i > 0 && raw[j].at - raw[i].at < 14) i--
+    const t1 = now - raw[j].at,
+      t2 = raw[j].at - raw[i].at
+    if (t1 < 5 || t2 < 5 || t1 > 50 || t2 > 50) return null
+    const ux = (q.x[n] - q.x[j]) / t1,
+      uy = (q.y[n] - q.y[j]) / t1,
+      vx = (q.x[j] - q.x[i]) / t2,
+      vy = (q.y[j] - q.y[i]) / t2,
+      fast = Math.hypot(ux, uy),
+      was = Math.hypot(vx, vy)
+    if (fast * z < 0.05 || !was) return null
+    const course = (ux * vx + uy * vy) / (fast * was)
+    if (course < 0.8) return null
+    // Slowing down means a corner or the end of the stroke is near.
+    const trend = clamp(fast / was, 0, 1.1),
+      far = Math.min(fast * AHEAD * trend * trend * ((course - 0.8) / 0.2), 4 / z)
+    if (far * z < 0.4) return null
+    // Keep turning the way the pen is turning.
+    const turn = clamp(Math.atan2(vx * uy - vy * ux, vx * ux + vy * uy) * 0.5, -0.4, 0.4),
+      cos = Math.cos(turn),
+      sin = Math.sin(turn)
+    return [
+      clamp(q.x[n] + ((ux * cos - uy * sin) / fast) * far, 0, w),
+      clamp(q.y[n] + ((ux * sin + uy * cos) / fast) * far, 0, h),
+    ]
+  }
+  // The end of the line that may still change lives on a small clear sheet
+  // that travels with the pen. The page itself is only touched now and then,
+  // which matters because the browser copies the whole page when it is.
+  let tip = null
+  function hideTip() {
+    if (tip) tip.canvas.style.display = 'none'
+  }
+  function dropTip() {
+    release(tip?.canvas)
+    tip?.canvas.remove()
+    tip = null
+  }
+  function tipSheet(l, t, r, b) {
+    const { dense, ghost } = active,
+      host = ghost ? ghost.canvas.parentElement : cn.parentElement,
+      need = Math.max(r - l, b - t) * dense,
+      side = Math.max(384, Math.ceil(need / 128 + 0.5) * 128)
+    if (!tip || tip.canvas.width < need || tip.canvas.width > 2 * side) {
+      dropTip()
+      const canvas = document.createElement('canvas')
+      canvas.id = 'tipInk'
+      canvas.width = canvas.height = side
+      tip = { canvas, g: canvas.getContext('2d', contextOptions) }
+      if (!tip.g) return dropTip()
+      tip.dense = 0
+    }
+    const { canvas, g } = tip,
+      size = canvas.width / dense
+    if (canvas.parentElement !== host) {
+      if (ghost) host.append(canvas)
+      else cn.after(canvas)
+      tip.dense = 0
+    }
+    if (tip.dense !== dense || l < tip.x || t < tip.y || r > tip.x + size || b > tip.y + size) {
+      // Line the two sheets up pixel for pixel, or the line would shimmer.
+      const [ox, oy] = seen || [0, 0],
+        snapTo = (v, o) => o + Math.round((v - o) * dense) / dense
+      tip.x = snapTo((l + r - size) / 2, ox)
+      tip.y = snapTo((t + b - size) / 2, oy)
+      tip.dense = dense
+      Object.assign(canvas.style, {
+        width: size + 'px',
+        height: size + 'px',
+        left: tip.x + 'px',
+        top: tip.y + 'px',
+      })
+    }
+    canvas.style.display = ''
+    g.setTransform(1, 0, 0, 1, 0, 0)
+    g.clearRect(0, 0, canvas.width, canvas.height)
+    g.setTransform(dense, 0, 0, dense, -tip.x * dense, -tip.y * dense)
+    return g
+  }
+  function follow(last = false) {
+    const { s, q, ghost, z, dense, raw } = active,
+      k = s.k,
+      width = Math.max(0.4, s.w),
+      page = ghost || ctx
+    refine(last)
+    const n = raw.length
+    if (last) {
+      hideTip()
+      page.save()
+      dip(page, k, s.c)
+      if (n === 1) dot(page, k, s.c, width, q.x[0], q.y[0], q.f[0], q.lean[0])
+      else if (active.drawn < n - 1)
+        trail(page, k, s.c, width, q.x, q.y, q.f, q.lean, n, active.drawn, n - 1, dense)
+      page.restore()
+      active.drawn = n
+      return
+    }
+    // Hand settled ink over to the page in long pieces.
+    const sure = active.fixed - 2
+    if (sure > active.drawn && (raw[sure].a - raw[active.drawn].a) * z > 90) {
+      page.save()
+      dip(page, k, s.c)
+      if (active.drawn) page.lineCap = 'round'
+      trail(page, k, s.c, width, q.x, q.y, q.f, q.lean, n, active.drawn, sure, dense)
+      page.restore()
+      active.drawn = sure
+    }
+    const from = active.drawn,
+      next = ahead(),
+      x = q.x,
+      y = q.y
+    let l = 1e9,
+      t = 1e9,
+      r = -1e9,
+      b = -1e9
+    for (let i = from; i < n; i++) {
+      l = Math.min(l, x[i])
+      r = Math.max(r, x[i])
+      t = Math.min(t, y[i])
+      b = Math.max(b, y[i])
+    }
+    if (next) {
+      l = Math.min(l, next[0])
+      r = Math.max(r, next[0])
+      t = Math.min(t, next[1])
+      b = Math.max(b, next[1])
+    }
+    const m = width * 1.6 + 3
+    const g = tipSheet(l - m, t - m, r + m, b + m)
+    if (!g) return
+    dip(g, k, s.c)
+    if (from) g.lineCap = 'round'
+    if (n === 1) return dot(g, k, s.c, width, x[0], y[0], q.f[0], q.lean[0])
+    if (next) {
+      x.push(next[0])
+      y.push(next[1])
+      q.f.push(q.f[n - 1])
+      q.lean.push(q.lean[n - 1])
+    }
+    trail(g, k, s.c, width, x, y, q.f, q.lean, x.length, from, x.length - 1, dense)
+    x.length = y.length = q.f.length = q.lean.length = n
   }
   function move(e) {
     if (!active) return
@@ -1006,13 +1518,22 @@ window.jamPen = function ({
     // sample immediately. Bound the work per frame for costly erase/shape previews.
     if (e.pointerType === 'pen' && active.s.k !== 'whole' && !shape(active.s.k)) flush()
     else if (!raf) raf = requestAnimationFrame(flush)
+    if (!active.q) return
+    // A pen held still sends nothing more. Take the guess ahead of it back.
+    clearTimeout(active.rest)
+    active.idle = false
+    active.rest = setTimeout(() => {
+      if (!active) return
+      active.idle = true
+      flush()
+    }, 45)
   }
   function flush() {
     raf = 0
     if (!active) return
     const { s, ghost, drawn } = active
     // A pen that has only touched down in typing mode may be a tap.
-    if (active.quiet && s.p.length < 2) return
+    if (active.quiet && (active.raw || s.p).length < 2) return
     if (s.k === 'whole') {
       if (active.dirty) {
         redraw()
@@ -1020,11 +1541,10 @@ window.jamPen = function ({
       }
       return
     }
-    if (ghost && s.k === 'high') {
-      if (s.p.length > drawn) {
-        paint(ghost, s, w, h, drawn)
-        active.drawn = s.p.length
-      }
+    if (active.q) {
+      const began = performance.now()
+      follow()
+      timed(performance.now() - began)
       return
     }
     if (ghost) {
@@ -1036,18 +1556,36 @@ window.jamPen = function ({
       const began = performance.now()
       paint(ctx, s, w, h, drawn)
       active.drawn = s.p.length
-      const took = performance.now() - began
-      stat.draws++
-      stat.paint += took
-      stat.slow = Math.max(stat.slow, took)
+      timed(performance.now() - began)
     }
+  }
+  function timed(took) {
+    stat.draws++
+    stat.paint += took
+    stat.slow = Math.max(stat.slow, took)
   }
   function finish(e) {
     if (!active) return
     cancelAnimationFrame(raf)
     if (e?.type === 'pointerup') sample(e, true)
     active.quiet = false
-    flush()
+    clearTimeout(active.rest)
+    if (active.q) {
+      const { q, raw, z } = active
+      follow(true)
+      // Nine in ten of these points add nothing to the line. Fewer points
+      // keep a year of handwriting small to store, send and draw.
+      const wide = widths[active.s.k] ? active.s.w : 2,
+        round = (v) => Math.round(v * 100000) / 100000,
+        leans = active.s.k === 'pencil' || active.s.k === 'chalk'
+      stat.raw += raw.length
+      active.s.p = thin(q, 0.1 / z, Math.min(0.12, 0.2 / wide)).map((i) => {
+        const v = [round(q.x[i] / w), round(q.y[i] / h), Math.round(q.f[i] * 1000) / 1000]
+        if (leans) v.push(Math.round(q.lean[i] * 100) / 100)
+        return v
+      })
+      stat.kept += active.s.p.length
+    } else flush()
     const { s, ghost, erased } = active
     if (!shape(s.k) && s.k !== 'whole') {
       const v = (stat.by[active.type] ??= {
@@ -1062,28 +1600,33 @@ window.jamPen = function ({
       v.samples += active.count
       v.ms += active.seen - active.began
       v.gap = Math.max(v.gap, active.gap)
-      v.force ||= s.p.some((q) => q[2] !== s.p[0][2])
-      v.tilt ||= s.p.some((q) => q[3] > 0)
+      v.force ||= !!active.raw?.some((q) => q.f !== active.raw[0].f)
+      v.tilt ||= !!active.raw?.some((q) => q.lean > 0)
     }
     active = null
     if (e?.pointerType === 'pen') guard = performance.now() + 260
-    if (ghost) {
-      release(ghost.canvas)
-      ghost.canvas.remove()
-    }
+    if (ghost) dropGhost(ghost)
     if (s.k === 'select') return select(s)
     if (s.k !== 'whole') {
       if (ghost) paint(ctx, s, w, h)
       paper().pen.push(s)
     }
-    if (s.k !== 'whole' || erased) savePaper()
+    if (s.k !== 'whole') savePaper(s)
+    else if (erased) savePaper()
+  }
+  function dropGhost(ghost) {
+    if (tip?.canvas.parentElement === ghost.canvas.parentElement) dropTip()
+    release(ghost.canvas)
+    ghost.canvas.parentElement?.remove()
   }
   function leave() {
     cancelAnimationFrame(raf)
     raf = 0
     unselect()
     release(cn)
-    release(active?.ghost?.canvas)
+    clearTimeout(active?.rest)
+    if (active?.ghost) dropGhost(active.ghost)
+    dropTip()
     active = ctx = cn = seen = null
     $('#liveInk')?.remove()
   }
@@ -1171,10 +1714,9 @@ window.jamPen = function ({
       cancelAnimationFrame(raf)
       raf = 0
       const { ghost, erased, quiet, drawn } = active
-      if (ghost) {
-        release(ghost.canvas)
-        ghost.canvas.remove()
-      }
+      clearTimeout(active.rest)
+      if (ghost) dropGhost(ghost)
+      hideTip()
       active = null
       if (!quiet || drawn || erased) redraw()
       return !erased
@@ -1187,6 +1729,15 @@ window.jamPen = function ({
       if (matchMedia('(max-width: 780px), (orientation: portrait)').matches) stickers(false)
     },
     used,
+    meet() {
+      const p = pref()
+      p.met = true
+      if (!p.guard) {
+        p.guard = true
+        indicate('ink')
+      }
+      saveOption()
+    },
     size,
     decal,
     valid,
@@ -1194,6 +1745,7 @@ window.jamPen = function ({
     unselect,
     box,
     windowed: () => !!seen,
+    line: { steady, thin },
     palm: (e) => performance.now() < guard || e.width > 45 || e.height > 45,
   }
 }
