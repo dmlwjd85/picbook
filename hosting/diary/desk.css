@@ -73,6 +73,21 @@ body.inside nav button {
     display: none;
   }
 }
+#liveInk canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The unsettled end of the line being written. Its place is set from pen.js. */
+#tipInk,
+#liveInk #tipInk {
+  position: absolute;
+  inset: auto;
+  max-width: none;
+  pointer-events: none;
+  z-index: 2;
+}
 #liveInk,
 .marquee {
   position: absolute;
