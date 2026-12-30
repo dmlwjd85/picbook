@@ -13,7 +13,7 @@ export async function collectDaily(uid: string, id: string, day?: () => number) 
 // With siblings, wait for the family to choose. Never infer a recipient
 // from a profile opened by the master in the member dashboard.
 export function watchSelected(uid: string) {
-  if (!uid || uid.startsWith('local:') || /^\/(?:admin|picbook\/members)(?:\/|$)/.test(location.pathname))
+  if (!uid || uid.startsWith('local:') || /^\/(?:admin|picbook\/(?:members|stats))(?:\/|$)/.test(location.pathname))
     return () => {}
   return watchVisits(async day => {
     let id = activeChild(uid)

@@ -3154,8 +3154,12 @@ body.aurora {
 }
 .head .links:has(.lab-members:not([hidden])) {gap: 10px}
 .head:has(.lab-members:not([hidden])) nav {gap: clamp(10px, 1.2vw, 20px)}
-@media(max-width:1240px) {
+@media(max-width:1320px) {
   .head .links:has(.lab-members:not([hidden])) .ticket {display:none}
+}
+/* No room beside the full menu here. The member page links to it. */
+@media(max-width:359px), (min-width:961px) and (max-width:1180px) {
+  .head .links .lab-stats {display:none}
 }
 @media(max-width:710px) {
   .head .links:has(.lab-members:not([hidden])) {gap: 5px}

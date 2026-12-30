@@ -16,6 +16,7 @@
 | `/picbook/`, `/picbook/**` | 비춤 픽쳐북 |
 | `/wordverse/`, `/wordverse/**` | 비춤 어휘 |
 | `/admin/` | `/picbook/members/` 회원 관리로 이동 |
+| `/picbook/stats/` | 마스터만 여는 비춤넷 통계 |
 | `/picbook/migrate/` | 비회원 학습 기록 동의 이전 |
 | `/api/commerce/**` | `commerce` Cloud Function (`asia-northeast3`). 함수가 배포된 뒤에만 Hosting 리라이트에 포함 |
 | `/lens/`, `/hunter/` | 공개하지 않음 |

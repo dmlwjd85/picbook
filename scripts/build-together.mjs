@@ -27,6 +27,7 @@ await writeFile(new URL('together/index.html', dir), home)
 
 for (const slug of [
   'members',
+  'stats',
   'passes',
   'checkout',
   'trial',
@@ -49,6 +50,8 @@ for (const slug of [
           ? '별빛 호수 체험'
             : slug === 'members'
             ? '회원 관리'
+            : slug === 'stats'
+            ? '비춤넷 통계'
             : slug === 'migrate'
               ? '학습 기록 옮기기'
               : '가족 이용권'

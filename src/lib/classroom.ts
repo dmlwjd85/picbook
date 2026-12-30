@@ -103,6 +103,11 @@ export async function participants(uid: string, code: string) {
   )
   return rows.docs.map((d) => seat(d.data()))
 }
+/** Every enrolled seat, for the master's totals. */
+export async function everyone(uid: string) {
+  const rows = await getDocsFromServer(collection(await database(uid), members))
+  return rows.docs.map((d) => seat(d.data()))
+}
 
 export async function joinRoom(uid: string, raw: string, childId: string, nickname: string) {
   const code = raw.trim().toUpperCase().replace(/[\s-]/g, '')
