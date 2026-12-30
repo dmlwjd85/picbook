@@ -281,12 +281,14 @@ function bar(step) {
    ${step ? `<ol>${sections.map((name, i) => `<li class="${i <= step - 1 ? 'seen' : ''}" ${i === step - 1 ? 'aria-current="step"' : ''}><b>${i < step - 1 ? '✓' : i + 1}</b>${name}</li>`).join('')}</ol>` : '<span>비춤넷 · 선생님을 위한 다이어리</span>'}
    ${editing ? '<a href="/diary/">닫기</a>' : demo ? '<a href="/diary/">체험 끝내기</a>' : account ? '<button data-act="logout">로그아웃</button>' : `<a href="${login}">비춤넷 로그인</a>`}</div>`
 }
+const place = () =>
+  draft.role === 'subject' ? '전담 교실' : draft.grade + '학년 ' + draft.room + '반'
 function cover(theme, personal = false) {
   return `<div class="cover-art c${theme}">
   <img src="art/cover${theme}.webp" alt="" draggable="false">
   <small>${schoolYear}</small>
   <span class="inscription${personal ? ' mine' : ''}"><strong>${personal ? escape(draft.name || '우리 반') + ' 선생님의' : theme ? '교실 다이어리' : '쨈 교실'}</strong>
-  <em>${personal ? draft.grade + '학년 ' + draft.room + '반' : theme ? '' : '선생님의 다이어리'}</em></span></div>`
+  <em>${personal ? place() : theme ? '' : '선생님의 다이어리'}</em></span></div>`
 }
 function showOffer() {
   root.innerHTML = `${bar()}<div class="frontspread"><div class="showbook">${cover(0)}</div>
@@ -313,9 +315,19 @@ function wizard(stage) {
   } else {
     const classroom = `<h1>우리 반을 알려주세요</h1><p>표지에 표시할 별명과 학급을 적어 주세요.</p>
     <label>선생님 별명<input type="text" name="name" maxlength="10" placeholder="예) 한봄" autocomplete="off" required value="${escape(draft.name)}"></label>
-    <fieldset><legend>학년</legend>${[1, 2, 3, 4, 5, 6].map((i) => `<label><input name="grade" type="radio" value="${i}" ${draft.grade === i ? 'checked' : ''}><span>${i}</span></label>`).join('')}</fieldset>
+    <fieldset class="role"><legend>맡은 일</legend>${[
+      ['', '담임'],
+      ['subject', '전담'],
+    ]
+      .map(
+        ([v, t]) =>
+          `<label><input name="role" type="radio" value="${v}" ${(draft.role || '') === v ? 'checked' : ''}><span>${t}</span></label>`,
+      )
+      .join('')}</fieldset>
+    <p class="rolenote" ${draft.role ? '' : 'hidden'}>과목과 맡은 반은 다이어리를 연 다음에 골라요. 여러 반을 넣을 수 있어요.</p>
+    <div class="homeroom" ${draft.role ? 'hidden' : ''}><fieldset><legend>학년</legend>${[1, 2, 3, 4, 5, 6].map((i) => `<label><input name="grade" type="radio" value="${i}" ${draft.grade === i ? 'checked' : ''}><span>${i}</span></label>`).join('')}</fieldset>
     <label>반 <span class="room"><button type="button" data-act="minus" aria-label="반 줄이기">−</button>
-    <input name="room" type="number" min="1" max="99" required value="${draft.room}" aria-label="반 번호">반<button type="button" data-act="plus" aria-label="반 늘리기">＋</button></span></label>`
+    <input name="room" type="number" min="1" max="99" required value="${draft.room}" aria-label="반 번호">반<button type="button" data-act="plus" aria-label="반 늘리기">＋</button></span></label></div>`
     const time = `<h1>몇 시에 퇴근하세요?</h1><p>오른쪽 위 모래시계가 남은 시간을 알려 줘요.</p>
       <div class="timetable"><img src="art/hour.webp" alt=""><div>${['start', 'end'].map((id, i) => `<label>${i ? '퇴근 시간' : '하루 시작'}<input type="time" name="${id}" value="${draft[id]}" required></label>`).join('')}</div></div>
       <p class="saveinfo">${demo ? '체험 중에는 기록이 저장되지 않아요.' : cloudAvailable ? '글과 필기, 수첩과 예산을 비춤 계정과 이 기기에 저장해요. 설정에서 동기화를 끌 수 있어요.' : '지금은 이 기기에만 저장해요. 기기를 바꾸기 전에 설정에서 백업하세요.'}<br>학생 이름과 민감한 내용은 적지 마세요.</p>`
@@ -329,6 +341,10 @@ function wizard(stage) {
         draft.name = form.elements.name.value.trim()
         draft.grade = Number(form.elements.grade.value)
         draft.room = Math.max(1, Math.min(99, parseInt(form.elements.room.value) || 1))
+        if (form.elements.role.value) draft.role = 'subject'
+        else delete draft.role
+        root.querySelector('.homeroom').hidden = !!draft.role
+        root.querySelector('.rolenote').hidden = !draft.role
         root.querySelector('.showbook').innerHTML = cover(t, true)
       } else {
         draft.start = form.elements.start.value
@@ -446,8 +462,7 @@ async function openDiary(animate) {
   document.body.classList.add('inside')
   root.hidden = true
   document.body.append(document.querySelector('#desk').content.cloneNode(true))
-  document.querySelector('#classLabel').textContent =
-    `${draft.name} 선생님 · ${draft.grade}학년 ${draft.room}반`
+  document.querySelector('#classLabel').textContent = `${draft.name} 선생님 · ${place()}`
   if (animate) {
     const reveal = document.createElement('div')
     reveal.className = 'reveal'
@@ -460,7 +475,7 @@ async function openDiary(animate) {
     )
   }
   try {
-    await Promise.all(['sand', 'emoji', 'pen', 'fund', 'notebook'].map(loadScript))
+    await Promise.all(['sand', 'emoji', 'pen', 'fund', 'subject', 'notebook'].map(loadScript))
     await loadScript('app')
     navigator.serviceWorker?.ready.then(() => setTimeout(keepCopy, 3000))
   } catch {

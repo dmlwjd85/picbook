@@ -11,6 +11,8 @@ export type Setup = {
   start: string
   end: string
   pilotId?: string
+  // A teacher of one subject for many classes. Homeroom teachers have none.
+  role?: 'subject'
 }
 export function initial(): Setup {
   return { revision: 0, step: 'theme', theme: 0, name: '', grade: 3, room: 1, start: '08:30', end: '16:30' }
@@ -33,6 +35,7 @@ export function valid(s: Setup): boolean {
     Number.isInteger(s.room) &&
     s.room >= 1 &&
     s.room <= 99 &&
+    (s.role === undefined || s.role === 'subject') &&
     typeof s.start === 'string' &&
     typeof s.end === 'string' &&
     clock.test(s.start) &&

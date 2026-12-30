@@ -111,6 +111,7 @@ it('그림 문자 스티커는 코드로 기억하고, 글자나 깨진 코드�
 })
 it('오늘 한눈에: 주간 계획이 먼저, 없으면 평소 시간표, 쉬는 날과 방학에는 비운다', async () => {
   vi.stubGlobal('document', { addEventListener() {} })
+  await import('../../hosting/diary/subject.js')
   await import('../../hosting/diary/notebook.js')
   const pad = (n) => String(n).padStart(2, '0')
   const date = (t) => new Date(t + 'T12:00:00')

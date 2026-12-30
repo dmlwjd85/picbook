@@ -50,3 +50,10 @@ it('인터넷 없이 열기: 같은 계정이 확인해 둔 이용권이 오늘�
   expect(canReopen({ uid: 'a' }, 'a', now)).toBe(false)
   expect(canReopen(null, 'a', now)).toBe(false)
 })
+
+it('전담은 담임과 같은 설정에 표시 하나만 더하고, 모르는 값은 받지 않는다', () => {
+  const ready = { ...initial(), step: 'ready' as const, name: '한봄' }
+  expect(valid({ ...ready, role: 'subject' })).toBe(true)
+  expect(valid(ready)).toBe(true)
+  expect(valid({ ...ready, role: 'admin' as unknown as 'subject' })).toBe(false)
+})
