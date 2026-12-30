@@ -3074,8 +3074,8 @@ body.aurora {
   .news-try {font-size: 15px}
 }
 
-/* The same navigation is used in the lab and the playground. */
-.aurora .play-link[aria-current] {
+/* The same navigation is used in the lab, the playground and the toolbox. */
+.aurora .place-link[aria-current] {
   color: var(--accent);
   font-weight: 800;
 }
@@ -3083,10 +3083,10 @@ body.aurora {
   .head {
     min-width: min(94vw, 920px);
   }
-  .head .play-link {
+  .head .place-link {
     position: relative;
   }
-  .head .play-link[aria-current]::after {
+  .head .place-link[aria-current]::after {
     content: '';
     position: absolute;
     inset: auto 0 7px;
@@ -3094,6 +3094,11 @@ body.aurora {
     border-radius: 3px;
     background: linear-gradient(100deg, #5797fb, #9162dc, #f18595);
   }
+}
+/* Nine menu names need the room on a landscape tablet, so the ticket keeps only its picture. */
+@media (min-width: 961px) and (max-width: 1100px) {
+  .head .links .ticket { font-size: 0; gap: 0; padding: 11px 6px; }
+  .head .links .ticket .icon { width: 20px; height: 20px; }
 }
 @media (min-width: 711px) and (max-width: 960px) {
   .mobile-nav {
@@ -3149,8 +3154,12 @@ body.aurora {
 }
 .head .links:has(.lab-members:not([hidden])) {gap: 10px}
 .head:has(.lab-members:not([hidden])) nav {gap: clamp(10px, 1.2vw, 20px)}
-@media(max-width:1240px) {
+@media(max-width:1320px) {
   .head .links:has(.lab-members:not([hidden])) .ticket {display:none}
+}
+/* No room beside the full menu here. The member page links to it. */
+@media(max-width:359px), (min-width:961px) and (max-width:1180px) {
+  .head .links .lab-stats {display:none}
 }
 @media(max-width:710px) {
   .head .links:has(.lab-members:not([hidden])) {gap: 5px}

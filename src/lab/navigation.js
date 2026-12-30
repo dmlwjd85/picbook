@@ -12,15 +12,15 @@ export const mark = (i, cls = '') =>
   '</svg>'
 export const logo = '<img src="' + markUrl + '" alt="" width="44" height="34"><span>비춤 연구소</span>'
 
-export function labHeader(inPlayground = false) {
-  const home = inPlayground ? siteLink('/') : ''
+export function labHeader(page = '') {
+  const home = page ? siteLink('/') : ''
   const shortcuts = `
   <a href="${siteLink(apps.wordverse.href)}">${apps.wordverse.name} ${mark('go')}</a>
   <a href="${pb}">${apps.picbook.name} ${mark('go')}</a>
   <a href="${siteLink(apps.number.href)}">${apps.number.name} ${mark('go')}</a>
   <a href="${home}#dictionary">${apps.dictionary.name} ${mark('search')}</a>`
-  const url = siteLink('/playground/')
-  const play = `<a class="play-link" href="${url}"${inPlayground ? ' aria-current="page"' : ''}>놀이터</a>`
+  const places = [['playground', '놀이터'], ['tools', '도구모음']].map(([id, name]) =>
+    `<a class="place-link" href="${siteLink('/' + id + '/')}"${page === id ? ' aria-current="page"' : ''}>${name}</a>`).join('')
   return `<header><div class="wrap head">
 <a href="${home}#home" class="logo" aria-label="비춤 연구소 홈">${logo}</a>
 <nav id="topnav" aria-label="연구소">
@@ -28,11 +28,11 @@ export function labHeader(inPlayground = false) {
   ${shortcuts}
   <a href="${home}#values">교육철학</a>
   <a href="${home}#apps">비춤 앱</a>
-  ${play}
+  ${places}
 </nav>
-<div class="links"><a class="lab-members" hidden href="${pb}members/">회원 관리</a><a href="${pb}passes/" class="ticket">${mark('ticket')}코드 등록</a><a href="${pb}login?from=lab" class="login">${mark('user')}로그인</a>
+<div class="links"><a class="lab-members" hidden href="${pb}members/">회원 관리</a><a class="lab-members lab-stats" hidden href="${pb}stats/">통계</a><a href="${pb}passes/" class="ticket" title="코드 등록">${mark('ticket')}코드 등록</a><a href="${pb}login?from=lab" class="login">${mark('user')}로그인</a>
 <button id="menu" aria-label="메뉴" aria-controls="topnav" aria-expanded="false">${mark('menu')}</button></div></div>
-<div class="mobile-nav">${shortcuts}${play}</div></header>`
+<div class="mobile-nav">${shortcuts}${places}</div></header>`
 }
 
 export function setupHeader(onSession) {
@@ -61,7 +61,8 @@ export function setupHeader(onSession) {
     .then(({ getPicbookAuth, getPicbookFirestore }) => {
       const auth = getPicbookAuth()
       if (!auth) return onSession?.(null, true)
-      const master = q('.lab-members')
+      const master = document.querySelectorAll('.lab-members')
+      const showMaster = (visible) => { for (const link of master) link.hidden = !visible }
       let release = () => {}
       let stopVisits = () => {}
       let version = 0
@@ -69,7 +70,7 @@ export function setupHeader(onSession) {
         version++
         release()
         stopVisits()
-        master.hidden = true
+        showMaster(false)
       }
       auth.onAuthStateChanged((user) => {
         clearRole()
@@ -81,10 +82,10 @@ export function setupHeader(onSession) {
           void Promise.all([getPicbookFirestore(), import('firebase/firestore')]).then(([db, sdk]) => {
             if (!db || token !== version || auth.currentUser?.uid !== user.uid) return
             release = sdk.onSnapshot(sdk.doc(db, 'admins', user.uid), { includeMetadataChanges: true }, snap => {
-              if (token === version) master.hidden = snap.metadata.fromCache || !snap.exists() ||
-                snap.metadata.hasPendingWrites || auth.currentUser?.uid !== user.uid
-            }, () => { if (token === version) master.hidden = true })
-          }).catch(() => { if (token === version) master.hidden = true })
+              if (token === version) showMaster(!snap.metadata.fromCache && snap.exists() &&
+                !snap.metadata.hasPendingWrites && auth.currentUser?.uid === user.uid)
+            }, () => { if (token === version) showMaster(false) })
+          }).catch(() => { if (token === version) showMaster(false) })
         }
         const link = q('.login')
         link.href = pb + (user ? 'together/' : 'login?from=lab')

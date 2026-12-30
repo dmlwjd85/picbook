@@ -368,6 +368,7 @@ function Directory({ admin }: { admin: string }) {
           <div role="status" data-state={state}><i />{mode}
             <small>{view.checked && !error ? '최근 수신 ' + shortTime(view.checked) : '서버 확인 중'}</small>
           </div>
+          <Link to="/stats" className="mm-refresh md-stats">통계</Link>
           <button aria-label="새로고침" className="mm-refresh" onClick={() => { setNotice(''); load() }} disabled={busy}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M21 4v6h-6M3 20v-6h6M4 10a8.2 8.2 0 0 1 15-3l2 3M20 14a8.2 8.2 0 0 1-15 3l-2-3" />

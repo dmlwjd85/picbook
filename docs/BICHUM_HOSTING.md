@@ -10,11 +10,13 @@
 | --- | --- |
 | `/` | 비춤 연구소 홈 |
 | `/playground/`, `/playground` | 비춤 놀이터. 동네방네에서 지역별 게임을 열거나 같은 링크의 QR 코드를 공유한다. |
+| `/tools/`, `/tools` | 비춤 도구모음. 선생님이 쓰는 도구를 원래 주소로 연다. |
 | `/apps/`, `/apps` | 쨈 쌤의 스마트 문방구 안드로이드 앱 모음 |
 | `/number/`, `/number` | 비춤 수학. `hosting/number/`의 정적 수업 파일을 복사한다. 진도는 브라우저에 저장하며 수업 지도에서 파일로 옮길 수 있다. |
 | `/picbook/`, `/picbook/**` | 비춤 픽쳐북 |
 | `/wordverse/`, `/wordverse/**` | 비춤 어휘 |
 | `/admin/` | `/picbook/members/` 회원 관리로 이동 |
+| `/picbook/stats/` | 마스터만 여는 비춤넷 통계 |
 | `/picbook/migrate/` | 비회원 학습 기록 동의 이전 |
 | `/api/commerce/**` | `commerce` Cloud Function (`asia-northeast3`). 함수가 배포된 뒤에만 Hosting 리라이트에 포함 |
 | `/lens/`, `/hunter/` | 공개하지 않음 |
