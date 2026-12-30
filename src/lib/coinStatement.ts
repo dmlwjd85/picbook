@@ -7,6 +7,7 @@ const games = new Map(Object.entries({
   aquarium: '물빛정원', lens: '한눈탐정', dhs: '조선 대행수', chimera: '키메라 디펜스',
   dongne: '동네방네', starlight: '별빛 옷장', mansion: '저택 탐험', gems: '거상', rr: '철도',
 }))
+export const gameName = (ref: string) => games.get(ref) ?? '놀이터 게임'
 const courses = new Map(Object.entries({ b: '비춤 어휘', t: '청소년편', a: '성인편', c: '성인 교양편' }))
 export function dateText(day: number) {
   const d = new Date(day * dayLength)
@@ -35,7 +36,7 @@ export function statement(log: unknown, today = koreaDay()) {
         delta: 1, left: Math.max(0, left - i),
       }))
     }
-    return [{ ...item, title: games.get(ref) ?? '놀이터 게임' }]
+    return [{ ...item, title: gameName(ref) }]
   })
   return { totals, items }
 }
