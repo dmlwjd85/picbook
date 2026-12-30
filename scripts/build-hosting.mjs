@@ -208,7 +208,7 @@ const missing = [
   ])).map((name) => 'picbook/' + name),
   ...(await listMissing(wordverseDist, ['index.html'])).map((name) => 'wordverse-src/' + name),
   ...(await listMissing(new URL('wordverse/', out), ['index.html'])).map((name) => 'wordverse/' + name),
-  ...(await listMissing(diary, ['index.html', 'sw.js', 'app.js', 'emoji.js', 'pen.js', 'notebook.js', 'fund.js', 'sand.js'])).map((name) => 'diary/' + name),
+  ...(await listMissing(diary, ['index.html', 'sw.js', 'app.js', 'emoji.js', 'pen.js', 'notebook.js', 'subject.js', 'fund.js', 'sand.js'])).map((name) => 'diary/' + name),
   ...(await listMissing(new URL('apps/', out), [
     'index.html',
     'apps.css',

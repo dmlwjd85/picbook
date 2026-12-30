@@ -57,6 +57,8 @@ window.jamNotebook = function (api) {
       'black 칠판,white 화이트보드,grid 모눈_판,board 오늘의_칠판,boardplan 판서_계획 4,stickers 스티커_서랍',
     '학년 마무리':
       'end 학기_마무리_체크,review 한_해_돌아보기 2,letterEnd 전하고_싶은_말 2,nextYear 다음_학년_준비,notes 자유_메모,thanks 마침표',
+    // For a teacher of one subject. Shown only in a school year set to 전담.
+    전담: 'spToday 오늘_수업,spClass 맡은_반,spTime 전담_시간표 2,spUnit 단원·차시 24,spWeek 이번_주_수업 57,spBoard 반별_진도판,spRun 진도_기록 24,spMark 반별_평가 48,spRoster 반별_명렬 24,spNote 반_메모 24,spStock 교구·약품 4,spSafe 과학실_안전점검 12',
   }
   const groups = Object.keys(sections),
     catalog = {}
@@ -67,8 +69,8 @@ window.jamNotebook = function (api) {
     }
   const studentIds = parts('card|talk|behave|subject|creative|final|log|parent')
   const monthsIds = parts('monthly|goals|due|monthTasks')
-  const schoolMonths = parts('att|homework|progress')
-  const sessionIds = parts('term|timetable|reply|consult|talktime|neis|review')
+  const schoolMonths = parts('att|homework|progress|spSafe')
+  const sessionIds = parts('term|timetable|reply|consult|talktime|neis|review|spTime')
   const weekdays = Array.from('월화수목금토일')
   let Y = year(getDay()),
     id = 'home',
@@ -93,9 +95,9 @@ window.jamNotebook = function (api) {
   const length = (i) =>
     i === 'extra'
       ? full()
-      : i === 'week'
+      : i === 'week' || i === 'spWeek'
         ? weekN(dayAdd(start(), full() - 1)) + 1
-        : catalog[i]?.n || 1
+        : (subject.length(i) ?? (catalog[i]?.n || 1))
   const mon = (n) => key(new Date(Y, 1 + n, 1, 12)).slice(0, 7)
   const mlabel = (n) => mon(n).replace('-', '년 ') + '월'
   const dayOf = (n, d) => key(new Date(Y, 1 + n, d, 12))
@@ -108,13 +110,15 @@ window.jamNotebook = function (api) {
         ? suggestedMonth() - 1
         : i === 'extra'
           ? Math.max(0, dayN(getDay()))
-          : i === 'week'
+          : i === 'week' || i === 'spWeek'
             ? Math.max(0, weekN(getDay()))
-            : 0
+            : catalog[i]?.g === '전담'
+              ? subject.first(i)
+              : 0
   function label(i, n) {
     if (monthsIds.includes(i)) return mlabel(n)
     if (schoolMonths.includes(i)) return mlabel(n + 1)
-    if (i === 'week') return n + 1 + '주 · ' + md(dayAdd(monday(), n * 7))
+    if (i === 'week' || i === 'spWeek') return n + 1 + '주 · ' + md(dayAdd(monday(), n * 7))
     if (i === 'extra') return dayAdd(start(), n)
     if (i === 'tag') return '# ' + tags[n]
     if (i === 'collect') return band[n]
@@ -122,6 +126,7 @@ window.jamNotebook = function (api) {
     if (i === 'letterEnd') return ['우리 반 아이들에게', '내년의 나에게'][n]
     if (i === 'roster') return ['가 묶음', '나 묶음'][n]
     if (sessionIds.includes(i)) return n + 1 + '학기'
+    if (catalog[i]?.g === '전담') return subject.label(i, n) ?? n + 1 + ' / ' + length(i)
     if (studentIds.includes(i)) return n + 1 + '번 ' + field('card', n, 'name')
     if (i === 'job') return '업무 ' + (n + 1) + ' · ' + field('job', n, 'name')
     return n + 1 + ' / ' + length(i)
@@ -152,14 +157,14 @@ window.jamNotebook = function (api) {
         `<option ${Y === year(today()) + i - 4 ? 'selected' : ''} value="${year(today()) + i - 4}">${year(today()) + i - 4}학년도</option>`,
     )
   function directory(g = -1) {
-    const groupsShown = g < 0 ? groups : [groups[g]]
+    const groupsShown = g < 0 ? shelf(true) : [groups[g]]
     return groupsShown
       .map(
         (name) =>
           `<section class="indexGroup" style="--tint:${hue(name)}"><h3>${name}</h3><div>${Object.entries(
             catalog,
           )
-            .filter(([, v]) => v.g === name)
+            .filter(([i, v]) => v.g === name && fits(i))
             .map(([i, v]) =>
               btn('nb:' + i + ':' + defaultPage(i), v.label + countTag(i), 'indexEntry'),
             )
@@ -169,9 +174,24 @@ window.jamNotebook = function (api) {
   }
   function hue(g) {
     return (
-      [349, 22, 159, 208, 263, 327, 166, 30, 216, 346, 150, 275, 28, 179][groups.indexOf(g)] || 350
+      [349, 22, 159, 208, 263, 327, 166, 30, 216, 346, 150, 275, 28, 179, 188][groups.indexOf(g)] ||
+      350
     )
   }
+  // 전담 comes first in a year set to it and is out of sight in any other. The
+  // forms for one's own class then stand at the end of the contents.
+  const homeroom = parts('학급|학생|출결·과제|상담')
+  function shelf(all = false) {
+    const own = groups.filter((g) => g !== '전담')
+    if (!subject.on()) return own
+    return [
+      '전담',
+      ...own.filter((g) => !homeroom.includes(g)),
+      ...(all ? own.filter((g) => homeroom.includes(g)) : []),
+    ]
+  }
+  const fits = (i) => i !== 'spSafe' || subject.taught().includes('과학')
+  const who = () => subject.title() || `${profile.grade}학년 ${profile.room}반`
   const yearbar = () => `<select class="bookYear" aria-label="학년도">${yearList()}</select>`
   function home() {
     const cover =
@@ -187,7 +207,7 @@ window.jamNotebook = function (api) {
     const now = today(),
       other =
         +now.slice(5, 7) === 2 && [year(now), year(now) + 1].includes(Y) ? 2 * year(now) + 1 - Y : 0
-    return `${other ? `<p class="helper twoYears">2월에는 두 학년도 수첩을 함께 써요. 지금은 <b>${Y}학년도</b> ${Y === year(now) ? '마무리' : '준비'} 수첩이에요. ${btn('nb:year:' + other, other + '학년도 ' + (other > Y ? '준비' : '마무리') + ' 수첩 열기', 'soft')}</p>` : ''}<div class="indexTop"><div><small>${esc(profile.name)} 선생님 · ${profile.grade}학년 ${profile.room}반</small><h2>쨈 교무수첩</h2>${input('target', '올해 우리 반 한 줄 목표', 'home', 0)}</div><aside>${image(cover)}</aside><div class="bookLinks">${jump('jam', '쨈 메모 · ' + task + '/70') + jump('week', '이번 주') + jump('find') + jump('att') + jump('todo') + jump('black', '수업 모드')}</div></div>
+    return `${other ? `<p class="helper twoYears">2월에는 두 학년도 수첩을 함께 써요. 지금은 <b>${Y}학년도</b> ${Y === year(now) ? '마무리' : '준비'} 수첩이에요. ${btn('nb:year:' + other, other + '학년도 ' + (other > Y ? '준비' : '마무리') + ' 수첩 열기', 'soft')}</p>` : ''}<div class="indexTop"><div><small>${esc(profile.name)} 선생님 · ${esc(who())}</small><h2>쨈 교무수첩</h2>${input('target', '올해 우리 반 한 줄 목표', 'home', 0)}</div><aside>${image(cover)}</aside><div class="bookLinks">${jump('jam', '쨈 메모 · ' + task + '/70') + (subject.on() ? jump('spWeek') + jump('spBoard') + jump('spMark') : jump('week', '이번 주') + jump('find') + jump('att')) + jump('todo') + jump('black', '수업 모드')}</div></div>
  <div class="monthsRow">${list(13, (n) => jump('monthly', (n === 0 || n === 12 ? String(Y + (n === 12 ? 1 : 0)).slice(2) + '.' : '') + Number(mon(n).slice(5)) + '월', n, n === suggestedMonth() ? 'selMonth' : ''))}</div>
  <div class="indexHeading"><h3>전체 목차</h3><input type="search" id="findPage" placeholder="서식 이름으로 찾기" aria-label="서식 찾기"></div>
  <div class="indexGroups">${directory()}</div>`
@@ -1237,6 +1257,7 @@ window.jamNotebook = function (api) {
     const v = cell.type === 'checkbox' ? cell.checked : cell.value
     ensure(i, +p).f[k] = v
     persist([code(i, +p)])
+    if (i.startsWith('sp')) subject.changed(i, +p, k, cell)
     if (cell.nodeName === 'TEXTAREA') fit(cell)
     if (i === 'att' && k.startsWith('d')) {
       // Only this cell's look and this student's four totals change. Building
@@ -1272,6 +1293,86 @@ window.jamNotebook = function (api) {
     draw: () => draw(),
     book: (i) => field('job', i, 'name'),
   })
+  // Days without lessons: public holidays, vacations and the school's own days off.
+  function off(t) {
+    const on = (p, j) => (isDay(field('term', p, 'dates' + j)) ? field('term', p, 'dates' + j) : '')
+    const [summer, autumn, winter] = [on(0, 5), on(1, 0), on(1, 3)]
+    if (holiday(t)) return holiday(t)
+    if ((summer && autumn && t > summer && t < autumn) || (winter && t > winter)) return '방학'
+    return t === on(0, 4) || t === on(1, 5) ? '재량휴업일' : ''
+  }
+  const subject = window.jamSubject({
+    $,
+    btn,
+    esc,
+    show,
+    closeModal,
+    msg,
+    today,
+    dayAdd,
+    date,
+    md,
+    profile,
+    getDay,
+    persist,
+    side: api.side,
+    redraw: () => {
+      const wrap = $('.scrollPaper'),
+        x = wrap?.scrollLeft || 0,
+        y = wrap?.scrollTop || 0
+      draw()
+      $('.scrollPaper')?.scrollTo(x, y)
+    },
+    book: () => ({ Y, id, page }),
+    list,
+    parts,
+    field,
+    ensure,
+    code,
+    input,
+    jump,
+    links,
+    box,
+    grid,
+    check,
+    row,
+    table,
+    tr,
+    note,
+    hint,
+    fieldBox,
+    weekN,
+    monday,
+    off,
+  })
+  // The right page of a day for a teacher of one subject, or nothing for a homeroom.
+  function lessonsOf(t, which) {
+    const keep = Y
+    Y = year(t)
+    try {
+      if (!subject.on()) return null
+      const month = (+t.slice(0, 4) - Y) * 12 + +t.slice(5, 7) - 2,
+        event = String(field('monthly', month, 'day' + (+t.slice(8) - 1)) || '').trim()
+      return which === 'board'
+        ? {
+            pill: who(),
+            title: '반별 진도판',
+            html: `<div class="glance spSide">${subject.board(true)}</div>`,
+          }
+        : subject.dayPage(t, [holiday(t), event].filter(Boolean).join(' · '))
+    } finally {
+      Y = keep
+    }
+  }
+  const whoOn = (t) => {
+    const keep = Y
+    Y = year(t)
+    try {
+      return who()
+    } finally {
+      Y = keep
+    }
+  }
   function validate(books, dayOk) {
     if (!books || Array.isArray(books) || typeof books !== 'object') return false
     return Object.entries(books).every(([k, v]) => {
@@ -1296,7 +1397,20 @@ window.jamNotebook = function (api) {
     })
   }
   function tabbar() {
-    return `<div class="nbTabs">${btn('notebook', ic('book') + ' 목차', id === 'home' ? 'picked' : '') + groups.map((g, n) => btn('nb:group:' + n, g, catalog[id]?.g === g ? 'picked' : '', '', `style="--tint:${hue(g)}"`)).join('')}</div>`
+    return `<div class="nbTabs">${
+      btn('notebook', ic('book') + ' 목차', id === 'home' ? 'picked' : '') +
+      shelf()
+        .map((g) =>
+          btn(
+            'nb:group:' + groups.indexOf(g),
+            g,
+            catalog[id]?.g === g ? 'picked' : '',
+            '',
+            `style="--tint:${hue(g)}"`,
+          ),
+        )
+        .join('')
+    }</div>`
   }
   function bookbar() {
     const max = length(id)
@@ -1331,7 +1445,7 @@ window.jamNotebook = function (api) {
      : ''
  }
  ${['card', 'talk', 'health', 'roster', 'parent'].includes(id) ? hint('학생은 번호와 별명으로 기록하세요. 민감한 정보는 입력하지 마세요.') : ''}
- ${planner() ?? schoolForms() ?? work() ?? memos()}</div><canvas id="draw"></canvas><div id="decals"></div></article>`
+ ${planner() ?? schoolForms() ?? work() ?? memos() ?? subject.pages(id, page)}</div><canvas id="draw"></canvas><div id="decals"></div></article>`
       }</div>`
     leaf.querySelector('.bookYear').onchange = (e) => {
       Y = +e.target.value
@@ -1468,6 +1582,7 @@ window.jamNotebook = function (api) {
       return
     }
     if (i === 'send' || i === 'sendlog' || i === 'sendtodo') return send(+v, id)
+    if (i === 'sp') return subject.act(cmd.split(':').slice(2))
     if (i === 'extra' && v === 'day') {
       Y = year(getDay())
       return open('extra', dayN(getDay()))
@@ -1649,5 +1764,5 @@ window.jamNotebook = function (api) {
     }
     totals()
   }
-  return { go, used, validate, refresh, labelFor, glance }
+  return { go, used, validate, refresh, labelFor, glance, lessonsOf, whoOn }
 }

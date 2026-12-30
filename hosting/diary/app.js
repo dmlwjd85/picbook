@@ -738,6 +738,7 @@
       stickers()
     },
     palette: () => kit.stickers(true),
+    side: () => renderSide(),
     flip: (dir) => flip(dir),
   })
   // The turning sheet is a snapshot of the page at normal size.
@@ -898,7 +899,7 @@
     $('#leaves').innerHTML =
       `<section class="sheet" id="page" aria-label="오늘의 교실"><div class="inner">
  <div class="datehead row">${arrow('prevDay', 'left', '전날')}${btn('month', `<h2>${md(day)}</h2><span class="pill">${korean(day)}</span>`, 'daypick', day + ' 달력 열기')}${arrow('nextDay', 'right', '다음 날')}
- ${day === today() ? `<span class="monthlabel today"><span class="wide-year">${day.slice(0, 4)}년</span><span class="small-room">${profile.grade}학년 ${profile.room}반</span></span>` : btn('today', '오늘', 'pillbtn today soft')}<span id="seal"></span></div>
+ ${day === today() ? `<span class="monthlabel today"><span class="wide-year">${day.slice(0, 4)}년</span><span class="small-room">${lessonsLink() || esc(notebook.whoOn(day))}</span></span>` : `<span class="small-room">${lessonsLink()}</span>` + btn('today', '오늘', 'pillbtn today soft')}<span id="seal"></span></div>
  <div class="photo">${image(profile.theme === 2 ? 'ink' : profile.theme === 1 ? 'forest' : hero, i < 12 ? names[i] : '교실 풍경')}${i < 12 ? '<span class="mini-label">' + names[i] + '</span>' : ''}</div>
  <div class="toolrow between"><button title="이날 더 쓰기 · 학생 누가기록" class="expandToday" data-go="nb:extra:day">오늘의 기록 <small>＋</small></button></div>
  <div class="note"><textarea spellcheck="false" autocorrect="off" id="words" aria-label="오늘의 기록" placeholder="오늘은 어떤 하루였나요?"></textarea></div>
@@ -1016,6 +1017,9 @@
       `data-idx="${idx}"`,
     )
   }
+  // An upright screen shows one page only, so the lessons get a way in.
+  const lessonsLink = () =>
+    notebook.lessonsOf(day) ? btn('nb:spToday:0', '수업 ' + ic('right'), 'pillbtn soft') : ''
   function heading(label, period, title, st) {
     return `<div class="albumheading"><div><div class="row"><span class="pill">${label}</span>${period}</div><h2>${title}</h2></div>${image('t' + st)}</div>`
   }
@@ -1047,7 +1051,12 @@
     const el = $('#rightpage')
     if (!el) return
     const month = preferences.side === 'month',
-      swap = btn('side', month ? '오늘 한눈에' : '달력으로', 'pillbtn soft', '옆 쪽 바꾸기')
+      swap = btn(
+        'side',
+        month ? (notebook.lessonsOf(day) ? '오늘 수업' : '오늘 한눈에') : '달력으로',
+        'pillbtn soft',
+        '옆 쪽 바꾸기',
+      )
     if (month) {
       const ym = day.slice(0, 7),
         n = Object.keys(days).filter((k) => k.startsWith(ym) && hasEntry(days[k])).length
@@ -1055,6 +1064,23 @@
       el.innerHTML = `<div class="inner mint">${heading(ym.slice(0, 4) + '년', swap, +ym.slice(5) + '월의 교실', 3)}
  <div class="calendar">${monthCells(ym, 'rec-')}</div>
  <p class="miniInfo">● 기록한 날 · 도장은 퇴근 도장을 찍은 날이에요. 이달 ${n}일 기록</p></div>`
+      return
+    }
+    const lessons = notebook.lessonsOf(day, preferences.side)
+    if (lessons) {
+      const onBoard = preferences.side === 'board'
+      el.setAttribute('aria-label', lessons.title)
+      el.innerHTML = `<div class="inner">${heading(
+        esc(lessons.pill),
+        btn(
+          'board',
+          onBoard ? '오늘 수업' : '진도판',
+          'pillbtn soft',
+          '오늘 수업과 진도판 바꾸기',
+        ) + swap,
+        esc(lessons.title),
+        onBoard ? 6 : 11,
+      )}${lessons.html}</div>`
       return
     }
     const g = notebook.glance(day),
@@ -2067,9 +2093,10 @@
     const install = !!installEvent
     show(
       '설정 및 백업',
-      `<div class="dialogrow"><b>${esc(profile.name)} 선생님 · ${profile.grade}학년 ${profile.room}반</b>
+      `<div class="dialogrow"><b>${esc(profile.name)} 선생님 · ${esc(notebook.whoOn(day))}</b>
  ${session.demo ? '<a class="soft" href="/diary/">체험 끝내기</a>' : '<a class="soft" href="/diary/?edit=1">테마와 학급 변경</a>'}</div>
  ${session.demo ? '<p>체험 기록은 창을 닫으면 사라져요. 저장하려면 비춤 계정으로 시작해 주세요.</p>' : ''}
+ <div class="dialogrow">담임 · 전담<span>${btn('nb:spClass:0', (notebook.lessonsOf(day) ? '전담으로 쓰는 중 ' : '담임으로 쓰는 중 ') + ic('right'), 'soft')}</span></div>
  <label class="setting">도장 소리<input type="checkbox" id="sound" ${preferences.sound ? 'checked' : ''}></label>
  <div class="dialogrow">퇴근 타이머${btn('timer', preferences.start + ' – ' + preferences.end + ' ' + ic('right'), 'soft')}</div>
  <div class="dialogrow">펜 필기가 이상할 때${btn('pen:check', '필기 점검', 'soft')}</div>
@@ -2350,6 +2377,11 @@
     if (cmd === 'stampday' || cmd === 'picks') return openStamp(day)
     if (cmd === 'sprev' || cmd === 'snext') return openStamp(dayAdd(day, cmd === 'sprev' ? -1 : 1))
     if (cmd.startsWith('sd-')) return openStamp(cmd.slice(3))
+    if (cmd === 'board') {
+      preferences.side = preferences.side === 'board' ? 'plan' : 'board'
+      persist(['options'])
+      return renderSide()
+    }
     if (cmd === 'side') {
       preferences.side = preferences.side === 'month' ? 'plan' : 'month'
       persist(['options'])
