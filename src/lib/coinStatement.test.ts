@@ -41,3 +41,10 @@ it('출석은 받은 별로 분리하고 이전 무료 판은 그대로 읽는�
   expect(items[0]).toMatchObject({title:'출석 선물',delta:2,left:6,type:'earn'})
   expect(totals).toEqual({earn:2,spend:0,free:1})
 })
+
+it('미니게임 별을 게임 이름으로 통장에 표시한다', () => {
+  const row = add(undefined, { kind: 'gift', ref:'voyage/rail', left: 8, delta: 3 })
+  const {items, totals} = statement(row,today)
+  expect(items[0]).toMatchObject({ title:'별 도전 · 선로 바꾸기 열차', delta:3,left:8 })
+  expect(totals).toEqual({ earn:3, spend:0, free:0 })
+})
