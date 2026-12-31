@@ -1,7 +1,7 @@
 import { buildDigest, DAY } from '../../functions/dailyMetrics.mjs'
 import { activity, available, type Room, type Seat } from './classroom'
 import { logRows, type CoinEvent } from './coinLog'
-import { gameName } from './coinStatement'
+import { gameName, voyageTitle } from './coinStatement'
 import { summarizeGuests, type Observation } from './guestMetrics'
 import { numeric, percent, row, summarizeFamily } from './membership'
 import { koreaDay } from './roundCoins'
@@ -110,7 +110,7 @@ export function siteStats(source: Loaded, span: number, now = source.at) {
 
   const start = today - logs + 1
   const games = new Map<string, { name: string; plays: number; kids: number }>()
-  const stars = { daily: 0, lesson: 0, gift: 0, used: 0, held: 0 }
+  const stars = { daily: 0, lesson: 0, voyage: 0, gift: 0, used: 0, held: 0 }
   const hours: number[] = Array(24).fill(0)
   let lessons = 0
   for (const c of children) {
@@ -133,7 +133,9 @@ export function siteStats(source: Loaded, span: number, now = source.at) {
         stars.lesson += e.delta
         lessons += e.delta
       }
-      if (e.kind === 'gift') {
+      if (e.kind === 'gift' && voyageTitle(e.ref)) {
+        stars.voyage += e.delta
+      } else if (e.kind === 'gift') {
         // A family's own transfer is not a new star.
         if (giftRef.test(e.ref)) stars.gift += e.delta
         continue

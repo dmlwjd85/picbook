@@ -12,6 +12,7 @@ const arcade = new Map(Object.entries({
   'voyage/race': '글자 찾기 레이싱', 'voyage/rail': '선로 바꾸기 열차',
   'voyage/bubble': '낱말 방울 터뜨리기', 'voyage/echo': '놀이기구 합주',
 }))
+export const voyageTitle = (ref: string) => arcade.get(ref)
 const courses = new Map(Object.entries({ b: '비춤 어휘', t: '청소년편', a: '성인편', c: '성인 교양편' }))
 export function dateText(day: number) {
   const d = new Date(day * dayLength)
@@ -29,7 +30,7 @@ export function statement(log: unknown, today = koreaDay()) {
     totals[type] += Math.abs(delta) || 1
     const item = { day, clock, left, delta, type, kind, spent: turnOf(ref).spent }
     if (kind === 'daily') return [{ ...item, title: '출석 선물' }]
-    if (kind === 'gift' && arcade.has(ref)) return [{ ...item, title: '별 도전 · ' + arcade.get(ref) }]
+    if (kind === 'gift' && voyageTitle(ref)) return [{ ...item, title: '별 도전 · ' + voyageTitle(ref) }]
     if (kind === 'gift') return [{ ...item, title: giftRef.test(ref) ? '마스터 선물' : '가족 코인 받기' }]
     if (kind === 'lesson') {
       const lessons = ref.split(',')

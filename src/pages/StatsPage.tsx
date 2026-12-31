@@ -129,8 +129,8 @@ function Report({ s }: { s: SiteStats }) {
       <Card title="수업과 별">
         <Facts rows={[
           ['마친 수업', number(s.lessons) + '개'],
-          ['받은 별', <>{number(s.stars.daily + s.stars.lesson + s.stars.gift)}개
-            <small>출석 {number(s.stars.daily)} · 수업 {number(s.stars.lesson)} · 마스터 선물 {number(s.stars.gift)}</small></>],
+          ['받은 별', <>{number(s.stars.daily + s.stars.lesson + s.stars.voyage + s.stars.gift)}개
+            <small>출석 {number(s.stars.daily)} · 수업 {number(s.stars.lesson)} · 별 도전 {number(s.stars.voyage)} · 마스터 선물 {number(s.stars.gift)}</small></>],
           ['놀이터에 쓴 별', number(s.stars.used) + '개'],
           ['지금 아이들이 가진 별', number(s.stars.held) + '개'],
         ]} />

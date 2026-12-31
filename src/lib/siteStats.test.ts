@@ -68,6 +68,18 @@ describe('마스터 통계', () => {
     expect(siteStats(load({ families }), 90)).toMatchObject({ logs: 30, span: 90 })
   })
 
+  it('별 도전은 활동과 받은 별에만 합치고 게임 이용 횟수나 마스터 선물에 섞지 않는다', () => {
+    const s = siteStats(load({ families: [family('2027-01-01T00:00:00Z', {
+      [id(1)]: child(1, [], [
+        event('gift', 'voyage/echo', 3, today), event('gift', 'voyage/rail', 2, today),
+        event('gift', 'voyage/rail', 1, today - 8),
+      ]),
+    })] }), 7)
+    expect(s.stars).toMatchObject({ voyage: 5, gift: 0, used: 0 })
+    expect(s.hours[10]).toBe(1)
+    expect(s.plays.total).toBe(0)
+  })
+
   it('게임은 판 수로 줄 세우고, 가족끼리 나눈 별은 새 별로 세지 않는다', () => {
     const s = siteStats(load({ families: [family('2027-01-01T00:00:00Z', {
       [id(1)]: child(1, [], [
@@ -82,7 +94,7 @@ describe('마스터 통계', () => {
       { name: '에어하키', plays: 2, kids: 2 }, { name: '체스', plays: 2, kids: 1 }, { name: '놀이터 게임', plays: 1, kids: 1 },
     ])
     expect(s.plays).toMatchObject({ total: 5, today: 4, before: 1 })
-    expect(s.stars).toEqual({ daily: 2, lesson: 2, gift: 3, used: 4, held: 20 })
+    expect(s.stars).toEqual({ daily: 2, lesson: 2, voyage: 0, gift: 3, used: 4, held: 20 })
     expect(s.lessons).toBe(2)
     expect(s.hours[9]).toBe(2)
     expect(s.hours[20]).toBe(2)
