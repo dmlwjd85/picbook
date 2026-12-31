@@ -1,6 +1,7 @@
 import { PicbookWelcome } from '../components/PicbookWelcome'
 import { Link, useNavigate } from 'react-router-dom'
 import { MagazineShelf } from '../components/bookshelf/MagazineShelf'
+import { PlanetShelf } from '../components/bookshelf/PlanetShelf'
 import { SiteHeader } from '../components/site/SiteHeader'
 import { useStaffPreview } from '../lib/bookAccess'
 import { readerLabel } from '../lib/familyProfile'
@@ -37,6 +38,7 @@ export default function BookshelfPage() {
               코드 등록
             </Link>
           </div>
+          <PlanetShelf uid={activeAccount?.uid} />
           <div className="mt-3">
             <MagazineShelf
               onOpenBook={(id) => navigate(`/play/${id}`)}

@@ -1,6 +1,6 @@
 // Firestore 규칙 시험 본문 — scripts/run-rules-test.mjs가 에뮬레이터 안에서 실행한다 (npm run test:rules)
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import { doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
+import { where, query, Timestamp, Bytes, doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../src/lib/firebase'
 import { createCloudUser, fetchCloudUser, pushCloudUser, fetchIsAdmin } from '../src/lib/accountCloudSync'
 import { createPassKey, fetchPasses, listPassKeys, redeemPassKey, normalizePassKey } from '../src/lib/passes'
@@ -29,6 +29,25 @@ const auth = getPicbookAuth()!
 const db = (await getPicbookFirestore())!
 const now = new Date().toISOString()
 
+// Visit telemetry is separate from study activity and contains no member ID.
+const attribution = { source:'naver', medium:'search', landing:'wordverse' }
+const traffic = collection(db, 'guestSourcesV1')
+const origin = doc(traffic,'9'.repeat(32))
+const arrival = { ...attribution, at:serverTimestamp() }
+await setDoc(origin,arrival)
+await denied('방문 중복 기록 금지', setDoc(origin,arrival))
+await denied('비회원 유입 열람 금지', getDoc(origin))
+await denied('비회원 유입 목록 금지', getDocs(traffic))
+await denied('유입 경로 변조 금지', updateDoc(origin,{ source:'google' }))
+await denied('방문 가입 표시 변조 금지',updateDoc(origin,{ joined:serverTimestamp() }))
+await denied('기존 UID 형태 금지',setDoc(doc(traffic,'bad-id'),arrival))
+for (const patch of [{ at:Timestamp.fromMillis(1000) },{ uid:'test' },{ admin:true },{ joined:serverTimestamp() },
+  { landing:42 },{ source:'https://example.org/?q=secret' },{ medium:'z'.repeat(2048) },{ landing:'private' }]) {
+  await denied('유입 유형·시각·추가 필드 검증',setDoc(doc(traffic,'7'.repeat(32)),{ ...arrival, ...patch }))
+}
+await denied('방문 시각 필수',setDoc(doc(traffic,'7'.repeat(32)),attribution))
+await denied('방문 하위 경로 쓰기 금지',setDoc(doc(origin,'extra','doc'),arrival))
+
 // Guest reporting is write-only to the visitor. The conversion must be in
 // the same commit as a genuinely new family document.
 const visit = doc(db,'guestStudyV1','b'.repeat(48))
@@ -49,8 +68,31 @@ await denied('비회원은 가입으로 표시할 수 없음', updateDoc(visit,{
 
 // --- 회원 A 가입
 const a = (await createUserWithEmailAndPassword(auth, loginIdToEmail('alice01'), 'password1')).user
+await denied('회원 유입 통계 차단',getDocs(traffic))
+await denied('회원 가입 표시만 조작 금지',updateDoc(origin,{ joined:serverTimestamp() }))
+await denied('회원의 타 경로 갱신 금지',updateDoc(origin,{ ...arrival, source:'google', joined:serverTimestamp() }))
+const diary = collection(db,'users',a.uid,'jamDiaryV1')
+const page = doc(diary,'2026-11-10')
+const entry = {v:1, parts:1, at:serverTimestamp(), body:Bytes.fromUint8Array(new Uint8Array([1,2]))}
+await denied('가입 전 수첩 만들기 거부',setDoc(page,entry))
 await createCloudUser(a.uid, { loginId: 'alice01', nickname: '앨리스', createdAt: now })
 ok('회원 문서 생성·조회', (await fetchCloudUser(a.uid))?.nickname === '앨리스')
+await setDoc(page,entry)
+await setDoc(page,{...entry,v:2})
+ok('본인 수첩 읽기와 목록 조회',(await getDoc(page)).get('v')===2 && (await getDocs(diary)).size===1)
+const chunk = doc(diary,'book:2027:ruled:1~1')
+await setDoc(chunk,{...entry,v:5,parts:2})
+await deleteDoc(chunk)
+await denied('잘못된 쪽 이름 거부',setDoc(doc(diary,'other'),entry))
+await denied('가짜 소유자 거부',setDoc(doc(diary,'book:2027:ruled:1'),{...entry,ownerId:'other'}))
+await denied('본체 삭제 거부',deleteDoc(page))
+await denied('문서 버전 건너뛰기 거부',setDoc(page,{...entry,v:5}))
+await denied('문서 버전 재사용 거부',setDoc(page,{...entry,v:2}))
+for(const [label,patch] of Object.entries({
+  크기:{body:Bytes.fromUint8Array(new Uint8Array(524289))}, 자료형:{body:'bad'}, 임의시각:{at:new Date(0)},
+  필수항목:{body:null}, 분할수:{parts:13}, 추가필드:{extra:1}, 소유권:{ownerId:a.uid}, 관리자:{isAdmin:true}
+})) await denied('수첩 수정 거부 '+label,setDoc(page,{...entry,v:3,...patch}))
+await denied('수첩 본문 누락 거부',setDoc(page,{v:3,at:serverTimestamp(),parts:1}))
 const rare: Discovery = { key: '구句', ch: '구', meaning: '글귀', grade: 10, word: '고구려', at: Date.now() }
 ok('첫 발견만 알림', (await discover(a.uid, [rare])).length === 1)
 ok('반복 발견 제외', (await discover(a.uid, [rare])).length === 0)
@@ -78,17 +120,40 @@ await denied('회원의 신규 가입 위장 거부', updateDoc(visit,{outcome:'
 await updateDoc(returning,{outcome:'login',ended:serverTimestamp()})
 await denied('로그인 중복 집계 거부',updateDoc(returning,{outcome:'login',ended:serverTimestamp()}))
 
+// Classroom edits remain private until an administrator publishes the minimal sense.
+const boardRef=doc(db,'visual_dictionary_stories','bichum-classroom-v1')
+const exampleEdit={word:'수도',origin:'水道',definition:'f'.repeat(64),clue:'수돗물'}
+await updateDoc(doc(db,'users',a.uid),{lessonInboxV1:true,lessonEditsV1:{one:exampleEdit}})
+await denied('일반 회원이 교정본을 직접 공개할 수 없음',setDoc(boardRef,{entries:{one:exampleEdit}}))
+await denied('다른 계정의 수업 수정 거부',updateDoc(doc(db,'users','different-account'),{lessonEditsV1:{}}))
+await signOut(auth)
+await denied('로그아웃 후 개인 수정 읽기 거부',getDoc(doc(db,'users',a.uid)))
+ok('검수 전에는 공개 기록 없음',!(await getDoc(boardRef)).exists())
+
+await denied('비회원 수첩 목록 거부',getDocs(diary))
+await denied('비회원 수첩 읽기 거부',getDoc(page))
 // --- 관리자 B
 await signOut(auth)
 const b = (await createUserWithEmailAndPassword(auth, loginIdToEmail('teacher1'), 'password1')).user
 await adminRest(`admins/${b.uid}`, { v: { integerValue: 1 } })
 const signup = writeBatch(db)
-signup.set(doc(db,'users',b.uid),{loginId:'teacher1',nickname:'선생님',createdAt:now,updatedAt:now})
+signup.set(doc(db,'users',b.uid),{loginId:'teacher1',nickname:'선생님',createdAt:now,updatedAt:now,originV1:attribution})
+signup.update(origin,{joined:serverTimestamp()})
 signup.update(visit,{outcome:'signup',ended:serverTimestamp()})
 await signup.commit()
+ok('마스터 유입 기간 조회 및 가입 연결', (await getDocs(query(traffic,where('at','>=',Timestamp.fromMillis(1))))).docs[0].get('joined') instanceof Timestamp)
+await denied('마스터 임의 삭제 차단',deleteDoc(origin))
+await denied('중복 가입 표시 차단',updateDoc(origin,{joined:serverTimestamp()}))
 ok('마스터의 비회원 통계 확인', (await getDocs(collection(db,'guestStudyV1'))).size===2 && (await getDoc(visit)).get('outcome')==='signup')
 await denied('집계 임의 삭제 거부',deleteDoc(visit))
 ok('관리자 확인', await fetchIsAdmin(b.uid))
+await denied('관리자도 타인 수첩 조회 불가',getDoc(page))
+await denied('관리자도 타인 수첩 목록 조회 불가',getDocs(diary))
+await denied('관리자도 타인 수첩 만들기 불가',setDoc(doc(diary,'book:2026:ruled:0'),entry))
+await denied('관리자도 타인 수첩 수정 불가',setDoc(page,{...entry,v:3}))
+await denied('관리자도 타인 수첩 삭제 불가',deleteDoc(chunk))
+await setDoc(boardRef,{entries:{one:exampleEdit}})
+ok('검수 관리자는 승인된 뜻만 공개 가능',(await getDoc(boardRef)).get('entries.one.origin')==='水道')
 ok('관리자 주문 조회',(await getDoc(doc(db,'users',a.uid,'orders','test'))).exists())
 await denied('관리자 결제 내역 위조 거부',updateDoc(doc(db,'users',a.uid,'orders','test'),{status:'cancelled'}))
 await denied('관리자 결제 이용권 위조 거부',setDoc(doc(db,'users',a.uid,'passes','family30'),{source:'toss',state:'active'}))
@@ -177,6 +242,24 @@ const late = writeBatch(db)
 late.update(doc(db, 'pass_keys', overdue), { uses: 1 })
 late.set(doc(db, 'users', c.uid, 'passes', 'voucher_' + overdue), { category: 'voucher_' + overdue, source: 'key', key: overdue, grantedAt: serverTimestamp() })
 await denied('등록 기한이 지난 구매 쿠폰은 규칙이 거부', late.commit())
+
+// A Firebase token can survive server-side revocation until its normal expiry.
+const removed = auth.currentUser!.uid
+const seal = '_accountClosures/' + removed
+await denied('회원 직접 탈퇴 잠금 생성 거부', setDoc(doc(db,seal), {state:'pending'}))
+await denied('회원 직접 삭제 확인서 생성 거부', setDoc(doc(db,'_closurePreviews',removed), {target:removed}))
+await adminRest(seal, { state:{stringValue:'pending'} })
+await denied('탈퇴 계정 수첩 차단',getDocs(collection(db,'users',removed,'jamDiaryV1')))
+await denied('기존 로그인으로 탈퇴 잠금 해제 거부', deleteDoc(doc(db,seal)))
+await denied('기존 로그인으로 학습 정보 변경 거부', updateDoc(doc(db,'users',removed),{nickname:'다시'}))
+await denied('기존 로그인으로 기록 열람 거부', getDoc(doc(db,'users',removed)))
+await denied('기존 로그인으로 타자 기록 복원 거부', setDoc(doc(db,'users',removed,'records','after'),{cpm:12,accuracy:100}))
+await denied('기존 로그인으로 랭킹 재등록 거부', setDoc(doc(db,'rankings','after','entries',removed),{
+  uid:removed, nickname:'다시',bestCpm:120,accuracy:99,updatedAt:now,
+}))
+const fresh = (await createUserWithEmailAndPassword(auth, loginIdToEmail('sealtest'), 'password1')).user
+await adminRest('_accountClosures/'+fresh.uid,{ state:{stringValue:'done'} })
+await denied('탈퇴한 회원의 이전 토큰으로 재생성 거부',setDoc(doc(db,'users',fresh.uid),{loginId:'sealtest',nickname:'다시',createdAt:now}))
 
 await signOut(auth)
 ok('비로그인 랭킹 읽기', (await fetchRanking('elementary-proverbs'))?.length === 1)

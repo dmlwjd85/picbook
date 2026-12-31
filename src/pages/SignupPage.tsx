@@ -1,3 +1,6 @@
+import { currentVisit } from '../lib/inflow'
+import { setMeasuring } from '../lib/guestKey'
+import { useGoogleAvailable } from '../hooks/useGoogleAvailable'
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { wordverseHome } from '../lib/trial'
@@ -5,10 +8,13 @@ import { reviewDeviceStudy } from '../lib/deviceStudy'
 import SchoolFrame from '../components/SchoolFrame'
 import { SiteLayout } from '../components/site/SiteHeader'
 import { LOGIN_ID_HINT, NICKNAME_HINT, PASSWORD_HINT } from '../lib/accountRules'
+import { useDiaryReturn } from './useDiaryReturn'
+import { usePlaygroundReturn } from './usePlaygroundReturn'
 import { useUserAccountStore } from '../state/userAccountStore'
 import { LocalModeNotice, fieldClass } from './LoginPage'
 
 export default function SignupPage({ school = false }: { school?: boolean }) {
+  const available = useGoogleAvailable()
   const Frame = school ? SchoolFrame : SiteLayout
   const navigate = useNavigate()
   const { search } = useLocation()
@@ -21,11 +27,16 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
   const [nickname, setNickname] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [track, toggleTrack] = useState(() => !!currentVisit())
   const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
-  if (sessionKey && !loading) return <Navigate to={from} replace />
+  const playground = usePlaygroundReturn(school ? '' : search, sessionKey, loading)
+  const diary = useDiaryReturn(school ? '' : search, sessionKey, loading)
+  if (sessionKey && !loading && !playground && !diary) return <Navigate to={from} replace />
+
+  const loginUrl = school ? '/school/login' : '/login' + (playground?.query ?? (diary ? '?from=diary' : fromUniverse ? '?universe=1' : ''))
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -42,7 +53,11 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
     void register(loginId, nickname, password).then((result) => {
       setLoading(false)
       if (!result.ok) setError(result.error)
-      else if (fromUniverse) window.location.assign(wordverseHome + '?start=1')
+      else if (diary) return
+      else if (playground) {
+        if (useUserAccountStore.getState().sessionKey?.startsWith('local:'))
+          setError('놀이터에 들어가려면 비춤 통합 계정으로 로그인해 주세요.')
+      } else if (fromUniverse) window.location.assign(wordverseHome + '?start=1')
       else if (!reviewDeviceStudy(from, useUserAccountStore.getState().sessionKey))
         navigate(from, { replace: true })
     })
@@ -53,10 +68,14 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
       <div className="mx-auto w-full max-w-md px-4 py-12">
         <h1 className="font-display text-3xl text-stone-900">회원가입</h1>
         <p className="mt-2 text-sm text-stone-600">
-          {school
+          {diary ? '비춤 통합 계정을 만들면 쨈 교실로 돌아가요. 이미 가입했다면 로그인해 주세요.' : playground ? '이 창에서 가입하면 방금 마친 게임 기록을 새 계정에 저장해요. 기존 회원은 로그인 후 받을 아이를 고를 수 있어요.' : school
             ? '가입 후 선생님이 준 코드를 등록해 주세요. 실명 대신 별명을 써요.'
             : '하나의 아이디로 비춤 어휘와 픽쳐북을 이용하고 학습 기록을 이어 가요.'}
         </p>
+        {available && <Link state={{ from }} to={loginUrl + (loginUrl.includes('?') ? '&' : '?') + 'google=1'}
+          className="mt-5 block rounded-xl border border-stone-300 bg-white py-3 text-center text-sm font-bold text-stone-800 hover:bg-stone-50">
+          Google로 계속하기
+        </Link>}
         <form
           onSubmit={onSubmit}
           className="mt-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"
@@ -113,6 +132,7 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
               별명에는 실명을 쓰지 마세요.
             </p>
             <p className="mt-1">비밀번호를 잊으면 되찾을 수 없으니 꼭 기억해 주세요.</p>
+            {track && <p className="mt-2">가입 시 유입처와 경로 유형, 첫 화면의 종류를 기록해요. <button type="button" className="underline" onClick={() => { setMeasuring(false); toggleTrack(false) }}>이 기기에서 통계 끄기</button></p>}
             <label className="mt-3 flex items-start gap-2 text-sm font-semibold text-stone-800">
               <input
                 type="checkbox"
@@ -137,18 +157,22 @@ export default function SignupPage({ school = false }: { school?: boolean }) {
             {loading ? '만드는 중…' : school ? '가입하고 코드 등록하기' : '가입하기'}
           </button>
         </form>
-        <Link
+        {playground ? (
+          <a className="mt-3 block rounded-xl border border-stone-300 py-3 text-center text-sm font-bold text-stone-700 hover:bg-stone-50" href="/playground/">
+            다른 게임 맛보기
+          </a>
+        ) : <Link
           to={school ? '/school/' : '/together'}
           className="mt-3 block rounded-xl border border-stone-300 py-3 text-center text-sm font-bold text-stone-700 hover:bg-stone-50"
         >
           회원가입 없이 체험해 보기
-        </Link>
+        </Link>}
         <LocalModeNotice />
         <p className="mt-6 text-center text-sm text-stone-600">
           이미 계정이 있나요?{' '}
           <Link
             state={{ from }}
-            to={school ? '/school/login' : '/login'}
+            to={loginUrl}
             className="font-bold text-orange-700 hover:underline"
           >
             로그인

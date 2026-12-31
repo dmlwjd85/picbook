@@ -8,6 +8,8 @@ export type TypingStatsAccumulator = {
   keystrokes: number
   errors: number
   peakCorrect: number
+  /** First mismatch per committed edit. Never retain the supplied characters. */
+  missed: number[]
 }
 
 export type TypingStatsSnapshot = {
@@ -30,6 +32,7 @@ export function createTypingStatsAccumulator(): TypingStatsAccumulator {
     keystrokes: 0,
     errors: 0,
     peakCorrect: 0,
+    missed: [],
   }
 }
 
@@ -60,7 +63,13 @@ export function recordDraftDelta(
     next.keystrokes++
     if (nextDraft[i] !== target[i]) next.errors++
   }
-  next.peakCorrect = Math.max(next.peakCorrect, longestMatchingPrefix(nextDraft, target).length)
+  const matched = longestMatchingPrefix(nextDraft, target).length
+  // An extra letter can shift the rest of the sentence. Count that location
+  // once, not every subsequent character typed before the child corrects it.
+  if (matched >= start && matched < end && matched < nextDraft.length) {
+    next.missed = [...acc.missed, Math.min(matched, target.length - 1)]
+  }
+  next.peakCorrect = Math.max(next.peakCorrect, matched)
   return next
 }
 

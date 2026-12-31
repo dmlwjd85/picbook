@@ -1,0 +1,79 @@
+body:has(dialog.coin-book[open]) { overflow:hidden }
+dialog.coin-book {
+  box-sizing:border-box; position:fixed; inset:0; padding:0; margin:auto; width:min(462px,94vw);
+  max-width:none; max-height:min(91dvh,770px); border:none; border-radius:26px;
+  background:#fff; box-shadow:0 24px 90px #07133355; color:#142950;
+  font:500 15px/1.45 Pretendard,'Noto Sans KR',system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; text-align:left; letter-spacing:-.025em; overflow:hidden;
+}
+.coin-book[open] { display:flex; flex-direction:column }
+.coin-book::backdrop { background:#051333ad; backdrop-filter:blur(4px) }
+.coin-book * { box-sizing:border-box }
+.coin-book button {
+  border:0; background:none; font:inherit; padding:0; margin:0; cursor:pointer; color:inherit;
+  min-height:40px; box-shadow:none; border-radius:12px; letter-spacing:inherit;
+}
+.coin-book :focus-visible { outline:3px solid #4287de; outline-offset:-3px }
+.coin-book .cb-top {
+  padding:14px 23px 16px; color:#fff; flex:none; position:relative; isolation:isolate; overflow:hidden;
+  background:radial-gradient(ellipse at 94% 6%,#3764a8,transparent 64%),linear-gradient(120deg,#111f47,#283c77);
+}
+.coin-book .cb-top::before,.coin-book .cb-top::after {
+  content:""; display:block; pointer-events:none; position:absolute; z-index:-1; top:-44%; left:40%;
+  width:450px; height:153%; border-radius:48%; transform:rotate(-34deg); border:1px solid #abeaff33;
+}
+.coin-book .cb-top::after { top:32%; left:61%; border-color:#c8e2ff26 }
+.cb-heading,.cb-period,.cb-hero { display:flex; justify-content:space-between; align-items:center; gap:10px }
+.coin-book .cb-heading h2 { font-family:inherit; font-size:19px; line-height:1.4; color:inherit; font-weight:800; letter-spacing:-.035em; margin:0; overflow-wrap:anywhere }
+.coin-book .cb-heading button { font-size:14px; padding:6px 11px; background:#ffffff1a; flex:none }
+.coin-book .cb-growth { display:block; margin-top:12px; padding:11px; border-radius:12px; text-align:center; background:#eef4ff; font-size:15px; font-weight:700; color:#234991; text-decoration:underline; text-underline-offset:4px }
+.cb-hero { justify-content:flex-start; gap:18px; margin:10px 0 19px }
+.cb-hero .cb-medal {
+  display:grid; place-items:center; flex:none; width:60px; height:60px; color:#a65b13;
+  background:linear-gradient(145deg,#fff3b7,#ffbc2d); border:4px solid #ffeb8c; border-radius:50%;
+  box-shadow:inset 0 2px 2px #b7641b94,0 4px #cb7318,0 8px 25px #ffc74738;
+  font:900 35px/1 system-ui; transform:rotate(-12deg); text-shadow:0 1px #fff3a8;
+}
+.cb-hero .cb-medal::after { content:'✦'; position:absolute; font-size:15px; top:0; right:-12px; color:#fff3b6 }
+.coin-book .cb-hero div>span { color:#d8e6ff; font-size:14px }
+.coin-book .cb-hero strong { display:block; font-size:36px; font-weight:850; color:#ffe486; line-height:1.16 }
+.coin-book .cb-hero small { font-size:18px; margin-left:4px }
+.cb-period { font-size:14px; font-weight:700; flex-wrap:wrap; gap:3px }
+.cb-period span { font-size:13px; font-weight:500; color:#d6e3ff }
+.cb-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:12px 14px; border-bottom:1px solid #edf0f7; flex:none }
+.coin-book .cb-tabs button { padding:7px 0; color:#526383; font-size:13px; white-space:nowrap }
+.coin-book .cb-tabs button[aria-pressed=true] { background:#e5eeff; color:#193d89; font-weight:800 }
+.cb-tabs strong { font-size:17px; display:block; font-weight:800 }
+.coin-book .cb-scroll { min-height:0; padding:0 23px 16px; overflow-y:auto; overscroll-behavior:contain }
+.coin-book .cb-scroll h3 { color:#586c89; font-size:14px; margin:17px 0 0; font-weight:700 }
+.cb-line { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #edf0f7 }
+.cb-line>div:first-of-type { flex:1; min-width:0; word-break:keep-all }
+.cb-line>div:last-child { text-align:right }
+.cb-line b { font-weight:780; font-size:16px; line-height:1.5 }
+.cb-line small, .cb-empty small { display:block; color:#576982; font-size:13px; margin-top:2px }
+.cb-earn { --tone:#027460; --tint:#ddf7ef }
+.cb-spend { --tone:#b54427; --tint:#fff0e9 }
+.cb-free { --tone:#6740a6; --tint:#f2ecff }
+.cb-line>div:last-child b,.cb-mark { color:var(--tone) }
+.cb-mark { flex:none; display:grid; place-items:center; background:var(--tint); width:39px; height:39px; border-radius:14px }
+.cb-empty { padding:34px 0 21px; text-align:center; font-weight:700; word-break:keep-all }
+.cb-empty small { margin-top:6px; font-weight:500 }
+.coin-book .cb-help { margin:17px 0 5px; line-height:1.6; font-size:13px; color:#5c6e87; word-break:keep-all }
+.coin-book button.cb-more { width:100%; background:#f1f5ff; color:#264879; font-weight:700; margin-top:12px }
+@media(max-width:380px) {
+  .coin-book .cb-top { padding:10px 16px 14px }
+  .coin-book .cb-scroll { padding:0 15px 12px }
+  .cb-tabs { padding:10px 6px }
+  .cb-line { gap:8px }
+  .cb-line b { font-size:15px }
+  .cb-mark { width:32px; height:34px }
+}
+@media(max-height:545px) {
+  .coin-book .cb-top { padding:5px 16px 8px }
+  .cb-hero { margin:0; position:absolute; right:82px; top:6px }
+  .cb-hero .cb-medal,.coin-book .cb-hero div>span { display:none }
+  .coin-book .cb-hero strong { font-size:24px }
+  .coin-book .cb-heading h2 { max-width:52%; font-size:16px }
+  .cb-tabs { padding:3px 8px }
+  .cb-tabs strong { font-size:14px }
+}

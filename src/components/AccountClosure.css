@@ -1,0 +1,42 @@
+.closure-box {
+  margin-top: 32px;
+  border: 1px solid #e5e2de;
+  border-radius: 18px;
+  background: white;
+  padding: clamp(16px, 4vw, 24px);
+  color: #202938;
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.mm-dialog .closure-box { margin: 16px; }
+.closure-top, .closure-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.closure-box .closure-top h3 { font-size: 17px; font-weight: 800; margin: 0; }
+.closure-top span { background: #f1f3f6; color: #485671; font-weight: 700; border-radius: 20px; padding: 2px 9px; font-size: 12px; }
+.closure-box.closure-box p { margin: 5px 0; color: #545f70; font-size: 14px; }
+.closure-box.closure-box button {
+  padding: 10px 15px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid #d6dbe1;
+  font-size: 14px;
+  font-weight: 700;
+}
+.closure-box .closure-start { margin-top: 10px; color: #a12635; }
+.closure-box button.closure-submit { background: #ae2335; border-color: #ae2335; color: white; }
+.closure-box.closure-box button:disabled { color: #697284; background: #f3f4f6; border-color: #e5e7eb; opacity: 1; cursor: not-allowed; }
+.closure-box .closure-review { margin-top: 14px; outline: none; }
+.closure-box .closure-review strong { font-size: 16px; font-weight: 800; }
+.closure-review ul { padding: 13px 16px 13px 32px; list-style: disc; border-radius: 12px; background: #fff4ef; color: #7c3029; margin: 14px 0; }
+.closure-review li + li { margin-top: 7px; }
+.closure-review label { display: block; font-weight: 650; margin: 12px 0; }
+.closure-review input:not([type=checkbox]) {
+  display: block; width: 100%; margin-top: 5px; min-height: 44px; font-size: 16px;
+  border: 1px solid #c6ccd6; border-radius: 10px; padding: 8px 12px; color: #202938; background: white;
+}
+.closure-review .closure-check { display: flex; gap: 9px; align-items: flex-start; }
+.closure-review input[type=checkbox] { flex: none; width: 19px; height: 19px; margin: 2px 0; accent-color: #9e2632; }
+.closure-review small { display: block; color: #526076; font-size: 13px; }
+.closure-actions { margin-top: 12px; }
+.closure-box.closure-box [role=alert] { color: #a12635; margin-top: 12px; }

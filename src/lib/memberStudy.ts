@@ -81,7 +81,17 @@ export function studyDetail(raw: unknown) {
       tiles,
     })
   }
+  // A replay changes week.last. It must never move the highest recorded lesson
+  // backwards. A partial lesson or a retry also counts as reached, not completed.
   const recent = records.find((r) => r.day - 1 === week.last)
+  const reached = records.at(-1)?.day ?? 0
+  const finished = new Set(records.filter(r => r.solved === 6).map(r => r.day))
+  const skipped = Array.from({ length: Math.max(0, reached - 1) }, (_, i) => i + 1)
+    .filter(day => !finished.has(day))
+  const invalid = steps.slice(0, 365).filter(n => n != null && n !== 0 && !range(n, 6)).length
+  const studyDays = [...new Set((Array.isArray(week.studyDaysV1) ? week.studyDaysV1 : [])
+    .filter((n): n is number => Number.isInteger(n) && n > 0 && n < 100000))]
+  const solvedByDay = records.reduce((r, rec) => r.set(rec.day, rec.solved), new Map<number, number>())
   const teen = course('teen', week.teenV1)
   const adult = course('adult', week.adultV1, week.general)
   const culture = course('culture', week.cultureV1)
@@ -98,6 +108,12 @@ export function studyDetail(raw: unknown) {
     echoCount,
     echoFirst,
     lastDay: recent?.day,
+    reached,
+    highestComplete: Math.max(0, ...finished),
+    skipped,
+    invalid,
+    studyDays,
+    solvedByDay,
     days: records.filter((r) => r.solved === 6).length,
     inProgress: records.filter((r) => r.solved < 6).length,
     // The original 100th lesson had a different third word.

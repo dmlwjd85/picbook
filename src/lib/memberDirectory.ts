@@ -1,3 +1,5 @@
+import {readOrigin, type Origin} from './inflow'
+import { starPrefix } from './starGifts'
 import {
   collection,
   doc,
@@ -15,9 +17,9 @@ import { getPicbookAuth, getPicbookFirestore } from './firebase'
 import { readSignals, type Signal } from './studyStatus'
 import { summarizeFunnel } from './progressFunnel'
 import { DAY, GIFT, asPass, isActive, summarizeFamily, type FamilySummary, type PassInfo } from './membership'
-export type DirectoryEntry = FamilySummary & { passes: PassInfo[] | null | undefined; signals: Signal[] }
+export type DirectoryEntry = FamilySummary & { origin?: Origin; passes: PassInfo[] | null | undefined; signals: Signal[] }
 
-async function verifiedDB(uid: string) {
+export async function verifiedDB(uid: string) {
   const db = await getPicbookFirestore()
   if (
     !db ||
@@ -31,6 +33,7 @@ export const PAGE = 40
 export type DirectoryState = {
   rows: DirectoryEntry[]
   total?: number
+  checked?: number
   funnel?: ReturnType<typeof summarizeFunnel> & { at: number }
 }
 
@@ -46,6 +49,7 @@ export function watchMembers(
   const families = new Map<string, DirectoryEntry>()
   let ordered: DirectoryEntry[] = []
   let funnel: DirectoryState['funnel']
+  let checked = 0
   let stopped = false,
     rebuild = true,
     busy = false
@@ -64,7 +68,7 @@ export function watchMembers(
     stop()
   }
   const emit = () => {
-    if (current()) publish({ rows: ordered.slice(), total: ordered.length, funnel })
+    if (current()) publish({ rows: ordered.slice(), total: ordered.length, checked, funnel })
   }
   let loadPasses = () => {}
   void verifiedDB(uid)
@@ -85,7 +89,7 @@ export function watchMembers(
             await Promise.all(
               batch.map(async (id) => {
                 const passes = await getDocsFromServer(collection(users, id, 'passes'))
-                  .then((items) => Promise.all(items.docs.map(verifiedPass)))
+                  .then((items) => Promise.all(items.docs.filter(d => !d.id.startsWith(starPrefix)).map(verifiedPass)))
                   .catch(() => null)
                 const entry = families.get(id)
                 if (current() && entry) families.set(id, { ...entry, passes })
@@ -103,7 +107,7 @@ export function watchMembers(
         { includeMetadataChanges: true },
         (snap) => {
           if (!current()) return fail()
-          if (snap.metadata.fromCache) {
+          if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) {
             rebuild = true
             return status('reconnecting')
           }
@@ -111,6 +115,7 @@ export function watchMembers(
             const data = d.data()
             families.set(d.id, {
               ...summarizeFamily(d.id, data),
+              origin: readOrigin(data.originV1),
               signals: readSignals(data.studyNowV1),
               passes: families.get(d.id)?.passes,
             })
@@ -125,6 +130,7 @@ export function watchMembers(
               else save(change.doc)
             }
           }
+          checked = Date.now()
           rebuild = false
           ordered = [...families.values()].sort(
             (a, b) => (Date.parse(b.joined) || 0) - (Date.parse(a.joined) || 0) || a.uid.localeCompare(b.uid),

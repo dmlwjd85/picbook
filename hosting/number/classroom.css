@@ -1,0 +1,1307 @@
+/* The play surface owns the viewport. Secondary choices live in the menu. */
+body > header,
+body:not(.first-night) > .waves,
+body #bichum-screen {
+  display: none !important;
+}
+body {
+  min-height: 0;
+  background: #070e1d;
+}
+#stage[data-view] {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  display: block;
+  margin: 0;
+  background: radial-gradient(ellipse at 38% 50%, #101f37 0%, #091121 58%, #060c19);
+  word-break: keep-all;
+  --space: clamp(7px, 1.65vmin, 19px);
+  --pad: clamp(10px, 2.4vmin, 28px);
+  --key: clamp(43px, 8dvh, 64px);
+  --bar: clamp(44px, 7dvh, 68px);
+  --rail: clamp(142px, 18vw, 235px);
+  --body: clamp(16px, 2.6vmin, 22px);
+  --headline: clamp(20px, 3.45vmin, 38px);
+}
+#stage[data-view] .language {
+  width: 100%;
+  height: 100%;
+}
+.classroom {
+  height: 100%;
+  width: 100%;
+  display: grid;
+  grid-template-areas:
+    'top history'
+    'field tools'
+    'caption tools'
+    'fieldend go';
+  grid-template-columns: minmax(0, 1fr) var(--rail);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  padding: var(--pad);
+  gap: 0 var(--pad);
+  align-items: center;
+  isolation: isolate;
+  position: relative;
+}
+.classroom:before {
+  content: '';
+  grid-column: 2;
+  grid-row: 1/-1;
+  align-self: stretch;
+  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) calc(-1 * var(--pad)) calc(-0.5 * var(--pad));
+  background: linear-gradient(90deg, #1d30465e, #15274430);
+  border-left: 1px solid #9cbbdb12;
+  z-index: -1;
+}
+.classroom > * {
+  min-width: 0;
+}
+.lesson-top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+  min-height: var(--bar);
+}
+.directions {
+  flex: 1;
+  min-width: 0;
+}
+#stage .directions :is(h1, #say, .insight, #tip) {
+  display: block;
+  font-size: var(--headline);
+  font-weight: 400;
+  line-height: 1.27;
+  min-height: 0;
+  padding: 0;
+  margin: 0 auto;
+  text-wrap: balance;
+  max-width: 32em;
+}
+#stage .directions .prompt {
+  font-size: var(--body);
+  margin: 0 auto 4px;
+  line-height: 1.22;
+}
+.support,
+.play-history {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.classroom .glyph,
+#stage .classroom .play-history .glyph,
+.classroom .view-menu,
+#stage #talk.glyph,
+#stage #help.glyph {
+  color: #b7cbe1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  min-width: 42px;
+  min-height: 42px;
+  gap: 7px;
+  padding: 0 7px;
+  border-radius: 14px;
+  font-size: var(--body);
+}
+.classroom .glyph svg,
+.lesson-popup .glyph svg,
+#stage .classroom .play-history .glyph svg {
+  width: clamp(20px, 3.4vmin, 28px);
+  height: auto;
+  stroke-width: 2;
+}
+#stage .classroom .view-menu {
+  color: #f1d18f;
+}
+#stage .classroom .glyph:hover,
+.lesson-popup button:hover {
+  color: #ffe2a6;
+  background: #263c56;
+}
+#stage .classroom .glyph:disabled {
+  opacity: 0.28;
+}
+#stage #talk span {
+  display: none;
+}
+#stage .language:not([data-part='tell']) .tell {
+  display: none;
+}
+.classroom .hands {
+  display: contents;
+}
+.classroom .play-history {
+  grid-area: history;
+  gap: var(--space);
+  flex-wrap: nowrap;
+  margin: 0;
+}
+#stage .classroom .play-history .glyph {
+  min-width: 46px;
+}
+.play-space {
+  grid-area: field;
+  grid-row: 2/-1;
+  align-self: stretch;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  display: grid;
+  place-items: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+#stage .classroom .play-space :is(.workbench, .touch-story, .sketch-surface, .paper, .diagram) {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  aspect-ratio: auto;
+  position: relative;
+}
+#stage .classroom .play-space .paper {
+  isolation: isolate;
+  border: none;
+  box-shadow: none;
+  background: none;
+  border-radius: clamp(14px, 2vmin, 26px);
+}
+#stage .classroom .play-space .paper.sky {
+  background: radial-gradient(ellipse, #091121, #01040a);
+}
+#stage .classroom .play-space .paper .diagram {
+  position: absolute;
+  inset: 0;
+}
+#stage .classroom .play-space .diagram svg {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+}
+#stage .classroom .play-space .illu {
+  mask-image: none;
+  border-radius: inherit;
+}
+#stage .classroom .play-space .veil {
+  position: absolute;
+  inset: 0;
+  align-content: center;
+}
+#stage .classroom .play-space .field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#stage .classroom [hidden] {
+  display: none !important;
+}
+#stage .drawing .play-space .paper {
+  visibility: hidden;
+}
+#stage .response {
+  grid-area: caption;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  font-size: var(--body);
+  color: #a6eada;
+}
+#stage .classroom .response :is(#tip, .invitation, .note, #current) {
+  font-size: var(--body);
+  line-height: 1.3;
+  max-width: 40em;
+  margin: 0 auto;
+  min-height: 0;
+}
+#stage .classroom .response #tip {
+  display: none;
+}
+#stage .language.answering[data-part='play'] #tip,
+#stage .language.overlay #tip,
+#stage .language.drawing #tip {
+  display: block;
+  color: #a6eada;
+}
+#stage .language #symbol {
+  font-size: var(--headline);
+}
+#stage .language .play-space,
+#stage[data-view='book'] .play-space {
+  grid-row: 2/-1;
+  padding-block: var(--space) calc(2.65 * var(--body));
+}
+#stage .language .response,
+#stage[data-view='book'] .response {
+  grid-row: 4;
+  min-height: calc(2.65 * var(--body));
+}
+.classroom .choices {
+  grid-area: tools;
+  display: grid;
+  align-content: center;
+  gap: var(--space);
+}
+.classroom .go-on {
+  grid-area: go;
+}
+#stage
+  .classroom
+  :is(.play-tools, .answers, .scene-nav, .actions, .control, .go-on > .row, .language-nav, :where(#drawing)) {
+  width: 100%;
+  margin: 0;
+  gap: var(--space);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  padding: 0;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: stretch;
+}
+#stage .classroom :is(.choices, .go-on, :where(#drawing)) button,
+#stage #giveName {
+  min-height: var(--key);
+  font-size: var(--body);
+  padding: 4px 8px;
+  border-radius: clamp(12px, 2.3vmin, 20px);
+  width: 100%;
+  min-width: 0;
+  line-height: 1.18;
+}
+#stage .classroom :is(.play-tools, .actions, .answers) button:not(.primary, [aria-pressed='true']) {
+  background: #172840;
+  border: 1px solid #354b65;
+}
+#stage .classroom .play-tools button[aria-pressed='true'] {
+  color: #adffeb;
+  background: #143d40;
+  border-color: #65d5bb;
+}
+#stage .classroom .play-tools button:disabled {
+  opacity: 0.34;
+}
+#stage .classroom .play-tools button:active:not(:disabled) {
+  background: #335774;
+}
+#stage .classroom .play-tools:empty {
+  display: none;
+}
+#stage .classroom .go-on :is(.language-nav, .scene-nav) {
+  display: flex;
+  gap: 4px;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+#stage .classroom .go-on :is(#advance, .primary),
+#stage #giveName {
+  color: #291d06;
+  background: #ffde97;
+  border: none;
+  box-shadow: 0 3px 18px #fbd48412;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  justify-content: center;
+  font-size: calc(var(--body) + 1px);
+  padding-inline: 3px;
+  flex: 1;
+}
+#stage #giveName {
+  width: auto;
+  padding-inline: 18px;
+}
+#stage .classroom #prev,
+#stage .classroom .scene-nav .icon {
+  width: clamp(40px, 6vmin, 54px);
+  flex: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+#stage .classroom #prev:disabled {
+  display: none;
+}
+#stage .classroom #advance svg {
+  width: 1em;
+}
+#stage .classroom .go-on {
+  padding-top: var(--space);
+}
+#stage .classroom #drawing {
+  grid-area: tools;
+}
+#stage .language.drawing .choices,
+#stage .language:is(.drawing, .overlay) .play-history {
+  display: none;
+}
+#stage .language.overlay #drawing {
+  grid-area: history;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+#stage .language.overlay #drawing button {
+  padding-inline: 1px;
+  font-size: clamp(13px, 2.2vmin, 17px);
+}
+#stage .language.overlay :is(#rub, #undoInk) {
+  display: none;
+}
+#stage .classroom .touch-hint {
+  margin: auto;
+  padding: 8px;
+  font-size: var(--body);
+  border-radius: 16px;
+}
+#stage[data-view='book']:has(.playing) .touch-hint,
+#stage[data-view='book']:not(:has(.playing)) :is(.play-history, .insight, .invitation),
+#stage[data-view='book']:has(.imagining) :is(.play-history, .choices, .response) {
+  visibility: hidden;
+}
+#stage[data-view='book']:has(.playing) .touch-hint,
+#stage[data-view='book']:not(:has(.playing)) .insight {
+  display: none;
+}
+#stage .classroom .mask-toggle {
+  font-size: 15px;
+  padding: 0 9px;
+  min-height: 42px;
+  border: 0;
+  background: #14283d;
+  color: #bbd2e6;
+}
+#stage[data-view='book'] .scene-nav .primary {
+  font-size: var(--body);
+}
+#stage[data-view='book'] .play-space:has(.illu:not([hidden])) {
+  padding-bottom: 0;
+}
+#stage[data-view='book'] .play-space:has(.illu:not([hidden])) ~ .response {
+  visibility: hidden;
+}
+#stage .classroom .answers button {
+  font-size: clamp(25px, 5.5vmin, 43px);
+  min-height: clamp(45px, 12dvh, 95px);
+}
+#stage .classroom .control {
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#stage .classroom .control span {
+  grid-column: 1/-1;
+  grid-row: 1;
+  font-size: var(--body);
+}
+#stage .classroom .control .icon {
+  font-size: 25px;
+}
+#stage .classroom .go-on .text {
+  min-height: 38px;
+  padding: 3px;
+  font-size: clamp(15px, 2vmin, 19px);
+}
+#stage:is([data-view='quiz'], [data-view='make'], [data-view='end']) .play-space {
+  grid-row: 2 / 4;
+}
+#stage:is([data-view='quiz'], [data-view='make'], [data-view='end']) .response {
+  grid-row: 4;
+}
+#stage .classroom .directions .insight {
+  color: #b6f3e3;
+}
+#stage .classroom .support:empty {
+  min-width: 48px;
+}
+.voice-status:not([hidden]) {
+  position: fixed;
+  z-index: 3;
+  top: calc(var(--bar) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #17293c;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 16px;
+  max-width: 550px;
+  width: max-content;
+  max-width: min(550px, 85vw);
+}
+/* All optional routes use the same sheet. Closing it leaves the model intact. */
+.lesson-popup {
+  width: min(520px, 94vw);
+  padding: 18px;
+  max-height: 94dvh;
+  border: 1px solid #344a63;
+  border-radius: 25px;
+  background: #0c172a;
+  color: var(--ink);
+  text-align: center;
+  margin: auto;
+  overscroll-behavior: contain;
+}
+.lesson-popup::backdrop {
+  background: #010611bc;
+  backdrop-filter: blur(8px);
+}
+.popup-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 23px;
+  margin: 0 auto 12px;
+}
+.popup-title .glyph {
+  background: #1b2b44;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+#stage .lesson-options header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  padding: 0;
+  height: auto;
+  min-height: 0;
+  margin: 0 auto 16px;
+}
+#stage .lesson-options .logo {
+  font-size: 18px;
+  justify-content: flex-start;
+  gap: 5px;
+}
+#stage .lesson-options .logo svg {
+  width: 26px;
+}
+#stage .lesson-options .menu {
+  margin: 0;
+  gap: 0;
+}
+#stage .lesson-options .menu .btn {
+  display: flex;
+  min-height: 42px;
+  padding: 0 14px;
+  font-size: 17px;
+}
+#stage .lesson-options .menu #path {
+  display: none;
+}
+#stage .lesson-options .modes {
+  grid-column: 1/-1;
+  grid-row: 2;
+  order: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 16px;
+  width: 100%;
+  margin: 0;
+  gap: 5px;
+}
+#stage .lesson-options .modes button {
+  border-radius: 12px;
+  font-size: 17px;
+  padding: 3px 5px;
+  min-height: 42px;
+  gap: 6px;
+}
+#stage .lesson-options .modes svg {
+  display: block;
+  width: 18px;
+}
+#stage .lesson-options .language-steps {
+  gap: 5px;
+  border: 0;
+  background: none;
+  width: auto;
+  margin: 10px auto;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#stage .lesson-options .language-steps button {
+  min-height: 40px;
+  font-size: 16px;
+  padding: 0 10px;
+  flex: none;
+}
+#stage .lesson-options .chip {
+  display: flex;
+  justify-content: center;
+  margin: 6px auto;
+  font-size: 18px;
+}
+#stage .lesson-options .steps {
+  justify-content: center;
+  margin: 8px auto;
+}
+.lesson-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+#stage .lesson-extra button {
+  font-size: 16px;
+  margin: 0;
+  color: #b3e1f2;
+  padding: 6px 11px;
+  min-height: 41px;
+  text-decoration: none;
+}
+#stage .lesson-extra .play-tools {
+  display: flex;
+}
+#stage .lesson-extra .play-tools button {
+  width: auto;
+}
+.adult-guide p {
+  line-height: 1.55;
+  color: #c7daec;
+  text-align: left;
+  font-size: 17px;
+  margin: 12px auto;
+}
+.sky-piece {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(var(--light-x, 1), var(--light-y, 1));
+}
+.task-line,
+.hint-line,
+#stage .lesson-popup #more {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 10px auto;
+}
+.lesson-popup .hint-line {
+  color: #a6cbea;
+}
+#stage .lesson-popup #own {
+  margin: 0;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #stage[data-view] {
+    --pad: 8px;
+    --space: 6px;
+    --headline: clamp(17px, 2.75vw, 22px);
+    --rail: clamp(136px, 19vw, 175px);
+    --body: clamp(15px, 2.1vw, 17px);
+    --bar: 42px;
+  }
+  #stage .language .play-space,
+  #stage[data-view='book'] .play-space {
+    padding: 2px 0;
+  }
+  #stage .language .response,
+  #stage[data-view='book'] .response {
+    grid-row: 1;
+    grid-column: 1;
+    min-height: 0;
+    pointer-events: none;
+  }
+  #stage .language .response {
+    margin: 0 90px;
+  }
+  #stage .language.answering[data-part='play'] #say,
+  #stage .language.overlay #say {
+    visibility: hidden;
+  }
+  #stage .language:not(.answering, .overlay) #tip,
+  #stage .language.drawing #tip,
+  #stage[data-view='book'] .response {
+    display: none;
+  }
+  #stage .language .response #tip {
+    font-size: var(--headline);
+    color: #b4f6e6;
+  }
+  #stage .language[data-part='read'] .response {
+    grid-row: 4;
+    pointer-events: auto;
+    margin: 0;
+  }
+  #stage .language[data-part='read'] .play-space {
+    grid-row: 2/4;
+  }
+  #stage .lesson-popup {
+    padding: 12px 18px;
+  }
+  #stage .lesson-options header {
+    margin-bottom: 5px;
+  }
+  #stage .lesson-options .popup-title {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    font-size: 0;
+    margin: 0;
+  }
+  #stage .lesson-options header .menu {
+    margin-right: 46px;
+  }
+  #stage .lesson-options .modes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #stage .lesson-options .modes button {
+    font-size: 15px;
+  }
+  #stage .directions .prompt {
+    font-size: 16px;
+  }
+  #stage .directions h1 br {
+    display: none;
+  }
+  #stage[data-view='book'] .classroom .scene-nav button {
+    font-size: 15px;
+  }
+  #stage .classroom .go-on > .row {
+    gap: 2px;
+  }
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  #stage[data-view] {
+    --pad: 5px;
+    --space: 4px;
+    --key: clamp(33px, 11.75dvh, 40px);
+    --bar: 36px;
+  }
+  #stage .classroom .glyph,
+  #stage .classroom .play-history .glyph,
+  #stage #talk.glyph,
+  #stage #help.glyph {
+    min-height: 36px;
+    min-width: 36px;
+    padding: 0 5px;
+  }
+  #stage .classroom .go-on .text {
+    min-height: 34px;
+  }
+  #stage .classroom .choices .answers button {
+    min-height: 40px;
+  }
+}
+@media (orientation: portrait) {
+  #stage[data-view] {
+    --pad: clamp(10px, 2.9vmin, 22px);
+    --space: clamp(7px, 1.8vmin, 14px);
+    --key: clamp(43px, 6.4dvh, 64px);
+    --body: clamp(16px, 4vw, 21px);
+    --headline: clamp(21px, 5.65vw, 34px);
+  }
+  #stage .classroom {
+    grid-template-areas: 'top top' 'field field' 'caption caption' 'tools tools' 'history go';
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space);
+  }
+  .classroom:before {
+    display: none;
+  }
+  #stage .classroom .lesson-top {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space);
+    min-height: 0;
+  }
+  #stage .classroom .directions {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .classroom .support {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  #stage[data-view] .classroom .play-space {
+    grid-row: 2;
+    padding: 0;
+  }
+  #stage[data-view] .classroom .response {
+    grid-row: 3;
+    min-height: 0;
+  }
+  #stage[data-view='story'] .classroom .response {
+    min-height: calc(2.65 * var(--body));
+  }
+  #stage .classroom :is(.play-tools, #drawing, .answers, .go-on .row) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: center;
+  }
+  #stage .classroom :is(.play-tools, .answers):has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #stage .classroom .play-tools button:only-child {
+    grid-column: 1/-1;
+    max-width: 270px;
+    justify-self: center;
+  }
+  #stage .classroom .play-history {
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  #stage .classroom .go-on {
+    padding: 0;
+  }
+  #stage .classroom .touch-hint {
+    max-width: 100%;
+  }
+  #stage .classroom .mask-toggle {
+    min-height: 40px;
+  }
+  #stage:is([data-view='quiz'], [data-view='make'], [data-view='end']) .go-on {
+    grid-column: 1/-1;
+  }
+  #stage .classroom .go-on .row:has(> :nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #stage .classroom .control {
+    grid-template-columns: auto 1fr auto;
+    max-width: 360px;
+    margin: auto;
+    align-items: center;
+  }
+  #stage .classroom .control .icon {
+    width: 48px;
+  }
+  #stage .classroom .control span {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #stage .classroom .answers button {
+    min-height: clamp(48px, 8dvh, 84px);
+  }
+  #stage .classroom .play-tools button {
+    padding-inline: 3px;
+  }
+}
+
+/* Landscape shortcuts and the ten lessons of a unit all fit at once. */
+@media (orientation: landscape) {
+  #map[open]:has(.lessons, .lab, .balance-board, .review) {
+    --gap: clamp(4px, 1.4dvh, 14px);
+    --tap: clamp(32px, 10.6dvh, 50px);
+    --size: clamp(14px, 2.15vw, 19px);
+    width: min(96vw, 1050px);
+    max-height: 97dvh;
+    padding: var(--gap) calc(2 * var(--gap));
+    border-radius: 20px;
+    text-align: center;
+  }
+  #map:has(.lessons, .lab, .balance-board, .review) .top {
+    margin: 0;
+  }
+  #map:has(.lessons, .lab, .balance-board, .review) .top .icon {
+    height: var(--tap);
+    min-height: 0;
+    font-size: 25px;
+  }
+  #map .top #map-title {
+    font-size: clamp(18px, 4.3dvh, 26px);
+  }
+  #map[open]:has(.lessons) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--gap);
+  }
+  #map:has(.lessons) > :not(.transfer, .footer) {
+    grid-column: 1/-1;
+  }
+  #map:has(.lessons) > p.small {
+    display: none;
+  }
+  #map:has(.lessons) > h3 {
+    position: absolute;
+    top: var(--gap);
+    left: 22%;
+    width: 56%;
+    line-height: var(--tap);
+    font-size: var(--size);
+    margin: 0;
+  }
+  #map .unitnav,
+  #map .paths {
+    gap: var(--gap);
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  #map .paths {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #map :is(.unitnav, .paths) button {
+    font-size: var(--size);
+    min-height: var(--tap);
+    padding: 0;
+    min-width: 0;
+  }
+  #map .lessons {
+    grid-template-columns: repeat(5, 1fr);
+    margin: 0;
+    gap: var(--gap);
+  }
+  #map .lessons button {
+    min-height: clamp(45px, 18dvh, 176px);
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 4px;
+    text-align: center;
+    padding: 5px;
+    font-size: var(--size);
+    line-height: 1.18;
+  }
+  #map .lessons strong {
+    font-size: clamp(17px, 3.2dvh, 32px);
+  }
+  #map .lessons small {
+    font-size: clamp(13px, 1.9dvh, 17px);
+  }
+  #map:has(.lessons) :is(.footer, .transfer) {
+    margin: 0;
+    gap: var(--gap);
+    padding: 0;
+    border: none;
+  }
+  #map:has(.lessons) :is(.footer, .transfer) :is(button, a) {
+    font-size: var(--size);
+    padding: 0 7px;
+    min-height: var(--tap);
+    display: flex;
+    align-items: center;
+  }
+  #map #save {
+    text-align: left;
+    line-height: 1.18;
+    font-size: 14px;
+  }
+  #map:has(.review) .review :is(.illu, .diagram svg) {
+    height: 48dvh;
+    max-height: none;
+    margin: 0 auto;
+  }
+  #map:has(.review) :is(.prompt, .note, .actions, .diagram) {
+    line-height: 1.25;
+    margin: var(--gap) auto 0;
+    font-size: var(--size);
+  }
+  #map:has(.review) .actions .btn {
+    min-height: var(--tap);
+    font-size: var(--size);
+  }
+}
+@media (orientation: landscape) and (max-height: 690px) {
+  #map .lessons small {
+    display: none;
+  }
+  #map .lessons button {
+    gap: 2px;
+    padding: 3px;
+    font-size: clamp(13px, 2.2vw, 17px);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  #map #save {
+    font-size: 13px;
+  }
+  #map #save span {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 380px) {
+  #map .lessons button {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 3px;
+    line-height: 1.13;
+  }
+  #stage .lesson-options {
+    width: min(94vw, 700px);
+    padding: 8px 12px;
+  }
+  #stage .lesson-options header {
+    gap: 4px;
+  }
+  #stage .lesson-options .popup-title {
+    top: 8px;
+  }
+  #stage .lesson-options .chip {
+    margin: 2px auto;
+  }
+  #stage .lesson-options .language-steps {
+    margin: 3px auto;
+    padding: 0;
+    gap: 2px;
+  }
+  #stage .lesson-options .language-steps button {
+    min-height: 36px;
+    padding-inline: 6px;
+    font-size: 15px;
+  }
+  #stage .lesson-options .lesson-extra {
+    gap: 4px;
+  }
+  #stage .lesson-extra button {
+    font-size: 14px;
+    min-height: 36px;
+    padding: 3px 7px;
+  }
+  #stage .lesson-extra .play-tools {
+    margin: 0;
+    gap: 2px;
+  }
+  #stage .lesson-options .vocabulary {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  #stage .lesson-popup :is(.task-line, .hint-line, #more) {
+    font-size: 16px;
+    line-height: 1.25;
+    margin: 7px auto;
+  }
+}
+/* Put the controls of an optional experiment next to its illustration. */
+@media (orientation: landscape) and (max-height: 900px) {
+  #map:has(.balance-board) .touch-story,
+  #map .lab {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(186px, 31vw, 340px);
+    gap: var(--gap) calc(1.5 * var(--gap));
+    align-items: center;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    height: min(81dvh, 640px);
+  }
+  #map .lab :is(.tip, .hintline, .total),
+  #map .touch-story .insight {
+    min-height: 0;
+    line-height: 1.22;
+    margin: 0 auto;
+    grid-column: 1;
+    font-size: var(--size);
+  }
+  #map .lab .total {
+    font-size: calc(var(--size) + 2px);
+  }
+  #map .lab :is(.labcols, .measureboard) {
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    grid-column: 1;
+    grid-row: 2;
+  }
+  #map .labcols > div {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 0;
+    align-items: center;
+    padding: 4px 0;
+    font-size: var(--size);
+  }
+  #map .labcols b {
+    font-size: calc(3px + var(--size));
+  }
+  #map .holder {
+    height: 100%;
+    min-height: 0;
+  }
+  #map .envelopes {
+    gap: 2px;
+  }
+  #map .envelopes i {
+    max-width: min(5dvh, 32px);
+  }
+  #map .dots i {
+    width: min(2.65dvh, 13px);
+  }
+  #map .dots.many i {
+    width: min(1.8dvh, 9px);
+  }
+  #map .box100 {
+    max-width: min(18dvh, 68px);
+  }
+  #map .lab :is(.labkeys, .measurekeys),
+  #map:has(.balance-board) .touch-story .play-tools {
+    grid-row: 1/4;
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+    margin: 0;
+  }
+  #map .measurekeys button:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  #map .lab .row:last-child {
+    grid-column: 2;
+    grid-row: 4;
+    gap: 2px;
+    flex-wrap: nowrap;
+  }
+  #map .lab button,
+  #map:has(.balance-board) .touch-story :is(.play-tools, .play-history) button {
+    font-size: clamp(13px, 2.25vw, 18px);
+    padding: 0 3px;
+    min-width: 0;
+    min-height: clamp(31px, 11dvh, 54px);
+    line-height: 1.2;
+  }
+  #map:has(.balance-board) > :is(.tip, .row:last-child),
+  #map:has(.balance-board) .invitation {
+    display: none;
+  }
+  #map:has(.balance-board) .touch-story {
+    grid-template-columns: minmax(0, 1fr) clamp(124px, 19vw, 202px);
+  }
+  #map:has(.balance-board) .paper {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    grid-column: 1;
+    grid-row: 2/-1;
+  }
+  #map:has(.balance-board) .touch-story .experiment {
+    display: contents;
+  }
+  #map:has(.balance-board) .touch-story .play-tools {
+    grid-template-columns: 1fr;
+  }
+  #map:has(.balance-board) .play-history {
+    grid-column: 2;
+    grid-row: 4;
+    gap: 3px;
+    margin: 0;
+  }
+}
+
+#stage .language .play-history:has(.rewind:disabled) {
+  visibility: hidden;
+}
+/* Keep the transform available for the very first touch on a book page. */
+#stage[data-view='book'] .classroom .paper .field[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+#stage .sketch-surface polyline {
+  vector-effect: non-scaling-stroke;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #night-tools:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: min(86vw, 446px);
+    width: 86vw;
+    gap: 3px;
+    padding: 6px;
+  }
+  #night-tools p {
+    margin: 3px auto 6px;
+    grid-column: 1/-1;
+  }
+  #night-tools button {
+    font-size: 16px;
+    min-height: clamp(37px, 11.5dvh, 46px);
+  }
+  #night-tools #light-resume {
+    grid-column: 1/-1;
+  }
+  #stage .adult-guide {
+    width: min(94vw, 960px);
+    padding: 8px 16px;
+  }
+  .adult-guide .popup-title {
+    margin: 0 auto;
+  }
+  .adult-guide p {
+    font-size: clamp(14px, 2.25vw, 17px);
+    line-height: 1.25;
+    margin: 6px auto;
+  }
+  #map:has(.lessons) #save {
+    font-size: 13px;
+  }
+}
+@media (orientation: landscape) and (max-height: 305px) {
+  #stage .adult-guide p {
+    font-size: 14px;
+    margin: 4px auto;
+  }
+  #stage .lesson-options .modes button {
+    min-height: 34px;
+  }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #map[open]:has(.lessons) {
+    padding: 13px;
+    max-height: 96dvh;
+    width: 96vw;
+  }
+  #map:has(.lessons) .top {
+    margin: 0;
+  }
+  #map:has(.lessons) .top h2 {
+    font-size: 21px;
+  }
+  #map:has(.lessons) h3 {
+    margin: 8px auto 0;
+    font-size: 19px;
+  }
+  #map:has(.lessons) > p.small,
+  #map .lessons small,
+  #map #save span {
+    display: none;
+  }
+  #map .lessons {
+    grid-template-columns: 1fr 1fr;
+    margin: 2px 0 10px;
+  }
+  #map .lessons button {
+    font-size: 15px;
+    min-height: clamp(50px, 7dvh, 80px);
+    padding: 5px;
+    gap: 5px;
+  }
+  #map .lessons button span {
+    word-break: normal;
+  }
+  #map .unitnav button,
+  #map .paths button {
+    padding: 7px 3px;
+    min-height: 37px;
+  }
+  #map:has(.lessons) :is(.footer, .transfer) {
+    margin: 0;
+    padding: 5px 0 0;
+  }
+  #map:has(.lessons) .footer .btn {
+    font-size: 15px;
+    min-height: 38px;
+  }
+}
+
+@media (orientation: landscape) and (min-height: 521px) {
+  #stage .language[data-part='read'] .play-space {
+    grid-row: 2/4;
+    padding-bottom: var(--space);
+  }
+}
+@media (orientation: portrait) and (max-height: 690px) {
+  #stage .lesson-options {
+    padding: 10px;
+    max-height: 97dvh;
+  }
+  #stage .lesson-options .popup-title {
+    margin: 0;
+  }
+  #stage .lesson-options header {
+    margin-bottom: 5px;
+  }
+  #stage .lesson-options .language-steps {
+    margin: 4px auto;
+  }
+  #stage .lesson-extra button {
+    font-size: 15px;
+    min-height: 37px;
+    padding: 3px 7px;
+  }
+  #stage .lesson-extra .play-tools {
+    margin-top: 0;
+  }
+  #map[open]:has(.lessons) {
+    padding: 8px;
+    max-height: 98dvh;
+  }
+  #map:has(.lessons) .top .icon {
+    min-height: 34px;
+  }
+  #map .lessons {
+    gap: 4px;
+  }
+  #map .lessons button {
+    min-height: 45px;
+    font-size: 14px;
+    line-height: 1.16;
+  }
+  #map .unitnav {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3px;
+  }
+  #map .unitnav button {
+    padding: 0;
+    font-size: 13px;
+  }
+  #map .paths {
+    padding: 5px 0;
+  }
+  #map:has(.lab, .balance-board) {
+    padding: 10px;
+    max-height: 98dvh;
+  }
+  #stage .adult-guide {
+    padding: 11px;
+    max-height: 98dvh;
+  }
+  #stage .adult-guide p {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  #map:has(.lab, .balance-board) .top {
+    margin: 0;
+  }
+  #map .lab .tip,
+  #map:has(.balance-board) .tip {
+    margin: 0 auto 5px;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  #map .labcols > div {
+    padding: 4px 0;
+  }
+  #map:has(.balance-board) .play-history {
+    margin-bottom: 0;
+  }
+  #map:has(.balance-board) .play-history button {
+    min-height: 37px;
+  }
+  #map .lab .holder {
+    height: 92px;
+  }
+  #map .lab .total,
+  #map .labcols b {
+    font-size: 20px;
+    margin: 5px auto 0;
+  }
+  #map .lab .hintline {
+    min-height: 0;
+    line-height: 1.2;
+    margin: 4px auto;
+  }
+  #map .labkeys {
+    margin: 5px auto 8px;
+  }
+  #map .labkeys .btn {
+    min-height: 35px;
+  }
+  #map .envelopes {
+    gap: 2px;
+  }
+  #map .measureboard {
+    max-height: 21dvh;
+  }
+}

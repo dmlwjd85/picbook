@@ -23,7 +23,7 @@ const event = {
   productId: '222222',
   paymentDate: open,
   quantity: 1,
-  amount: 24000,
+  amount: 14900,
 }
 const status = (code) => (err) => err.status === code
 
@@ -40,19 +40,19 @@ test('only fresh signatures of the exact UTF-8 bytes are accepted', () => {
   assert.throws(() => authenticate(raw, stamp, mac, secret, now + 301000), status(401))
   assert.throws(() => authenticate(raw, stamp, '', secret, now), status(401))
 })
-test('four terms price by the actual payment time and stay registrable for a year', () => {
-  for (const [days, launch, regular] of [
-    [30, 9900, 9900],
-    [90, 24000, 26900],
-    [180, 44900, 49900],
-    [365, 79900, 89000],
+test('each term keeps its fixed price and registration deadline after launch', () => {
+  for (const [days, amount, previous] of [
+    [30, 5900, 9900],
+    [90, 14900, 24000],
+    [180, 25900, 29900],
+    [365, 49900, 79900],
   ]) {
     for (const offset of [0, 30 * day - 1, 30 * day]) {
       const t = start + offset
       const order = {
         ...event,
         paymentDate: new Date(t).toISOString(),
-        amount: offset < 30 * day ? launch : regular,
+        amount,
         productId: env['SMARTSTORE_PRODUCT_' + days],
       }
       const result = validate(order, env, now)
@@ -60,11 +60,7 @@ test('four terms price by the actual payment time and stay registrable for a yea
       assert.equal(Date.parse(result.registerBy), t + 365 * day)
       assert.equal(result.expiresAt, undefined)
       assert.throws(() => validate({ ...order, amount: order.amount + 1 }, env, now), status(422))
-      if (launch !== regular)
-        assert.throws(
-          () => validate({ ...order, amount: offset < 30 * day ? regular : launch }, env, now),
-          status(422),
-        )
+      assert.throws(() => validate({ ...order, amount: previous }, env, now), status(422))
     }
   }
 })
@@ -107,18 +103,31 @@ test(
     assert.equal(data.uses, 0)
     assert.equal(data.orderTail, event.productOrderId.slice(-4))
     assert.equal(data.productOrderId, undefined)
-    await assert.rejects(apply({ productId: '111111', amount: 9900 }), status(409))
+    assert.equal(data.storeCancelledAt, undefined)
+    await assert.rejects(apply({ productId: '111111', amount: 5900 }), status(409))
     await ref.update({ uses: 1 })
     assert.deepEqual(await apply(), { status: 'used' })
     assert.deepEqual(await apply({ event: 'cancelled' }), { status: 'cancelled' })
     assert.deepEqual(await apply(), { status: 'cancelled' })
     assert.equal((await ref.get()).get('maxUses'), 0)
     assert.ok((await ref.get()).get('revokedAt'))
+    assert.equal((await ref.get()).get('storeCancelledAt'), new Date(now).toISOString())
+    const another = { productOrderId: event.productOrderId + '77' }
+    const issued = await apply(another)
+    const other = db.collection('pass_keys').doc(issued.code.replaceAll('-', ''))
+    const withdrawn = new Date(now - 1000).toISOString()
+    await other.update({ maxUses: 0, revokedAt: withdrawn, redeemedAt: '' })
+    assert.equal((await other.get()).get('storeCancelledAt'), undefined)
+    await apply({ ...another, event: 'cancelled' })
+    await processOrder(db, { ...event, ...another, event: 'cancelled' }, env, now + 2000)
+    const final = await other.get()
+    assert.equal(final.get('storeCancelledAt'), new Date(now).toISOString())
+    assert.equal(final.get('revokedAt'), withdrawn)
     const productOrderId = String(Number(event.productOrderId) + 1)
     assert.deepEqual(await apply({ productOrderId, event: 'cancelled' }), { status: 'cancelled' })
     assert.deepEqual(await apply({ productOrderId }), { status: 'cancelled' })
     // A 30-day coupon bought 31 days ago is still waiting to be registered.
-    const waiting = { productOrderId: productOrderId + '9', productId: '111111', amount: 9900 }
+    const waiting = { productOrderId: productOrderId + '9', productId: '111111', amount: 5900 }
     const late = await apply(waiting)
     assert.equal(late.status, 'issued')
     assert.equal(Date.parse(late.registerBy), start + 365 * day)
@@ -126,7 +135,7 @@ test(
     const after = (patch) => processOrder(db, { ...event, ...patch }, env, start + 365 * day)
     assert.deepEqual(await after(waiting), { status: 'expired' })
     assert.deepEqual(
-      await after({ productOrderId: productOrderId + '8', productId: '111111', amount: 9900 }),
+      await after({ productOrderId: productOrderId + '8', productId: '111111', amount: 5900 }),
       { status: 'expired' },
     )
     // A coupon registered in time stays "used" for the seller even after the deadline.

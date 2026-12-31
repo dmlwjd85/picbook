@@ -1,0 +1,741 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080d1b"><meta name="description" content="비춤 수학 60강. 말을 듣고 빛과 도형을 움직이고, 가린 그림을 떠올려 나만의 수학 이야기를 만들어요."><title>비춤 수학 · 수 개념 60강</title>
+<style>
+@font-face{font-family:Jua;src:url(/number/jua.woff)format('woff');font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#070d1c;--gold:#ffda8c;--soft:#adbed5;--ink:#f9fafc;--edge:#293751;--accent:var(--gold)}
+body{margin:0;background:radial-gradient(ellipse at 50% 47%,#111d32 0%,var(--bg) 67%);font-family:Jua,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:var(--ink);min-height:100svh;letter-spacing:.02em}
+button,select{font:inherit;padding:0;cursor:pointer;transition:color .2s,background .2s,transform .2s,box-shadow .2s;border:0;background:none;color:inherit;touch-action:manipulation}
+button:focus-visible,select:focus-visible{outline:3px solid #87dfef;outline-offset:4px}
+button:active{transform:scale(.967)}
+button:disabled{cursor:default;opacity:.4}
+button:hover:not(:disabled){color:var(--gold)}
+button:hover.primary{background:#ffe2a7;box-shadow:0 0 25px #fbb64b35;color:#281d0a}
+svg{width:1.23em;height:1.23em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header,.row,.btn,.modes,.logo,.icon{display:flex;align-items:center;justify-content:center;gap:10px}
+header{height:86px;justify-content:space-between;max-width:1400px;margin:auto;padding:0 4vw}
+.logo{font-size:27px;white-space:nowrap}.logo svg{color:var(--gold);width:38px;height:34px}
+.menu{display:flex;align-items:center;gap:22px;color:var(--soft)}
+.btn,.icon{border:1px solid #384660;border-radius:16px;font-size:18px;padding:0 21px;min-height:51px;background:#162137;color:#e7eef6}
+.icon{min-height:48px;width:48px;padding:0;border-radius:50%}
+.primary{background:var(--gold);min-width:140px;border-color:#ffda8c;color:#332508;font-size:20px;box-shadow:0 4px 22px #ffc05615}
+.waves{position:fixed;width:100vw;height:100vh;inset:0;z-index:-1;pointer-events:none;opacity:.32}
+.modes{border-radius:32px;background:#0b1325;border:1px solid #263550;padding:5px;gap:3px}
+.modes button{display:flex;align-items:center;gap:7px;min-height:40px;border-radius:22px;justify-content:center;padding:0 17px;color:var(--soft);font-size:17px}
+.modes button[aria-pressed=true]{background:#27364e;color:#fff4dc}
+.modes button[aria-pressed=true] svg{color:var(--gold)}
+#stage{max-width:1040px;width:94%;margin:auto;text-align:center;min-height:calc(100svh - 86px);padding:12px 0 32px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.chip{color:var(--accent);font-size:18px;display:flex;gap:12px;align-items:center;justify-content:center}
+.chip b{font-weight:400;border-right:1px solid #42516b;padding-right:12px;color:var(--soft)}
+.illu{display:block;max-height:43vh;max-width:min(97vw,820px);margin:6px auto;mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(0deg,transparent,#000 6% 94%,transparent);mask-composite:intersect}
+.paper{display:flex;justify-content:center;align-items:center;position:relative;width:min(830px,100%);cursor:pointer;animation:appear .4s ease-out;border-radius:20px;background:transparent}
+@keyframes appear{from{opacity:.35;transform:translateY(4px)}}
+.steps{display:flex;gap:7px;align-items:center;justify-content:center;margin:12px 0 0}
+.steps button{width:26px;padding:9px 0;border-radius:10px}
+.steps button:after{content:'';display:block;height:4px;border-radius:5px;background:#35425b}
+.steps button.past:after{background:#838ea5}
+.steps button.now:after{background:var(--accent);box-shadow:0 0 12px #ffe09e38}
+.prompt,h1,p{margin:0;word-break:keep-all;text-wrap:balance}
+.prompt{color:var(--soft);font-size:clamp(19px,2vw,25px);line-height:1.5;margin:14px 6px 9px}
+h1{font-weight:400;font-size:clamp(28px,3vw,41px);line-height:1.35;letter-spacing:-.025em;max-width:945px}
+.actions{margin-top:30px;gap:14px}
+.tip{margin-top:17px;line-height:1.5;font-size:16.5px;color:var(--soft);max-width:670px}
+#stage .text{color:#becbe4;font-size:17px;padding:12px 9px}
+.text svg{vertical-align:middle}
+#stage .text:hover{color:var(--gold)}
+#stage .q{color:#a1e9db}
+.answers{display:flex;justify-content:center;width:min(510px,100%);gap:14px;margin:25px auto 0}
+.answers button{flex:1;border:1px solid #40516d;border-radius:21px;min-height:73px;font-size:34px;background:linear-gradient(#1d2a43,#142038);color:white}
+.answers button:hover{border-color:var(--gold)}
+.answers button.off{background:transparent;border-color:#715458;color:#dab3a9}
+.note{margin:16px 0 0;font-size:21px;line-height:1.6;color:var(--gold);max-width:700px}
+.diagram{margin:14px 0 5px;width:min(720px,99%);display:flex;align-items:center;justify-content:center}
+.diagram svg{display:block;width:100%;height:auto;max-height:29vh;stroke:none}
+.small{font-size:15px;color:var(--soft);font-weight:400;line-height:1.55}
+#map{background:linear-gradient(150deg,#15233c,#0c1426 60%);color:var(--ink);padding:28px;width:min(690px,93%);max-height:90dvh;overflow:auto;border:1px solid #394a68;border-radius:26px;box-shadow:0 30px 70px #0006}
+#map::backdrop{background:#030813ca;backdrop-filter:blur(7px)}
+#map h2{font-weight:400;font-size:28px;margin:0}
+#map .top{justify-content:space-between;margin-bottom:11px}
+.paths{display:flex;gap:7px;flex-wrap:wrap;padding:12px 0}
+.paths button{flex:1;min-width:118px;border:1px solid #425473;color:#c8d6f0;border-radius:12px;padding:11px 6px}
+.paths button.chosen{background:#fae1a6;color:#322306;border-color:#fae1a6}
+.lessons{display:grid;gap:7px;grid-template-columns:1fr 1fr;margin:16px 0}
+.lessons button{display:flex;align-items:center;border-radius:13px;min-height:69px;background:#182741;padding:11px;text-align:left;gap:12px;font-size:17px;word-break:keep-all}
+.lessons button.here{outline:1.5px solid var(--accent)}
+.lessons strong{font-weight:400;font-size:20px}
+.lessons small{display:block;color:#a2b4d1;font-size:14px;margin-top:4px}
+#map .footer{border-top:1px solid #374665;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+input{width:200px;max-width:37vw;accent-color:var(--gold);cursor:pointer}
+.control{margin:19px 0 0;gap:16px;font-size:22px}
+#save{max-width:320px}
+#path{color:#c5d5eb}
+.sr{position:absolute;clip-path:inset(50%);overflow:hidden;height:1px;width:1px}
+@media(max-width:920px){
+ header{height:auto;min-height:80px;flex-wrap:wrap;gap:13px;padding:14px 5vw 8px}
+ .modes{order:3;margin:auto}
+ #stage{min-height:calc(100svh - 150px);padding:22px 0 35px}
+ #path{display:none}
+ .menu{gap:10px}
+}
+@media(max-width:790px){.modes{flex-basis:100%}.modes button{flex:1;font-size:16px;white-space:nowrap;padding:0 5px}
+ .menu .btn{min-height:42px;padding:0 16px;font-size:16px}
+ .logo{font-size:22px}.logo svg{width:30px}
+ .actions{margin-top:23px}.prompt{font-size:20px;margin-top:16px}h1{font-size:27px}
+ .illu{width:100%;max-width:100%}
+ .paper{margin-top:8px}.answers button{font-size:28px;min-height:62px}
+ .btn{min-height:48px;font-size:17px;padding:0 12px}.icon{min-height:45px;width:45px}
+ #map{padding:20px}.lessons button{font-size:15px;gap:8px}.lessons small{font-size:13px}
+ .tip{font-size:16px}.chip{font-size:16px}.note{font-size:19px}
+ .paths button{min-width:40%}.answers{gap:10px}.row{flex-wrap:wrap}
+ .diagram{margin:24px 0 14px}
+}
+@media(max-width:480px){#stage{padding-top:24px;justify-content:flex-start}.paper{margin:30px 0 12px}.chip{margin-top:6px}
+.modes button{gap:5px}.modes svg{width:16px}.menu{font-size:14px}.lessons{grid-template-columns:1fr}.lessons button{min-height:54px}.actions{gap:10px}.modes button{font-size:14.5px}}
+@media(max-width:355px){.modes button svg{display:none}.logo{gap:4px}.logo svg{width:24px}.menu .btn{padding:0 8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.covered img{visibility:hidden}.covered{background:radial-gradient(ellipse at center,#02040e 20%,transparent 70%)}.veil{position:absolute;line-height:1.8;color:#acb8cf;font-size:20px}.icon{font-family:Arial,sans-serif}
+@media(max-width:420px){.actions{gap:7px}.actions button{font-size:16px;padding:0 10px}.actions .primary{min-width:105px}.btn,.primary{gap:4px}.logo{font-size:21px}.modes{padding:3px}}
+@media(max-width:355px){.actions .icon{min-height:37px;width:37px;padding:3px}.actions button{font-size:15px;padding:0 8px}}
+
+.unitnav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.unitnav button{padding:10px 3px;border-radius:10px;background:#1b2a44;color:#d2dfef;font-size:16px}
+.unitnav .chosen{background:#34526b;color:#fff}
+h3{font-size:22px;font-weight:400;color:#ffda8c;margin:20px 0 5px}
+.paper .diagram{margin:45px auto;width:min(720px,100%)}
+.review .illu,.review .diagram{width:100%;max-width:100%;height:auto;object-fit:contain}
+.covered .diagram{visibility:hidden}
+@keyframes drift{from{transform:translateX(-167px)}}
+@media(prefers-reduced-motion:no-preference){.drift{animation:drift 1.35s ease-in-out}}
+@media(max-width:590px){.unitnav{grid-template-columns:repeat(3,1fr)}.paper .diagram{margin:24px 0}#stage .text{font-size:16px}}
+@media(max-width:360px){.steps{gap:4px}.actions .btn{font-size:16px}.actions .primary{min-width:120px}}
+.lab{text-align:center}.lab .tip{font-size:19px;margin:6px 0 17px;color:#edf2f9}.labcols{display:grid;grid-template-columns:.85fr 1.1fr 1.35fr;gap:3px}.labcols>div{min-width:0;border-radius:16px;background:#0a1325;padding:10px 0;color:var(--soft)}.labcols b,.total{font-size:28px;font-weight:400;color:var(--gold)}.total{font-size:23px;margin:14px 0 4px}
+.holder{display:grid;place-items:center;height:clamp(107px,18vh,156px)}
+.envelopes,.dots{width:92%;max-width:123px;display:grid;grid-template-columns:1fr 1fr;gap:4px;justify-items:center}.envelopes i{border:1px solid #fcd585;width:95%;max-width:35px;aspect-ratio:1.68;border-radius:3px;background:linear-gradient(32deg,transparent 48%,#fcd585 50%,transparent 52%),linear-gradient(-32deg,#36281e 48%,#fcd585 50%,#36281e 52%)}
+.dots{grid-template-columns:repeat(5,1fr);max-width:135px;gap:2px}.dots i{width:min(1.6vh,2.75vw,15px);aspect-ratio:1;border-radius:50%;background:#e6feff;box-shadow:0 0 6px 1px #65cfff}.dots.many{grid-template-columns:repeat(10,1fr);gap:2px}.many i{width:min(1.15vh,1.75vw,10px);box-shadow:0 0 3px #65cfff}.box100{width:70%;max-width:72px;aspect-ratio:1;display:grid;place-items:center;font-size:25px;border:2px solid #82e0ce;background:#15343b;color:#c9fff3;border-radius:9px;box-shadow:4px -4px #356e78}
+.labkeys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 18px}.labkeys .btn{padding:2px;min-width:0;font-size:17px;min-height:44px}.lab .text{padding:7px;color:#c8d6ea}.hintline{color:#b3e9e2;line-height:1.45;min-height:45px}.lablink{margin:4px 0 0;color:var(--accent);padding:10px 14px;font-size:17px}
+@media(max-width:620px){.labkeys{grid-template-columns:1fr 1fr;gap:5px}.labkeys .btn{font-size:16px;min-height:40px}.lab .tip{font-size:17px}.lab .row{gap:2px;font-size:15px}.lab .row .btn{min-height:41px}.holder{height:122px}.dots i{width:min(2.45vw,11px)}.many i{width:min(1.7vw,8px)}.envelopes i{max-width:32px}#map h2{font-size:23px}}
+@media(max-height:630px){.envelopes i{max-width:26px}.dots i{width:9px}.many i{width:6px}}
+.measure .measureboard{width:100%;height:auto;max-height:29vh;stroke:none;background:#0a1426;border-radius:18px}
+.measure .total{margin:11px 0 6px}.measurekeys{flex-wrap:wrap;margin:9px 0 16px;gap:8px}
+.measurekeys .btn{font-size:17px;padding:0 13px;min-height:43px;min-width:0}.measure .row .primary{min-width:0}
+.measure .hintline{margin:auto;max-width:470px;line-height:1.45;min-height:48px}
+#map #progress-msg .btn{margin:auto}#map .transfer{margin-top:12px;gap:7px;flex-wrap:wrap;justify-content:space-between}
+.transfer a,.transfer button{color:#b9cde2;font-size:16px;padding:10px 3px;text-decoration:underline;text-underline-offset:4px}
+#map .footer{gap:6px}#map .footer .btn{flex-shrink:0}
+@media(max-width:480px){.measurekeys .btn{font-size:15px;padding:0 10px;min-height:39px}.measure .hintline{font-size:16px}.measure .total{font-size:20px}.measure .tip{margin-bottom:10px}
+.measurekeys{margin-top:5px;gap:6px}.measure .row .btn{font-size:15px;padding:0 9px}.measure .row .text{font-size:15px;padding:7px 5px}.measure .row:last-child{gap:6px}
+#stage .intro-links .text{font-size:15px;padding:9px}#stage .intro-links{gap:0;flex-wrap:wrap;margin-top:9px}}
+/* Keep the lab's movable screen control beside the navigation on narrow screens. */
+@media(max-width:1120px){
+  body #bichum-screen{--screen-y:20px;right:max(12px,env(safe-area-inset-right));width:44px;max-width:44px;padding:0 10px}
+  body #bichum-screen span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  body:has(#bichum-screen:not([hidden])) .menu{margin-right:52px}
+  #path{display:none}
+}
+@media(max-width:920px){
+  header{flex-wrap:wrap}
+  .modes{flex-basis:100%}
+}
+@media(max-width:790px){body #bichum-screen{--screen-y:13px}}
+@media(max-width:365px){
+  header{padding-left:10px;padding-right:10px;column-gap:5px}
+  .menu .btn{padding-inline:9px}
+  .logo{font-size:20px;gap:4px}
+}
+/* Keep the navigation out of the first paint while the lesson loads. */
+body.number-boot{background:#000}
+body.number-boot>*{visibility:hidden}
+</style><link rel="stylesheet" href="/number/touch.css">
+<link rel="stylesheet" href="/number/language.css?v=play-1">
+<link rel="stylesheet" href="/number/first-light.css?v=1">
+<link rel="stylesheet" href="/number/classroom.css?v=1">
+<link rel="stylesheet" href="/number/discovery.css?v=1"></head>
+<body class="number-boot">
+<svg class="waves" viewBox="0 0 1200 780" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="edge"><stop stop-color="#5ab1df"/><stop offset=".24" stop-color="#6888ab" stop-opacity="0"/><stop offset=".77" stop-color="#6888ab" stop-opacity="0"/><stop offset="1" stop-color="#8a87e2"/></linearGradient><path id="wave" d="M-10 588Q210 297 470 399T1210 274" stroke="url(#edge)" stroke-width="1"/></defs><g opacity=".47"><use href="#wave"/><use href="#wave" y="10"/><use href="#wave" y="20"/><use href="#wave" y="30"/><use href="#wave" y="40"/><use href="#wave" y="50"/></g></svg>
+<header><a class="logo" style="color:inherit;text-decoration:none" href="https://bichum.net/" title="비춤넷 홈"><svg viewBox="0 0 32 28"><path d="M2 21h28M7 26h18M6 17a10 10 0 0 1 20 0M16 1v3M4 6l2 2M28 6l-2 2M1 13l2 .5m28-.5-2 .5" stroke-width="2.3"/></svg>비춤 수학</a>
+<nav class="modes" aria-label="놀이 선택"><button data-mode="story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10a8 8 0 0 1-8 8H9l-6 4 1.5-6A8 8 0 0 1 11 2h2a8 8 0 0 1 8 8Z"/><path d="m12 6 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg>말과 그림</button><button data-mode="book"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>그림책</button><button data-mode="quiz"><svg viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8zM10 21h4"/></svg>수수께끼</button><button data-mode="make"><svg viewBox="0 0 24 24"><path d="m4 16 12-12 4 4L8 20l-5 1zM13 7l4 4"/></svg>문제 만들기</button></nav>
+<div class="menu"><button id="path" onclick="openMap()"></button><button class="btn" onclick="openMap()"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>수업 지도</button></div></header>
+<main id="stage" aria-live="polite"></main><dialog id="map" aria-labelledby="map-title"></dialog>
+<script id="data" type="application/json">{"1":{"title":"어둠 속의 첫 빛","q":"빛이 멀리 가면 처음의 빛은 어떻게 될까?","do":"빛 하나가 옮겨 가는 길을 손끝으로 따라간 뒤 손바닥으로 가린다.","see":"자리를 옮겨도 하나임을 손가락으로 보이고, 가린 빛을 다시 찾는다.","back":0,"path":1,"accent":"#ffdb89","help":1,"words":[["아직은 깜깜해.","어디에서 빛이 올까?"],["반짝. 어둠 속에 누가 왔어.","손끝으로 살짝 짚어 줄래?"],["빛이 오른쪽으로 미끄러져 갔어.","지금은 어디에 있지?"],["구름 뒤로 쏙 숨었어.","빛이 있던 자리에 손을 대 볼래?"],["다시 나왔어. 새 친구는 오지 않았어.","손가락으로 몇 개인지 보여 줄래?"],["이 빛에 붙인 이름은 하나야.","그림을 가려도 하나가 떠오르니?"]],"alt":["깜깜한 밤","가운데의 빛","오른쪽으로 움직인 빛","빛을 가린 구름","구름이 걷힌 자리의 빛","빛 하나와 숫자 1"]},"2":{"title":"둘이 만나는 순간","q":"두 빛이 아주 멀어져도 둘일까?","do":"두 손가락을 붙였다 벌리고 하나를 등 뒤에 숨긴다.","see":"남은 하나와 보이지 않는 하나를 함께 떠올려 둘을 복원한다.","back":1,"path":1,"accent":"#ffdb89","help":1,"words":[["어제 만난 빛이 여기 있네.","하나를 손끝으로 짚어 볼까?"],["조그만 빛이 하나 더 왔어.","두 빛을 각각 다른 손으로 짚어 볼래?"],["둘이 아주 가까이 다가갔어.","한 손가락씩 대면 둘 다 만날 수 있을까?"],["이번에는 멀리 떨어졌어.","친구가 더 생겼을까?"],["한 친구가 구름 뒤에 숨었어.","보이는 하나 말고 또 누가 있을까?"],["하나와 하나가 같이 있어. 둘이야.","하나를 손으로 가리면 몇 개가 보일까?"]],"alt":["빛 하나","둘이 된 빛","서로 가까운 두 점","멀리 떨어진 두 점","가려진 오른쪽 빛","두 빛과 숫자 2"]},"3":{"title":"셋 안에 숨은 둘","q":"셋에서 한 빛이 쉬면 누가 손잡지?","do":"한 번에 하나씩 번갈아 가리며 남은 두 빛을 잇는다.","see":"쉬는 빛이 바뀔 때마다 새 짝을 만들고 셋을 다시 모은다.","back":2,"path":3,"accent":"#8CDEFC","help":2,"words":[["두 빛 곁으로 하나가 더 왔어.","셋 중에 딱 둘만 골라서 손끝으로 이어 볼래?"],["나는 아래 두 빛을 이었어.","반대쪽에서 출발하면 새로운 짝이 될까?"],["거꾸로 가도 만난 친구는 같네.","이번엔 오른쪽 빛이 쉴 거야. 누가 짝이 될까?"],["이번에는 왼쪽 빛이 쉬어 볼까?","아직 잇지 않은 두 빛을 찾아봐."],["빛이 하나씩 돌아가며 쉬었어.","셋에서 둘을 고르는 방법은 세 가지야."],["이번엔 셋이 나란히 섰어.","가운데 빛이 쉴 때는 어떤 길을 그릴까?"]],"alt":["여기서 둘만 친구가 되게 해 줄래?","가는 길과 오는 길은 다른 짝일까?","오른쪽 빛이 잠깐 쉬면 누가 남지?","아직 같이 놀지 못한 둘은 누구야?","모두 찾았다는 걸 어떻게 알 수 있을까?","일렬로 서도 세 짝이 있을까?"],"images":["/number/scenes/03-1.webp","/number/scenes/03-2.webp","/number/scenes/03-3.webp","/number/scenes/03-4.webp","/number/scenes/03-5.webp","/number/scenes/03-6.webp"]},"4":{"title":"손을 잡는 두 가지 약속","q":"길이 만나는 곳에도 빛이 생겼을까?","do":"네 점을 두 쌍씩 이을 때 선이 교차하도록 바꿔 본다.","see":"길이 겹쳐도 빛은 넷, 짝은 두 쌍이라고 구별한다.","back":3,"path":3,"accent":"#BAAEFF","help":4,"words":[["양 끝도 짝이 될 수 있었지.","빛이 하나 더 왔어. 새 친구는 누구와 이을 수 있을까?"],["새 길 세 개가 더 생겼어.","빛은 넷인데, 길은 모두 몇 개일까?"],["길은 여섯. 이번에는 약속을 하나 바꿀게.","빛마다 손은 하나야. 모두 짝을 지어 볼래?"],["위에서 한 쌍, 아래에서 한 쌍.","네 빛이 손을 바꿔 잡을 수 있을까?"],["왼쪽도 한 쌍, 오른쪽도 한 쌍.","이번엔 멀리 마주 보는 친구와 손을 잡아 봐."],["가운데에서 길이 만났어.","빛이 새로 생겼을까? 손잡은 짝은 몇 쌍일까?"]],"alt":["새 친구는 몇 명을 만날 수 있을까?","짧은 길도 긴 길도 한 번씩 세 볼까?","손이 하나라면 누가 누구와 잡을까?","한 번에 몇 쌍이 손을 잡았지?","같은 넷이 다르게 손을 잡을 수 있을까?","길이 만나는 한가운데도 빛이 있을까?"],"images":["/number/scenes/04-1.webp","/number/scenes/04-2.webp","/number/scenes/04-3.webp","/number/scenes/04-4.webp","/number/scenes/04-5.webp","/number/scenes/04-6.webp"]},"5":{"title":"다섯 빛의 숨바꼭질","q":"다섯 중 둘만 보이면 손 안에는 몇 개일까?","do":"다섯 손가락 중 셋을 접은 뒤 보이는 쪽과 가린 쪽을 바꾼다.","see":"둘과 셋의 자리를 서로 바꾸어도 다섯을 만든다.","back":2,"path":1,"accent":"#FFC478","help":3,"words":[["넷이 손을 잡고 있을 때, 빛이 하나 찾아왔어.","모두 둘씩 손을 잡을 수 있을까?"],["다섯째 빛이 혼자 남았네.","짝을 바꾸면 혼자 남는 빛이 없어질까?"],["이번엔 다른 빛이 혼자야.","두 쌍과 하나. 다 같이 한 줄로 서 볼까?"],["한 손의 손가락만큼, 다섯.","셋은 여기 있고, 나머지는 커튼 뒤에 숨을 거야."],["다섯 중에 셋이 보여.","숨은 빛만큼 손가락을 펴 볼래?"],["셋 옆에 둘이 숨어 있었어.","이번엔 둘만 보이게 가려 봐. 몇 개를 가렸어?"]],"alt":["손이 하나씩이야. 새 친구까지 짝을 지을 수 있을까?","혼자 남은 친구를 찾아볼까?","친구를 바꿨는데 무엇이 그대로일까?","손가락 하나에 빛 하나씩 올려 볼까?","커튼 뒤 친구만큼 손가락을 펴 볼래?","둘만 보이게 하려면 몇 개를 가릴까?"],"images":["/number/scenes/05-1.webp","/number/scenes/05-2.webp","/number/scenes/05-3.webp","/number/scenes/05-4.webp","/number/scenes/05-5.webp","/number/scenes/05-6.webp"]},"6":{"title":"여섯을 읽는 두 목소리","q":"여섯을 두 가지 목소리로 읽을 수 있을까?","do":"두 줄에 셋씩 놓고, 판을 돌려 둘씩 세 줄로 본다.","see":"같은 여섯을 셋씩 두 번과 둘씩 세 번으로 읽는다.","back":4,"path":3,"accent":"#74E7CE","help":2,"words":[["혼자 있던 빛에게도 짝이 왔어.","서로 손을 잡은 두 빛을 한 번에 감싸 봐."],["둘씩, 둘씩, 둘씩.","손가락으로 묶음을 하나씩 짚어 봐. 몇 묶음이야?"],["두 개씩 세 묶음이었지.","빛은 그대로 두고, 이번엔 가로로 읽어 볼까?"],["위에 셋, 아래에 셋.","묶음 수가 바뀌었어. 빛의 수도 바뀌었을까?"],["테두리를 지웠어. 빛은 여전히 여섯이야.","눈으로만 두 개씩 묶어 봐. 이번엔 세 개씩."],["어디에 구멍이 났을까?","여섯을 다시 만들려면 빛 하나를 어디에 놓을래?"]],"alt":["새 짝까지 두 개씩 감싸 볼까?","한 묶음에 몇 개야? 묶음은 몇 개야?","빛을 옮기지 않고 셋씩 묶을 수 있을까?","셋씩 두 묶음. 빛이 새로 온 적이 있었나?","양손으로 두 줄, 손끝으로 세 기둥을 보여 줄래?","어디에 하나를 놓으면 두 모양이 다 돌아올까?"],"images":["/number/scenes/06-1.webp","/number/scenes/06-2.webp","/number/scenes/06-3.webp","/number/scenes/06-4.webp","/number/scenes/06-5.webp","/number/scenes/06-6.webp"]},"7":{"title":"보이지 않는 방","q":"일곱이 한 방에 다 모이면 옆방에는 무엇을 쓸까?","do":"한쪽에서 다른 방으로 하나씩 옮기고 빈방을 손으로 짚는다.","see":"7과 0도 일곱을 나눈 한 가지 방법이라고 말한다.","back":5,"path":1,"accent":"#A1C8FF","help":3,"words":[["구멍을 채워 여섯. 거기에 하나가 더 왔어.","일곱 빛이 두 방에 나뉘어 살게 됐어."],["왼쪽에 다섯, 오른쪽에 둘.","왼쪽 방을 가릴게. 다섯이 있던 자리를 기억해 봐."],["오른쪽에서 하나가 문을 지나갔어.","왼쪽 방에 있는 만큼 손가락을 펴 볼래?"],["다섯이 기다리던 곳에 하나가 와서 여섯.","이번엔 문을 지나기 전으로 시간을 돌려 볼까?"],["조금 전에는 오른쪽에 둘이 있었지.","오른쪽 둘이 모두 건너가면 왼쪽에는 몇 개가 있을까?"],["왼쪽에 일곱. 오른쪽엔 하나도 없어.","빈방에 붙여 줄 숫자를 손으로 그려 볼까?"]],"alt":["왼쪽을 한 손으로, 오른쪽을 다른 손으로 보여 줄래?","가림막이 내려가도 다섯을 기억해 줄래?","오른쪽에서 왼쪽으로 하나가 건너갔어.","이 빛은 아까 어디에 있었지?","이번에는 오른쪽 둘이 모두 건너갈 거야.","하나도 없는 방에는 뭐라고 쓸까?"],"images":["/number/scenes/07-1.webp","/number/scenes/07-2.webp","/number/scenes/07-3.webp","/number/scenes/07-4.webp","/number/scenes/07-5.webp","/number/scenes/07-6.webp"]},"8":{"title":"하나 건너면 얼마나 가까워질까?","q":"다섯과 셋 사이에서 하나가 건너가면 어떻게 될까?","do":"많은 쪽에서 하나를 옮긴 뒤 양쪽을 다시 짝짓는다.","see":"한쪽은 줄고 반대쪽은 늘어 넷씩 된다고 예측한다.","back":7,"path":2,"accent":"#FFA990","help":3,"words":[["빈방에 붙인 숫자는 0이야.","여덟째 빛이 그 방에 들어왔어. 어느 쪽이 더 많아?"],["방을 가로질러 하나씩 짝을 지어 봐.","짝을 못 찾은 빛이 몇 개야?"],["차이는 여섯. 왼쪽에서 하나만 오른쪽으로 옮겨 봐.","짝이 없는 빛은 몇 개가 될까?"],["하나가 건너가 둘이 짝이 됐어. 혼자 남은 빛은 넷.","이번에 하나 더 옮기면 몇 개가 혼자일까?"],["이제 혼자 남은 건 둘이야.","딱 한 번 더 건너가면 두 방은 어떻게 될까?"],["넷과 넷. 모두 짝을 만났어.","그런데 여기서도 하나를 더 오른쪽으로 옮긴다면?"]],"alt":["어느 쪽에 몇 개가 더 있을까?","오른쪽 친구 하나에게 왼쪽 친구 하나씩.","하나가 건너가면 차이도 하나만 줄까?","건너간 빛도, 그 친구도 혼자가 아니네.","이 둘이 짝이 되려면 누가 어디로 가야 하지?","같아졌어. 여기서 한 번 더 옮긴다면?"],"images":["/number/scenes/08-1.webp","/number/scenes/08-2.webp","/number/scenes/08-3.webp","/number/scenes/08-4.webp","/number/scenes/08-5.webp","/number/scenes/08-6.webp"]},"9":{"title":"가운데 빛이 들려준 비밀","q":"아홉 빛에서 십자만 켜 두면 몇 곳이 어두울까?","do":"가로와 세로가 함께 쓰는 가운데를 짚고 모퉁이를 덮는다.","see":"가운데를 한 번만 세어 켜진 다섯과 꺼진 넷을 찾는다.","back":5,"path":3,"accent":"#DFB5FF","help":3,"words":[["오른쪽이 두 개 더 많아졌지. 그래도 모두 여덟.","이제 여덟 빛이 빈자리를 둘러쌌어."],["빈자리에 빛 하나가 와서 아홉.","가운데를 지나는 가로 한 줄을 손가락으로 따라가 봐."],["가로로 셋이야.","가운데를 지나는 세로 한 줄도 찾아볼까?"],["세로로도 셋이야.","두 줄을 따라가며 두 번 만난 빛은 어디에 있어?"],["가로와 세로가 한꺼번에 빛나면,","서로 다른 빛은 몇 개가 켜질까?"],["가운데 하나와 네 팔의 끝, 모두 다섯.","어두운 모퉁이까지 다시 밝히려면 몇 개를 더 켜야 할까?"]],"alt":["어디 한 자리가 비어 보이지?","이제 세 줄이네. 한 줄씩 짚어 볼래?","왼쪽부터 손가락으로 한 번씩 짚어 봐.","아까 왔던 곳을 한 번 더 지나갔나?","두 줄을 동시에 켜고 싶어. 어디에 손을 댈까?","여섯 번 만졌는데 왜 다섯 개만 켜졌지?"],"images":["/number/scenes/09-1.webp","/number/scenes/09-2.webp","/number/scenes/09-3.webp","/number/scenes/09-4.webp","/number/scenes/09-5.webp","/number/scenes/09-6.webp"]},"10":{"title":"하나 안에 담긴 열","q":"봉투 하나를 보고도 열을 떠올릴 수 있을까?","do":"두 줄에 다섯씩 판을 채워 담고, 하나를 꺼냈다 돌려놓는다.","see":"봉투 하나와 낱개 열을 서로 바꾸고, 한 개를 빼면 아홉을 떠올린다.","back":9,"path":1,"accent":"#FFDA87","help":2,"words":[["가운데 십자에 다섯, 모퉁이에 넷.","그 아홉을 두 줄에 옮겼어. 어디가 비었지?"],["마지막 한 자리에 빛이 내려앉았어.","어떻게 묶으면 모두 몇 개인지 한눈에 보일까?"],["다섯과 다섯, 모두 열.","열 개를 한 봉투에 쏙 담아 볼게."],["한 손에 쥔 봉투는 하나야.","열어 보지 않고도 안에 든 빛을 떠올릴 수 있어?"],["열 개가 든 봉투 하나. 밖에 남은 빛은 없어.","왼쪽엔 봉투 수, 오른쪽엔 낱개 수를 써 볼래?"],["나란히 쓰면 10. 열이라고 읽어.","여기서 빛 하나를 꺼내면 봉투 안에 몇 개가 남을까?"]],"alt":["십자 다섯은 위로, 모퉁이 넷은 아래로.","아래 한 자리에 빛이 왔어. 어떻게 읽을래?","이 열을 모두 봉투에 넣자.","봉투는 몇 개야? 그 안의 빛은 몇 개야?","왼쪽에는 봉투, 오른쪽에는 밖의 낱개.","봉투를 열어서 하나만 내 손에 줘."],"images":["/number/scenes/10-1.webp","/number/scenes/10-2.webp","/number/scenes/10-3.webp","/number/scenes/10-4.webp","/number/scenes/10-5.webp","/number/scenes/10-6.webp"]},"11":{"title":"똑같이 생긴 두 개의 1","q":"11의 두 숫자 1은 각각 무엇을 가리킬까?","do":"왼쪽 1 밑에 열 봉투 하나, 오른쪽 1 밑에 낱개 하나를 놓는다.","see":"한 봉투와 하나를 구분해 열하나를 읽는다.","back":10,"path":1,"accent":"#FFDA87","help":4,"words":[["지난번에 꼭 닫아 둔 봉투야.","열지 말고, 안에 든 빛을 손가락으로 보여 줄래?"],["맞아, 다섯과 다섯. 열 개가 들어 있어.","다시 봉투 하나에 담아 두자."],["그때 창밖에서 빛 하나가 날아왔어.","이제 봉투 안과 밖을 합치면 몇 개일까?"],["열하고 하나, 열하나.","왼쪽에는 봉투 수, 오른쪽에는 낱개 수를 써 볼래?"],["똑같이 생긴 1이 나란히 앉았어.","어느 1을 펼쳐야 빛 열 개가 나올까?"],["왼쪽 1에는 열 개가, 오른쪽 1에는 한 개가 있어.","두 손가락으로 두 자리를 짚으며 열하나를 읽어 봐."]],"alt":["우리 봉투 안에 몇 개를 넣어 뒀지?","다섯에 다섯. 한 손에 쥐면 몇 봉투야?","이 빛은 봉투에서 나왔을까, 창밖에서 왔을까?","봉투 수와 밖의 낱개 수를 써 볼까?","어느 1을 펼치면 두 손이 가득 찰까?","열하고 하나를 붙여서 읽어 줄래?"],"images":["/number/scenes/11-1.webp","/number/scenes/11-2.webp","/number/scenes/11-3.webp","/number/scenes/11-4.webp","/number/scenes/11-5.webp","/number/scenes/11-6.webp"]},"12":{"title":"열을 먼저 채우는 밤","q":"여덟에 넷이 오면 넷 중 몇 개부터 보낼까?","do":"열 칸의 빈자리만 먼저 채우고 남은 빛을 바깥에 놓는다.","see":"넷을 둘과 둘로 나누고 열과 둘로 바꿔 읽는다.","back":10,"path":1,"accent":"#74E7CE","help":2,"words":[["여덟 빛이 먼저 와서 자리를 잡았어.","이 열 칸에 몇 자리가 남았을까?"],["빈자리는 둘. 새 친구가 넷이나 왔어.","넷 중 몇 개를 먼저 옮기면 열 칸이 꼭 찰까?"],["두 빛이 먼저 건너갈 차례야.","먼저 떠날 둘을 가려 봐. 몇 개가 기다리고 있어?"],["열 칸이 다 찼고, 둘이 남았어.","열 칸을 봉투 하나로 바꿔도 빛은 모두 몇 개일까?"],["열과 둘, 열둘이야.","건너갔던 둘을 다시 돌려보내면 처음엔 몇 개씩 있었지?"],["여덟과 넷도, 열과 둘도 모두 열둘.","이번엔 일곱과 다섯이야. 다섯 중 몇 개를 먼저 보낼까?"]],"alt":["열 칸이 다 차려면 몇 개가 더 필요해?","넷이 왔어. 전부 한꺼번에 들어갈 수 있을까?","두 개를 먼저 보내면 몇 개가 기다리지?","꽉 찬 판을 봉투로 바꾸면?","둘을 돌려주면 어느 두 무리가 될까?","이번에는 일곱과 다섯이야."],"images":["/number/scenes/12-1.webp","/number/scenes/12-2.webp","/number/scenes/12-3.webp","/number/scenes/12-4.webp","/number/scenes/12-5.webp","/number/scenes/12-6.webp"]},"13":{"title":"봉투를 열 시간","q":"열셋에서 다섯을 줄 때 봉투를 왜 열까?","do":"밖에 있던 셋을 먼저 주고 봉투를 열어 둘을 더 건넨다.","see":"남은 여덟에 다섯을 돌려놓아 열셋을 확인한다.","back":12,"path":1,"accent":"#FFA990","help":3,"words":[["일곱에 셋을 보태 열을 만들고 둘이 남았지.","그 열둘에 빛 하나가 더 왔어. 지금은 몇 개야?"],["열셋 중 다섯을 친구에게 선물하려고 해.","봉투 밖에 있는 셋부터 보내면 몇 개가 더 필요할까?"],["선물 자리가 두 칸 남았어.","닫아 둔 봉투를 열면 빛이 몇 개로 펼쳐질까?"],["열 개 중에서 딱 두 개만 더 보내 줘.","그 둘을 손으로 가리면 나에게 몇 개가 남을까?"],["내게 여덟, 친구에게 다섯.","친구가 선물을 돌려주면 여덟 옆에 몇 개가 더 올까?"],["다섯이 다 돌아왔어.","다섯을 어떻게 나누면 다시 한 봉투와 셋이 될까?"]],"alt":["어제의 열둘 옆에 하나가 더 왔네.","다섯 자리를 채우려면 무엇부터 보내지?","셋을 줬으니 이제 몇 개를 더 줄까?","봉투를 풀어도 내 빛의 수가 줄었을까?","나에게 여덟, 친구에게는 몇 개야?","돌아온 다섯을 어떻게 나누면 좋을까?"],"images":["/number/scenes/13-1.webp","/number/scenes/13-2.webp","/number/scenes/13-3.webp","/number/scenes/13-4.webp","/number/scenes/13-5.webp","/number/scenes/13-6.webp"]},"14":{"title":"열에서 출발한 발걸음","q":"0과 10에서 각각 네 걸음 가면 어디에 닿을까?","do":"두 수직선의 출발점을 맞추고 동시에 손가락을 네 칸 옮긴다.","see":"같이 네 칸을 움직여도 도착점은 4와 14라고 말한다.","back":8,"path":2,"accent":"#95CFFF","help":1,"words":[["빛 하나가 숫자 길 위에서 기다려.","0에서 오른쪽으로 네 걸음 걸으면 어디에 닿을까?"],["4에 도착했어. 이번엔 아래 길로 가 보자.","10에서 오른쪽으로 똑같이 네 걸음 걸어 봐."],["이번 도착지는 14야.","네 걸음인데 출발점까지 짚으면 점은 몇 개일까?"],["점은 다섯, 그 사이를 건넌 건 네 번.","14에서 왼쪽으로 두 걸음 돌아가면 어디일까?"],["12에 왔어.","14에 다시 가려면 어느 쪽으로 몇 걸음 갈까?"],["두 걸음이면 다시 14야.","위의 4와 아래의 14는 무엇이 같고 무엇이 다를까?"]],"alt":["0에 손을 놓았어. 벌써 한 걸음 왔을까?","이번에는 10이 출발점이야.","내가 만난 숫자와 걸음 수가 왜 다를까?","14에서 두 걸음 되돌아가 볼까?","12에서 14로 가려면?","두 빛이 왜 위아래로 나란히 섰을까?"],"images":["/number/scenes/14-1.webp","/number/scenes/14-2.webp","/number/scenes/14-3.webp","/number/scenes/14-4.webp","/number/scenes/14-5.webp","/number/scenes/14-6.webp"]},"15":{"title":"두 문 사이의 약속","q":"10과 20 사이에서 똑같이 걸어 만나려면?","do":"두 끝에서 번갈아 한 칸씩 가운데로 다가간다.","see":"15에서 양쪽으로 다섯 칸씩 되짚는다.","back":14,"path":2,"accent":"#C2B4FF","help":3,"words":[["10과 20에 문이 하나씩 있어.","두 문에서 한 칸씩 서로를 향해 걸어 보자."],["한 칸씩 왔더니 11과 19야.","앞으로 두 칸씩 더 오면 어느 숫자에 닿을까?"],["13과 17에서 서로가 보여.","몇 칸씩 더 걸어야 같은 자리에서 만날까?"],["두 칸씩 더 와서 15에서 만났어.","15에서 각 문으로 돌아가는 길은 똑같이 길까?"],["양쪽으로 다섯 걸음씩이네.","만약 14에서 만났다면 누구의 길이 더 길었을까?"],["10에서 네 걸음, 20에서 여섯 걸음이야.","두 길을 똑같이 만들려면 만날 곳을 어디로 옮길까?"]],"alt":["서로 마주 보는 두 문에 한 명씩 서자.","한 번 걸었더니 어디에 서 있지?","13과 17 사이를 둘이 나눠 걷는다면?","15에서 만났어. 정말 가운데일까?","만나는 곳을 14로 옮겨 보자.","짧은 쪽과 긴 쪽을 같게 하려면?"],"images":["/number/scenes/15-1.webp","/number/scenes/15-2.webp","/number/scenes/15-3.webp","/number/scenes/15-4.webp","/number/scenes/15-5.webp","/number/scenes/15-6.webp"]},"16":{"title":"거울 속의 여덟","q":"거울 앞에 빛 여덟을 놓으면 몇 개가 보일까?","do":"한 빛씩 거울 속 짝을 찾은 뒤 넷씩 네 줄로 다시 놓는다.","see":"여덟의 두 배와 넷씩 네 줄이 모두 열여섯임을 보인다.","back":6,"path":3,"accent":"#74E7CE","help":1,"words":[["15에서 만나기로 했지. 오늘은 거울이 왔어.","왼쪽에 빛이 여덟 개야. 거울 쪽에도 똑같이 그려 볼까?"],["빛 하나마다 건너편에 짝이 하나씩 생겼어.","그림 속에서 양쪽에 보이는 빛을 모두 세면 몇 개일까?"],["여덟과 여덟, 모두 열여섯.","가운데 선을 지워도 여덟씩 두 편을 찾을 수 있어?"],["세로로 가르던 자리를 가로로 바꿔 봐.","위쪽 두 줄과 아래쪽 두 줄에는 각각 몇 개가 있을까?"],["위에도 여덟, 아래에도 여덟이야.","한 줄에 넷씩 읽으면 몇 줄 만에 열여섯이 될까?"],["넷씩 네 줄. 이제 빛을 모두 껐어.","한 줄씩 마음속으로 켜 봐. 셋째 줄까지 켜면 몇 개야?"]],"alt":["거울 바로 옆에 있는 빛부터 짝을 찾아 줘.","양쪽 그림에서 빛은 몇 개 보일까?","거울 선이 사라진 곳을 손으로 짚어 줄래?","이번엔 위아래로 접는다고 생각해 보자.","한 줄에는 넷. 두 줄에는?","이번에는 불을 마음속으로만 켜 보자."],"images":["/number/scenes/16-1.webp","/number/scenes/16-2.webp","/number/scenes/16-3.webp","/number/scenes/16-4.webp","/number/scenes/16-5.webp","/number/scenes/16-6.webp"]},"17":{"title":"시간을 돌리는 커튼","q":"셋이 들어와 열일곱이 됐다면 처음은 몇 개였지?","do":"마지막 장면에서 새로 들어온 셋만 되돌려 보낸다.","see":"열넷을 찾고 셋을 다시 더해 확인한다.","back":13,"path":2,"accent":"#9CC4FF","help":3,"words":[["셋째 줄까지 열둘, 마지막 줄까지 열여섯이었지.","이번에는 커튼 뒤에 몇 개가 있는지 비밀이야."],["밖에 있던 네 빛이 모두 커튼 뒤로 들어갔어.","처음에 있던 빛과 새로 온 빛을 어떻게 구별할까?"],["커튼을 열어 보니 모두 열일곱이야.","시간을 되감아 봐. 네 빛이 오기 전엔 몇 개였을까?"],["방금 들어온 넷에 고리를 그렸어.","그 넷을 손으로 가리면 무엇이 남지?"],["처음에는 열셋이 있었어.","열셋에 넷이 들어오는 장면을 다시 앞으로 돌려 볼래?"],["다시 열일곱. 이번엔 처음부터 열다섯이 있었다면,","열일곱이 되려면 커튼 뒤로 몇 개가 들어와야 할까?"]],"alt":["커튼 뒤에는 몇 개가 있을까?","밖의 넷이 모두 들어갔어. 우리는 뭘 알고 있지?","끝에 열일곱이 있다면, 처음에는?","넷을 잠깐 손으로 가려 봐.","처음이 열셋이면 이야기가 정말 맞을까?","이번엔 처음 수를 바꿀게. 몇 개가 더 와야 하지?"],"images":["/number/scenes/17-1.webp","/number/scenes/17-2.webp","/number/scenes/17-3.webp","/number/scenes/17-4.webp","/number/scenes/17-5.webp","/number/scenes/17-6.webp"]},"18":{"title":"빈자리가 알려 준 수","q":"두 판에서 두 곳이 비었다는 말만 듣고 빛을 셀 수 있을까?","do":"열 칸씩 두 판을 가리고 빈자리만 두 손가락으로 표시한다.","see":"빈자리 둘이 어디에 있든 켜진 곳은 열여덟이라고 설명한다.","back":12,"path":3,"accent":"#EDB5FF","help":1,"words":[["열다섯에 둘이 오면 열일곱. 거기서 하나 더!","이번엔 켜진 빛 말고 빈자리만 찾아볼래?"],["열 칸짜리 두 판에 빈자리가 하나씩 있어.","양쪽을 꽉 채웠을 때보다 몇 개가 모자랄까?"],["스물에서 둘이 모자라. 양쪽에는 아홉씩 있어.","오른쪽에서 하나를 옮겨 왼쪽을 채우면 어떻게 될까?"],["한쪽이 열로 꽉 차고, 다른 쪽에 여덟이 남았어.","빈자리가 한쪽에 모였어. 빈자리 수도 바뀌었을까?"],["아홉과 아홉도, 열과 여덟도 열여덟.","다시 한쪽에 하나씩 비게 하려면 어디서 어디로 옮길까?"],["열 칸씩 두 판이야. 켜진 빛은 잠시 가렸어.","빈자리 두 곳만 보여도 빛이 몇 개였는지 알 수 있겠어?"]],"alt":["눈으로 빛을 세기 전에 빈칸 두 곳을 찾을까?","두 판을 꽉 채우려면 몇 개를 더 가져올까?","오른쪽 빛 하나를 왼쪽으로 보낼게.","열과 여덟이네. 빈칸은 어디로 갔지?","다시 양쪽을 아홉으로 맞추고 싶어.","커튼 아래 몇 개가 있을지 어떻게 알았어?"],"images":["/number/scenes/18-1.webp","/number/scenes/18-2.webp","/number/scenes/18-3.webp","/number/scenes/18-4.webp","/number/scenes/18-5.webp","/number/scenes/18-6.webp"]},"19":{"title":"마지막 한 칸의 수수께끼","q":"마지막 한 칸을 채웠는데 왜 빈칸이 또 생겼지?","do":"판 안의 빛을 옮겨 보고, 바깥에서 새 빛을 가져와 비교한다.","see":"자리만 옮기면 19, 바깥에서 하나를 들이면 20이라고 구분한다.","back":8,"path":3,"accent":"#FFB080","help":2,"words":[["열여덟에 새 빛이 하나 왔어.","두 판을 합쳐 한 칸만 비었어. 빛은 몇 개일까?"],["열아홉이야. 오른쪽의 빈칸을 채우고 싶어.","왼쪽 빛 하나를 데려오면 두 판이 다 찰까?"],["오른쪽을 채웠더니 왼쪽 자리가 비었어.","빛은 열아홉 그대로야. 무엇이 옮겨 간 걸까?"],["다시 처음처럼 돌려놨어.","이번엔 왼쪽을 그대로 두고 오른쪽을 채울 수 있을까?"],["두 판 밖에서 새 빛이 오고 있어.","두 판 안에 있는 빛만 세자. 아직은 몇 개야?"],["새 빛이 마지막 칸에 들어왔어.","아까도 오른쪽이 찼지. 지금은 뭐가 달라?"]],"alt":["스물에서 한 칸만 비면 몇 개일까?","왼쪽에서 하나를 데려와도 될까?","불빛이 움직인 방향과 빈칸이 간 방향은?","왼쪽을 건드리지 않고 오른쪽을 채울 수 있을까?","새 친구가 문 앞에 왔어. 벌써 스물일까?","오른쪽은 아까도 가득 찼지. 이번엔 어디가 다르지?"],"images":["/number/scenes/19-1.webp","/number/scenes/19-2.webp","/number/scenes/19-3.webp","/number/scenes/19-4.webp","/number/scenes/19-5.webp","/number/scenes/19-6.webp"]},"20":{"title":"봉투가 둘이 되는 순간","q":"두 봉투에서 하나를 주려면 어떻게 꺼낼까?","do":"두 판을 두 봉투로 바꾼 뒤 하나를 열어 한 개만 건넨다.","see":"20과 19를 오가며 남는 봉투와 낱개를 따로 말한다.","back":13,"path":1,"accent":"#FFDA87","help":4,"words":[["두 판 모두 꽉 찼어. 열과 열, 스물.","열 개씩 봉투에 담는다면 봉투가 몇 개 필요하지?"],["왼쪽 열 개를 먼저 담았어.","밖에 있는 빛도 다 담으면 낱개가 몇 개 남을까?"],["봉투 둘. 따로 남은 빛은 하나도 없어.","봉투 수와 낱개 수를 차례대로 써 볼래?"],["왼쪽에 2, 오른쪽에 0. 나란히 쓰면 20이야.","봉투 하나를 펼치기만 해도 빛의 수가 달라질까?"],["한 봉투와 낱개 열. 여전히 스물이야.","펼친 열에서 하나를 친구에게 보내면 내게 몇 개가 남을까?"],["내게는 한 봉투와 아홉, 열아홉이 남았어.","친구가 하나를 돌려주면 다시 두 봉투를 만들 수 있을까?"]],"alt":["열 칸짜리 판 하나에 봉투 하나야.","열 개를 담았더니 몇 개가 남았어?","왼쪽에 몇을, 오른쪽에 몇을 쓸까?","20의 2를 모두 펼치면 몇 개지?","낱개 하나를 친구 손으로 보내면 어떨까?","딱 하나가 돌아왔어. 어느 칸을 바꾸고 싶어?"],"images":["/number/scenes/20-1.webp","/number/scenes/20-2.webp","/number/scenes/20-3.webp","/number/scenes/20-4.webp","/number/scenes/20-5.webp","/number/scenes/20-6.webp"]},"21":{"title":"두 봉투 곁에 온 빛","q":"두 봉투 곁에 빛 하나가 오면 어떻게 읽을까?","do":"봉투는 닫아 두고 낱개를 하나에서 아홉까지 바꾼다.","see":"21과 29에서 십의 자리는 그대로인 이유를 말한다.","back":20,"path":1,"accent":"#FFDA87","help":4,"words":[["지난번에 봉투 두 개를 꼭 닫았지.","열지 않고 안에 든 빛을 모두 세어 볼래?"],["창밖에서 빛 하나가 찾아왔어.","어느 봉투도 열지 않았어. 모두 몇 개일까?"],["스물하고 하나. 스물하나라고 불러.","봉투와 낱개를 어느 자리에 적을까?"],["스물하나를 21이라고 써. 이십일이라고도 읽어.","왼쪽의 2만 펼치면 빛이 몇 개 나올까?"],["열 개짜리 판이 둘, 그 옆에 하나.","둘 중 한 판만 다시 봉투에 넣으면 빛이 줄어들까?"],["다시 두 봉투와 하나야. 옆에 빛 여덟 개를 더 놓았어.","봉투는 그대로야. 새 수를 읽어 볼래?"]],"alt":["열지 않고 안에 든 빛을 모두 세어 볼래?","어느 봉투도 열지 않았어. 모두 몇 개일까?","봉투와 낱개를 어느 자리에 적을까?","왼쪽의 2만 펼치면 빛이 몇 개 나올까?","둘 중 한 판만 다시 봉투에 넣으면 빛이 줄어들까?","봉투는 그대로야. 새 수를 읽어 볼래?"],"images":["/number/scenes/21-1.webp","/number/scenes/21-2.webp","/number/scenes/21-3.webp","/number/scenes/21-4.webp","/number/scenes/21-5.webp","/number/scenes/21-6.webp"]},"22":{"title":"아홉 끝에 열린 문","q":"29에 하나를 더하면 바깥에는 무엇이 남을까?","do":"마지막 칸을 채우고 열 낱개를 세 번째 봉투에 넣는다.","see":"세 봉투와 낱개 0을 30으로 쓰고 다시 29로 돌아간다.","back":20,"path":1,"accent":"#89DCE5","help":1,"words":[["두 봉투와 아홉. 한 칸이 비어 있어.","빛 하나가 더 오면 어느 칸에 놓을까?"],["이제 바깥에 열 개가 모였어.","새 봉투를 몇 개 만들 수 있을까?"],["두 봉투 옆에 한 봉투가 더 생겼어.","이제 밖에 남은 낱개는 몇 개야?"],["세 봉투와 낱개 영 개. 30, 서른이야.","0을 가리고 3만 읽어도 같은 수일까?"],["이제 서른에서 딱 하나만 꺼내 친구에게 줄 거야.","어느 봉투를 먼저 열까?"],["친구가 하나를 가져갔어.","내게 남은 빛은 몇 개야? 다시 받으면?"]],"alt":["빛 하나가 더 오면 어느 칸에 놓을까?","새 봉투를 몇 개 만들 수 있을까?","이제 밖에 남은 낱개는 몇 개야?","0을 가리고 3만 읽어도 같은 수일까?","어느 봉투를 먼저 열까?","내게 남은 빛은 몇 개야? 다시 받으면?"],"images":["/number/scenes/22-1.webp","/number/scenes/22-2.webp","/number/scenes/22-3.webp","/number/scenes/22-4.webp","/number/scenes/22-5.webp","/number/scenes/22-6.webp"]},"23":{"title":"한 걸음의 크기","q":"30에서 한 걸음이면 31일까, 40일까?","do":"한 칸이 낱개인 길과 한 봉투인 길을 나란히 걷는다.","see":"한 걸음의 크기를 먼저 묻고 32에 열을 더해 42를 찾는다.","back":14,"path":2,"accent":"#B6C9FF","help":2,"words":[["출발점은 똑같이 30이야.","낱개 하나를 더 받으면 어디에 닿을까?"],["윗길에서 한 걸음 가면 31이야.","아랫길은 한 걸음에 한 봉투야. 어디에 닿을까?"],["아랫길에서는 40에 왔어.","두 길에서 한 걸음씩 더 가면 어디일까?"],["똑같이 두 걸음. 위는 32, 아래는 50이야.","어느 길에서 더 많은 빛을 받았을까?"],["봉투 길을 한 번씩 더 뛰어 보자. 60, 70, 80, 90.","90에서 두 걸음 거꾸로 가면 어디지?"],["이번에는 32에서 출발해. 낱개 둘은 가만히 있어.","한 봉투가 더 오면 32의 어느 자리만 바뀔까?"]],"alt":["낱개 하나를 더 받으면 어디에 닿을까?","아랫길은 한 걸음에 한 봉투야. 어디에 닿을까?","두 길에서 한 걸음씩 더 가면 어디일까?","어느 길에서 더 많은 빛을 받았을까?","90에서 두 걸음 거꾸로 가면 어디지?","한 봉투가 더 오면 32의 어느 자리만 바뀔까?"],"images":["/number/scenes/23-1.webp","/number/scenes/23-2.webp","/number/scenes/23-3.webp","/number/scenes/23-4.webp","/number/scenes/23-5.webp","/number/scenes/23-6.webp"]},"24":{"title":"자리를 바꾼 숫자","q":"24와 42, 낱개가 많은 쪽이 늘 더 클까?","do":"같은 수의 봉투를 가리고 두 봉투와 낱개 넷을 비교한다.","see":"42가 큰 까닭을 말하고 42와 45는 낱개로 비교한다.","back":21,"path":3,"accent":"#FBAF9B","help":2,"words":[["봉투 넷과 낱개 둘. 42야.","숫자 두 장의 자리만 바꾸면 어떻게 읽힐까?"],["24라는 숫자에 맞게 빛도 다시 준비했어.","24에는 봉투가 몇 개, 낱개가 몇 개야?"],["두 줄을 나란히 놓았어.","낱개가 더 많은 줄과 빛이 모두 더 많은 줄은 같을까?"],["두 줄에서 똑같은 두 봉투와 낱개 둘을 덮었어.","위에 남은 두 봉투와 아래에 남은 둘 중 어느 쪽이 클까?"],["이번에는 39와 40이야.","낱개 아홉이 봉투 하나보다 많을까?"],["마지막 두 줄엔 봉투가 네 개씩 있어.","42와 45는 어디를 봐야 더 큰 수를 알 수 있을까?"]],"alt":["숫자 두 장의 자리만 바꾸면 어떻게 읽힐까?","24에는 봉투가 몇 개, 낱개가 몇 개야?","낱개가 더 많은 줄과 빛이 모두 더 많은 줄은 같을까?","위에 남은 두 봉투와 아래에 남은 둘 중 어느 쪽이 클까?","낱개 아홉이 봉투 하나보다 많을까?","42와 45는 어디를 봐야 더 큰 수를 알 수 있을까?"],"images":["/number/scenes/24-1.webp","/number/scenes/24-2.webp","/number/scenes/24-3.webp","/number/scenes/24-4.webp","/number/scenes/24-5.webp","/number/scenes/24-6.webp"]},"25":{"title":"봉투 하나가 사라진 밤","q":"45에서 봉투 하나를 열면 빛이 줄어들까?","do":"네 봉투와 다섯을 세 봉투와 열다섯으로 펼쳤다가 묶는다.","see":"두 봉투와 스물다섯도 45임을 확인한다.","back":22,"path":1,"accent":"#99E6C6","help":2,"words":[["네 봉투와 다섯이 잠들었어.","잠들기 전 빛이 모두 몇 개였는지 기억해 줘."],["밤사이 한 봉투가 열렸어. 빛은 밖으로 나가지 않았어.","봉투에 머물던 열은 어디에 있을까?"],["세 봉투 옆에 낱개가 두 줄로 보여.","풀려 나온 열과 원래 있던 다섯을 합쳐 볼래?"],["세 봉투와 열다섯, 네 봉투와 다섯.","두 모습에서 빛의 수가 달라졌을까?"],["봉투를 하나 더 열었어. 이제 두 봉투야.","낱개가 몇 개 있어야 여전히 45일까?"],["낱개만 스물다섯이야. 처음처럼 돌려놓자.","봉투를 몇 개 더 묶어야 낱개 다섯만 남을까?"]],"alt":["잠들기 전 빛이 모두 몇 개였는지 기억해 줘.","봉투에 머물던 열은 어디에 있을까?","풀려 나온 열과 원래 있던 다섯을 합쳐 볼래?","두 모습에서 빛의 수가 달라졌을까?","낱개가 몇 개 있어야 여전히 45일까?","봉투를 몇 개 더 묶어야 낱개 다섯만 남을까?"],"images":["/number/scenes/25-1.webp","/number/scenes/25-2.webp","/number/scenes/25-3.webp","/number/scenes/25-4.webp","/number/scenes/25-5.webp","/number/scenes/25-6.webp"]},"26":{"title":"마흔여덟의 징검다리","q":"48에 다섯을 더할 때 어디에서 잠깐 쉴까?","do":"다섯 중 둘을 먼저 보내 50을 만들고 셋을 더 옮긴다.","see":"47에서 53까지도 50을 지나 세 칸씩 둘로 나눠 걷는다.","back":12,"path":2,"accent":"#F8C879","help":2,"words":[["마흔다섯에 빛 셋이 더 왔어.","48에서 다음 봉투를 닫으려면 몇 개가 더 필요해?"],["건너편에서 다섯이 기다리고 있어.","빈자리에 먼저 들어갈 친구들을 골라 볼까?"],["둘이 먼저 도착했어. 열 칸이 꽉 찼어.","기다리던 친구는 아직 몇 개나 있을까?"],["다섯 번째 봉투를 닫았어.","50에 기다리던 친구들을 합치면 몇 개야?"],["48에서 50을 밟고 53에 왔어.","돌아갈 땐 53에서 먼저 몇 칸을 내려갈까?"],["이번에는 47에서 출발해 53으로 갈 거야.","50까지 몇 걸음, 거기에서 또 몇 걸음일까?"]],"alt":["48에서 다음 봉투를 닫으려면 몇 개가 더 필요해?","빈자리에 먼저 들어갈 친구들을 골라 볼까?","기다리던 친구는 아직 몇 개나 있을까?","50에 기다리던 친구들을 합치면 몇 개야?","돌아갈 땐 53에서 먼저 몇 칸을 내려갈까?","50까지 몇 걸음, 거기에서 또 몇 걸음일까?"],"images":["/number/scenes/26-1.webp","/number/scenes/26-2.webp","/number/scenes/26-3.webp","/number/scenes/26-4.webp","/number/scenes/26-5.webp","/number/scenes/26-6.webp"]},"27":{"title":"예순에서 뒤로 네 걸음","q":"낱개가 없는 60에서 어떻게 넷을 건넬까?","do":"한 봉투를 풀고 열에서 넷을 보낸 뒤 수직선을 거꾸로 걷는다.","see":"남은 다섯 봉투와 여섯을 56으로 읽고 넷을 돌려놓는다.","back":25,"path":2,"accent":"#C6B0FF","help":2,"words":[["53에서 일곱 걸음 더 왔어. 여기는 60이야.","친구에게 빛 넷을 주고 싶은데 낱개가 하나도 없네."],["봉투 하나만 살짝 열었어.","친구에게 아직 주지 않았다면 모두 몇 개야?"],["열 개 중 네 개를 짚어 봐.","그 넷을 가린 뒤 판에 몇 개가 보일까?"],["친구가 넷을 가져갔어.","내게 다섯 봉투와 여섯이 남았어. 무슨 수야?"],["수의 길에서도 60에서 뒤로 네 칸 가 볼까?","가장 먼저 밟게 되는 수는 어디일까?"],["56까지 돌아왔어. 이제 시간을 앞으로 돌려 봐.","몇 개를 돌려받으면 다시 여섯 봉투를 닫을까?"]],"alt":["친구에게 빛 넷을 주고 싶은데 낱개가 하나도 없네.","친구에게 아직 주지 않았다면 모두 몇 개야?","그 넷을 가린 뒤 판에 몇 개가 보일까?","내게 다섯 봉투와 여섯이 남았어. 무슨 수야?","가장 먼저 밟게 되는 수는 어디일까?","몇 개를 돌려받으면 다시 여섯 봉투를 닫을까?"],"images":["/number/scenes/27-1.webp","/number/scenes/27-2.webp","/number/scenes/27-3.webp","/number/scenes/27-4.webp","/number/scenes/27-5.webp","/number/scenes/27-6.webp"]},"28":{"title":"엘리베이터를 탄 일곱","q":"67에서 오른쪽 한 칸과 아래 한 줄은 어떻게 다를까?","do":"한 줄에 열 칸인 표에서 67, 77, 87, 97을 잇는다.","see":"오른쪽과 아래로 가는 순서를 바꿔 두 번 모두 78을 찾는다.","back":23,"path":3,"accent":"#8ADBF8","help":3,"words":[["56에 한 봉투와 낱개 하나를 더해 67이 됐어.","67에서 오른쪽 옆집으로 가면 몇 번 집일까?"],["오른쪽은 68이야. 다시 67로 돌아오자.","이번엔 67 바로 아래 집으로 내려가 볼래?"],["한 층만 내려왔는데 77이 됐어.","한 층마다 열씩 늘어. 두 층 더 가면 어디일까?"],["67, 77, 87, 97. 모두 같은 창가에 서 있어.","봉투 수가 달라져도 그대로 남은 숫자는 뭘까?"],["이번엔 67에서 오른쪽 한 칸, 아래 한 칸이야.","아래부터 가고 오른쪽으로 가도 같은 집에 닿을까?"],["두 길 모두 78에서 만났어.","78에서 67로 돌아가는 길도 두 가지로 그려 볼래?"]],"alt":["67에서 오른쪽 옆집으로 가면 몇 번 집일까?","이번엔 67 바로 아래 집으로 내려가 볼래?","한 층마다 열씩 늘어. 두 층 더 가면 어디일까?","봉투 수가 달라져도 그대로 남은 숫자는 뭘까?","아래부터 가고 오른쪽으로 가도 같은 집에 닿을까?","78에서 67로 돌아가는 길도 두 가지로 그려 볼래?"],"images":["/number/scenes/28-1.webp","/number/scenes/28-2.webp","/number/scenes/28-3.webp","/number/scenes/28-4.webp","/number/scenes/28-5.webp","/number/scenes/28-6.webp"]},"29":{"title":"백까지 남은 자리","q":"73에서 백까지 어떻게 두 길로 갈까?","do":"7과 20을 채우는 순서를 바꾸며 두 길을 손으로 짚는다.","see":"비어 있던 스물일곱을 떠올리고 99에서는 하나가 남음을 안다.","back":18,"path":3,"accent":"#9CE4CD","help":2,"words":[["한 줄에 열 자리씩, 열 줄이 있어.","일곱 줄을 가득 채우면 몇 개가 켜질까?"],["여덟째 줄에도 빛 셋이 들어왔어.","지금은 73. 이 줄을 마저 채우려면 몇 개가 필요할까?"],["일곱을 보탰더니 여덟 줄이 가득 찼어.","이제 텅 빈 줄은 몇 줄이야? 빛으로는 몇 개지?"],["73에서 먼저 일곱, 그다음 스물.","처음부터 비었던 자리는 모두 몇 개였을까?"],["다시 73이야. 이번엔 아래 두 줄부터 채워 봐.","스물이 먼저 들어와도 마지막에 일곱이 필요할까?"],["이제 빛을 다시 놓았어. 아홉 줄과 아홉 개야.","딱 한 곳이 비었어. 불이 켜진 곳은 몇 개일까?"]],"alt":["일곱 줄을 가득 채우면 몇 개가 켜질까?","지금은 73. 이 줄을 마저 채우려면 몇 개가 필요할까?","이제 텅 빈 줄은 몇 줄이야? 빛으로는 몇 개지?","처음부터 비었던 자리는 모두 몇 개였을까?","스물이 먼저 들어와도 마지막에 일곱이 필요할까?","딱 한 곳이 비었어. 불이 켜진 곳은 몇 개일까?"],"images":["/number/scenes/29-1.webp","/number/scenes/29-2.webp","/number/scenes/29-3.webp","/number/scenes/29-4.webp","/number/scenes/29-5.webp","/number/scenes/29-6.webp"]},"30":{"title":"백을 품은 상자","q":"99에 하나가 오면 무엇부터 묶을까?","do":"낱개 열을 한 봉투에, 봉투 열을 한 상자에 넣고 100을 쓴다.","see":"두 0의 자리를 짚고 상자를 풀어 다시 99를 만든다.","back":22,"path":1,"accent":"#FFDA87","help":2,"words":[["아홉 봉투와 아홉 개. 마지막 한 칸이 비었어.","새 빛 하나가 오면 무엇부터 묶을까?"],["낱개 열이 모여 마지막 봉투가 닫혔어.","이제 봉투는 몇 개야? 밖에 낱개가 남았을까?"],["열 개씩 든 봉투 열 개를 한 상자에 담을 거야.","봉투를 하나씩 짚으며 열씩 세어 볼래?"],["상자 한 개. 밖에 따로 남은 봉투도, 낱개도 없어.","상자, 봉투, 낱개 순서로 숫자를 써 볼까?"],["세 자리가 나란히 서면 100. 백이야.","상자를 열어 봉투를 꺼내 놓으면 백이 줄어들까?"],["열 번째 봉투를 풀고 친구에게 빛 하나를 보냈어.","내게 몇 개가 남았지? 다시 받으면 무엇부터 묶을까?"]],"alt":["새 빛 하나가 오면 무엇부터 묶을까?","이제 봉투는 몇 개야? 밖에 낱개가 남았을까?","봉투를 하나씩 짚으며 열씩 세어 볼래?","상자, 봉투, 낱개 순서로 숫자를 써 볼까?","상자를 열어 봉투를 꺼내 놓으면 백이 줄어들까?","내게 몇 개가 남았지? 다시 받으면 무엇부터 묶을까?"],"images":["/number/scenes/30-1.webp","/number/scenes/30-2.webp","/number/scenes/30-3.webp","/number/scenes/30-4.webp","/number/scenes/30-5.webp","/number/scenes/30-6.webp"]},"31":{"title":"한 길의 두 이름","q":"열 칸짜리 길을 긴 띠 하나로도 잴 수 있을까?","do":"작은 타일 열 장을 붙인 뒤 위에 같은 길이의 띠 한 장을 겹친다.","see":"타일로 열, 띠로 하나라고 단위를 붙여 같은 길을 말한다.","back":30,"path":1,"accent":"#FFDA87","help":3,"words":[["어제 상자를 열자 빛이 쏟아졌어. 열 개가 길을 만들었지.","길이 시작하는 곳과 끝나는 곳에 손가락을 놓아 볼래?"],["빛 하나가 작은 타일 한 장에 쏙 들어갔어.","이 길은 작은 타일 몇 장만큼 길까?"],["파란 띠 한 장을 길 아래로 가져왔어.","반대쪽 끝까지 꼭 맞을까? 먼저 손으로 짚어 봐."],["양쪽 끝이 꼭 맞았어. 이번엔 띠로 재자.","타일은 열 장이었어. 긴 띠는 몇 장이면 돼?"],["타일을 치우고 띠 하나만 남겼어.","그 안에 숨어 있는 작은 칸들을 그려 볼래?"],["친구는 열이라고 했고 나는 하나라고 했어.","둘 다 맞으려면 숫자 뒤에 어떤 말을 붙일까?"]],"alt":["길이 시작하는 곳과 끝나는 곳에 손가락을 놓아 볼래?","이 길은 작은 타일 몇 장만큼 길까?","반대쪽 끝까지 꼭 맞을까? 먼저 손으로 짚어 봐.","타일은 열 장이었어. 긴 띠는 몇 장이면 돼?","그 안에 숨어 있는 작은 칸들을 그려 볼래?","둘 다 맞으려면 숫자 뒤에 어떤 말을 붙일까?"],"images":["/number/scenes/31-1.webp","/number/scenes/31-2.webp","/number/scenes/31-3.webp","/number/scenes/31-4.webp","/number/scenes/31-5.webp","/number/scenes/31-6.webp"]},"32":{"title":"출발선을 맞춰 줘","q":"멀리 튀어나온 리본이 꼭 더 길까?","do":"시작점이 다른 두 리본을 밀어 왼쪽 끝끼리 맞춘다.","see":"시작점이 같아진 뒤에야 오른쪽 끝으로 길이를 비교한다.","back":14,"path":2,"accent":"#89DCE5","help":4,"words":[["밤길에 노란 리본과 파란 리본이 나타났어.","오른쪽으로 더 멀리 나온 건 어느 리본이지?"],["두 리본은 서로 다른 문에서 출발했어.","왼쪽 끝도 한번 볼래? 어디가 다르지?"],["파란 리본을 자르지 않고 왼쪽으로 밀어 볼게.","어디에서 멈추라고 할 거야?"],["이제 같은 문에서 나란히 출발해.","더 오래 걸어야 끝에 닿는 리본은 어느 쪽일까?"],["같은 크기의 칸을 그었어. 노랑은 다섯, 파랑은 셋.","노란 리본의 남은 부분은 몇 칸이지?"],["이번엔 오른쪽 끝끼리 맞췄어.","어느 쪽을 봐야 두 칸 차이가 다시 보일까?"]],"alt":["오른쪽으로 더 멀리 나온 건 어느 리본이지?","왼쪽 끝도 한번 볼래? 어디가 다르지?","어디에서 멈추라고 할 거야?","더 오래 걸어야 끝에 닿는 리본은 어느 쪽일까?","노란 리본의 남은 부분은 몇 칸이지?","어느 쪽을 봐야 두 칸 차이가 다시 보일까?"],"images":["/number/scenes/32-1.webp","/number/scenes/32-2.webp","/number/scenes/32-3.webp","/number/scenes/32-4.webp","/number/scenes/32-5.webp","/number/scenes/32-6.webp"]},"33":{"title":"틈새로 들어온 바람","q":"한 칸씩 띄워 놓은 타일로 길을 다 잰 걸까?","do":"흩어진 타일 네 장 사이의 틈 세 곳을 한 장씩 채운다.","see":"빈틈과 겹침 없이 일곱 장이 필요하다고 보인다.","back":32,"path":3,"accent":"#B6C9FF","help":3,"words":[["빛의 길 위에 지붕을 네 장 얹었어.","바람이 들어오는 곳을 손으로 막아 줄래?"],["노란 지붕과 지붕 사이에 틈이 있어.","첫 틈에 타일 한 장을 넣으면 꼭 맞을까?"],["첫 틈을 메웠어. 저쪽에 바람이 아직 불어.","더 필요한 타일을 손가락으로 보여 줄래?"],["바람이 멎었어. 네 장 사이에 세 장이 들어갔지.","길의 처음부터 끝까지 몇 장이 이어졌니?"],["잠깐, 타일 한 장이 옆 타일 위로 올라탔어.","일곱 장이 다 있는데 어디로 바람이 들어올까?"],["끝과 끝을 붙이자 다시 딱 맞았어.","타일 한 장만 가지고도 이 길을 잴 방법이 있을까?"]],"alt":["바람이 들어오는 곳을 손으로 막아 줄래?","첫 틈에 타일 한 장을 넣으면 꼭 맞을까?","더 필요한 타일을 손가락으로 보여 줄래?","길의 처음부터 끝까지 몇 장이 이어졌니?","일곱 장이 다 있는데 어디로 바람이 들어올까?","타일 한 장만 가지고도 이 길을 잴 방법이 있을까?"],"images":["/number/scenes/33-1.webp","/number/scenes/33-2.webp","/number/scenes/33-3.webp","/number/scenes/33-4.webp","/number/scenes/33-5.webp","/number/scenes/33-6.webp"]},"34":{"title":"작은 발과 큰 발","q":"같은 길을 걸었는데 왜 발자국 수가 다를까?","do":"열두 칸을 한 칸짜리 발과 두 칸짜리 발로 번갈아 걷는다.","see":"한 칸씩 열두 걸음과 두 칸씩 여섯 걸음이 같은 길임을 말한다.","back":31,"path":2,"accent":"#FBAF9B","help":4,"words":[["오늘은 문에서 문까지 작은 발로 걸을 거야.","한 걸음이 얼마나 되는지 손가락으로 보여 줄래?"],["작은 발은 끝까지 열두 번 걸었어.","두 칸짜리 큰 발은 첫걸음에 어디까지 갈까?"],["큰 발이 두 번 걸었어.","작은 발은 몇 번 걸어야 같은 곳에 도착할까?"],["두 발이 똑같은 문에 도착했어.","큰 발의 자국만 세어 볼래?"],["작은 발은 열두 번, 큰 발은 여섯 번이야.","어느 쪽이 더 먼 길을 걸었을까?"],["이번엔 한 걸음에 세 칸씩 가는 발이 왔어.","끝까지 몇 번 걸을지 그림을 가리고 말해 볼래?"]],"alt":["한 걸음이 얼마나 되는지 손가락으로 보여 줄래?","두 칸짜리 큰 발은 첫걸음에 어디까지 갈까?","작은 발은 몇 번 걸어야 같은 곳에 도착할까?","큰 발의 자국만 세어 볼래?","어느 쪽이 더 먼 길을 걸었을까?","끝까지 몇 번 걸을지 그림을 가리고 말해 볼래?"],"images":["/number/scenes/34-1.webp","/number/scenes/34-2.webp","/number/scenes/34-3.webp","/number/scenes/34-4.webp","/number/scenes/34-5.webp","/number/scenes/34-6.webp"]},"35":{"title":"부러진 자","q":"3에서 시작해 9에서 끝나면 아홉 칸일까?","do":"3에 손가락을 놓고 끝 눈금까지 칸 사이를 한 번씩 누른다.","see":"끝 눈금 9와 지나온 길이 6을 구별한다.","back":32,"path":2,"accent":"#99E6C6","help":2,"words":[["자의 앞부분이 사라졌어. 처음 보이는 숫자는 3이야.","0이 안 보여도 막대를 잴 수 있을까?"],["3에 발을 올렸어. 아직 움직이지 않았어.","한 칸만 걸으면 어느 숫자에 닿을까?"],["4에서 한 칸 더, 5에서 한 칸 더. 이제 6이야.","3에서 여기까지 몇 칸 왔지?"],["끝 눈금 9에 도착했어.","막대 아래에 몇 칸이 들어갔니?"],["가렸던 0이 보이네. 막대를 왼쪽으로 옮겼어.","막대의 길이는 바뀌었을까? 끝 숫자는 어때?"],["막대의 왼쪽 끝을 이번엔 5에 맞출게.","오른쪽 끝을 가렸어. 어느 눈금에 닿을까?"]],"alt":["0이 안 보여도 막대를 잴 수 있을까?","한 칸만 걸으면 어느 숫자에 닿을까?","3에서 여기까지 몇 칸 왔지?","막대 아래에 몇 칸이 들어갔니?","막대의 길이는 바뀌었을까? 끝 숫자는 어때?","오른쪽 끝을 가렸어. 어느 눈금에 닿을까?"],"images":["/number/scenes/35-1.webp","/number/scenes/35-2.webp","/number/scenes/35-3.webp","/number/scenes/35-4.webp","/number/scenes/35-5.webp","/number/scenes/35-6.webp"]},"36":{"title":"모퉁이를 편 밤","q":"꺾인 길을 펴면 더 길어질까?","do":"세 칸과 네 칸이 만나는 모퉁이를 잡고 두 길을 곧게 편다.","see":"모양이 변해도 걸은 길은 일곱 칸이라고 설명한다.","back":35,"path":2,"accent":"#F8C879","help":3,"words":[["세 칸짜리 길 끝에 푸른 모퉁이가 있어.","여기서 위로 꺾으면 어디까지 갈 수 있을까?"],["노란 길을 세 칸 걸었어. 지금 모퉁이에 서 있어.","몸만 돌렸어. 한 칸을 더 걸은 걸까?"],["파란 길은 네 칸이야. 끝에 도착했어.","두 색 길을 모두 몇 칸 걸었니?"],["모퉁이에 단추를 박고 파란 길을 돌리기 시작했어.","길을 잘라 내거나 덧붙인 곳이 있을까?"],["길이 한 줄로 펴졌어. 세 칸과 네 칸이 나란해.","길을 따라 걸은 거리가 달라졌을까?"],["위에는 꺾인 길, 아래에는 곧은 길이 있어.","어느 쪽에서 두 끝이 더 가까워졌을까?"]],"alt":["여기서 위로 꺾으면 어디까지 갈 수 있을까?","몸만 돌렸어. 한 칸을 더 걸은 걸까?","두 색 길을 모두 몇 칸 걸었니?","길을 잘라 내거나 덧붙인 곳이 있을까?","길을 따라 걸은 거리가 달라졌을까?","어느 쪽에서 두 끝이 더 가까워졌을까?"],"images":["/number/scenes/36-1.webp","/number/scenes/36-2.webp","/number/scenes/36-3.webp","/number/scenes/36-4.webp","/number/scenes/36-5.webp","/number/scenes/36-6.webp"]},"37":{"title":"한 바퀴의 길이","q":"네모를 한 바퀴 돌면 몇 칸을 걸을까?","do":"가로 네 칸, 세로 두 칸인 네모의 변을 색으로 짝짓는다.","see":"4, 2, 4, 2를 따라가며 출발점까지 열두 칸을 걷는다.","back":36,"path":3,"accent":"#C6B0FF","help":3,"words":[["길이 네 번 꺾여 처음 자리와 만났어.","한 바퀴를 다 돌았다는 걸 어떻게 알 수 있을까?"],["아랫길 네 칸을 걸었어. 이제 오른쪽으로 올라갈 거야.","두 칸을 더 걸으면 몇 칸을 지나왔지?"],["꼭대기에 섰어. 위쪽 길을 잘 봐.","아랫길과 길이가 같은 곳은 어디일까?"],["네 칸, 두 칸, 다시 네 칸을 걸었어.","열 칸이나 왔는데 아직 어디가 남았지?"],["출발한 별에 다시 도착했어.","제자리로 왔는데 걸은 길이도 0일까?"],["이번엔 오른쪽 위에 별을 붙였어.","반대 방향으로 걸어도 열두 칸일까?"]],"alt":["한 바퀴를 다 돌았다는 걸 어떻게 알 수 있을까?","두 칸을 더 걸으면 몇 칸을 지나왔지?","아랫길과 길이가 같은 곳은 어디일까?","열 칸이나 왔는데 아직 어디가 남았지?","제자리로 왔는데 걸은 길이도 0일까?","반대 방향으로 걸어도 열두 칸일까?"],"images":["/number/scenes/37-1.webp","/number/scenes/37-2.webp","/number/scenes/37-3.webp","/number/scenes/37-4.webp","/number/scenes/37-5.webp","/number/scenes/37-6.webp"]},"38":{"title":"가장자리와 안쪽","q":"같은 네모에서 테두리와 바닥은 어떻게 셀까?","do":"가로 넷, 세로 셋인 바닥을 타일로 덮고 바깥선에 끈을 댄다.","see":"안은 타일 열두 장, 가장자리는 길이 열네 칸으로 구별한다.","back":37,"path":3,"accent":"#8ADBF8","help":4,"words":[["가로 네 칸, 세로 세 칸짜리 방이 생겼어.","바닥을 덮는 일과 울타리를 두르는 일은 어디서 할까?"],["첫 줄에 타일 네 장을 깔았어.","이런 줄이 몇 줄 더 필요할까?"],["네 장씩 세 줄로 바닥을 다 덮었어.","바닥에 필요한 타일은 모두 몇 장이지?"],["이제 타일의 한 변만큼 긴 막대를 가져왔어.","울타리를 세울 때 안쪽의 선도 따라가야 할까?"],["가로 네 칸이 두 번, 세로 세 칸이 두 번이야.","한 바퀴를 두르려면 막대 몇 개를 준비할까?"],["친구가 열둘과 열넷을 적어 놓고 갔어.","어느 수에 타일을, 어느 수에 막대를 그려 줄까?"]],"alt":["바닥을 덮는 일과 울타리를 두르는 일은 어디서 할까?","이런 줄이 몇 줄 더 필요할까?","바닥에 필요한 타일은 모두 몇 장이지?","울타리를 세울 때 안쪽의 선도 따라가야 할까?","한 바퀴를 두르려면 막대 몇 개를 준비할까?","어느 수에 타일을, 어느 수에 막대를 그려 줄까?"],"images":["/number/scenes/38-1.webp","/number/scenes/38-2.webp","/number/scenes/38-3.webp","/number/scenes/38-4.webp","/number/scenes/38-5.webp","/number/scenes/38-6.webp"]},"39":{"title":"돌아누운 타일","q":"두 줄을 세로로 세우면 몇 장이 사라질까?","do":"한 줄에 다섯 장씩 두 줄을 놓고 판 전체를 돌린다.","see":"둘씩 다섯 줄과 다섯씩 두 줄에 열 장이 필요하다고 말한다.","back":6,"path":1,"accent":"#9CE4CD","help":3,"words":[["방에 남은 타일 열 장이 두 줄로 누웠어.","한 줄을 한 손으로 가리면 몇 장이 보일까?"],["왼쪽 위 타일에는 별을 붙여 줄게.","판을 오른쪽으로 돌리면 별은 어느 모퉁이로 갈까?"],["별이 오른쪽 위로 갔어. 길쭉한 판이 일어섰네.","이제 가로 한 줄은 몇 장이고 몇 줄이야?"],["다섯 장씩 두 줄과 두 장씩 다섯 줄이야.","판을 돌릴 때 새 타일이 들어왔을까?"],["이번엔 타일을 떼어서 한 줄로 길게 놓았어.","여전히 열 장일까? 바깥 길도 똑같을까?"],["한 줄짜리 길은 위아래로 열 칸씩, 양 끝에 한 칸씩이야.","처음 판의 둘레 열네 칸보다 길어졌을까?"]],"alt":["한 줄을 한 손으로 가리면 몇 장이 보일까?","판을 오른쪽으로 돌리면 별은 어느 모퉁이로 갈까?","이제 가로 한 줄은 몇 장이고 몇 줄이야?","판을 돌릴 때 새 타일이 들어왔을까?","여전히 열 장일까? 바깥 길도 똑같을까?","처음 판의 둘레 열네 칸보다 길어졌을까?"],"images":["/number/scenes/39-1.webp","/number/scenes/39-2.webp","/number/scenes/39-3.webp","/number/scenes/39-4.webp","/number/scenes/39-5.webp","/number/scenes/39-6.webp"]},"40":{"title":"두 길 사이의 다리","q":"다섯 칸 길을 여덟 칸 길과 나란히 끝내려면?","do":"두 시작점을 맞추고 짧은 길 끝에 모자란 칸을 덧댄다.","see":"세 칸만 보충해 같아짐을 보이고 5와 3으로 8을 만든다.","back":35,"path":1,"accent":"#FFDA87","help":2,"words":[["두 친구가 나란히 걸어 같은 선에서 만날 거야.","다섯 칸과 여덟 칸의 차이를 보려면 무엇부터 맞출까?"],["왼쪽 끝을 맞추고 한 칸에 한 칸씩 손을 잡았어.","짝을 못 만난 칸은 어느 쪽에 있지?"],["아래쪽에만 세 칸이 더 있어.","윗길에 다리를 몇 칸 놓으면 나란히 닿을까?"],["다섯 뒤에 세 칸을 이어 붙였어.","위쪽과 아래쪽 길을 한 문장으로 읽어 줄래?"],["이번에는 다리를 걷어 냈어. 더 쓸 타일도 없어.","아랫길에서 몇 칸을 덜어 내면 다시 같아질까?"],["다리가 다시 놓였는데 구름에 가려졌어.","보이지 않는 다리의 길이를 어떻게 알아냈니?"]],"alt":["다섯 칸과 여덟 칸의 차이를 보려면 무엇부터 맞출까?","짝을 못 만난 칸은 어느 쪽에 있지?","윗길에 다리를 몇 칸 놓으면 나란히 닿을까?","위쪽과 아래쪽 길을 한 문장으로 읽어 줄래?","아랫길에서 몇 칸을 덜어 내면 다시 같아질까?","보이지 않는 다리의 길이를 어떻게 알아냈니?"],"images":["/number/scenes/40-1.webp","/number/scenes/40-2.webp","/number/scenes/40-3.webp","/number/scenes/40-4.webp","/number/scenes/40-5.webp","/number/scenes/40-6.webp"]},"41":{"title":"저울 위의 두 줄","q":"왼쪽 넷, 오른쪽 셋이면 어디에 하나를 더 놓을까?","do":"무게가 같은 빛을 하나씩 짝짓고 남은 쪽을 가리킨다.","see":"오른쪽에 하나를 더하거나 왼쪽에서 하나를 빼 균형을 만든다.","back":40,"path":1,"accent":"#ffdb89","help":1},"42":{"title":"같다는 말의 양쪽","q":"한쪽은 다섯, 다른 쪽은 둘과 셋이어도 같을까?","do":"두 줄의 빛을 하나씩 맞춘 뒤 두 줄의 위치를 서로 바꾼다.","see":"5 = 2 + 3과 2 + 3 = 5를 모두 한 장면으로 보인다.","back":41,"path":3,"accent":"#cbb6ff","help":2},"43":{"title":"다른 모양의 일곱","q":"넷과 셋을 다섯과 얼마로 바꿀 수 있지?","do":"넷 쪽으로 하나를 옮기고 다른 쪽의 변화를 본다.","see":"4 + 3 = 5 + 2를 보이고 옮긴 하나를 되돌린다.","back":42,"path":1,"accent":"#ffdb89","help":2},"44":{"title":"함께 올라간 빛","q":"같던 두 접시에 둘씩 더 놓으면 어떻게 될까?","do":"양쪽에 다섯씩 두고 한 쌍씩 두 번 더 놓는다.","see":"둘 다 일곱이어서 균형이 남는다고 예측한다.","back":41,"path":1,"accent":"#ffdb89","help":2},"45":{"title":"동시에 사라진 셋","q":"같은 수에서 셋씩 덜면 어느 쪽이 가벼울까?","do":"양쪽 여덟에서 셋씩 가린 뒤 한쪽만 가린 경우와 비교한다.","see":"둘 다 다섯일 때와 한쪽만 다섯일 때를 구별한다.","back":44,"path":2,"accent":"#8adaf8","help":2},"46":{"title":"가려진 접시","q":"셋과 상자 하나가 아홉과 같다면 상자에는 몇 개일까?","do":"양쪽에서 보이는 셋씩을 덜어 내고 상자만 남긴다.","see":"남은 여섯을 넣어 3 + 6 = 9를 확인한다.","back":45,"path":3,"accent":"#cbb6ff","help":2},"47":{"title":"한 번 옮기면","q":"여덟과 넷이 같아지려면 몇 개를 건넬까?","do":"많은 쪽에서 하나씩 옮기며 차이만 짝으로 표시한다.","see":"차이가 4, 2, 0으로 줄고 두 번 옮기면 여섯씩 됨을 보인다.","back":8,"path":2,"accent":"#8adaf8","help":1},"48":{"title":"같은 상자 두 개","q":"같은 수가 든 상자 둘에 열둘을 나눠 넣으려면?","do":"한 쌍씩 갈라 양쪽 상자에 같은 수가 담기게 한다.","see":"한 상자에 여섯을 넣고 두 상자를 열어 열둘을 복원한다.","back":16,"path":1,"accent":"#ffdb89","help":2},"49":{"title":"사라진 첫 장면","q":"셋을 받고 둘을 건넨 뒤 여덟이면 처음은 몇 개일까?","do":"마지막에 준 둘부터 되찾고 그 전에 받은 셋을 돌려보낸다.","see":"처음 일곱에서 7, 10, 8을 순서대로 재생한다.","back":17,"path":2,"accent":"#8adaf8","help":2},"50":{"title":"저울에 남은 비밀","q":"똑같은 주머니 둘과 낱개 둘이 열둘이면 한 주머니에는?","do":"양쪽에서 둘씩 덜고 남은 열을 같은 두 묶음으로 나눈다.","see":"다섯씩 두 주머니와 둘을 모아 열둘로 검산한다.","back":48,"path":3,"accent":"#cbb6ff","help":2},"51":{"title":"다시 온 노란빛","q":"노랑 하나, 파랑 둘이 반복되면 일곱째는 무슨 색일까?","do":"처음으로 돌아오는 곳마다 세 빛을 한 꾸러미로 묶는다.","see":"두 꾸러미 뒤 첫 빛은 노랑이고 다음 두 빛은 파랑이라고 말한다.","back":6,"path":3,"accent":"#cbb6ff","help":1},"52":{"title":"소리가 된 무늬","q":"긴 소리 한 번, 짧은 소리 두 번을 네 번 반복하면?","do":"한 묶음씩 손뼉을 치고 소리마다 빛 하나를 그린다.","see":"묶음 네 개와 소리 열두 번을 구분하고 다시 손뼉으로 읽는다.","back":51,"path":1,"accent":"#ffdb89","help":1},"53":{"title":"두 칸씩 자라는 길","q":"3에서 매번 두 칸씩 간다면 세 번째 도착점은 어디일까?","do":"3을 출발점에 놓고 5, 7을 거쳐 다음 위치를 짚는다.","see":"9를 찾고 두 칸씩 되돌아가 3을 확인한다.","back":14,"path":2,"accent":"#8adaf8","help":1},"54":{"title":"사라진 발자국","q":"네 칸씩 뛴 길에서 6과 14 사이의 표지는 무엇일까?","do":"앞에서 네 칸, 뒤에서 네 칸을 따라가 같은 자리를 찾는다.","see":"10을 넣고 양쪽의 간격이 똑같다고 말한다.","back":53,"path":2,"accent":"#8adaf8","help":1},"55":{"title":"계단이 하나 자라면","q":"한 층씩 한 칸 더 긴 줄을 붙이면 네 층에는 몇 개가 있을까?","do":"한 칸, 두 칸, 세 칸을 쌓은 뒤 네 칸짜리 줄을 더한다.","see":"세 층의 여섯과 새 줄의 넷을 구별해 모두 열이라고 말한다.","back":39,"path":3,"accent":"#cbb6ff","help":1},"56":{"title":"두 배가 되는 숲","q":"가지 끝의 빛마다 둘씩 새로 갈라지면 몇 개가 될까?","do":"한 빛에서 둘, 넷, 여덟으로 갈라지는 길의 맨 끝만 짚는다.","see":"다음 끝은 열여섯이고 거꾸로 짝지으면 다시 여덟임을 보인다.","back":16,"path":1,"accent":"#ffdb89","help":1},"57":{"title":"기계 안의 약속","q":"빛 둘을 넣으면 다섯, 넷을 넣으면 일곱이 나와. 여섯은?","do":"항상 같은 수만큼 더하는 기계에서 입구와 출구를 나란히 본다.","see":"매번 셋이 더해져 아홉이 나오고, 열이 나오려면 일곱을 넣는다.","back":53,"path":3,"accent":"#cbb6ff","help":1},"58":{"title":"말을 따라 걷는 빛","q":"일곱에서 넷 앞으로, 둘 뒤로 가면 어디에 멈출까?","do":"한 명은 말로 길을 안내하고 다른 한 명은 수직선에 표시한다.","see":"7, 11, 9를 남기고 도착점에서 방향을 바꿔 출발점을 찾는다.","back":49,"path":2,"accent":"#8adaf8","help":1},"59":{"title":"끝이 같은 두 이야기","q":"열둘에 닿는 서로 다른 이야기를 지을 수 있을까?","do":"9에서 셋을 받는 이야기와 15에서 셋을 주는 이야기를 겹친다.","see":"두 이야기의 시작과 방향은 다르고 끝은 같음을 식으로 옮긴다.","back":42,"path":1,"accent":"#ffdb89","help":1},"60":{"title":"내가 비추는 수학","q":"그림을 못 보는 친구도 내 말만 듣고 같은 수를 만들까?","do":"두 봉투와 일곱에서 셋이 와 한 봉투가 더 생기는 밤을 들려준다.","see":"친구가 27, 30을 재현하면 수나 방향 하나를 바꿔 새 이야기를 낸다.","back":59,"path":2,"accent":"#8adaf8","help":1},"units":["한 점에서 열 묶음까지","봉투가 하나에서 둘로","열씩 뛰어 백까지","모양과 길이의 단위","같음과 균형","규칙과 수 이야기"],"bridge":"/number/scenes/41-1.webp"}</script>
+<script>
+const DATA=JSON.parse(document.getElementById('data').textContent),stage=document.getElementById('stage'),map=document.getElementById('map');
+const seq=Array.from({length:60},(_,i)=>i+1);
+const routes=[['차례대로',...seq],...['빛과 봉투','길과 시간','모양과 비밀'].map((s,j)=>[s,...seq.filter(n=>DATA[n].path===j+1)])];
+const key='bichum-volume-2-v1';const init=()=>({version:3,lengthEdition:1,balanceEdition:1,route:0,n:1,mode:'story',record:{},end:0,flow:0});
+let state=init(),saved=true,covered=false,mine=null;
+try{const raw=JSON.parse(localStorage.getItem(key));if(raw&&seq.includes(raw.n)&&raw.record&&routes[raw.route])state=raw}catch(e){saved=false}
+if(state.version!==3){
+ if(state.end||seq.slice(10,20).every(n=>state.record[n]?.solved)&&state.record[state.n]?.win){state.n=21;state.end=0;state.mode='story';state.flow=0}
+ state.version=3;
+}
+if(!state.lengthEdition){
+ for(let i=31;i<=40;i++){const r=state.record[i];if(r){r.step=Math.min(5,Math.max(0,(r.step||0)*2));r.read=false}}
+ state.lengthEdition=1;
+}
+// The old short stories had an opening, a hint and a conclusion.
+function balanceStep(n,step,edition){
+ return n>=41&&n<=50&&!edition ? ([0,2,5][step]??step) : step
+}
+if(!state.balanceEdition){
+ for(let n=41;n<=50;n++){const r=state.record[n];if(r)r.step=balanceStep(n,r.step??0,0)}
+ state.balanceEdition=1;
+}
+const deep=new URL(location.href),lesson=Number(deep.searchParams.get('lesson'));
+if(seq.includes(lesson)){
+ if(lesson!==state.n||state.end||state.mode!=='story'){state.n=lesson;state.mode='story';state.end=0;state.flow=0}
+ deep.searchParams.delete('lesson');try{history.replaceState(null,'',deep)}catch(e){}
+}
+
+const labTasks=[
+ [20,21,'두 봉투 옆에 새 빛 한 개를 불러 봐.'],
+ [29,30,'하나를 더하고 세 번째 봉투를 닫아 봐.'],
+ [32,42,'낱개는 그대로 두고 한 봉투만 더해 봐.'],
+ [24,42,'24에서 42로 바꿔 봐. 봉투와 낱개가 어떻게 달라질까?'],
+ [45,45,'한 봉투만 열어 봐. 빛은 여전히 45개일까?'],
+ [48,53,'다섯을 더해 53을 만들어 봐. 어디서 새 봉투를 닫을까?'],
+ [60,56,'친구에게 낱개 넷을 주려면 무엇부터 열까?'],
+ [67,78,'한 봉투와 낱개 하나를 더해 봐. 순서를 바꿔도 같을까?'],
+ [73,100,'빈자리에 빛을 더해 한 상자를 완성해 봐.'],
+ [99,100,'딱 하나가 모자라. 빛을 더하고 두 번 묶어 봐.']
+];
+let kit;
+function openLab(){
+ const [start]=labTasks[state.n-21];
+ kit={b:0,p:Math.floor(start/10),u:start%10,prev:[]};
+ updateLab('어떻게 바뀔지 먼저 상상해 봐.');
+ if(!map.open)map.showModal();map.scrollTop=0
+}
+function changeLab(op){
+ const {b,p,u,prev}=kit;
+ const nums=[b,p,u], changes=[[0,0,1],[0,0,-1],[0,1,0],[0,-1,0],[0,1,-10],[0,-1,10],[1,-10,0],[-1,10,0]];
+ if(op===8){if(prev.length)[kit.b,kit.p,kit.u]=prev.pop();updateLab('한 번 되돌렸어.');return}
+ const [B,P,U]=nums.map((k,i)=>k+changes[op][i]);
+ if(Math.min(B,P,U)<0||B*100+P*10+U>100)return;
+ prev.push(nums);kit.b=B;kit.p=P;kit.u=U;
+ const notes=['한 개가 새로 왔어.','한 개를 보냈어.','빛 열 개가 한 봉투에 담겨 왔어.','열 개를 한꺼번에 보냈어.','낱개 열이 한 봉투로 변했어.','한 봉투가 낱개 열로 변했어.','열 봉투를 한 상자에 담았어.','한 상자를 열 봉투로 풀었어.'];
+ updateLab(notes[op])
+}
+function updateLab(note){
+ const {b,p,u,prev}=kit,n=state.n,total=b*100+p*10+u;
+ const [start,goal,prompt]=labTasks[n-21];
+ const ok=total===goal&&(n===25?p===3&&u===15:p<10&&u<10);
+ const options=['낱개 +1','낱개 −1','한 봉투 +10','한 봉투 −10','열 개 묶기','봉투 열기','열 봉투 담기','상자 열기'];
+ const enabled=[total<100,u>0,total<=90,p>0,u>=10,p>0,p>=10,b>0];
+ const view=`<div class="labcols">
+ <div><span>상자</span><div class="holder">${b?'<div class="box100">100</div>':''}</div><b>${b}</b></div>
+ <div><span>봉투</span><div class="holder"><div class="envelopes">${times(p,()=>'<i></i>')}</div></div><b>${p}</b></div>
+ <div><span>낱개</span><div class="holder"><div class="dots ${u>40?'many':''}">${times(u,()=>'<i></i>')}</div></div><b>${u}</b></div></div>`;
+ const suggest=ok?(n===25?'세 봉투와 열다섯, 여전히 45야. 다시 묶어 볼래?':b?'한 상자, 따로 남은 봉투와 낱개는 0개씩. 100이야! 상자를 다시 열어 봐.':`${p}봉투와 낱개 ${u}개. 모두 ${total}개야! 거꾸로 돌아갈 수 있을까?`):p===10?'열 봉투가 모였어. 어디에 담을까?':u>=10?'낱개가 열 개 이상이야. 한 봉투로 묶을 수 있어.':note;
+ map.innerHTML=`<div class="row top"><h2 id="map-title">${n}강 · 직접 묶어 보기</h2><button class="icon" aria-label="닫기" onclick="map.close()">×</button></div>
+ <div class="lab"><p class="tip">${prompt}</p>${view}
+ <div class="total" aria-live="polite">빛 ${total}개</div>
+ <p class="hintline">${suggest}</p>
+ <div class="labkeys">${options.map((t,i)=>`<button class="btn ${(i===4||i===6)&&enabled[i]?'primary':''}" onclick="changeLab(${i})" ${enabled[i]?'':'disabled'}>${t}</button>`).join('')}</div>
+ <div class="row">${prev.length?textbtn('한 번 뒤로','changeLab(8)'):''}${textbtn('처음 수로','openLab()')}${btn('수업으로','map.close()')}</div></div>`;
+}
+
+let measureState;
+function openMeasure(){
+ measureState={a:0,b:0,unit:1,marks:[],f:0};
+ renderMeasure();if(!map.open)map.showModal();map.scrollTop=0;
+}
+function moveMeasure(key,num){
+ const r=measureState;
+ if(key==='change'){r.unit=num;r.a=0}
+ else if(key==='gap'){if(!r.marks.includes(num))r.marks.push(num)}
+ else if(key==='flip'){r.a=num;r.b=0}
+ else if(key==='step'){r.a+=num;if(r.a===10||r.a===12)r.marks.push(r.unit)}
+ else r[key]+=num;
+ renderMeasure();
+}
+function renderMeasure(){
+ const n=state.n,{a,b,unit,marks}=measureState;
+ let info='',q='',view='',status='',buttons='',solved=false;
+ const action=(title,key,v,off=false,on=false)=>`<button class="btn${on?' primary':''}" ${off?'disabled':''} onclick="moveMeasure('${key}',${v})">${title}</button>`;
+ const rail=(x,y,len,w)=>stroke(x,y,x+len*w,y)+times(len+1,j=>stroke(x+j*w,y-9,x+j*w,y+9));
+ const boxes=(x,y,len,w,h,cl,on=len)=>times(len,j=>seg(x+j*w,y,w-2,h,j<on?cl:line,j<on?(cl===warm?'#473722':'#1a4254'):'none',4)+(j<on?dot(x+(j+.5)*w-1,y+h/2,cl,Math.min(h/6,w/6)):''));
+ const limit=x=>stroke(x,24,x,254,line,'5 7');
+ const tip=(x,y,s,cl=cool)=>label(x,y,s,cl,26);
+ const rim=(x,y,w,h,g,start,len)=>{
+   const pts=[];for(let j=0;j<w;j++)pts.push([x+g*j,y]);
+   for(let j=0;j<h;j++)pts.push([x+g*w,y+g*j]);
+   for(let j=0;j<w;j++)pts.push([x+g*(w-j),y+g*h]);
+   for(let j=0;j<h;j++)pts.push([x,y+g*(h-j)]);
+   const pt=i=>pts[(start+i)%pts.length];
+   return times(pts.length,i=>stroke(...pt(i),...pt(i+1),i<len?warm:line)+dot(...pt(i),warm,5,i>=len))+dot(...pt(len),mint,9)+tip(pt(0)[0],pt(0)[1]-23,'시작',mint)
+ };
+ switch(n){
+ case 31:{
+   q='두 문 사이를 타일로 덮어 봐. 긴 띠로 바꾸면 몇 번이면 될까?';
+   view=limit(60)+limit(640)+boxes(60,53,10,58,54,warm)+boxes(60,165,10/unit,58*unit,54,cool,a/unit);
+   solved=marks.includes(1)&&marks.includes(10);
+   status=`${unit}칸짜리 ${a/unit}장 · 지나온 길 ${a}칸`;
+   info=solved?'같은 길을 작은 타일 열 장, 긴 띠 한 장으로 쟀어.':a===10?'문에 닿았어. 이제 다른 길이의 타일을 골라 봐.':'두 문은 그대로 두고 재는 물건만 바꿔 봐.';
+   buttons=[1,2,5,10].map(x=>action(x+'칸짜리','change',x,false,x===unit)).join('')+action('한 장 놓기','step',unit,a>=10);
+   break}
+ case 32:{
+   const dx=3-a;q='파란 리본을 밀어서 두 리본의 왼쪽 끝을 맞춰 봐.';
+   view=limit(100)+limit(480)+boxes(100,49,5,76,57,warm)+boxes(100+dx*76,168,3,76,57,cool);
+   solved=dx===0;status=solved?'노란 리본이 두 칸 더 길어.':dx===2?'오른쪽 끝이 같아졌어.':'두 리본의 출발선을 살펴봐.';
+   info=solved?'오른쪽 끝끼리 맞춰도 두 칸 차이가 보일까?':'리본을 밀면 위치가 바뀌어. 리본이 줄어들었을까?';
+   buttons=action('← 한 칸','a',1,dx===0)+action('한 칸 →','a',-1,dx===3);break}
+ case 33:{
+   q='바람이 들어오는 세 틈을 막아 봐.';
+   view=rail(70,211,7,80)+times(7,i=>{
+     const j=(i+1)/2,filled=marks.includes(j);
+     return (i%2?tip(110+80*i,67,j)+boxes(70+80*i,89,1,80,79,cool,Number(filled)):boxes(70+80*i,89,1,80,79,warm));
+   });
+   solved=marks.length===3;status=`타일 ${4+marks.length}장 · 남은 틈 ${3-marks.length}곳`;
+   info=solved?'네 장 사이에 세 장을 놓으니 일곱 칸이 딱 맞아.':'한 장의 끝에서 다음 한 장이 시작해.';
+   buttons=[1,2,3].map(j=>action(j+'번 틈 채우기','gap',j,marks.includes(j))).join('');break}
+ case 34:{
+   q='한 걸음의 크기를 바꾸며 두 문 사이를 걸어 봐.';
+   view=limit(50)+limit(650)+boxes(50,40,12,50,51,warm)+boxes(50,138,12/unit,50*unit,51,cool,a/unit)+tip(350,245,`${12-a}칸 남았어`);
+   status=`한 걸음에 ${unit}칸 · 지금 ${a/unit}걸음`;
+   solved=[1,2,3].every(v=>marks.includes(v));info=solved?'한 칸씩 12번, 두 칸씩 6번, 세 칸씩 4번이면 같은 문에 닿아.':a===12?'도착했어. 발 크기를 바꿔 다시 걸어 봐.':'작은 발 몇 개가 한 걸음에 들어갈까?';
+   buttons=[1,2,3].map(v=>action(v+'칸씩','change',v,false,v===unit)).join('')+action('한 걸음','step',unit,a>=12);break}
+ case 35:{
+   const left=3+a;q='막대 끝이 다른 숫자를 가리켜도 길이는 같을까?';
+   view=rail(50,155,12,50)+times(13,i=>tip(50+50*i,204,i,i===left||i===left+6?warm:cool))+
+   seg(50+50*left,52,300,38,cool,'#1c475a',6)+boxes(50+50*left,99,6,50,40,warm,b);
+   solved=b===6;status=`${left}에서 ${left+6}까지 · 센 간격 ${b}개`;
+   info=solved?'여섯 칸이야. 막대를 옮긴 뒤에도 여섯 칸이 그대로인지 봐.':'눈금과 눈금 사이를 한 칸씩 밝혀 봐.';
+   buttons=action('← 왼쪽','a',-1,left===0)+action('한 칸 세기','b',1,b===6)+action('오른쪽 →','a',1,left===6);break}
+ case 36:{
+   const ang=90-45*a,r=ang*Math.PI/180;q='모퉁이를 펴면 색 길의 길이가 달라질까?';
+   view=boxes(124,209,3,46,33,warm)+`<g transform="translate(262 225.5) rotate(${-ang})">${boxes(0,-16.5,4,46,33,cool)}</g>`+stroke(124,225.5,262+184*Math.cos(r),225.5-184*Math.sin(r),mint,'6 7')+dot(262,225.5,lav,7)+tip(546,78,'노랑 3칸',warm)+tip(546,124,'파랑 4칸',cool);
+   solved=a===2;status='색 길을 따라 일곱 칸';info=solved?'이제 두 끝을 이은 점선과 색 길이 포개졌어.':'두 끝을 바로 잇는 점선은 어떻게 바뀔까?';
+   buttons=action('길 펴기','a',1,a===2)+action('길 접기','a',-1,a===0);break}
+ case 37:{
+   q='초록빛을 따라 한 바퀴 돌아 봐. 네 변의 길이를 모두 셀 수 있을까?';
+   view=rim(210,90,4,2,70,b?4:0,a);solved=a===12;
+   status=`지나온 길 ${a}칸`;info=solved?'처음 자리에 도착했어. 둘레는 열두 칸이야.':'모퉁이에서는 방향만 달라져. 걸음은 한 칸씩 세어 봐.';
+   buttons=action('한 칸 걷기','a',1,a===12)+action('한 칸 뒤로','a',-1,!a)+action('시작점 바꾸기','b',b?-1:1);break}
+ case 38:{
+   q='바닥에는 타일, 바깥에는 막대를 놓아 봐.';
+   view=times(3,i=>boxes(230,57+i*60,4,60,58,cool,i<a?4:0))+rim(230,56,4,3,60,0,b);
+   status=`타일 ${4*a}장 · 막대 ${b}개`;solved=a===3&&b===14;
+   info=solved?'넓이는 타일 열두 장만큼, 둘레는 막대 열네 개만큼이야.':'안쪽 한 줄과 바깥쪽 한 변에 각각 무엇이 필요해?';
+   buttons=action('한 줄 깔기','a',1,a===3)+action('한 변 두르기','b',b===0||b===7?4:3,b===14);break}
+ case 39:{
+   q='판을 돌려 보고 다시 한 줄로 놓아 봐. 바깥 길은 어떻게 될까?';
+   const w=[5,2,10][a],h=10/w,g=a===1?41:54,x=350-w*g/2,y=144-h*g/2;
+   view=times(h,i=>boxes(x,y+i*g,w,g,g-2,cool))+seg(x-4,y-4,w*g+6,h*g+6,warm,'transparent',4)+tip(x+(a===1?1.5:.5)*g,y+g/2+9,'★',warm);
+   solved=a===2;status=`타일 10장 · 둘레 ${(w+h)*2}칸`;info=solved?'다섯 장씩 두 줄의 둘레는 14칸, 한 줄의 둘레는 22칸이야.':'판을 통째로 돌리면 별은 어디에 있을까?';
+   buttons=action('두 줄','flip',0,false,a===0)+action('판 돌리기','flip',1,false,a===1)+action('한 줄로 놓기','flip',2,false,a===2);break}
+ case 40:{
+   q='윗길을 늘리거나 아랫길을 줄여 두 끝을 맞춰 봐.';
+   view=limit(94)+boxes(94,48,5,64,56,warm)+boxes(414,48,a,64,56,mint)+boxes(94,163,8-b,64,56,cool)+stroke(94+(8-b)*64,26,94+(8-b)*64,241,mint,'4 6');
+   solved=a+b===3;status=`윗길 ${5+a}칸 · 아랫길 ${8-b}칸`;
+   info=solved?`5 + ${a} = 8 − ${b}. 두 길이 같아졌어! 다른 방법도 찾아볼까?`:'서로 짝을 못 만난 칸을 먼저 찾아봐.';
+   buttons=action('위에 한 칸 더','a',1,solved)+action('아래서 한 칸 빼기','b',1,solved);break}
+ }
+ map.innerHTML=`<div class="row top"><h2 id="map-title">${n}강 · 직접 재어 보기</h2><button class="icon" aria-label="닫기" onclick="map.close()">×</button></div>
+ <div class="lab measure"><p class="tip">${q}</p>
+ <svg class="measureboard" viewBox="0 0 700 280" role="img" aria-label="${status}"><defs><filter id="haze2" x="-130%" y="-130%" width="360%" height="360%"><feGaussianBlur stdDeviation="10"/></filter></defs>${view.replaceAll('#haze)','#haze2)')}</svg>
+ <div class="total" aria-live="polite">${status}</div><p class="hintline">${info}</p><div class="row measurekeys">${buttons}</div>
+ <div class="row">${textbtn('처음부터 재기','openMeasure()')}${btn('수업으로','map.close()')}${solved?btn('수수께끼','map.close();mode(&quot;quiz&quot;)','btn primary'):''}</div></div>`;
+}
+
+function progressDialog(){
+ map.innerHTML=`<div class="row top"><h2 id="map-title">진도 옮기기</h2><button class="icon" aria-label="닫기" onclick="map.close()">×</button></div>
+ <p class="tip">이전 주소에서 진도 파일을 저장한 뒤 새 주소의 수업 지도에서 그 파일을 불러와. 파일에는 수업 번호와 학습 기록만 들어 있어.</p>
+ <div class="row actions">${btn('진도 파일 저장','saveProgress()')}${btn('파일 불러오기',"document.getElementById('pick-progress').click()")}</div>
+ <input hidden id="pick-progress" type="file" accept=".json,application/json" onchange="importProgress(this.files[0])">
+ <p class="tip" role="status" id="progress-msg"></p><div class="row actions">${btn('수업 지도로','openMap()')}</div>`;
+ map.scrollTop=0
+}
+function saveProgress(){
+ const data=JSON.stringify({type:'bichum-number',version:1,balanceEdition:state.balanceEdition,record:state.record,n:state.n,route:state.route,mode:state.mode});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='Bichum-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ document.getElementById('progress-msg').textContent='저장한 파일은 새 주소에서 불러올 수 있어.'
+}
+let transferred=null;
+async function importProgress(f){
+ if(!f)return;
+ let msg=document.getElementById('progress-msg');transferred=null;
+ try{
+   if(f.size>160000)throw Error();
+   let data=JSON.parse(await f.text());
+   if(data.type!=='bichum-number'||data.version!==1||!seq.includes(data.n)||!Number.isInteger(data.route)||!routes[data.route]||!['story','book','quiz','make'].includes(data.mode)||!data.record||typeof data.record!=='object'||Array.isArray(data.record))throw Error();
+   const fresh=init();fresh.lengthEdition=1;
+   fresh.n=data.n;fresh.route=data.route;fresh.mode=data.mode;
+   for(let n of seq){
+     const row=data.record[n];if(row===undefined)continue;
+     const ok=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+     if(!row||!ok(row.step,0,count(n)-1)||!ok(row.index,0,1000000)||!ok(row.level,0,1)||!ok(row.tries,0,2))throw Error();
+     const [lo,hi]=spec(n);
+     let r={step:balanceStep(n,row.step,data.balanceEdition),level:row.level,index:row.index,tries:row.tries};
+     if(ok(row.part,0,mathLanguage.size(n)-1))r.part=row.part;
+     for(let name of ['read','solved','assisted','win'])r[name]=row[name]===true;
+     if(ok(row.make,lo,hi))r.make=row.make;
+     r.miss=Array.isArray(row.miss)?row.miss.filter(v=>ok(v,0,100)&&v!==task(n,value(n,r.index),false,r.level===1)[2]).slice(0,2):[];
+     const cur=state.record[n];
+     if(cur?.solved&&!r.solved)fresh.record[n]={...cur,part:r.part??cur.part};
+     else if(cur&&r.part===undefined&&(!r.read&&!r.step&&!r.solved&&!r.assisted&&!r.win&&!r.index&&n<=30||n>30&&!r.read&&!r.step&&!r.solved&&!r.assisted&&!r.win&&r.index<=1))fresh.record[n]=cur;
+     else fresh.record[n]={...r,part:r.part??cur?.part,read:r.read||!!cur?.read};
+   }
+   transferred=fresh;
+   msg.innerHTML=`${data.n}강에서 이어 갈까? 두 곳에서 혼자 푼 기록을 모두 남기고, 겹치는 수업은 불러온 장면부터 시작해.<br><br>${btn('이어서 배우기','acceptProgress()','btn primary')}`;
+ }catch{msg.textContent='비춤 수학에서 저장한 진도 파일인지 확인해 줘.'}
+}
+function acceptProgress(){
+ if(!transferred)return;
+ state={...transferred,record:{...state.record,...transferred.record}};transferred=null;
+ mine=null;covered=false;map.close();show(true);
+}
+
+function persist(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){saved=false}}
+const record=n=>state.record[n]??={step:0,read:false,solved:false,level:0,assisted:false,index:n>30?1:0,tries:0};
+const rec=()=>record(state.n);const item=()=>DATA[state.n];
+const badge=()=>'<div class="chip"><b>'+state.n+'강</b>'+item().title+'</div>';
+const chev=d=>'<svg viewBox="0 0 24 24"><path d="'+(d?'m9 5 7 7-7 7':'m15 5-7 7 7 7')+'"/></svg>';
+function btn(label,act,style='btn'){return '<button class="'+style+'" onclick="'+act+'">'+label+'</button>'}
+const call=(label,act)=>btn(label+chev(true),act,'btn primary');
+const back=act=>'<button aria-label="이전 장면" class="icon" onclick="'+act+'">'+chev(false)+'</button>';
+const textbtn=(s,act)=>btn(s,act,'text');
+const count=n=>n>50?3:6;
+const block=u=>{const items=seq.slice(u*10,u*10+10);return state.route?[...items.filter(n=>DATA[n].path===state.route),...items.filter(n=>DATA[n].path!==state.route)]:items};
+const ordered=()=>DATA.units.flatMap((s,i)=>block(i));
+function following(){const o=ordered(),j=o.indexOf(state.n);return o.slice(j+1).find(n=>!record(n).solved)}
+function go(n,m='story'){mine=null;covered=false;state.end=0;state.n=n;state.mode=m;show(true)}
+function mode(m){go(state.n,m)}
+function fast(){return !!(state.flow>=2&&!rec().assisted&&!rec().level&&following()&&!record(following()).assisted)}
+function next(allow=false){const n=following();if(n)go(n,allow&&fast()?'quiz':'story');else if(!rec().solved)mode('quiz');else{state.end=1;show(true)}}
+function turn(k){rec().step=Math.max(0,Math.min(count(state.n)-1,k));if(k===count(state.n)-1)rec().read=true;mode('book')}
+function labelNext(){return following()?following()+'강으로':'마지막 이야기'}
+function maskPic(){covered=!covered;touchStory.cover(covered)}
+function scene(n,i){
+ let v=DATA[n];
+ if(n<=40){
+  const [s,q]=v.words[i],pic=v.images?`<img alt="${v.alt[i]}" class="illu" src="${v.images[i]}">`:chart(early(n,i));
+  return {s,q,pic};
+ }
+ if(balance.includes(n))return balance.scene(n,i);
+ const t=task(n,spec(n)[2],i>0,false);
+ const pic=chart(t[5]);
+ const [s,q]=[[t[0],v.q],[t[3],t[1]],[t[4],n===60?'이제 네가 만든 이야기를 누군가에게 들려줄래?':'그림을 가리고, 어떻게 알았는지 이야기해 줄래?']][i];
+ return {s,q,pic}
+}
+function bookView(){
+ const n=state.n,i=rec().step,{s,q,pic}=scene(n,i),last=i===count(n)-1;
+ const act=last?"mode('quiz')":"turn("+(i+1)+")";
+ const progress=times(count(n),j=>'<button class="'+(i>j?'past':i===j?'now':'')+'" onclick="turn('+j+')" aria-label="'+(j+1)+'번째 장면" aria-current="'+(i===j?'step':'false')+'"></button>');
+ return badge()+'<nav class="steps" aria-label="장면 선택">'+progress+'</nav>'+
+ touchStory.layout(pic,s,q)+
+ '<div class="row actions scene-nav">'+(i?back('turn('+(i-1)+')'):'')+btn('그림 가리기','maskPic()','btn mask-toggle')+call(last?'수수께끼 풀기':'다음 장면',act)+'</div>'+
+ (last&&following()?textbtn(labelNext()+' →','next()'):'')+
+ (n===1&&!i?'<div class="row intro-links">'+textbtn('열씩 묶어 백까지 · 21강','go(21)')+textbtn('모양과 길이의 단위 · 31강','go(31)')+textbtn('같음과 균형 · 41강','go(41)')+'</div>':'');
+}
+function showEnd(){const left=ordered().filter(n=>!record(n).solved);return '<div class="chip">마지막 이야기</div>'+chart(packs(2,179,95,124)+group(515,95,7))+'<p class="prompt">두 봉투와 일곱 빛이 있었어. 셋이 찾아왔지.</p><h1>그림을 보지 못한 친구에게<br>어떻게 들려줄래?</h1><p class="note">시작과 변화와 끝을 들려주고, 이번엔 친구가 만든 길을 걸어 봐.</p><div class="row actions">'+call('내가 문제 만들기',"mode('make')")+(left.length?btn(left[0]+'강 이어서 풀기','go('+left[0]+')'):'')+btn('수업 지도','openMap()')+'</div>'}
+function openMap(unit=Math.floor((state.n-1)/10)){
+ const r=state.route,list=block(unit),hot=list.filter(n=>!r||DATA[n].path===r),total=routes[0].slice(1).filter(n=>record(n).solved).length;
+ map.innerHTML='<div class="row top"><h2 id="map-title">수업 지도</h2><button autofocus aria-label="닫기" class="icon" onclick="map.close()">×</button></div>'+
+ '<div class="unitnav">'+DATA.units.map((name,i)=>btn(`${i*10+1}–${i*10+10}`,`openMap(${i})`,unit===i?'chosen':'')).join('')+'</div>'+
+ '<h3>'+mathLanguage.units[unit]+'</h3><p class="small">어떤 이야기가 끌려? 길을 고르면 이 단원에서 먼저 만날 수 있어.</p>'+
+ '<div class="paths">'+routes.map(([name],i)=>btn(name,`path(${i},${unit})`,i===r?'chosen':'')).join('')+'</div>'+
+ '<p class="small">'+hot.join(' → ')+'강'+(r?'부터 보고, 남은 이야기로 이어져.':'')+'</p><div class="lessons">'+
+ list.map(n=>{const v=record(n);return btn('<strong style="color:'+DATA[n].accent+'">'+n+'</strong><span>'+DATA[n].title+'<small>'+languageData[n-1].words+'</small><small>'+mathLanguage.progress(n,v)+'</small></span>',"map.close();if(state.end||state.mode!=='story'||state.n!=="+n+"||state.n===1)go("+n+")",n===state.n?'here':'')}).join('')+
+ '</div><div class="footer"><div class="small" id="save">혼자 푼 수수께끼 '+total+' / 60<span><br>'+(saved?'이 브라우저에만 진도가 남아.':'창을 닫으면 진도가 사라질 수 있어.')+'</span></div>'+btn('진도 초기화','resetAsk()','btn')+'</div>';
+ map.insertAdjacentHTML('beforeend','<div class="row transfer">'+btn('진도 옮기기','progressDialog()','')+'<a href="/#apps">비춤 연구소</a></div>');
+ if(!map.open)map.showModal();map.scrollTop=0
+}
+function path(i,u){state.route=i;const seq=block(u),n=seq.find(n=>!record(n).solved)??seq[0];map.close();go(n)}
+function resetAsk(){map.innerHTML='<h2 id="map-title">진도를 지우고 처음부터 볼까?</h2><p class="tip">이 브라우저의 비춤 수학 1~60강 기록을 지워.</p><div class="row actions">'+btn('돌아가기','openMap()')+btn('진도 지우기','mathLanguage.clear();mine=null;covered=false;state=init();map.close();show(true)')+'</div>';map.scrollTop=0}
+function review(){
+ const n=item().back,j=DATA[n].help;
+ const {pic,s,q}=scene(n,j);
+ map.innerHTML='<div class="row top"><h2 id="map-title">'+n+'강 · '+DATA[n].title+'</h2><button class="icon" onclick="map.close()" aria-label="닫기">×</button></div><div class="review">'+pic+'</div><p class="prompt">'+s+'</p><p class="note">'+q+'</p><div class="row actions">'+call(state.n+'강 문제로 돌아가기','map.close()')+'</div>';
+ map.showModal();map.scrollTop=0
+}
+
+</script>
+<script>
+const warm='#ffda8c',cool='#88d7ef',lav='#cbb6ff',mint='#83e2c8',line='#71839e';
+const seg=(x,y,w,h,stroke=line,fill='transparent',radius=14)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+radius+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>';
+const stroke=(x,y,X,Y,cl=line,dash='')=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+cl+'" stroke-width="2" stroke-dasharray="'+dash+'"/>';
+const label=(x,y,t,cl=warm,sz=30)=>'<text x="'+x+'" y="'+y+'" fill="'+cl+'" font-size="'+sz+'" text-anchor="middle">'+t+'</text>';
+const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+function dot(x,y,cl=warm,r=11,empty=false){return empty?'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="#899ab2" stroke-width="2" fill="#131c2a"/>':'<g transform="translate('+x+' '+y+')"><circle r="'+(r*3)+'" fill="'+cl+'" opacity=".34" filter="url(#haze)"/><circle r="'+(r+2)+'" fill="'+cl+'"/><circle r="'+(r*.76)+'" fill="#fffaf3"/></g>'}
+function bag(x,y,w,id=''){const h=w*.61;return seg(x-w/2,y-h/2,w,h,warm,'#352920',9)+[-1,1].map(v=>stroke(x+v*(w/2-2),y-h/2+4,x,y+h*.12,warm)+stroke(x+v*(w/2-2),y+h/2-5,x-v*12,y,warm)).join('')+label(x,y-h/2-15,id,warm,25)}
+function group(x,y,n,cl=cool,m=5,g=45,r=10){return times(n,i=>dot(x+(i%m-(Math.min(n-Math.floor(i/m)*m,m)-1)/2)*g,y+((Math.floor(i/m)-(Math.ceil(n/m)-1)/2)*g),cl,r))}
+function board(x,y,n,cc=warm,light=0){return seg(x-130,y-54,260,108,line,'#122036')+times(10,i=>dot(x-101+i%5*50,y-24+Math.floor(i/5)*48,i<n-light?cc:mint,10,i>=n))}
+function ruler(a,b,q){let w=570/(b-a);return stroke(65,85,635,85)+times(b-a+1,i=>stroke(65+i*w,77,65+i*w,96)+label(65+i*w,134,i+a===q?'?':a+i,i+a===q?warm:cool,25))}
+function chart(d){return '<div class="diagram"><svg aria-hidden="true" viewBox="0 0 700 190"><defs><filter id="haze" x="-130%" y="-130%" width="360%" height="360%"><feGaussianBlur stdDeviation="12"/></filter></defs>'+d+'</svg></div>'}
+const specs=[[1,9,1,'낱개'],[1,5,2,'빈칸'],[1,5,2,'더 보낼 빛'],[1,8,4,'걸음'],[1,5,5,'한쪽 걸음'],[2,10,8,'거울 앞의 빛'],[1,7,4,'들어온 빛'],[1,8,2,'빈칸'],[1,6,1,'빈칸'],[1,9,1,'보낸 빛']];
+function task(n,x,h=false,more=false){
+ if(n<11||n>20)return newTask(n,x,h,more);
+ let a=10-x,b=10+x,m=Math.floor(x/2),l=x-m;
+ switch(n){
+ case 11:return more?['한 봉투에 열 개씩 담았어.',b+'개를 묶으면 낱개는 몇 개 남을까?',x,'열 개를 한꺼번에 손으로 가려 봐.',b+'에서 열을 묶으면 낱개는 '+x+'개야.',h?board(181,95,10)+group(521,95,x):label(350,128,b,warm,87)]:
+ ['봉투 하나에 열 개가 들어 있어.','옆에 '+x+'개가 더 있으면 모두 몇 개일까?',b,'봉투 속 열부터 시작해서 옆의 빛을 이어 세어 봐.','열 개와 낱개 '+x+'개를 모으면 '+b+'개야.',(h?board(180,95,10):bag(182,95,174))+group(516,95,x)];
+ case 12:{let left=1+(x%4);let f=x+(more?left:2);return more?['빛 '+a+'개에 '+f+'개가 더 왔어.','먼저 열 칸을 채우면 밖에 몇 개가 남을까?',left,'들어갈 '+x+'개를 가려 봐.','새로 온 '+f+'개 중 '+x+'개가 들어가고 '+left+'개가 남았어.',(h?board(180,95,10,warm,x)+group(527,95,left):board(180,95,a)+group(527,95,f))]:
+ ['열 칸에 '+a+'개가 있어. 새 빛은 '+f+'개야.','새 빛을 몇 개 옮겨야 열 칸이 다 찰까?',x,'빈자리에 손가락을 하나씩 대 봐.','열 칸에서 '+a+'칸을 빼면 '+x+'칸이 비어 있어.',board(180,95,a)+(h?group(506,95,x,mint)+label(503,177,'여기까지만',mint,20):group(511,95,f))]}
+ case 13:{const f=3+x;return ['나에게 13개가 있어. '+f+'개를 선물할 거야.',more?'선물한 뒤 내게 몇 개가 남을까?':'밖의 셋을 먼저 주면 봉투에서 몇 개를 더 꺼낼까?',more?a:x,'먼저 '+f+'칸 중 세 칸을 채워. 나머지는 봉투에서 꺼내 봐.','밖의 셋과 안의 '+x+'개를 보내면 '+a+'개가 남아.',h?board(178,95,10,warm,x)+label(525,46,'선물',cool,21)+times(f,i=>dot(515+(i-(f-1)/2)*37,101,cool,9,i>2)):bag(196,96,174)+group(486,95,3)]}
+ case 14:{let origin=10+Math.floor((8-x)/2);return [more?'빛이 오른쪽으로 '+x+'칸 가서 '+(origin+x)+'에 도착했어.':'출발점은 10이야.',more?'어디에서 출발했을까?':'오른쪽으로 '+x+'칸 걸으면 어디일까?',more?origin:b,more?'도착점에서 왼쪽으로 '+x+'칸 돌아가 봐.':'10은 서 있던 자리야. 11에 도착해야 첫걸음이지.', (more?origin:10)+'에서 '+x+'칸을 뛰면 '+(more?origin+x:b)+'에 닿아.',ruler(10,20,more?origin:b)+dot(65+(more?x+origin-10:0)*57,85,cool,10)+(h?times(x,i=>'<path d="M'+(65+(more?origin-10:0)*57+i*57)+' 78 q28.5 -83 57 0" stroke="'+warm+'" stroke-width="3" fill="none"/>'):'')];
+ } case 15:{let u=b+x;return ['두 문이 10과 '+u+'에 있어.',more?'두 문에서 '+b+'까지는 각각 몇 걸음일까?':'같은 거리만큼 걸어 만나려면 어느 수에서 만날까?',more?x:b,'왼쪽, 오른쪽에서 한 칸씩 다가와 봐.','양쪽에서 '+x+'걸음씩 가면 '+b+'에서 만나.',ruler(10,u,more?null:b)+dot(65,85,warm)+dot(635,85,cool)+(h||more?dot(350,85,mint):'')]}
+ case 16:return [more?'거울에 비친 모습까지 '+(2*x)+'개야.':'거울 앞에 빛이 '+x+'개 있어.',more?'거울 앞에만 몇 개가 있었을까?':'비친 모습까지 합쳐 모두 몇 개가 보일까?',more?x:2*x,'한쪽 하나마다 건너편에도 하나씩 짝이 생겨.','한쪽에 '+x+'개씩 양쪽을 합쳐 '+(2*x)+'개야.',stroke(350,13,350,177,line,'4 6')+(more&&!h?label(180,106,'?',cool,44)+label(519,106,'?',lav,44):group(182,96,x,mint)+(h?group(516,96,x,lav):seg(365,17,262,155,line,'#1e304b')))];
+ case 17:{const v=17-x;return [more?'처음에는 '+v+'개였고 지금은 17개야.':x+'개가 들어와서 17개가 됐어.',more?'몇 개가 들어왔을까?':'처음에는 몇 개였을까?',more?x:v,more?'처음 수에서 17까지 올라가 봐.':x+'개를 밖으로 다시 보내 봐.','처음 '+v+'개에 '+x+'개를 더하면 17개야.',h?bag(178,97,158)+group(474,96,7-x,cool,4,46)+group(612,96,x,warm,2,33,7):label(350,112,(more?v+' + ?':'? + '+x)+' = 17',cool,54)]}
+ case 18:return ['열 칸짜리 판이 두 개야.',more?'빛이 '+(20-x)+'개라면 빈칸은 몇 개일까?':'빈칸이 '+x+'개라면 빛은 몇 개일까?',more?x:20-x,'다 채우면 스무 칸이야. 판마다 비어 있는 칸을 찾아봐.',(20-x)+'개의 빛과 빈칸 '+x+'개를 합치면 스물이야.',board(183,96,10-m)+board(517,96,10-l,cool)+(h?label(350,185,'두 판을 합쳐 20칸',mint,21):'')];
+ case 19:return ['왼쪽 열 칸은 다 차고, 오른쪽은 '+x+'칸 비었어.',more?'밖에서 새 빛 하나가 빈칸에 오면 모두 몇 개일까?':'왼쪽에서 오른쪽으로 하나를 옮기면 모두 몇 개일까?',more?21-x:20-x,more?'두 판 바깥에서 온 빛이야. 전체가 하나 늘어.':'한 칸을 채우면 다른 칸이 비어. 전체는 그대로야.',more?(20-x)+'개에 새 빛 하나가 와서 '+(21-x)+'개가 돼.':'왼쪽 아홉과 오른쪽 '+(11-x)+'개를 합치면 '+(20-x)+'개야.',board(174,92,h&&!more?9:10)+board(528,92,a+(h?1:0),cool)+(more?label(350,178,'바깥에서 하나 더',warm,24):label(350,97,'→',warm,35))];
+ case 20:return [more?'열 개짜리 두 봉투에서 몇 개를 보냈더니 '+(20-x)+'개가 남았어.':'열 개짜리 두 봉투 중 하나를 열었어.',more?'몇 개를 보냈을까?':'펼친 열에서 '+x+'개를 보내면 모두 몇 개가 남을까?',more?x:20-x,'한 봉투는 그대로야. 나머지 열 칸에 남은 수와 빈칸을 봐.', '열에서 '+x+'개를 덜면 '+a+'개야. 한 봉투와 합치면 '+(20-x)+'개지.',bag(187,97,176)+(h?board(510,96,a,cool):bag(510,97,176))];
+ }}
+const extra=[null,[1,3,1,'옮긴 거리','칸'],[1,2,1,'숨긴 빛'],[1,2,1,'쉬는 빛'],[2,4,2,'짝','쌍'],[1,4,2,'보이는 빛'],[2,5,3,'한 줄의 빛'],[0,7,7,'왼쪽 방'],[5,7,5,'왼쪽 방'],[1,4,4,'꺼진 모퉁이'],[1,5,1,'꺼낸 빛'],...specs,
+[1,9,1,'낱개'],[2,8,2,'처음 봉투'],[1,8,2,'처음 낱개'],[3,9,4,'큰 숫자',''],[1,9,5,'처음 낱개'],[3,9,5,'새로 온 빛'],[1,9,4,'건넨 빛'],[1,8,7,'출발할 집의 일의 자리',''],[1,9,3,'여덟째 줄의 빛'],[1,9,1,'모자란 빛'],
+[3,10,10,'짧은 타일'],[3,8,5,'노란 리본','칸'],[2,5,4,'처음 타일','장'],[2,7,6,'큰 걸음','번'],[2,8,6,'막대 길이','칸'],[1,7,4,'두 번째 길','칸'],[2,7,4,'가로','칸'],[2,7,4,'가로','칸'],[2,7,5,'한 줄의 타일','장'],[2,7,5,'짧은 길','칸'],
+[3,8,4,'왼쪽 빛'],[1,7,2,'첫 묶음'],[2,6,4,'노란빛'],[1,5,2,'더한 빛'],[1,7,3,'덜어 낸 빛'],[1,7,3,'보이는 빛'],[1,5,2,'여섯보다 많은 빛'],[2,8,6,'한 상자에 담을 빛'],[1,6,3,'받은 빛'],[2,8,5,'한 주머니의 빛'],
+[2,5,2,'온전한 무늬','묶음'],[2,5,4,'반복','번'],[1,8,3,'출발점',''],[2,6,4,'한 번에','칸'],[2,5,4,'계단','층'],[1,4,3,'갈라지는 횟수','번'],[1,7,3,'더하는 수',''],[3,7,4,'앞으로','칸'],[1,6,3,'이동 거리','칸'],[1,7,3,'새로 온 빛']];
+const spec=n=>extra[n];
+const wrap=(x,y)=>seg(x-77,y-62,154,124,lav,'#242341')+label(x,y+14,'?',lav,46);
+const eq=s=>label(350,112,s,warm,48);
+const packs=(n,x=198,y=94,w=72)=>times(n,i=>bag(x+(i%3-(Math.min(n-3*Math.floor(i/3),3)-1)/2)*(w+10),y+(Math.floor(i/3)-(Math.ceil(n/3)-1)/2)*w*.8,w));
+const row=(n,x,y,cl=cool)=>group(x,y,n,cl,Math.max(1,n),Math.min(40,275/n),9);
+const two=(l,r,op='')=>l+label(350,107,op,lav,34)+r;
+const tiles=(n,x,y,g,cl=warm,h=32)=>times(n,i=>seg(x+i*g,y,g-3,h,cl,cl===warm?'#3a3026':'#152f45',5));
+const tileset=(w,h,edge=false)=>times(h,i=>tiles(w,350-20*w,95-20*h+40*i,40,cool,37))+(edge?seg(348-20*w,93-20*h,40*w+1,40*h+1,warm,'transparent',3):'');
+function early(n,i){
+ const cloud=wrap(517,95);
+ if(n===1)return ['',dot(350,95,warm,16),'<g class="drift">'+dot(517,95,warm,16)+'</g>',cloud,dot(517,95,warm,16),dot(350,60,warm,15)+label(350,167,1,warm,57)][i];
+ return [dot(220,95,warm,15),dot(220,95,warm,15)+dot(517,95,cool,15),dot(319,95,warm,15)+dot(381,95,cool,15),dot(105,95,warm,15)+dot(595,95,cool,15),dot(105,95,warm,15)+cloud,group(350,58,2,warm,2,130,15)+label(350,167,2,warm,57)][i]
+}
+function newTask(n,x,h,m){
+ const d=(...a)=>a, q=(s,a,b,v,w,t,e,p)=>[s,m?b:a,m?w:v,t,e,p],L=v=>group(175,95,v,warm,5,44),R=v=>group(525,95,v,cool,5,44);
+ switch(n){
+ case 1:return q(`빛 하나가 오른쪽으로 ${x}칸 갔어.`,'빛은 모두 몇 개일까?','이 빛이 구름 뒤에 숨으면 몇 개가 보일까?',1,0,'움직이는 빛을 손가락 하나로 따라가 봐.',m?'하나가 숨어서 보이는 빛은 0개야.':'움직여도 빛은 하나야.',stroke(103,95,598,95)+times(4,i=>stroke(103+165*i,86,103+165*i,104))+(m?wrap(103+165*x,95):dot(103+165*x,95,warm,16)));
+ case 2:case 3:case 5:case 7:{let b=n===5||n===7?x:n-x,c=n-b;
+ return q(`빛은 모두 ${n}개야.`,`${b}개가 보여. 몇 개가 숨었을까?`,`${c}개를 가리면 몇 개가 보일까?`,c,b,'손가락을 모두 편 뒤 알고 있는 만큼 접어 봐.',`${b}개와 ${c}개가 만나면 ${n}개야.`,two(m&&!h?wrap(175,95):b?L(b):label(175,106,'0'),h||m?(c?R(c):label(525,106,'0')):wrap(525,95),'+'))}
+ case 4:case 6:return d(m?`빛 ${2*x}개를 둘씩 묶었어.`:`둘씩 ${x}묶음이야.`,m?'몇 묶음일까?':'빛은 모두 몇 개야?',m?x:2*x,'위아래 두 빛을 함께 짚어 봐.',`둘씩 ${x}묶음이면 ${x*2}개야.`,times(x,i=>{let u=350+(i-(x-1)/2)*100;return (h||!m?seg(u-36,29,72,132):'')+dot(u,65)+dot(u,125,cool)}));
+ case 8:{let y=8-x;return q(`왼쪽 ${x}개, 오른쪽 ${y}개야.`,'왼쪽에서 몇 개를 보내야 네 개씩 될까?','왼쪽에서 하나를 건네면 오른쪽은 몇 개?',x-4,y+1,m?'오른쪽은 하나 늘어.':'왼쪽에 넷을 남겨 봐.',m?`${y}개에 하나가 와서 ${y+1}개야.`:`${x-4}개가 건너가면 네 개씩이야.`,two(L(h?(m?x-1:4):x),R(h?(m?y+1:4):y),'→'))}
+ case 9:return q('가로로 셋, 세로로 셋인 아홉 자리야.',`모퉁이 ${x}곳만 꺼졌어. 켜진 빛은 몇 개야?`,`${9-x}개가 켜졌어. 꺼진 모퉁이는 몇 개야?`,9-x,x,'가운데 빛은 한 번만 세어 봐.',`켜진 ${9-x}곳과 꺼진 ${x}곳이 아홉 자리를 채워.`,times(9,i=>dot(290+i%3*60,36+Math.floor(i/3)*59,[0,2,6,8].includes(i)?cool:warm,12,[0,2,6,8].slice(0,x).includes(i))));
+ case 10:return q('한 봉투에 빛 열 개가 있어.',`${x}개를 꺼내면 몇 개가 남을까?`,`${10-x}개가 남았어. 꺼낸 빛은 몇 개야?`,10-x,x,'열 칸에서 꺼낸 자리만 비워 봐.',`남은 ${10-x}개에 ${x}개를 보태면 다시 열이야.`,h?board(350,95,10-x):bag(350,98,184));
+ case 21:return q('한 봉투에 열 개가 들어 있어.',`두 봉투와 낱개 ${x}개를 합치면?`,`${20+x}개를 두 봉투에 열씩 담으면 몇 개가 남을까?`,20+x,x,'열, 스물 하고 낱개를 이어 세어 봐.',`두 봉투는 20개, 낱개 ${x}개를 더해 ${20+x}개야.`,m&&!h?eq(20+x):two(packs(2,179,95,127)+(h?label(179,178,'열과 열',warm,25):''),R(x),'+'));
+ case 22:{let t=(x+1)*10;return q(`${t-1}개에 한 개가 더 왔어.`,'빛은 모두 몇 개야?','열씩 묶고 나면 봉투는 모두 몇 개야?',t,x+1,'낱개 아홉에 하나를 더하면 새 봉투가 생겨.',`봉투 ${x+1}개, 낱개 0개. 모두 ${t}개야.`,packs(x)+board(515,95,h?10:9,warm,h?1:0))}
+ case 23:return q(`${30+x}에서 시작해.`,'열 개짜리 한 봉투를 더하면 어디에 닿을까?','열 개짜리 한 봉투씩 두 번 더하면?',40+x,50+x,'봉투 하나마다 10씩 커져. 낱개는 그대로야.',`봉투 ${m?5:4}개와 낱개 ${x}개. 모두 ${(m?50:40)+x}개야.`,h?packs(m?5:4)+R(x):label(161,116,30+x,cool,58)+label(330,110,'+',lav,48)+packs(m?2:1,521,95,117));
+ case 24:{let a=20+x,b=x*10+2;return q('두 숫자의 자리를 서로 바꿨어.','두 수 중 더 큰 수는?','두 수 중 더 작은 수는?',b,a,'열씩 묶은 봉투가 어느 쪽에 더 많은지 봐.',`${a}에는 두 봉투, ${b}에는 ${x}봉투가 있어.`,label(175,h?39:116,a,warm,47)+label(525,h?39:116,b,cool,47)+(h?packs(2,175,113,53)+packs(x,525,113,53):''))}
+ case 25:return q(`네 봉투와 낱개 ${x}개가 있어.`,'한 봉투를 열면 낱개는 몇 개가 될까?','두 봉투를 열면 낱개는 몇 개가 될까?',10+x,20+x,'열어 놓은 봉투 하나마다 낱개 열이 나와.',`낱개는 ${(m?20:10)+x}개, 닫힌 봉투는 ${m?2:3}개야. 모두 ${40+x}개지.`,h?packs(m?2:3)+label(512,108,`${m?20:10} + ${x}`,cool,44):packs(4)+R(x));
+ case 26:return q(`48에 ${x}개가 더 왔어.`,'50을 지나 어디에 도착할까?','50을 만들고 나면 새 빛 중 몇 개가 남을까?',48+x,x-2,'48에 둘을 먼저 보태 봐. 나머지는 몇 개야?',`둘로 50을 만들고 ${x-2}개를 더해 ${48+x}이 돼.`,board(183,95,h?10:8,warm,h?2:0)+R(h?x-2:x)+label(183,180,'앞에 네 봉투',warm,22));
+ case 27:return d(m?`60에서 몇 개를 줬더니 ${60-x}개가 됐어.`:'봉투가 여섯 개야. 빛 60개가 들어 있어.',m?'친구에게 건넨 빛은 몇 개야?':`${x}개를 건네면 얼마가 남을까?`,m?x:60-x,'다섯 봉투는 두고, 펼친 열에서 덜어 봐.',`열에서 ${x}개를 건네고 ${10-x}개가 남아. 50과 합치면 ${60-x}이야.`,h?packs(5)+board(515,95,10-x,cool):packs(6,350,95,107));
+ case 28:{let a=60+x;return q(`한 줄에 열 칸이야. ${a}에서 출발해.`,'바로 아래 한 줄로 내려가면?','오른쪽 한 칸, 아래로 한 줄 가면?',a+10,a+11,'오른쪽은 1, 아래쪽은 10만큼 커져.',`${a}에서 아래로 가면 ${a+10}, 거기서 오른쪽은 ${a+11}이야.`,times(6,i=>{let j=i%3,l=Math.floor(i/3);return seg(170+j*121,17+l*82,113,72,i===(m?4:3)?warm:line)+label(226+j*121,65+l*82,i===(m?4:3)?'?':a+j+10*l,cool,33)})+(h?label(594,106,'+10',mint,30):''))}
+ case 29:case 30:{const a=n===29?70+x:100-x,b=100-a;return d(n===29?`백 칸에 빛 ${a}개가 있어.`:`백 칸에서 ${b}칸만 비어 있어.`,n===29?(m?'80까지 먼저 몇 칸을 채울까?':'100까지 몇 칸을 더 채워야 할까?'):(m?`백을 채웠다가 다시 ${b}개를 주면 몇 개가 남을까?`:x!==1?'지금 켜진 빛은 몇 개야?':'빈자리를 모두 채우고 열씩 묶으면 몇 봉투야?'),n===29?(m?80-a:b):(m||x!==1?a:10),n===29?'여덟째 줄을 채운 뒤 두 줄이 더 남아.':m?'넣은 만큼 다시 꺼내면 처음과 같아.':'한 줄마다 열 개씩 한 봉투가 돼.',n===29?`${80-a}개로 80을 만들고 20개를 더 놓아. 빈칸은 모두 ${b}개야.`:`${a}개에 ${b}개를 보태면 열 봉투야. 한 상자에 100개가 담겨.`,times(100,i=>seg(202+i%10*30,6+Math.floor(i/10)*18,24,13,i<a?warm:line,i<a?'#f4ce7e':h?'#21637b':'#10192b',4))+(h?label(570,n===29?150:181,n===29?'80':'100',mint,26):''))}
+ default:return later(n,x,h,m,d);
+ }
+}
+function later(n,x,h,m,d){
+ const q=(s,a,b,v,w,t,e,p)=>d(s,m?b:a,m?w:v,t,e,p),
+ tilepair=(a,b,offset=0,g=40)=>tiles(a,350-a*g/2,40,g,warm)+tiles(b,350-a*g/2+offset,115,g,cool),
+ bars=(a,b)=>{const l=350-Math.max(a,b)*23;return tiles(a,l,39,46,warm)+tiles(b,l,113,46,cool)},
+ trail=(a,b,c)=>label(120,110,a,warm,43)+label(230,108,'→',line,31)+label(350,110,b,mint,43)+label(475,108,'→',line,31)+label(580,110,c,cool,43),
+ pair=(a,b,sign='=')=>two(row(a,165,95,warm),row(b,535,95),sign),
+ machine=(a,b)=>label(132,109,a,warm,42)+label(232,105,'→',line)+seg(275,40,150,110,mint,'#122934')+label(350,110,h?'+'+x:'?',mint,40)+label(470,105,'→',line)+label(566,109,b,cool,42);
+ switch(n){
+ case 31:return q(`긴 띠 한 장과 타일 ${x}장의 길이가 같아.`,'띠 두 장을 이으면 타일 몇 장 길이야?',`타일 ${3*x}장 길이는 긴 띠 몇 장일까?`,2*x,3,'띠 하나씩 타일로 바꿔 봐.',m?`${x}장씩 세 묶음이면 ${x*3}장이야.`:`${x}장씩 두 줄을 이으면 ${x*2}장이야.`,tiles(x,350-x*24,32,48)+seg(350-x*24,108,x*48-3,32,cool,'#153559',5)+(h?label(350,179,m?'세 묶음':'두 묶음',cool,24):''));
+ case 32:return q(`두 리본을 다른 곳에서 시작했어.`,'더 긴 리본의 길이는 몇 칸이야?','두 시작점을 맞추면 몇 칸 차이가 나?',x,2,'두 리본의 왼쪽 끝을 먼저 맞춰 봐.',`${x}칸이 ${x-2}칸보다 두 칸 더 길어.`,tilepair(x,x-2,h?0:120));
+ case 33:return q(`타일 ${x}장 사이가 한 칸씩 비었어.`,'틈을 메우려면 몇 장이 더 필요해?','빈칸까지 채우면 모두 몇 장일까?',x-1,2*x-1,'양쪽 끝에는 틈이 없어. 타일 사이만 짚어 봐.',`${x}장 사이의 ${x-1}칸을 채우면 ${2*x-1}장이야.`,times(2*x-1,i=>seg(325+(i-x+1)*56,70,50,50,i%2?cool:warm,i%2?(h?'#2e637a':'transparent'):'#654a28',6)));
+ case 34:return q(`큰 걸음으로 ${x}번 걸었어. 한 번에 두 칸이야.`,'작은 걸음으로 한 칸씩 가면 몇 번 걸어야 할까?','같은 길을 큰 걸음으로 갔다가 작은 걸음으로 돌아오면 총 몇 걸음?',2*x,3*x,'큰 발 하나 아래에 작은 발 두 개를 놓아 봐.',`큰 걸음 ${x}번과 작은 걸음 ${x*2}번이 같은 길이야. 왕복하면 ${x*3}번이지.`,tiles(x,350-42*x,35,84)+(h?tiles(2*x,350-42*x,110,42,cool):seg(350-42*x,110,x*84-3,32,line)));
+ case 35:return q(`막대가 자의 3에서 ${x+3}까지 걸쳐 있어.`,'막대 길이는 몇 칸이야?','막대를 5에서 시작하도록 옮기면 끝은 몇 번일까?',x,x+5,'출발한 눈금에서 다음 눈금까지가 한 칸이야.',`길이는 ${x}칸이고 5에서 시작하면 ${x+5}에서 끝나.`,ruler(3,x+3,-1)+seg(65,37,570,28,warm,'#59412a',4)+(h?tiles(x,65,145,570/x,cool,22):''));
+ case 36:return q(`세 칸을 걷고 모퉁이를 돌아 ${x}칸을 더 걸어.`,'길을 쭉 펴면 모두 몇 칸일까?','같은 길로 돌아오면 왕복 몇 칸이야?',3+x,2*(3+x),'모퉁이는 새 칸이 아니야. 두 길을 이어 봐.',`한 번은 ${3+x}칸, 왕복은 ${2*(3+x)}칸이야.`,h?tiles(3,135,78,43)+tiles(x,264,78,43,cool):tiles(3,306,148,23,warm,20)+times(x,i=>seg(375,148-23*i,20,20,cool,'#152f45',3)));
+ case 37:case 38:{let y=n===37?2:3,p=2*(x+y),a=x*y,b=n===37?!m:m;return d(`가로 ${x}칸, 세로 ${y}칸인 네모야.`,b?'가장자리를 한 바퀴 돌면 몇 칸일까?':'안쪽을 덮는 타일은 몇 장일까?',b?p:a,b?'가로가 두 번, 세로가 두 번 있어.':'가로 한 줄에 몇 장인지 보고 줄 수를 세어 봐.',`둘레는 ${x} + ${y} + ${x} + ${y}, ${p}칸이야. 안은 ${a}장이야.`,tileset(x,y,b)+(h?label(350,185,b?'네 변을 따라가 봐':'한 줄씩 세어 봐',mint,22):''))}
+ case 39:return q(`한 줄에 ${x}장씩 두 줄이야.`,'판을 돌리면 타일은 모두 몇 장이야?','한 줄에 두 장씩 보이게 돌리면 몇 줄이야?',2*x,x,'세로로 두 장씩 짝을 찾아봐.',`${x}장씩 두 줄도 두 장씩 ${x}줄도 ${2*x}장이야.`,tileset(x,2)+(h?times(x,i=>seg(348-x*20+i*40,50,41,89,warm,'transparent',6)):''));
+ case 40:return q(`두 길의 길이가 ${x}칸과 여덟 칸이야.`,'짧은 쪽에 몇 칸을 붙여야 똑같아질까?','두 길을 이어 붙이면 몇 칸일까?',8-x,8+x,m?'한 길 뒤에 다른 길을 이어 봐.':'짧은 길 끝에서 긴 길 끝까지 세어 봐.',`차이는 ${8-x}칸이고, 이어 붙이면 ${8+x}칸이야.`,bars(x,8));
+ case 41:return q(`왼쪽엔 ${x}개, 오른쪽엔 ${x-1}개야.`,'오른쪽에 몇 개를 더하면 같아질까?','왼쪽에서 하나를 빼면 양쪽에 각각 몇 개씩 남지?',1,x-1,'하나씩 짝을 지어 봐.',`왼쪽에 하나가 더 있어. 그 하나를 빼면 ${x-1}개씩이야.`,pair(x,x-1,''));
+ case 42:return q(`한쪽은 ${x}개와 3개로 나뉘어 있어. 양쪽의 무게는 같아.`,'두 묶음을 합친 것과 같은 수는?',`${x+3}개 중 셋을 가리면 몇 개가 보일까?`,x+3,x,'작은 묶음을 나란히 이어 봐.',`${x} + 3 = ${x+3}. 양쪽을 바꿔도 같아.`,h?pair(x,3,'+'):eq(m?`${x+3} = ? + 3`:`? = ${x} + 3`));
+ case 43:return q(`노란빛 ${x}개, 파란빛 ${7-x}개야. 파란빛 하나가 노란빛으로 바뀌어.`,'이제 파란빛은 몇 개 남을까?','색이 바뀐 뒤 두 무리를 합치면 몇 개일까?',6-x,7,'파란빛 하나를 노란빛 쪽으로 옮겨 봐.',`${x} + ${7-x} = ${x+1} + ${6-x}. 어떻게 나눠도 일곱이야.`,pair(x+Number(h),7-x-Number(h),'←'));
+ case 44:case 45:{const plus=n===44,b=plus?5:8,a=plus?5+x:8-x;return q(`양쪽에 ${b}개씩 있어. ${x}개씩 ${plus?'더 놓았어.':'덜었어.'}`,'한쪽에 몇 개가 됐을까?','지금 양쪽을 합하면 몇 개일까?',a,a*2,'한쪽만 먼저 바꾸고 다른 쪽도 똑같이 해 봐.',`양쪽에 ${a}개씩 있어서 합치면 ${2*a}개야.`,pair(h?a:b,h?a:b))}
+ case 46:return q(`상자 하나와 빛 ${x}개가 빛 아홉과 같아.`,'상자에는 몇 개가 들어 있을까?','양쪽에 하나씩 더 놓으면 한쪽은 몇 개야?',9-x,10,m?'양쪽을 똑같이 하나씩 늘려 봐.':`양쪽에서 ${x}개씩 덜어 봐.`,`상자 안은 ${9-x}개, 원래 한쪽은 아홉이야. 하나를 더하면 열이지.`,h&&!m?pair(9-x,9-x):eq(`? + ${x} = 9`));
+ case 47:return q(`왼쪽 ${6+x}개와 오른쪽 ${6-x}개를 똑같이 나눌 거야.`,'왼쪽에서 오른쪽으로 몇 개를 옮길까?','옮기기 전에는 몇 개 차이였을까?',x,2*x,'하나를 옮길 때마다 차이가 둘씩 줄어.',`처음 차이는 ${2*x}개야. ${x}개를 옮기면 여섯씩이 돼.`,pair(h&&!m?6:6+x,h&&!m?6:6-x,'→'));
+ case 48:case 50:{let a=n===48?0:2,unit=a?'주머니':'상자';return q(`${unit} 두 개에 똑같이 나눠 담았어. ${a?'밖의 두 개까지 ':''}모두 ${x*2+a}개야.`,`${unit} 하나에는 몇 개가 들어 있을까?`,`${unit} 하나를 치우면 몇 개가 남을까?`,x,x+a,a?'낱개 둘을 먼저 떼어 놓고 둘씩 짝을 지어 봐.':'한 쌍에서 하나씩 나눠 담아 봐.',`${unit} 하나에 ${x}개씩이야. 하나를 치우면 ${x+a}개가 남아.`,(h?group(190,95,x,warm,4,43)+group(417,95,x,cool,4,43):wrap(190,95)+wrap(417,95))+row(a,606,95,mint))}
+ case 49:return q(`처음에 ${x}개를 받고 둘을 줬더니 여덟이 됐어.`,'맨 처음에는 몇 개였을까?','둘을 건네기 직전에는 몇 개였을까?',10-x,10,'나중에 준 두 개를 먼저 찾아와.',`처음 ${10-x}개에 ${x}개가 와서 열, 둘을 주면 여덟이야.`,trail('?',h?10:'?',8)+label(230,55,'+'+x,mint,24)+label(475,55,'−2',cool,24));
+
+ case 51:case 52:{let a=n===51;return q(`${a?'노랑 하나와 파랑 둘':'긴 소리 하나와 짧은 소리 둘'}을 ${x}번 반복했어.`,a?'다음 노란빛은 몇 번째일까?':'소리는 모두 몇 번 났을까?',a?'지금까지 파란빛은 몇 개였을까?':'짧은 소리는 몇 번 났을까?',x*3+Number(a),2*x,'한 묶음에 셋, 그중 뒤의 두 자리가 같은 무늬야.',`한 묶음에 셋씩 모두 ${3*x}${a?'개라 다음 노랑은 '+(3*x+1)+'번째야.':'번이야.'} ${a?'파란빛은':'짧은 소리는'} ${2*x}${a?'개야.':'번이야.'}`,times(x,i=>{let l=350+(i-(x-1)/2)*128;return (h?seg(l-60,42,120,106):'')+(a?dot(l-34,95)+dot(l,95,cool)+dot(l+34,95,cool):seg(l-42,50,20,90,warm,'#685433')+tiles(2,l-8,100,32,cool,40))}))}
+ case 53:return q(`${x}에서 두 칸씩 앞으로 세 번 뛰어.`,'어디에 도착할까?',`도착한 ${x+6}에서 같은 크기로 한 번 돌아가면?`,x+6,x+4,'출발점 다음부터 두 칸씩 짚어 봐.',`${x}, ${x+2}, ${x+4}, ${x+6} 순서로 가.`,ruler(x,x+6,m?x+4:x+6)+dot(65,85)+(h?times(3,i=>dot(255+i*190,85,cool,8)):''));
+ case 54:return q(`${x}칸씩 똑같이 뛰었어.`,'6과 마지막 표지 사이에 어떤 수가 올까?','마지막 표지에서 한 번 더 앞으로 가면?',6+x,6+3*x,'6에 한 번, 두 번, 세 번 같은 수를 더해 봐.',`6, ${6+x}, ${6+2*x}, ${6+3*x} 순서대로야.`,trail(6,m||h?6+x:'?',6+2*x));
+ case 55:{let a=x*(x+1)/2;return q(`한 칸부터 한 칸씩 늘면서 ${x}층까지 쌓았어.`,'지금까지 몇 칸을 쌓았을까?','한 층을 더 쌓으려면 몇 칸이 더 필요할까?',a,x+1,'한 층씩 짚으며 줄의 길이를 말해 봐.',`${x}층까지 ${a}칸이야. 다음 줄은 ${x+1}칸이 돼.`,times(x,i=>tiles(i+1,245,93-x*16+i*32,42,i===x-1?warm:cool,29)+(h?label(203,114-x*16+i*32,i+1,mint,22):'')))}
+ case 56:return q(`빛 하나가 매번 둘씩 갈라져. ${x}번 갈라졌어.`,'맨 끝에 빛이 몇 개일까?','한 번 더 갈라지면 몇 개가 될까?',2**x,2**(x+1),'빛 하나마다 두 갈래로 선을 그려 봐.',`${x}번이면 ${2**x}개, 한 번 더 갈라지면 ${2**(x+1)}개야.`,times(x+1,i=>times(2**i,j=>{let u=350+(i-x/2)*126,v=(j+.5)*166/2**i+12;return (i?stroke(u-126,(Math.floor(j/2)+.5)*166/2**(i-1)+12,u,v):'')+dot(u,v,i===x?cool:warm,Math.max(3,9-1.6*i))})));
+ case 57:return q(`같은 수를 더해. 2 → ${2+x}, 4 → ${4+x}.`,'6을 넣으면 무엇이 나올까?','10이 나오려면 무엇을 넣어야 할까?',6+x,10-x,'출구에서 입구의 수를 빼 봐.',`매번 ${x}만큼 늘어. 6 → ${6+x}, ${10-x} → 10이야.`,machine(m?'?':6,m?10:'?'));
+ case 58:return q(`7에서 ${x}칸 앞으로 갔다가 두 칸 돌아와.`,'어느 수에 멈출까?','방향을 바꾼 곳은 어디일까?',5+x,7+x,'앞으로 다 간 뒤에 두 칸만 돌아와.',`7에서 ${7+x}까지 갔다가 ${5+x}에서 멈춰.`,ruler(7,7+x,m?7+x:5+x)+dot(65,85)+(h?dot(635,85,mint):''));
+ case 59:return q(`둘 다 12에 도착해. 한 명은 ${x}칸 앞으로, 한 명은 ${x}칸 뒤로 걸었어.`,'앞으로 걸은 친구의 출발점은?','뒤로 걸은 친구의 출발점은?',12-x,12+x,'도착점에서 방향을 반대로 바꿔 봐.',`${12-x}에서 ${x}칸 앞으로, ${12+x}에서 ${x}칸 뒤로 가면 12야.`,eq(`${m||h?12-x:'?'}   →   12   ←   ${!m||h?12+x:'?'}`));
+ case 60:return q(`열 개씩 두 봉투와 낱개 ${10-x}개가 있어.`,`빛 ${x}개가 더 오면 모두 몇 개야?`,`빛을 받는 대신 ${x}개를 주면?`,30,30-2*x,'처음 수를 말하고 들어오는지 나가는지 손짓해 봐.',`${30-x}에서 ${x}개가 오면 30, 반대로 주면 ${30-2*x}이야. 이번엔 네가 이야기를 지어 봐.`,packs(2,156,95,110)+board(491,95,10-x)+(h?label(491,181,m?`− ${x}`:`+ ${x}`,mint,25):''));
+ }
+}
+
+
+const value=(n,i)=>{const [lo,hi,start]=spec(n);return lo+(start-lo+i)%(hi-lo+1)};
+function taskBox(t){return chart(t[5])+'<p class="prompt">'+t[0]+'</p><h1>'+t[1]+'</h1>'}
+function choices(n,x,a,more){
+ const hints=[
+    more?[10,10+x,1]:[1+x,10,x],
+    more?[10,2+x,x]:[2+x,10-x,10],
+    more?[13-x,3+x,10]:[3+x,3,10-x],
+    more?[10+Math.floor((8-x)/2)+x,10,10-x]:[10+x-1,x,10],
+    more?[x*2,10+x,10]:[10,10+2*x,x],
+    more?[2*x,x+1,x-2]:[x,x+1,2*x-1],
+    more?[17,17-x,7]:[17,x,7-x],
+    more?[20-x,Math.ceil(x/2),10]:[20-x+1,10-Math.floor(x/2),20],
+    more?[20-x,19-x,20]:[21-x,19-x,10-x],
+    more?[10-x,20-x,10]:[10-x,20,21-x]
+ ][n-11];
+ const opts=n===24?[20+x,10*x+2]:null;
+ if(opts)return (x+(more?1:0))%2?opts.reverse():opts;
+ const alt={
+ 21:more?[a+20,a+10]:[x+2,10+x],22:more?[x,x+2]:[a-1,a+1],23:[31+x,30+x],25:[x,40+x],26:more?[x,2]:[50,50+x],27:more?[10-x,60-x]:[a+1,60+x],28:[61+x,60+x],29:more?[30-x,x]:[10-x,20+x],30:more||x!==1?[100,x]:[1,100]};
+ const vals=[a,...(hints??alt[n]??[]),a+1,a-1,a+2,a-2].filter((v,i,all)=>v>=0&&v<=100&&all.indexOf(v)===i).slice(0,3);
+ const order=[[1,2,0],[0,2,1],[2,1,0],[2,0,1],[0,1,2],[1,0,2]][(n*5+x+(more?3:0))%6];
+ return order.map(i=>vals[i])
+}
+function quiz(){
+ const n=state.n,r=rec(),x=value(n,r.index),t=task(n,x,r.assisted,r.level===1);
+ let content=badge()+'<p class="tip q">'+(r.win?(r.assisted?'도움을 받아 찾았어':'스스로 찾았어!'):r.level?'시선을 바꿔서':r.assisted?'함께 풀어 보자':'먼저 상상해 봐')+'</p>'+taskBox(t);
+ if(r.win&&fast())content+='<p class="tip">혼자 두 번 이상 찾았어. 다음 강은 수수께끼부터 시작해도 좋아.</p>';if(r.win)return content+'<p class="note">'+t[4]+'</p><div class="row actions">'+(r.assisted?call('다른 수로 다시','retry(false)')+(following()?textbtn(labelNext(),'next()'):textbtn('수업 지도','openMap()')):btn(r.level?'새 문제':'한 걸음 더','retry('+(r.level===0)+')')+call(labelNext()+(fast()?' 도전':''),'next(true)')+(fast()?textbtn('그림부터 보기','next()'):''))+'</div>';
+ let opts=choices(n,x,t[2],r.level===1);
+ content+='<div class="answers">'+opts.map(v=>'<button '+((r.miss||[]).includes(v)?'disabled class="off"':'')+' onclick="answer('+v+')">'+v+'</button>').join('')+'</div>';
+ if(r.assisted){content+='<p class="note">'+(r.tries>1?t[4]:t[3])+'</p>'}
+ return content+'<div class="row">'+(r.assisted?'':textbtn('힌트 보기','hint()'))+textbtn('그림으로 돌아가기','turn('+item().help+')')+(r.assisted&&item().back?textbtn(item().back+'강 잠깐 보기','review()'):'')+'</div>';
+}
+function answer(a){const n=state.n,r=rec(),t=task(n,value(n,r.index),r.assisted,r.level===1);
+ if(a===t[2]){r.win=true;if(!r.assisted){state.flow=(state.flow||0)+1;r.solved=true;r.solo=(r.solo||0)+1}}
+ else{state.flow=0;r.miss=[...(r.miss||[]),a];r.assisted=true;r.tries++}show()}
+function hint(){state.flow=0;rec().assisted=true;show()}
+function retry(more){let r=rec();Object.assign(r,{miss:[],index:r.index+1,level:more?1:0,win:false,tries:0,assisted:false});mode('quiz')}
+function createQuestion(){mine={tried:[],complete:false};show()}
+function checkMine(a){let n=state.n,x=rec().make??spec(n)[2];let t=task(n,x);
+ if(a===t[2])mine.complete=true;else mine.tried.push(a);show()}
+function finishMine(){mine=null;rec().reveal=false;show()}
+function make(){
+ const n=state.n,r=rec(),[lo,hi,v,name]=spec(n);const x=r.make??v,t=task(n,x,false,false);
+ if(mine){
+ const a=t[2],tips=mine.tried.length,visual=task(n,x,tips>0);
+ return badge()+'<p class="tip q">내가 만든 문제</p>'+taskBox(visual)+(mine.complete?'<p class="note">'+t[4]+'</p><div class="row actions">'+btn('다시 만들기','finishMine()')+call('수수께끼로',"mode('quiz')")+'</div>':'<div class="answers">'+choices(n,x,a,false).map(v=>'<button '+(mine.tried.includes(v)?'disabled class="off"':'')+' onclick="checkMine('+v+')">'+v+'</button>').join('')+'</div>'+(tips?'<p class="note">'+(tips>1?t[4]:t[3])+'</p>':'')+textbtn('문제 바꾸기','finishMine()'));
+ }
+ return badge()+'<p class="tip q">수를 바꿔서 친구에게 문제를 내 봐.</p>'+taskBox(t)+'<div class="row control">'+btn('−','changeNum(-1)','icon')+'<span>'+name+' '+x+(spec(n)[4]??(n===14||n===15?'칸':'개'))+'</span>'+btn('+','changeNum(1)','icon')+'</div><div class="row actions">'+btn(r.reveal?'답 가리기':'답 펼치기','rec().reveal=!rec().reveal;show()')+call('문제 내기','createQuestion()')+'</div>'+(r.reveal?'<p class="note">'+t[4]+'</p>':'');
+}
+function changeNum(d){const r=rec(),[lo,hi,v]=spec(state.n);r.make=lo+((r.make??v)-lo+d+hi-lo+1)%(hi-lo+1);r.reveal=false;show()}
+
+function show(scroll=false,withWords=false){
+ discovery.leave();
+ classroom.leave();
+ firstLight.leave();
+ mathLanguage.leave();
+ document.documentElement.style.setProperty('--accent',item().accent);
+ document.getElementById('path').textContent=routes[state.route][0];
+ document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(!state.end&&el.dataset.mode===state.mode)));
+ const guided=!state.end&&state.mode==='story';
+ stage.setAttribute('aria-live',guided?'off':'polite');
+ if(guided&&state.n===1&&!withWords)firstLight.mount();
+ else if(guided)mathLanguage.mount(state.n);
+ else {
+   stage.innerHTML=state.end?showEnd():state.mode==='book'?bookView():state.mode==='quiz'?quiz():make();
+   if(!state.end&&state.mode==='book')touchStory.mount(state.n,rec().step);
+ }
+ if(state.n>=21&&state.n<=30&&!state.end&&state.mode!=='make')stage.insertAdjacentHTML('beforeend',btn('직접 묶어 보기','openLab()','lablink'));
+ if(state.n>=31&&state.n<=40&&!state.end&&state.mode!=='make')stage.insertAdjacentHTML('beforeend',btn('직접 재어 보기','openMeasure()','lablink'));
+ if(!state.end&&balance.includes(state.n))stage.insertAdjacentHTML('beforeend',btn('자유 저울','balance.open()','lablink'));
+ classroom.arrange();
+ if(guided && state.n>1)discovery.mount();
+ persist();
+ if(scroll)window.scrollTo(0,0)
+}
+document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>{if(state.end||state.mode!==el.dataset.mode)mode(el.dataset.mode)});
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||state.mode!=='book'||state.end||e.repeat||e.target.closest('.touch-story'))return;if(e.key==='ArrowLeft'&&rec().step)turn(rec().step-1);if(e.key==='ArrowRight'){if(rec().step===count(state.n)-1)mode('quiz');else turn(rec().step+1)}});
+map.addEventListener('click',e=>{if(e.target===map){const r=map.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)map.close()}});
+</script>
+<script src="/number/balance.js"></script>
+<script src="/number/touch.js?v=hands-1"></script>
+<script src="/number/language-data.js?v=play-1"></script>
+<script src="/number/language.js?v=room-1"></script>
+<script src="/number/first-light.js?v=1"></script>
+<script src="/number/classroom.js?v=1"></script>
+<script src="/number/discovery.js?v=1"></script>
+<script>show();document.body.classList.remove('number-boot')</script><!-- Copyright 2018 The Jua Project Authors
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
+</body></html>

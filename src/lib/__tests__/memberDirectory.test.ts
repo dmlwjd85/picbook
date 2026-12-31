@@ -83,6 +83,17 @@ it('finds matches beyond the first page and undated profiles without paging or f
   expect(data.rows.at(-1)?.people[0].days).toBe(1)
   expect(data.funnel?.rows[0].children).toBe(1)
   expect(data.rows.at(-1)?.passes).toEqual([])
+  const next = entry(0, target)
+  const profile = next.data()
+  const week = { steps: [...Array(64).fill(6), 3], last: 28 }
+  profile.wordverseV1[child].book.week = week
+  fake.push({
+    metadata: { fromCache: false },
+    docChanges: () => [{ type: 'modified', doc: { id: next.id, data: () => profile } }],
+  })
+  expect(data.rows.at(-1)?.people[0].progress).toMatchObject({ reached: 65, days: 64, lastDay: 29 })
+  expect(data.rows.at(-1)?.passes).toEqual([])
+  expect(data.rows[0]?.people[0].progress.reached).toBe(1)
   fake.uid = 'another'
   fake.push({ metadata: { fromCache: false }, docs })
   expect(status).toHaveBeenLastCalledWith('error')

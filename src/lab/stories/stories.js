@@ -25,7 +25,7 @@ ${caption}</figure>`
 
 function renderList() {
   document.title = '비춤 연구소 · 이야기'
-  q('#home').innerHTML = `${labHeader(false, true)}
+  q('#home').innerHTML = `${labHeader('stories')}
 <main class="board wrap">
   <p class="mini"><i></i>BICHUM LANGUAGE LAB</p>
   <h1>비춤 연구소</h1>
@@ -59,7 +59,7 @@ function renderArticle(post) {
       return `<p>${linkify(block.text)}</p>`
     })
     .join('\n')
-  q('#home').innerHTML = `${labHeader(false, true)}
+  q('#home').innerHTML = `${labHeader('stories')}
 <main class="article wrap">
   <p class="back"><a href="${boardPath()}">${mark('arrow')} 비춤 연구소로</a></p>
   <p class="meta"><span class="badge">${escapeHtml(post.category)}</span><time datetime="2026-12-25">${escapeHtml(post.date)}</time><span>${post.readingMinutes}분</span></p>
@@ -86,7 +86,7 @@ const slug = currentPostSlug()
 const post = slug ? postBySlug(slug) : null
 if (slug && !post) {
   document.title = '글을 찾을 수 없습니다 · 비춤 연구소'
-  q('#home').innerHTML = `${labHeader(false, true)}
+  q('#home').innerHTML = `${labHeader('stories')}
 <main class="board wrap"><h1>글을 찾을 수 없습니다</h1><p class="lead"><a href="${boardPath()}">비춤 연구소로 돌아가기</a></p></main>
 ${footerHtml()}`
 } else if (post) renderArticle(post)

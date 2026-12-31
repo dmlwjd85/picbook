@@ -1,3 +1,4 @@
+import { senseAttrs } from '../school/rarity'
 import { useEffect, useRef, useState } from 'react'
 import { approved, palette } from '../malbitFeed'
 
@@ -42,7 +43,7 @@ export function BichumFilterDemo() {
         onClick={() => { stop(); select(index) }}
       >
         {['수', '상'].map((syllable, i) => (
-          <span key={i} style={{ color: lit ? approved(syllable, roots[i])?.color ?? palette[grades[i] - 1] : undefined }}>
+          <span key={i} {...(lit ? senseAttrs(syllable + roots[i], approved(syllable, roots[i])?.grade ?? grades[i]) : {})} style={{ color: lit ? approved(syllable, roots[i])?.color ?? palette[grades[i] - 1] : undefined }}>
             {syllable}
           </span>
         ))}

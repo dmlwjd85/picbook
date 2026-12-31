@@ -1,10 +1,13 @@
 // 비춤 픽쳐북, 비춤 어휘, 앱 모음 페이지를 한 Firebase Hosting 산출물(dist-store)로 모은다.
 // /lens/, /hunter/ 는 만들지 않는다. VITE_MEDIA_ORIGIN이 있으면 25MB 초과 1080p 원본은 올리지 않는다.
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { senses, cases } from '../src/lab/notes.js'
+import { publishDiscovery } from './discovery.mjs'
+import { attachScreens } from './screens.mjs'
 
 const root = new URL('../', import.meta.url)
 const out = new URL('../dist-store/', import.meta.url)
@@ -56,6 +59,64 @@ const game = new URL('hosting/catchhunter/', root)
 await mustDir(game,'catchhunter')
 await cp(game,new URL('catchhunter/',out),{recursive:true})
 
+// 비춤 수학은 독립된 정적 수업이다. 회원 기록과 서비스 워커를 공유하지 않는다.
+const numberSrc = new URL('hosting/number/', root)
+await mustDir(numberSrc, 'number')
+await cp(numberSrc, new URL('number/', out), { recursive: true })
+
+// Diary shares the existing Firebase auth bundle but keeps its install scope separate.
+const diary = new URL('diary/', out)
+await cp(new URL('hosting/diary/', root), diary, { recursive: true })
+await cp(new URL('diary.html', picbookDist), new URL('index.html', diary))
+await rm(new URL('picbook/diary.html', out))
+
+// 다이어리를 인터넷 없이도 열 수 있게, 화면 파일의 목록과 내용 지문을 서비스 워커에 넣는다.
+// 화면(index.html)이 부르는 코드와 스타일에는 판 번호를 붙여 서로 다른 판이 섞이지 않게 한다.
+async function offlineDiary() {
+  const digest = (data) => createHash('sha256').update(data).digest('base64')
+  const fill = (text, from, to) => {
+    if (text.split(from).length !== 2) throw new Error('다이어리 화면에서 바꿀 곳을 찾지 못했습니다: ' + from)
+    return text.replace(from, () => to)
+  }
+  const art = (await readdir(new URL('art/', diary))).filter((name) => !name.endsWith('.txt')).sort()
+  const code = (await readdir(diary)).filter((name) => /\.(js|css)$/.test(name) && name !== 'sw.js').sort()
+  const modules = JSON.parse(await readFile(new URL('diary-files.json', picbookDist), 'utf8'))
+  await rm(new URL('picbook/diary-files.json', out))
+  if (!modules.length) throw new Error('다이어리 시작 코드 목록이 비어 있습니다.')
+
+  const hashes = async (names, base, at) =>
+    Promise.all(names.map(async (name) => [at + name, 'sha256-' + digest(await readFile(new URL(name, base)))]))
+  let page = await readFile(new URL('index.html', diary), 'utf8')
+  const worker = await readFile(new URL('sw.js', diary), 'utf8')
+  const scripts = await hashes(modules, picbookDist, '/picbook/')
+  const own = await hashes(code, diary, '/diary/')
+  const pictures = await hashes(art, new URL('art/', diary), '/diary/art/')
+  const version = createHash('sha256')
+    .update(JSON.stringify([page, worker, scripts, own, pictures]))
+    .digest('hex')
+    .slice(0, 12)
+
+  page = fill(page, '<html lang="ko">', `<html lang="ko" data-build="${version}">`)
+  for (const name of code.filter((v) => v.endsWith('.css')))
+    page = fill(page, `href="/diary/${name}"`, `href="/diary/${name}?v=${version}"`)
+  await writeFile(new URL('index.html', diary), page)
+  // Without the fonts and code nothing can be written. Pictures may follow later.
+  const font = ([url]) => url.endsWith('.woff')
+  const build = {
+    version,
+    core: Object.fromEntries([
+      ...scripts,
+      ...own.map(([url, hash]) => [url + '?v=' + version, hash]),
+      ...pictures.filter(font),
+    ]),
+    art: Object.fromEntries(pictures.filter((v) => !font(v))),
+  }
+  await writeFile(
+    new URL('sw.js', diary),
+    fill(worker, 'const build = null', 'const build = ' + JSON.stringify(build)),
+  )
+}
+
 const appsSrc = new URL('hosting/apps/', root)
 await mustDir(appsSrc, 'apps')
 await cp(appsSrc, new URL('apps/', out), { recursive: true })
@@ -95,6 +156,9 @@ for (const scene of cases) for (const root of scene.root) checkExample(scene.wor
 // Vite emits absolute /picbook/assets/ URLs. The lab is the public front door,
 // while /picbook/together/ keeps installed apps and existing account links working.
 await cp(new URL('lab.html', picbookDist), new URL('index.html', out))
+await mkdir(new URL('explore/', out))
+await cp(new URL('explore.html', picbookDist), new URL('explore/index.html', out))
+await rm(new URL('picbook/explore.html',out))
 await mkdir(new URL('playground/', out))
 await cp(new URL('playground.html', picbookDist), new URL('playground/index.html', out))
 await mkdir(new URL('stories/read-but-not-understand/', out), { recursive: true })
@@ -104,6 +168,12 @@ const storyAssets = new URL('lab/bichum-story/', picbookDist)
 await mustDir(storyAssets, 'lab/bichum-story')
 await mkdir(new URL('lab/', out))
 await cp(storyAssets, new URL('lab/bichum-story/', out), { recursive: true })
+await mkdir(new URL('tools/', out))
+await cp(new URL('tools.html', picbookDist), new URL('tools/index.html', out))
+await publishDiscovery(out)
+await attachScreens(out)
+// 화면 파일이 모두 정해진 다음에 판 번호를 매긴다.
+await offlineDiary()
 
 await writeFile(
   new URL('404.html', out),
@@ -131,9 +201,14 @@ async function listMissing(dir, names) {
 }
 
 const missing = [
+  ...(await listMissing(new URL('number/', out), [
+    'index.html', 'jua.woff', 'touch.css', 'touch.js', 'balance.js',
+    'language-data.js', 'language.js', 'language.css', 'first-light.js', 'first-light.css', 'classroom.js', 'classroom.css', 'discovery.js', 'discovery.css', 'scenes/03-1.webp', 'scenes/31-1.webp', 'scenes/40-6.webp',
+  ])).map((name) => 'number/' + name),
   ...(await listMissing(new URL('catchhunter/',out),[
     'index.html','rhythm.html','sw.js','manifest.webmanifest','browser.js','join.png',
     'passport.js','academy.js','album-sync.js','ocr/worker.min.js','ocr/kor.traineddata.gz',
+    'ocr/lens-worker.js','ocr/ort.wasm.gz','ocr/find.onnx.gz','ocr/read.onnx.gz','ocr/letters.json.gz',
   ])).map(name => 'catchhunter/' + name),
   ...(await listMissing(new URL('picbook/', out), [
     'index.html',
@@ -145,6 +220,7 @@ const missing = [
   ])).map((name) => 'picbook/' + name),
   ...(await listMissing(wordverseDist, ['index.html'])).map((name) => 'wordverse-src/' + name),
   ...(await listMissing(new URL('wordverse/', out), ['index.html'])).map((name) => 'wordverse/' + name),
+  ...(await listMissing(diary, ['index.html', 'sw.js', 'app.js', 'emoji.js', 'pen.js', 'notebook.js', 'subject.js', 'fund.js', 'sand.js'])).map((name) => 'diary/' + name),
   ...(await listMissing(new URL('apps/', out), [
     'index.html',
     'apps.css',
@@ -158,6 +234,9 @@ const missing = [
     'index.html',
     'ads.txt',
     'playground/index.html',
+    'tools/index.html',
+    'explore/index.html',
+    'explore/fox/qr.svg',
     'stories/index.html',
     'stories/read-but-not-understand/index.html',
     'lab/bichum-story/illus_01_classroom_pause.jpg',
@@ -189,7 +268,7 @@ for (const hidden of ['lens', 'hunter', 'picbook/lens', 'picbook/hunter', 'wordv
 
 const films = existsSync(new URL('picbook/films/', out)) ? await readdir(new URL('picbook/films/', out)) : []
 console.log(
-  '통합 호스팅 산출물 준비: dist-store (picbook + wordverse + apps)' +
+  '통합 호스팅 산출물 준비: dist-store (picbook + wordverse + number + apps)' +
     (origin ? `, 대용량 영상은 ${origin} 사용` : ', 대용량 영상은 로컬 경로 유지') +
     `, films ${films.length}개`,
 )

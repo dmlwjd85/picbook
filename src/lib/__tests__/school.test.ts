@@ -1,6 +1,7 @@
 import {expect,it,vi} from 'vitest'
 import { startFeed } from '../../malbitFeed'
 import { schoolLine } from '../../school'
+import { recommendedLine } from '../../school/recommend'
 import { readingLine,malbitLine } from '../malbit'
 import { reviewed } from '../../data/bookRoots'
 import { rareReadings } from '../discoveries'
@@ -32,8 +33,7 @@ it('applies collocations only as suggestions on unreviewed lines',async()=>{
   expect(readingLine('new','부상',schoolLine)).toBeUndefined()
 })
 
-it('keeps 2.1 recommendations out of reviewed text and discovery rewards',async()=>{
-  const {recommendedLine}=await import('../../school/recommend')
+it('keeps 2.1 recommendations out of reviewed text and discovery rewards',()=>{
   const spy=vi.fn(recommendedLine)
   const text=Object.keys(reviewed['science-6'])[0]
   expect(readingLine('science-6',text,spy)).toEqual(malbitLine('science-6',text))

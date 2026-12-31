@@ -13,7 +13,9 @@ export function openSchool(text = '', browse = false) {
   dialog.append(wait)
   document.body.append(dialog)
   dialog.showModal()
-  void Promise.all([import('./panel'),import('./lens')]).then(([{render},{mountLens}])=>{
-    if(dialog.open) render(dialog,text,browse,false,()=>window.localStorage,mountLens)
+  void Promise.all([import('./panel'),import('./lens')]).then(async ([{render},{mountLens}])=>{
+    if(!dialog.open)return
+    const lesson=await import('../lesson/cloud').then(m=>m.classroomCloud()).catch(()=>undefined)
+    if(dialog.open) render(dialog,text,browse,false,()=>window.localStorage,mountLens,lesson)
   }).catch(()=>{wait.textContent='사전을 열 수 없어요. 새로고침 후 다시 시도해 주세요. · 닫기'})
 }

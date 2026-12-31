@@ -152,6 +152,7 @@ function Family({ uid }: { uid: string }) {
           )}
         </p>
       )}
+      {!editing && !!list?.length && <p><Link to="/mypage#growth" className="font-bold underline underline-offset-4">아이별 성장 기록 PDF 받기</Link></p>}
       {!editing && list && (
         <p>
           {selected
@@ -239,7 +240,7 @@ export default function TogetherPage() {
           </Link>
           {account ? (
             <>
-              <span>{account.name}님</span>
+              <Link to="/mypage" aria-label="내 기록과 Google 계정 연결">{account.name}님 · 내 기록</Link>
               <button className="tg-in" onClick={end}>
                 로그아웃
               </button>

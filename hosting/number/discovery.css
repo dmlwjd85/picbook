@@ -1,0 +1,195 @@
+/* Only the picture is visible on entry. The saved reading and drawing
+   stages remain mounted underneath the menu, ready to resume. */
+.continue-play {
+  display: none;
+}
+#stage .exploring .classroom {
+  display: block;
+  position: relative;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at center, #101d31 0%, #080f1d 56%, #03070e 100%);
+}
+#stage .exploring.sky-lesson .classroom {
+  background: #000;
+}
+#stage .exploring .classroom:before,
+#stage .exploring .classroom :is(.directions, .support, .choices, .go-on, .response, #drawing),
+#stage .exploring .sketch-surface > svg,
+#stage .exploring .unspoken {
+  display: none !important;
+}
+#stage .exploring .classroom .lesson-top {
+  display: contents;
+}
+#stage .exploring .classroom .play-space {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  display: block;
+}
+#stage .exploring .classroom .play-space .paper {
+  visibility: visible;
+  cursor: grab;
+  animation: none;
+  border-radius: 0;
+  touch-action: none;
+  outline-offset: -5px;
+}
+#stage .exploring .classroom .play-space .paper:active {
+  cursor: grabbing;
+}
+#stage .exploring .play-space .paper.sky {
+  background: radial-gradient(ellipse at center, #040913, #000);
+}
+#stage .exploring .classroom :is(.view-menu, .play-history, .continue-play) {
+  position: absolute;
+  z-index: 2;
+  color: #adc1d6;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+#stage .exploring .classroom .view-menu {
+  top: 8px;
+  left: 10px;
+  width: 48px;
+  height: 46px;
+}
+#stage .exploring .view-menu svg {
+  fill: currentColor;
+  stroke: none;
+  width: 26px;
+}
+#stage .exploring .classroom .play-history {
+  left: 9px;
+  bottom: 8px;
+  display: flex;
+  gap: 4px;
+}
+#stage .exploring .classroom .play-history .restore {
+  display: none;
+}
+#stage .exploring .classroom .continue-play {
+  right: 12px;
+  bottom: 10px;
+  width: 52px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: #182940;
+  color: #ffdc9d;
+}
+#stage .exploring .continue-play svg {
+  width: 24px;
+  height: 24px;
+}
+#stage .exploring.awake:not(.holding) .classroom :is(.view-menu, .play-history),
+#stage .exploring .classroom :is(.view-menu, .play-history, .continue-play):focus-within {
+  opacity: 0.78;
+  pointer-events: auto;
+}
+#stage .exploring.can-continue:not(.holding) .classroom .continue-play {
+  opacity: 0.9;
+  pointer-events: auto;
+  transition-delay: 0.55s;
+}
+#stage .exploring:not(.can-continue) .classroom .continue-play {
+  visibility: hidden;
+}
+#stage .exploring .classroom button:focus-visible {
+  opacity: 1;
+}
+#stage .lesson-options .change-view {
+  background: #193f42;
+  color: #aff6e2;
+  border-radius: 14px;
+}
+#stage .exploring .lesson-options .experiment {
+  display: none;
+}
+#stage .exploring .finger-hint {
+  pointer-events: none;
+  opacity: 0.48;
+}
+#stage .exploring .finger-origin {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+#stage .exploring.holding .finger-hint {
+  display: none;
+}
+#stage .exploring .level-light {
+  filter: drop-shadow(0 0 7px #85ffd698);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage .exploring .finger-hint {
+    animation: show-trace 5.6s ease-in-out 1.6s infinite both;
+  }
+  #stage .exploring.awake .finger-hint {
+    animation-delay: 3.2s;
+  }
+  #stage .exploring .finger-origin {
+    animation: show-start 1.4s ease-in-out infinite;
+  }
+  #stage .exploring .finger-trace {
+    animation: trail 2.8s linear infinite;
+  }
+  #stage .exploring .level-light {
+    animation: light-across 0.6s ease-out;
+  }
+}
+@keyframes show-trace {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  44% {
+    opacity: 0.58;
+  }
+}
+@keyframes show-start {
+  0%,
+  100% {
+    transform: scale(0.91);
+  }
+  50% {
+    transform: scale(1.16);
+  }
+}
+@keyframes trail {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes light-across {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (orientation: landscape) and (max-height: 380px) {
+  #stage .exploring .classroom .play-history {
+    left: 2px;
+    bottom: 3px;
+  }
+  #stage .exploring .classroom .continue-play {
+    right: 5px;
+    bottom: 4px;
+    width: 43px;
+    height: 42px;
+  }
+  #stage .exploring .classroom .view-menu {
+    left: 3px;
+    top: 2px;
+  }
+  #stage .lesson-options:has(.change-view) .vocabulary {
+    display: none;
+  }
+}

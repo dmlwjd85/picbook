@@ -140,3 +140,12 @@
   .tg-intro > :is(.tg-try, .ch-jump, .tg-home-qr) { padding-inline: 6px; gap: 3px; font-size: 12px }
   .tg-intro > :is(.ch-jump, .tg-home-qr) { margin-left: 4px }
 }
+
+.ch-web {
+  display: inline-block;
+  padding: 8px 0;
+  color: #97ffeb;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ch-web:hover, .ch-web:focus-visible { text-decoration: underline }

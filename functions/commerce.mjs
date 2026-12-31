@@ -76,7 +76,7 @@ export function createStore(db, settings, provider, clock = Date.now) {
         grant(uid),
         ...['all', 'familyGift'].map((k) => person(uid).collection('passes').doc(k)),
       )
-      assert(user.exists, 403)
+      assert(user.exists && !(await tx.get(db.collection('_accountClosures').doc(uid))).exists, 403)
       const family = user.get('wordverseV1') || {}
       const ready = Object.values(family).some(child => {
         const book = child && (Object.hasOwn(child,'bookV2') ? child.bookV2 : child.book)

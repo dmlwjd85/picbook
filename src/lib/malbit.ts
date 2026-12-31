@@ -1,3 +1,4 @@
+import { senseAttrs } from '../school/rarity'
 import {wordHun} from '../school/wordHun'
 import base from '../data/malbitBase.json'
 import { lines, senses, words } from '../data/socialMalbit'
@@ -112,4 +113,13 @@ const lightPalette = ['#B92532', '#A24604', '#846000', '#087342', '#046BA0',
 export function ink(color?: string, light = false) {
   if (!color) return
   return { color: light ? lightPalette[palette.indexOf(color)] ?? color : color }
+}
+
+export function starAt(line: MalbitLine | undefined, index: number) {
+  const color = line?.marks.get(index)
+  if (!line || !color) return {}
+  const grade = palette.indexOf(color) + 1
+  if (grade < 9) return {}
+  const term = line.terms.find(t => index >= t.at && index < t.at + t.parts.length)
+  return senseAttrs(term?.parts[index - term.at]?.key, grade)
 }

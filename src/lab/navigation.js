@@ -1,9 +1,8 @@
-import { siteLink } from './apps.ts'
+import { apps, siteLink } from './apps.ts'
 import markUrl from './mark.svg'
 import { icons } from './notes.js'
 
 const pb = import.meta.env.BASE_URL
-const wv = '/wordverse/'
 const q = (s) => document.querySelector(s)
 export const mark = (i, cls = '') =>
   '<svg class="icon ' +
@@ -13,29 +12,30 @@ export const mark = (i, cls = '') =>
   '</svg>'
 export const logo = '<img src="' + markUrl + '" alt="" width="44" height="34"><span>비춤 연구소</span>'
 
-export function labHeader(inPlayground = false, inStories = false) {
-  const away = inPlayground || inStories
-  const home = away ? siteLink('/') : ''
-  const url = siteLink('/playground/')
-  const stories = siteLink('/stories/')
-  const play = `<a class="play-link" href="${url}"${inPlayground ? ' aria-current="page"' : ''}>놀이터</a>`
-  const story = `<a class="story-link" href="${stories}"${inStories ? ' aria-current="page"' : ''}>이야기</a>`
+export function labHeader(page = '') {
+  const home = page ? siteLink('/') : ''
+  const shortcuts = `
+  <a href="${siteLink(apps.wordverse.href)}">${apps.wordverse.name} ${mark('go')}</a>
+  <a href="${pb}">${apps.picbook.name} ${mark('go')}</a>
+  <a href="${siteLink(apps.number.href)}">${apps.number.name} ${mark('go')}</a>
+  <a href="${home}#dictionary">${apps.dictionary.name} ${mark('search')}</a>`
+  const places = [['stories', '이야기'], ['playground', '놀이터'], ['tools', '도구모음']].map(([id, name]) =>
+    `<a class="place-link" href="${siteLink('/' + id + '/')}"${page === id ? ' aria-current="page"' : ''}>${name}</a>`).join('')
   return `<header><div class="wrap head">
 <a href="${home}#home" class="logo" aria-label="비춤 연구소 홈">${logo}</a>
 <nav id="topnav" aria-label="연구소">
   <a href="${home}#light">십색 체험</a>
-  <a href="${home}#dictionary">비춤 사전</a>
+  ${shortcuts}
   <a href="${home}#values">교육철학</a>
   <a href="${home}#apps">비춤 앱</a>
-  ${story}
-  ${play}
+  ${places}
 </nav>
-<div class="links"><a href="${pb}passes/" class="ticket">${mark('ticket')}코드 등록</a><a href="${pb}login?from=lab" class="login">${mark('user')}로그인</a>
+<div class="links"><a class="lab-members" hidden href="${pb}members/">회원 관리</a><a class="lab-members lab-stats" hidden href="${pb}stats/">통계</a><a href="${pb}passes/" class="ticket" title="코드 등록">${mark('ticket')}코드 등록</a><a href="${pb}login?from=lab" class="login">${mark('user')}로그인</a>
 <button id="menu" aria-label="메뉴" aria-controls="topnav" aria-expanded="false">${mark('menu')}</button></div></div>
-<div class="mobile-nav"><a href="${wv}">비춤 어휘 ${mark('go')}</a><a href="${pb}">비춤 픽쳐북 ${mark('go')}</a><a href="${home}#dictionary">비춤 사전 ${mark('search')}</a>${story}${play}</div></header>`
+<div class="mobile-nav">${shortcuts}${places}</div></header>`
 }
 
-export function setupHeader() {
+export function setupHeader(onSession) {
   const menu = q('#menu')
   function menuOpen(isOpen) {
     menu.setAttribute('aria-expanded', isOpen)
@@ -58,16 +58,44 @@ export function setupHeader() {
 
   // Reuse PicBook's auth session. Names and family information stay inside the account area.
   void import('../lib/firebase')
-    .then(({ getPicbookAuth }) => {
-      getPicbookAuth()?.onAuthStateChanged((user) => {
+    .then(({ getPicbookAuth, getPicbookFirestore }) => {
+      const auth = getPicbookAuth()
+      if (!auth) return onSession?.(null, true)
+      const master = document.querySelectorAll('.lab-members')
+      const showMaster = (visible) => { for (const link of master) link.hidden = !visible }
+      let release = () => {}
+      let stopVisits = () => {}
+      let version = 0
+      function clearRole() {
+        version++
+        release()
+        stopVisits()
+        showMaster(false)
+      }
+      auth.onAuthStateChanged((user) => {
+        clearRole()
+        const token = version
+        if (user && !user.isAnonymous) {
+          if (!onSession) void import('../lib/attendance').then(({ watchSelected }) => {
+            if (token === version) stopVisits = watchSelected(user.uid)
+          })
+          void Promise.all([getPicbookFirestore(), import('firebase/firestore')]).then(([db, sdk]) => {
+            if (!db || token !== version || auth.currentUser?.uid !== user.uid) return
+            release = sdk.onSnapshot(sdk.doc(db, 'admins', user.uid), { includeMetadataChanges: true }, snap => {
+              if (token === version) showMaster(!snap.metadata.fromCache && snap.exists() &&
+                !snap.metadata.hasPendingWrites && auth.currentUser?.uid === user.uid)
+            }, () => { if (token === version) showMaster(false) })
+          }).catch(() => { if (token === version) showMaster(false) })
+        }
         const link = q('.login')
         link.href = pb + (user ? 'together/' : 'login?from=lab')
         link.innerHTML = mark('user') + (user ? '내 계정' : '로그인')
         const signup = q('#signup')
         if (signup) signup.hidden = !!user
-      })
+        onSession?.(user)
+      }, () => { clearRole(); onSession?.(null, true) })
     })
     .catch(() => {
-      /* The ordinary sign-in link is always available. */
+      onSession?.(null, true)
     })
 }

@@ -1,3 +1,4 @@
+import ReviewPage from './ReviewPage'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 import SchoolFrame from '../components/SchoolFrame'
@@ -193,6 +194,7 @@ function Enrolled({ value, uid }: { value: Access; uid: string }) {
           </PlayErrorBoundary>
         }
       />
+      <Route path="review" element={<PlayErrorBoundary back="/school/books"><ReviewPage school /></PlayErrorBoundary>} />
       <Route path="records" element={<MyPage school />} />
       <Route
         path="*"

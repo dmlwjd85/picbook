@@ -7,6 +7,7 @@ import { getPicbookFirestore } from '../lib/firebase'
 import { readyForDay100, when } from '../lib/membership'
 import { fetchPasses } from '../lib/passes'
 import { useUserAccountStore } from '../state/userAccountStore'
+import { storeReady } from '../lib/smartStore'
 import './Coupons.css'
 
 export default function CouponEntry({ uid }: { uid: string | null }) {
@@ -87,6 +88,7 @@ export default function CouponEntry({ uid }: { uid: string | null }) {
         <h2>가족 쿠폰 등록</h2>
         <Link to="/school/">학교 코드 등록 →</Link>
       </div>
+      {!overlap && !storeReady() && <p className="vc-hold">스마트스토어 판매 준비 중 · 이미 받은 쿠폰은 등록할 수 있어요.</p>}
       <p>한 번 등록하면 이 계정의 모든 아이가 함께 쓸 수 있어요.</p>
       <p>
         쿠폰을 등록한 순간부터 이용 기간이 시작돼요. 스마트스토어에서 산 쿠폰은 결제 후 {registerDays}일

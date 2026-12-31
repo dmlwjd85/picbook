@@ -22,6 +22,7 @@ export function setMeasuring(enabled: boolean) {
     else {
       localStorage.setItem(optOut, '1')
       localStorage.removeItem(store)
+      sessionStorage.removeItem('bichum:entry:v1')
     }
   } catch {
     /* Lesson state is independent of measurement. */

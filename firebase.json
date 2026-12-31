@@ -108,6 +108,22 @@
         "destination": "/stories/index.html"
       },
       {
+        "source": "/tools",
+        "destination": "/tools/index.html"
+      },
+      {
+        "source": "/tools/",
+        "destination": "/tools/index.html"
+      },
+      {
+        "source": "/number",
+        "destination": "/number/index.html"
+      },
+      {
+        "source": "/number/",
+        "destination": "/number/index.html"
+      },
+      {
         "source": "/apps",
         "destination": "/apps/index.html"
       },
@@ -117,6 +133,28 @@
       }
     ],
     "headers": [
+      {
+        "source": "/explore{,/**}",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "/picbook/@(members|admin|master|stats|myaccount|mypage|passes|checkout|migrate|login|signup|setup|school|editor|play|bookshelf|family|review|ranking){,/**}",
+        "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      },
+      {
+        "source": "/@(admin|api|hunter|lens){,/**}",
+        "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      },
+      {
+        "source": "/@(robots.txt|sitemap.xml)",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=900" }]
+      },
+      {
+        "source": "/diary/**",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
       {
         "source": "**",
         "headers": [

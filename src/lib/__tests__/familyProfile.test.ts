@@ -37,3 +37,22 @@ it('uses the same tab preference as 비춤, isolated per Firebase user', () => {
   expect(activeChild('dad')).toBeUndefined()
   sessionStorage.clear()
 })
+
+it('놀이터에서 아이를 바꾸면 캐치헌터에 남은 이전 아이 선택만 지운다', () => {
+  const session = 'bichum.hunter.session'
+  chooseReader('dad', one)
+  sessionStorage.setItem(session, JSON.stringify(['dad', one.id, 0]))
+  expect(chooseReader('dad', two)).toBe(true)
+  expect(activeChild('dad')).toBe(two.id)
+  expect(sessionStorage.getItem(session)).toBeNull()
+  // Reopening the same playground child after a change inside the game.
+  sessionStorage.setItem(session, JSON.stringify(['dad', one.id, 0]))
+  chooseReader('dad', two)
+  expect(sessionStorage.getItem(session)).toBeNull()
+  for (const state of [['dad', two.id, 0], ['mom', one.id, 0], ['dad', '', 7]]) {
+    sessionStorage.setItem(session, JSON.stringify(state))
+    chooseReader('dad', two)
+    expect(sessionStorage.getItem(session)).toBe(JSON.stringify(state))
+  }
+  sessionStorage.clear()
+})

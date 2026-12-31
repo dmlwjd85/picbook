@@ -1,8 +1,9 @@
+import { enqueuePayment } from './paymentPush.mjs'
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { assert, Problem } from './commerce.mjs'
 
-const { plans, promotionDays, registerDays } = JSON.parse(
+const { plans, registerDays } = JSON.parse(
   readFileSync(new URL('./family-plans.json', import.meta.url), 'utf8'),
 )
 const day = 86400000
@@ -59,7 +60,7 @@ export function validate(event, env, now) {
   assert(plan, 422)
   const paid = timeOf(event.paymentDate)
   assert(paid >= start && paid <= now, 422)
-  const amount = paid < start + day * promotionDays ? plan.launch : plan.regular
+  const amount = plan.amount
   assert(event.amount === amount, 422)
   return {
     event: event.event,
@@ -102,14 +103,18 @@ export async function processOrder(db, event, env, now = Date.now()) {
         409,
       )
       if (action === 'cancelled') {
-        if (!record.get('revokedAt')) {
-          tx.update(code, {
+        // Only a verified seller cancellation sets this field. An operator
+        // can revoke a coupon independently without refunding a purchase.
+        tx.update(code, {
+          storeCancelledAt: createdAt,
+          ...(!record.get('revokedAt') ? {
             maxUses: 0,
             revokedAt: createdAt,
             redeemedAt: record.get('uses') ? record.updateTime.toDate().toISOString() : '',
-          })
-        }
+          } : {}),
+        })
         tx.update(ref, { status: 'cancelled', cancelledAt: createdAt })
+        enqueuePayment(tx, db, 'cancelled', order.key, now)
         return { status: 'cancelled' }
       }
       if (record.get('revokedAt') || record.get('maxUses') !== 1) return { status: 'revoked' }
@@ -138,6 +143,7 @@ export async function processOrder(db, event, env, now = Date.now()) {
       amount: terms.amount,
     })
     tx.create(ref, { ...terms, status: 'issued', key, createdAt })
+    enqueuePayment(tx, db, 'paid', key, now)
     return send(key, false)
   })
 }

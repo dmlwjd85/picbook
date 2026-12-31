@@ -158,12 +158,20 @@ export default function FamilyOffer({ uid, usage = false }: { uid: string | null
   if (classroom || (!ready && !owns))
     return (
       <div className="store">
-        <h1>{classroom ? '학교 코드로 무료 이용 중이에요' : '나만의 우주를 완성해 볼래?'}</h1>
+        <h1>{classroom ? '학교 코드로 무료 이용 중이에요' : uid ? '무료 탐험 중이에요' : '나만의 우주를 완성해 볼래?'}</h1>
         <p className="mt-4">
           {classroom
             ? '비춤 어휘와 비춤 픽쳐북을 모두 이용할 수 있어요.'
+            : uid ? '비춤 어휘는 99일 차까지 무료예요. 지금은 이용권 없이 탐험을 계속할 수 있어요.'
             : '비춤 어휘는 99일 차까지 가입 없이 무료로 탐험해요. 회원가입하면 다른 기기에서도 내 별을 이어서 모을 수 있어요.'}
         </p>
+        {!classroom && (
+          <details className="vc-info">
+            <summary>가족 이용권 가격과 등록 방법</summary>
+            <p>비춤 어휘 100~365일 차와 비춤 픽쳐북의 비춤 동화가 포함돼요. 일반 그림책은 무료예요.</p>
+            <SmartStorePlans preview />
+          </details>
+        )}
         <a
           className="mt-4 inline-block rounded-2xl bg-amber-100 px-5 py-3 font-bold"
           href={wordverseHome + '?start=1'}

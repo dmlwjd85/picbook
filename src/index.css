@@ -1,3 +1,4 @@
+@import './school/stars.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -895,4 +896,23 @@ html.play-immersive .play-shell[data-fixed-panels][data-keyboard="landscape"] .p
 }
 @container reading (max-height: 185px) {
   .play-shell[data-fixed-panels][data-keyboard] header { display: none; }
+}
+
+.resume-strip {
+  min-height: 40px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: #222e46;
+  color: #e1e9f9;
+  font-size: .88rem;
+}
+.resume-strip button {
+  min-height: 38px;
+  color: #ffda82;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

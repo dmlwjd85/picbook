@@ -130,12 +130,16 @@ header {
   height: auto;
 }
 .head nav {
-  gap: clamp(22px, 3vw, 46px);
+  gap: clamp(14px, 8vw - 74px, 30px);
   font-size: 16px;
   font-weight: 650;
 }
 .head nav a {
   padding: 16px 0;
+  white-space: nowrap;
+}
+.head nav .icon {
+  display: none;
 }
 .head nav a:hover,
 .links a:hover,
@@ -1232,7 +1236,6 @@ dialog.meaning-dialog,
   }
   .head nav {
     font-size: 15px;
-    gap: 18px;
   }
   .links {
     gap: 13px;
@@ -3071,19 +3074,19 @@ body.aurora {
   .news-try {font-size: 15px}
 }
 
-/* The same navigation is used in the lab, the playground, and the story board. */
-.aurora .play-link[aria-current],
-.aurora .story-link[aria-current] {
+/* The same navigation is used in the lab, the story board, the playground and the toolbox. */
+.aurora .place-link[aria-current] {
   color: var(--accent);
   font-weight: 800;
 }
 @media (min-width: 961px) {
-  .head .play-link,
-  .head .story-link {
+  .head {
+    min-width: min(94vw, 920px);
+  }
+  .head .place-link {
     position: relative;
   }
-  .head .play-link[aria-current]::after,
-  .head .story-link[aria-current]::after {
+  .head .place-link[aria-current]::after {
     content: '';
     position: absolute;
     inset: auto 0 7px;
@@ -3091,6 +3094,13 @@ body.aurora {
     border-radius: 3px;
     background: linear-gradient(100deg, #5797fb, #9162dc, #f18595);
   }
+}
+/* Extra place links need the room, so the ticket keeps only its picture until the header is wide. */
+@media (min-width: 961px) and (max-width: 1320px) {
+  .head nav { gap: 12px; font-size: 15px; }
+  .head .logo { font-size: 22px; }
+  .head .links .ticket { font-size: 0; gap: 0; padding: 11px 6px; }
+  .head .links .ticket .icon { width: 20px; height: 20px; }
 }
 @media (min-width: 711px) and (max-width: 960px) {
   .mobile-nav {
@@ -3109,7 +3119,7 @@ body.aurora {
     width: 15px;
   }
 }
-@media (max-width: 380px) {
+@media (max-width: 460px) {
   .mobile-nav a {
     padding-inline: 3px;
     gap: 3px;
@@ -3130,4 +3140,142 @@ body.aurora {
   .app-list .others { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .app-list .others a { gap: 16px; padding: 22px 16px; }
   .app-list .others img, .app-list .school { width: 60px; height: 60px; }
+}
+
+.app-list :is([data-app="chimera"], [data-app="boardgame"], [data-app="starlight"]) img {
+  border-radius: 22%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* The account link appears only after a server-confirmed master role. */
+.head .links .lab-members[hidden] { display: none }
+.head .links .lab-members {
+  padding: 8px 12px; border-radius: 12px; color: #4538ad;
+  background: #efecff; font-size: 14px; font-weight: 750; white-space: nowrap;
+}
+.head .links:has(.lab-members:not([hidden])) {gap: 10px}
+.head:has(.lab-members:not([hidden])) nav {gap: clamp(10px, 1.2vw, 20px)}
+@media(max-width:1320px) {
+  .head .links:has(.lab-members:not([hidden])) .ticket {display:none}
+}
+/* No room beside the full menu here. The member page links to it. */
+@media(max-width:359px), (min-width:961px) and (max-width:1180px) {
+  .head .links .lab-stats {display:none}
+}
+@media(max-width:710px) {
+  .head .links:has(.lab-members:not([hidden])) {gap: 5px}
+  .head .links .lab-members {font-size:13px;padding:7px 9px}
+  .head .links:has(.lab-members:not([hidden])) .login {font-size:0;gap:0;padding:7px}
+  .head .links:has(.lab-members:not([hidden])) .login .icon {width:17px;height:17px}
+}
+
+.letter[data-bichum-stars]::before {
+  color: var(--tint);
+  transform: translate(-50%, -301%);
+  font-size: .22em;
+}
+.chip b[data-bichum-stars]::before { text-shadow: none }
+.star-words {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #15203d;
+  color: #f3f6ff;
+  border-radius: 16px;
+  padding: 12px 4px;
+  text-align: center;
+}
+.star-words strong { display: block; font-size: clamp(19px, 4vw, 26px); line-height: 2 }
+.dictionary-links { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 16px }
+.dictionary-links :is(a,button) { color: var(--accent); font-size: 15px; font-weight: 700; padding: 4px 0 }
+.dictionary-links :is(a,button):hover { text-decoration: underline }
+
+/* Teacher shortcut remains visible before scrolling to the complete app list. */
+.intro .diary-door {
+  display:inline-flex; align-items:center; gap:10px; max-width:100%; padding:5px 16px 5px 7px;
+  color:#73382e; background:#fff7ed; border:1px solid #edc9af; border-radius:16px;
+  margin-top:14px; font-size:15px; line-height:1.15; white-space:nowrap;
+}
+.intro .diary-door:hover { background:#ffebdf }
+.intro .diary-door img {border-radius:10px; height:38px; width:38px}
+.intro .diary-door b {color:#ba3537;font-size:18px}
+@media(max-width:680px){.intro .diary-door {gap:7px;margin-top:8px;padding:3px 10px 3px 5px;font-size:13px}.intro .diary-door b{font-size:16px}.intro .diary-door img{height:30px;width:30px}}
+
+.intro .doors {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.intro .explore-door {
+  background: linear-gradient(100deg, #242255, #48429b);
+  border-color: #6658bc;
+  color: #ffde87;
+  box-shadow: 0 4px 12px #43369826;
+}
+.intro .explore-door:hover {
+  background: #4f44a4;
+}
+.intro .explore-door b {
+  color: white;
+}
+.intro .doors .explore-door img {
+  object-fit: cover;
+}
+@media (max-width: 1240px) {
+  .intro .doors .diary-door span {
+    display: none;
+  }
+  .intro .doors .diary-door {
+    padding: 4px 9px 4px 5px;
+    gap: 6px;
+  }
+  .intro .doors .diary-door b {
+    font-size: 16px;
+  }
+}
+@media (max-width: 710px) {
+  body #bichum-screen {
+    --screen-y: min(390px, calc(280px + 20vw));
+  }
+  .intro .doors {
+    justify-content: center;
+    gap: 6px;
+  }
+  .intro .doors .diary-door {
+    margin-top: 8px;
+  }
+  .intro .doors .diary-door b {
+    font-size: 15px;
+  }
+  .intro .doors .diary-door img {
+    width: 29px;
+    height: 29px;
+  }
+}
+@media (max-width: 380px) {
+  .intro .doors .diary-door .icon {
+    display: none;
+  }
+  .intro .doors .diary-door b {
+    font-size: 14px;
+  }
+}
+@media (min-width: 711px) and (max-width: 960px) {
+  .aurora .hero {
+    min-height: clamp(332px, 42vw, 392px);
+  }
+  .intro .doors .diary-door {
+    margin-top: 10px;
+  }
+  .intro .doors .diary-door .icon {
+    display: none;
+  }
+  .intro .doors .diary-door b {
+    font-size: 15px;
+  }
+  .intro .doors .diary-door img {
+    width: 30px;
+    height: 30px;
+  }
 }

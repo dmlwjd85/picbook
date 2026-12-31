@@ -13,7 +13,7 @@ describe('family coupon ledger', () => {
   it.each(terms)('starts both channels at registration for a %i-day coupon', (days) => {
     const common = { days, createdAt: paidAt, uses: 1, maxUses: 1 }
     const gift = { ...common, category: voucherId(bm), channel: 'BM' }
-    const sale = { ...common, category: voucherId(np), channel: 'NP', paidAt, amount: 9900 }
+    const sale = { ...common, category: voucherId(np), channel: 'NP', paidAt, amount: pricing.plans.find(plan => plan.days === days)!.amount }
     const used = Date.parse(usedAt)
     const boundary = used + days * day
     expect(parseCoupon(bm, gift, usedAt, boundary - 1)?.state).toBe('active')
@@ -41,7 +41,7 @@ describe('family coupon ledger', () => {
       category: voucherId(np),
       channel: 'NP',
       paidAt,
-      amount: 9900,
+      amount: 5900,
     }
     const paid = Date.parse(paidAt)
     // Without a stored deadline the shared default applies.

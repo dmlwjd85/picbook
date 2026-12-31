@@ -1,0 +1,399 @@
+/* Shared navigation stays available above each activity, including in fullscreen. */
+.modes button {
+  padding-inline: 14px;
+}
+@media (max-width: 1230px) {
+  header .modes button {
+    padding-inline: 8px;
+    gap: 4px;
+    font-size: 16px;
+  }
+  header .menu {
+    gap: 9px;
+  }
+}
+@media (max-width: 990px) {
+  header .modes button {
+    font-size: 15px;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 660px) {
+  header .modes button {
+    padding-inline: 4px;
+  }
+  header {
+    row-gap: 8px;
+  }
+}
+@media (max-width: 510px) {
+  header .modes button svg {
+    display: none;
+  }
+  header .modes button {
+    padding-inline: 2px;
+    font-size: clamp(14px, 4vw, 16px);
+  }
+  header .modes button:first-child,
+  header .modes button:last-child {
+    flex: 1.23;
+  }
+  header .modes button:nth-child(2) {
+    flex: 0.76;
+  }
+}
+#stage:has(.language) {
+  padding-top: clamp(9px, 2svh, 27px);
+}
+.language {
+  width: min(100%, 810px);
+  word-break: keep-all;
+  letter-spacing: 0;
+}
+.language [hidden] {
+  display: none !important;
+}
+.language .chip {
+  margin: 0 auto 5px;
+}
+.language .vocabulary {
+  color: #a3d9db;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.language-steps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  margin: 15px auto 8px;
+  width: fit-content;
+  background: #081222;
+  border-radius: 30px;
+  border: 1px solid #263953;
+}
+.language-steps button {
+  padding-inline: 17px;
+  border-radius: 28px;
+  color: #b6c9df;
+  font-size: 17px;
+  min-height: 40px;
+}
+.language-steps button[aria-current='step'] {
+  color: #ffeba8;
+  background: #293849;
+}
+.language #say {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(23px, 3.2vw, 31px);
+  line-height: 1.35;
+  min-height: 2.7em;
+  margin: auto;
+  max-width: 730px;
+  padding: 0 5px;
+}
+.language #say mark {
+  color: #ffdb8b;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  text-decoration-thickness: 2px;
+  text-decoration-color: #ffdb8b80;
+}
+.language .workbench {
+  margin: 9px auto 0;
+  max-width: min(100%, 740px, max(545px, 84svh));
+}
+.language.sky-lesson .workbench {
+  max-width: min(100%, max(470px, 55svh));
+}
+.language.scale-lesson .workbench {
+  max-width: min(100%, max(500px, 63svh));
+}
+.language .sketch-surface {
+  position: relative;
+  border-radius: 20px;
+}
+.language .paper {
+  width: 100%;
+  margin: 0 auto;
+  border-radius: inherit;
+}
+.language .sky {
+  background: radial-gradient(ellipse at 50% 58%, #091123, #02050e 80%);
+}
+.language .insight,
+.language .invitation,
+.language.drawing .experiment {
+  display: none;
+}
+.language .play-tools button {
+  font-size: clamp(15px, 2.3vw, 18px);
+}
+.language .sketch-surface > svg {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  border-radius: inherit;
+  touch-action: none;
+  stroke-width: 8;
+  stroke: #8bf4e1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.language .sketch-surface .dot {
+  stroke-width: 23;
+}
+.language.overlay .sketch-surface .dot {
+  stroke-opacity: 0.78;
+}
+.language.drawing .paper {
+  visibility: hidden;
+}
+.language.drawing .sketch-surface > svg {
+  display: block;
+  background: #050a16;
+  border: 1px dashed #517795;
+  cursor: crosshair;
+}
+.language.overlay .sketch-surface > svg {
+  display: block;
+  pointer-events: none;
+  border: 1px solid #609d94;
+}
+.language #drawing {
+  flex-wrap: wrap;
+  margin: 8px 0;
+  gap: 6px;
+}
+.language #drawing button,
+.language #giveName {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font-size: 17px;
+  color: #a8f4e0;
+  border: 1px solid #3f7877;
+  background: #113133;
+}
+.language #symbol {
+  color: var(--gold);
+  font-size: 44px;
+  margin: 4px auto;
+}
+.language #current {
+  font-size: 19px;
+  color: #ace6db;
+  margin: 6px auto;
+  line-height: 1.4;
+}
+.language #tip {
+  color: #aac7da;
+  font-size: 17px;
+  line-height: 1.43;
+  min-height: 2.9em;
+  display: grid;
+  place-items: center;
+  margin: 5px auto 0;
+  text-wrap: balance;
+}
+.language #tip.noticed {
+  color: #a8f4e0;
+}
+.language .play-tools {
+  margin-top: 4px;
+}
+.language #drawing button:disabled {
+  opacity: 0.55;
+}
+.language #drawing button:first-child {
+  color: #081f27;
+  background: #9eead8;
+}
+@media (max-width: 460px) {
+  .language #drawing {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  #stage .language #drawing button {
+    padding-inline: 0;
+    font-size: clamp(13px, 3.94vw, 16px);
+  }
+  .language .play-tools:has(button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+.language #more {
+  color: #b8f6e9;
+  margin: 7px auto 0;
+  max-width: 565px;
+  border-radius: 15px;
+  background: #122934;
+  padding: 13px;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.language-nav {
+  padding: 12px 0 9px;
+  gap: 9px;
+}
+.language-nav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1px solid #314660;
+  background: #122139;
+  padding: 0 14px;
+  font-size: 17px;
+  color: #deecff;
+}
+.language-nav #advance {
+  background: #ffdb8b;
+  color: #312311;
+  padding: 0 17px;
+  font-size: 18px;
+}
+.language-nav #prev {
+  min-width: 45px;
+  padding: 0;
+}
+.language .voice-status {
+  margin: 3px auto;
+  color: var(--gold);
+  font-size: 16px;
+}
+.language details {
+  margin: 2px auto;
+  font-family: sans-serif;
+  color: #adbed2;
+  font-size: 15px;
+  line-height: 1.65;
+  max-width: 620px;
+}
+.language details p {
+  text-align: left;
+  margin-top: 8px;
+}
+.language summary {
+  cursor: pointer;
+  padding: 7px;
+}
+.language #draft {
+  display: block;
+  width: 100%;
+  font:
+    17px/1.5 Jua,
+    sans-serif;
+  border: 1px solid #3c5372;
+  background: #0d1a2a;
+  color: white;
+  border-radius: 12px;
+  padding: 12px;
+  resize: vertical;
+}
+.language #draft::placeholder {
+  color: var(--soft);
+}
+.language #own {
+  max-width: 595px;
+  margin: 10px auto 0;
+}
+.language #own button {
+  font-size: 16px;
+  color: #a2e3d2;
+  padding: 0 8px;
+  min-height: 44px;
+}
+.language #own .row {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.language #own span {
+  width: 100%;
+  margin-top: 8px;
+  font-size: 15px;
+  color: #adbed3;
+}
+.language textarea:focus-visible,
+.language summary:focus-visible {
+  outline: 3px solid #89dfed;
+  outline-offset: 2px;
+}
+@media (max-width: 570px) {
+  .language .vocabulary {
+    font-size: 15px;
+  }
+  .language .language-steps {
+    gap: 1px;
+    margin: 10px auto 6px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .language-steps button {
+    padding-inline: 2px;
+    flex: 1;
+    font-size: clamp(13px, 3.85vw, 17px);
+  }
+  .language #say {
+    font-size: clamp(21px, 5.8vw, 26px);
+  }
+  .language .sketch-surface {
+    border-radius: 17px;
+  }
+  .language #tip {
+    font-size: 16px;
+  }
+  .language #drawing button {
+    font-size: 16px;
+    padding-inline: 9px;
+  }
+  .language-nav {
+    gap: 7px;
+  }
+  .language-nav button {
+    padding-inline: 10px;
+    font-size: 16px;
+  }
+  .language-nav #advance {
+    font-size: 17px;
+    padding-inline: 12px;
+  }
+  .language .touch-story .play-tools button {
+    padding: 6px 10px;
+  }
+  .language .touch-story:has(.balance-board) .play-tools button {
+    padding: 5px 3px;
+  }
+}
+@media (max-width: 370px) {
+  .language #talk span {
+    display: none;
+  }
+  .language #talk {
+    min-width: 42px;
+  }
+  .language-nav {
+    gap: 5px;
+  }
+  .language-nav #advance {
+    padding-inline: 9px;
+  }
+  .language .language-steps button {
+    padding-inline: 1px;
+  }
+  .language #drawing button {
+    padding-inline: 6px;
+    font-size: 15px;
+  }
+}

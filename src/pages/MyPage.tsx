@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { readerKey, readerLabel, activeChild } from '../lib/familyProfile'
 import { DiscoveryCollection } from '../components/DiscoveryCollection'
+import GrowthPanel from '../components/GrowthPanel'
+import AccountClosure from '../components/AccountClosure'
+import GoogleAccount from '../components/GoogleAccount'
+import { googleOnly } from '../lib/loginHints'
 import PasswordChange from '../components/PasswordChange'
 import { Link } from 'react-router-dom'
 import SchoolFrame from '../components/SchoolFrame'
@@ -22,6 +26,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 export default function MyPage({ school = false }: { school?: boolean }) {
   const Frame = school ? SchoolFrame : SiteLayout
   const account = useUserAccountStore((s) => s.getActiveAccount())
+  const isAdmin = useUserAccountStore((s) => s.isAdmin)
   const passes = useUserAccountStore((s) => s.passes)
   const localRecords = useTypingRecordStore((s) => (account ? s.byUser[readerKey(account.uid)] : undefined))
   const [cloud, setCloud] = useState<TypingRecord[] | null>(null)
@@ -62,13 +67,17 @@ export default function MyPage({ school = false }: { school?: boolean }) {
     <Frame>
       <div className="mx-auto max-w-3xl px-4 py-10">
         <h1 className="font-display text-3xl text-stone-900">{readerLabel(uid) ?? account.name}님의 기록</h1>
-        <p className="mt-1 text-sm text-stone-500">{school || account.uid.startsWith('local:') ? '아이디' : '비춤 통합 아이디'} {account.loginId}</p>
+        <p className="mt-1 text-sm text-stone-500">{googleOnly(account.loginId) ? 'Google 회원 번호' : school || account.uid.startsWith('local:') ? '아이디' : '비춤 통합 아이디'} {account.loginId}</p>
 
         <div className="mt-5 grid grid-cols-3 gap-3">
           <Stat label="최근 쓴 문장" value={`${records.length}개`} />
           <Stat label="최고 타수" value={best ? `${best}타` : '-'} />
           <Stat label="평균 정확도" value={records.length ? `${avgAccuracy}%` : '-'} />
         </div>
+
+        {!account.uid.startsWith('local:') && <GrowthPanel key={'growth:' + account.uid} uid={account.uid} />}
+
+        {!account.uid.startsWith('local:') && <GoogleAccount key={'google:' + account.uid} uid={account.uid} />}
 
         <DiscoveryCollection key={readerKey(account.uid)} uid={readerKey(account.uid)} />
 
@@ -119,7 +128,9 @@ export default function MyPage({ school = false }: { school?: boolean }) {
           )}
         </section>
 
-        {!account.uid.startsWith('local:') && <PasswordChange key={account.uid} uid={account.uid} />}
+        {!account.uid.startsWith('local:') && !googleOnly(account.loginId) && <PasswordChange key={'password:' + account.uid} uid={account.uid} />}
+        {!account.uid.startsWith('local:') && <AccountClosure key={'close:' + account.uid}
+          actor={account.uid} target={account.uid} login={account.loginId} mode="self" protectedAccount={isAdmin} />}
       </div>
     </Frame>
   )

@@ -1,5 +1,5 @@
 import { MalbitText, type OpenMeaning } from './MalbitText'
-import { ink, type MalbitLine } from '../lib/malbit'
+import { starAt, ink, type MalbitLine } from '../lib/malbit'
 import { useLayoutEffect, useRef } from 'react'
 
 export type SentencePrompt = {
@@ -8,6 +8,7 @@ export type SentencePrompt = {
   target: string
   draft: string
   committed: string
+  focusWord?: { start: number; end: number }
 }
 
 type Props = SentencePrompt & {
@@ -23,6 +24,7 @@ export function PlayTargetSentence({
   onOpen,
   draft,
   committed,
+  focusWord,
   variant = 'panel',
   className = '',
 }: Props) {
@@ -74,8 +76,10 @@ export function PlayTargetSentence({
     return (
       <span
         key={`${i}-${ch}`}
+        {...starAt(line, i)}
         ref={isCaret ? caretRef : undefined}
         className={cls}
+        data-review-word={focusWord && i >= focusWord.start && i < focusWord.end ? '' : undefined}
         style={{
           ...ink(color, !isStage),
           textShadow: isStage
