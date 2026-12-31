@@ -30,6 +30,7 @@ export function statement(log: unknown, today = koreaDay()) {
     totals[type] += Math.abs(delta) || 1
     const item = { day, clock, left, delta, type, kind, spent: turnOf(ref).spent }
     if (kind === 'daily') return [{ ...item, title: '출석 선물' }]
+    if (kind === 'gift' && ref === 'voyage/gold') return [{ ...item, title: '금별 교환 · 별사탕 500개' }]
     if (kind === 'gift' && voyageTitle(ref)) return [{ ...item, title: '별 도전 · ' + voyageTitle(ref) }]
     if (kind === 'gift') return [{ ...item, title: giftRef.test(ref) ? '마스터 선물' : '가족 코인 받기' }]
     if (kind === 'lesson') {

@@ -72,10 +72,10 @@ describe('마스터 통계', () => {
     const s = siteStats(load({ families: [family('2027-01-01T00:00:00Z', {
       [id(1)]: child(1, [], [
         event('gift', 'voyage/echo', 3, today), event('gift', 'voyage/rail', 2, today),
-        event('gift', 'voyage/rail', 1, today - 8),
+        event('gift', 'voyage/rail', 1, today - 8), event('gift', 'voyage/gold', 1, today),
       ]),
     })] }), 7)
-    expect(s.stars).toMatchObject({ voyage: 5, gift: 0, used: 0 })
+    expect(s.stars).toMatchObject({ voyage: 5, gold: 1, gift: 0, used: 0 })
     expect(s.hours[10]).toBe(1)
     expect(s.plays.total).toBe(0)
   })
@@ -94,7 +94,7 @@ describe('마스터 통계', () => {
       { name: '에어하키', plays: 2, kids: 2 }, { name: '체스', plays: 2, kids: 1 }, { name: '놀이터 게임', plays: 1, kids: 1 },
     ])
     expect(s.plays).toMatchObject({ total: 5, today: 4, before: 1 })
-    expect(s.stars).toEqual({ daily: 2, lesson: 2, voyage: 0, gift: 3, used: 4, held: 20 })
+    expect(s.stars).toEqual({ daily: 2, lesson: 2, voyage: 0, gold: 0, gift: 3, used: 4, held: 20 })
     expect(s.lessons).toBe(2)
     expect(s.hours[9]).toBe(2)
     expect(s.hours[20]).toBe(2)

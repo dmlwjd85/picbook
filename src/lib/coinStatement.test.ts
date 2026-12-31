@@ -48,3 +48,10 @@ it('미니게임 별을 게임 이름으로 통장에 표시한다', () => {
   expect(items[0]).toMatchObject({ title:'별 도전 · 선로 바꾸기 열차', delta:3,left:8 })
   expect(totals).toEqual({ earn:3, spend:0, free:0 })
 })
+
+it('금별 교환은 별 도전과 구분해 한 번만 더한다', () => {
+  const row = add(undefined, { kind:'gift', ref:'voyage/gold', left:4, delta:1 })
+  const {items, totals} = statement(row,today)
+  expect(items[0]).toMatchObject({title:'금별 교환 · 별사탕 500개', delta:1, left:4})
+  expect(totals.earn).toBe(1)
+})
