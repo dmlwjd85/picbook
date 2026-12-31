@@ -156,6 +156,9 @@ for (const scene of cases) for (const root of scene.root) checkExample(scene.wor
 // Vite emits absolute /picbook/assets/ URLs. The lab is the public front door,
 // while /picbook/together/ keeps installed apps and existing account links working.
 await cp(new URL('lab.html', picbookDist), new URL('index.html', out))
+await mkdir(new URL('explore/', out))
+await cp(new URL('explore.html', picbookDist), new URL('explore/index.html', out))
+await rm(new URL('picbook/explore.html',out))
 await mkdir(new URL('playground/', out))
 await cp(new URL('playground.html', picbookDist), new URL('playground/index.html', out))
 await mkdir(new URL('tools/', out))
@@ -220,7 +223,7 @@ const missing = [
     'icons/boardgameworld.webp',
     'icons/starlight-wardrobe.webp',
   ])).map((name) => 'apps/' + name),
-  ...(await listMissing(out, ['index.html', 'ads.txt', 'playground/index.html', 'tools/index.html'])),
+  ...(await listMissing(out, ['index.html', 'ads.txt', 'playground/index.html', 'tools/index.html', 'explore/index.html', 'explore/fox/qr.svg'])),
 ]
 if (missing.length) throw new Error('호스팅 산출물에 필요한 파일이 없습니다: ' + missing.join(', '))
 

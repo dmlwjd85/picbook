@@ -4,6 +4,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { QRCodeSVG } from 'qrcode.react'
 import { build } from 'esbuild'
+import sharp from 'sharp'
 import { articles, guide } from './word-guides.mjs'
 
 const base = 'https://bichum.net'
@@ -70,6 +71,13 @@ const catalogue = [
     '키메라 디펜스, 동네방네, 보드게임월드와 별빛 옷장을 살펴보고 기기에 맞는 설치 방법을 확인해 보세요.',
     '/apps/og.webp',
     'CollectionPage',
+  ],
+  [
+    '/explore/',
+    '3분 문해력 탐험 | 나의 수호동물은? · 비춤 연구소',
+    '문장 속 단서 여섯 개를 찾아 나의 수호동물 카드를 열어 보세요. 회원가입 없이 즐기고 친구와 합체 기술까지 발견하는 초등 문해력 테스트예요.',
+    '/explore/fox/preview.jpg',
+    'Quiz',
   ],
   ...articles.map(([slug, title, description, art]) => [
     '/words/' + slug + '/',
@@ -168,6 +176,15 @@ export async function publishDiscovery(out) {
     await mkdir(dir, { recursive: true })
     await writeFile(new URL('index.html', dir), guide(i, entries, pictures))
   }
+  const animals = JSON.parse(await readFile(new URL('../src/explore/animals.json', import.meta.url), 'utf8'))
+  // Serve JPEG previews even to messaging clients that cannot decode WebP.
+  for (const [id, animal] of Object.entries(animals)) {
+    const dir = new URL('explore/' + id + '/', out)
+    await mkdir(dir, { recursive: true })
+    const input = await readFile(new URL('catchhunter/assets/growth/' + animal.art + '.webp', out))
+    const preview = await sharp(input).jpeg({ quality: 90 }).toBuffer()
+    await writeFile(new URL('preview.jpg', dir), preview)
+  }
   for (const item of catalogue) {
     const [path, , , art] = item
     const url = new URL(path.slice(1) + 'index.html', out)
@@ -204,6 +221,36 @@ export async function publishDiscovery(out) {
       tag + '<link rel="canonical" href="' + base + '/"></head>',
     ),
   )
+  // Invitation pages are four public presets. They never encode individual answers.
+  const template = await readFile(new URL('explore/index.html', out), 'utf8')
+  for (const [id, animal] of Object.entries(animals)) {
+    const path = '/explore/' + id + '/'
+    const dir = new URL(path.slice(1), out)
+    const art = path + 'preview.jpg'
+    const meta = [
+      path,
+      animal.name + '의 초대장 | 비춤 3분 문해력 탐험',
+      animal.motto + ' 너의 수호동물을 만나면 우리만의 합체 기술이 열려!',
+      art,
+      'Quiz',
+    ]
+    const invitation = decorate(
+      template.replace(/<script type="application\/ld\+json">.*?<\/script>/, ''),
+      meta,
+      pictures,
+      '<meta name="robots" content="noindex, follow">',
+    )
+    await writeFile(new URL('index.html', dir), invitation)
+    const svg = renderToStaticMarkup(
+      createElement(QRCodeSVG, {
+        value: base + path + '?utm_source=qr&utm_medium=qr',
+        size: 410,
+        marginSize: 4,
+        level: 'M',
+      }),
+    )
+    await writeFile(new URL('qr.svg', dir), svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))
+  }
   const locations = catalogue.map(([path]) => `  <url><loc>${base + path}</loc></url>`).join('\n')
   await writeFile(
     new URL('sitemap.xml', out),

@@ -3198,3 +3198,82 @@ body.aurora {
 .intro .diary-door img {border-radius:10px; height:38px; width:38px}
 .intro .diary-door b {color:#ba3537;font-size:18px}
 @media(max-width:680px){.intro .diary-door {gap:7px;margin-top:8px;padding:3px 10px 3px 5px;font-size:13px}.intro .diary-door b{font-size:16px}.intro .diary-door img{height:30px;width:30px}}
+
+.intro .doors {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.intro .explore-door {
+  background: linear-gradient(100deg, #242255, #48429b);
+  border-color: #6658bc;
+  color: #ffde87;
+  box-shadow: 0 4px 12px #43369826;
+}
+.intro .explore-door:hover {
+  background: #4f44a4;
+}
+.intro .explore-door b {
+  color: white;
+}
+.intro .doors .explore-door img {
+  object-fit: cover;
+}
+@media (max-width: 1240px) {
+  .intro .doors .diary-door span {
+    display: none;
+  }
+  .intro .doors .diary-door {
+    padding: 4px 9px 4px 5px;
+    gap: 6px;
+  }
+  .intro .doors .diary-door b {
+    font-size: 16px;
+  }
+}
+@media (max-width: 710px) {
+  body #bichum-screen {
+    --screen-y: min(390px, calc(280px + 20vw));
+  }
+  .intro .doors {
+    justify-content: center;
+    gap: 6px;
+  }
+  .intro .doors .diary-door {
+    margin-top: 8px;
+  }
+  .intro .doors .diary-door b {
+    font-size: 15px;
+  }
+  .intro .doors .diary-door img {
+    width: 29px;
+    height: 29px;
+  }
+}
+@media (max-width: 380px) {
+  .intro .doors .diary-door .icon {
+    display: none;
+  }
+  .intro .doors .diary-door b {
+    font-size: 14px;
+  }
+}
+@media (min-width: 711px) and (max-width: 960px) {
+  .aurora .hero {
+    min-height: clamp(332px, 42vw, 392px);
+  }
+  .intro .doors .diary-door {
+    margin-top: 10px;
+  }
+  .intro .doors .diary-door .icon {
+    display: none;
+  }
+  .intro .doors .diary-door b {
+    font-size: 15px;
+  }
+  .intro .doors .diary-door img {
+    width: 30px;
+    height: 30px;
+  }
+}

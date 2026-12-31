@@ -122,6 +122,10 @@
     ],
     "headers": [
       {
+        "source": "/explore{,/**}",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
         "source": "/picbook/@(members|admin|master|stats|myaccount|mypage|passes|checkout|migrate|login|signup|setup|school|editor|play|bookshelf|family|review|ranking){,/**}",
         "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
       },

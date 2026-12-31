@@ -110,7 +110,7 @@ export function guide(index, entries, pictures) {
     <body><main><nav><a href="/"><img src="/picbook/bichum.svg" alt="">비춤 연구소</a><a href="/#dictionary">비춤 사전 ↗</a></nav>
     <small>문장 속 한자어 · ${example ? '동음이의어' : '비춤 십색'}</small><h1>${title}</h1>${body}
     <details><summary>${quiz[0]}</summary><p>${quiz[1]}</p></details>
-    <header><a href="/#experiment">십색 체험하기 →</a><a href="/wordverse/">비춤 어휘 시작하기</a></header>
+    <header><a href="/explore/">3분 문해력 탐험 →</a><a href="/#experiment">십색 체험하기 →</a><a href="/wordverse/">비춤 어휘 시작하기</a></header>
     <footer>${articles
       .filter((_, n) => n !== index)
       .map(([slug, name]) => `<a href="/words/${slug}/">${name}</a>`)

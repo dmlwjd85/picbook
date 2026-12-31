@@ -63,7 +63,7 @@ const heroContent = `<div class="wrap hero">
 <h1>${title}</h1>
 <p>수학의 <button class="counting" aria-label="수학의 셈 수 비추기">수</button>는 셈, 수영의 <button class="water" aria-label="수영의 물 수 비추기">수</button>는 물을 뜻해요.<br>비춤은 같은 소리에 담긴 여러 뜻을 색으로 보여 줍니다.</p>
 <div class="actions">${demo}<button class="night-toggle" type="button" aria-pressed="false">별빛 모드</button></div>
-<a class="diary-door" href="${siteLink(apps.diary.href)}"><img alt="" width="38" height="38" src="${siteLink(apps.diary.image)}"><b>쨈 교실</b><span>선생님 다이어리</span>${mark('go')}</a></div>
+<div class="doors"><a class="diary-door explore-door" href="${siteLink('/explore/')}"><img alt="" width="38" height="38" src="${siteLink('/catchhunter/assets/growth/42.webp')}"><b>3분 문해력 탐험</b>${mark('go')}</a><a class="diary-door" href="${siteLink(apps.diary.href)}"><img alt="" width="38" height="38" src="${siteLink(apps.diary.image)}"><b>쨈 교실</b><span>선생님 다이어리</span>${mark('go')}</a></div></div>
 <div class="instrument">${prism()}<button class="dial" aria-label="돋보기의 빛을 바꾸기"><span class="letter">수</span><span class="inscription"></span></button>${newSample}</div>
 </div>`
 const paragraph = `<section id="values" class="values"><div class="wrap">

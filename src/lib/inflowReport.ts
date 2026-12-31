@@ -47,6 +47,7 @@ export function report(entries: Entry[], families: Family[], start: number, end:
 }
 
 export const destinations = {
+  '/explore/': '3분 문해력 탐험',
   '/words/su/': '수의 열 가지 뜻',
   '/words/sudo/': '두 가지 수도',
   '/words/susang/': '두 가지 수상',

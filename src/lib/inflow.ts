@@ -29,7 +29,7 @@ export const media = {
 }
 export const pages = {
   home: '비춤 연구소',
-  experiment: '십색 체험',
+  experiment: '십색·문해력 체험',
   dictionary: '비춤 사전',
   wordverse: '비춤 어휘',
   picbook: '비춤 픽쳐북',
@@ -85,6 +85,7 @@ export function landingPage(url: URL): Origin['landing'] | undefined {
   const path = url.pathname.replace(/\/index\.html$/, '/').replace(/\/$/, '')
   if (!path)
     return url.hash === '#experiment' ? 'experiment' : url.hash === '#dictionary' ? 'dictionary' : 'home'
+  if (/^\/explore(?:\/(?:fox|lion|dolphin|whale))?$/.test(path)) return 'experiment'
   if (['/words/su', '/words/sudo', '/words/susang'].includes(path)) return 'dictionary'
   if (path === '/picbook/engine') return 'dictionary'
   if (path === '/picbook/signup') return 'signup'
@@ -169,6 +170,7 @@ export function classify(url: URL, refer = ''): Origin | undefined {
     : via === 'qr'
       ? 'qr'
       : referringSite(refer)
+  if (via === 'social' && source === 'direct') return { source: 'other', medium: 'social', landing }
   const medium: Origin['medium'] =
     via === 'qr' || source === 'qr'
       ? 'qr'

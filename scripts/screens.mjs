@@ -17,7 +17,7 @@ export async function attachScreens(out) {
       } else if (entry.isFile() && /^(index|lab|playground|rhythm)\.html$/.test(entry.name)) {
         const url = new URL(entry.name, dir)
         const html = await readFile(url, 'utf8')
-        if (html.includes(marker) || /<meta[^>]+http-equiv=["']?refresh/i.test(html)) continue
+        if (html.includes('data-own-fullscreen') || html.includes(marker) || /<meta[^>]+http-equiv=["']?refresh/i.test(html)) continue
         if (!/<\/head>/i.test(html)) throw Error('Missing document head: ' + url.pathname)
         await writeFile(url, html.replace(/<\/head>/i, () => block + '</head>'))
       }
