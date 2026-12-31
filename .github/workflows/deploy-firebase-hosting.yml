@@ -17,7 +17,7 @@ on:
       target:
         description: 배포 또는 Hosting 관리
         type: choice
-        options: [preview, production, usage, promote, retire-merged]
+        options: [preview, production, usage, promote]
         default: preview
       preview_run:
         description: promote 선택 시 병합된 PR의 성공한 미리보기 실행 번호
@@ -33,29 +33,10 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: ${{ inputs.target == 'retire-merged' && 'retire-unassigned-preview-archives' || 'firebase-hosting-live' }}
+  group: firebase-hosting-${{ github.event.pull_request.number || github.event_name == 'pull_request' && github.ref || 'live' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  retire-merged:
-    name: Finish retiring verified archives of merged PRs 57, 59 and 61
-    if: github.event_name == 'workflow_dispatch' && inputs.target == 'retire-merged' && github.ref == 'refs/heads/ops/prune-merged-game-previews'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-      actions: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: scripts/hosting-usage.mjs
-      - uses: google-github-actions/auth@v2
-        with:
-          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PICBOOK }}
-      - run: node scripts/hosting-usage.mjs retire-merged
-        env:
-          GH_TOKEN: ${{ github.token }}
-
   hosting-usage:
     name: Hosting 배포본 수 확인
     if: github.event_name == 'workflow_dispatch' && inputs.target == 'usage'
