@@ -91,7 +91,12 @@ async function inspect() {
   }, {}))
   const stored = versions.filter((v) => v.status === 'FINALIZED')
   console.log('Stored MB', Math.round(stored.reduce((sum, v) => sum + Number(v.versionBytes || 0), 0) / 1e6))
-  console.log('다음 배포 때 지울 예전 운영 배포본', oldReleases(await snapshot()).join(' ') || '없음')
+  const snap = await snapshot()
+  console.log('다음 배포 때 지울 예전 운영 배포본', oldReleases(snap).join(' ') || '없음')
+  for (const v of stored) {
+    const channels = Object.keys(snap.releases).filter(k => snap.releases[k].some(r=>r.version?.name===v.name))
+    if (!channels.length) console.log('unassigned', idOf(v.name), v.createTime, v.finalizeTime, v.versionBytes, Object.keys(v.labels ?? {}))
+  }
 }
 async function promote() {
   const { GITHUB_REPOSITORY: repo, GITHUB_REF: ref, GITHUB_SHA: sha, PREVIEW_RUN: runId } = process.env
@@ -134,46 +139,3 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   else if (process.argv[2] === 'prune') await prune()
   else await inspect()
 }
-
-async function retireMerged() {
-  assert.equal(process.env.GITHUB_REPOSITORY, 'dmlwjd85/picbook')
-  assert.equal(process.env.GITHUB_REF, 'refs/heads/ops/prune-merged-game-previews')
-  assert.equal(process.env.GITHUB_EVENT_NAME, 'workflow_dispatch')
-  // Bounded to the oldest verified, merged PRs. Never touch a production version,
-  // an open PR, a manual channel or any release that another channel ever used.
-  const limit = 10_000_000_000
-  const bytes = v => v.status === 'FINALIZED' ? Number(v.versionBytes || 0) : 0
-  const used = snap => snap.versions.reduce((sum,v) => sum + bytes(v), 0)
-  const initial = await snapshot()
-  const live = initial.channels.find(c => idOf(c.name) === 'live')?.release?.version?.name
-  assert.ok(live)
-  let projected = used(initial)
-  console.log('Hosting before (MB)', Math.round(projected/1e6))
-  for (const number of [57, 59, 61, 62]) {
-    if (projected < limit) break
-    const pr = JSON.parse(execFileSync('gh', ['api', 'repos/dmlwjd85/picbook/pulls/' + number], {encoding: 'utf8'}))
-    assert.ok(pr.merged && pr.merged_at && pr.number === number)
-    const key = 'pr-' + number
-    const snap = await snapshot()
-    if (used(snap) < limit) break
-    assert.equal(snap.channels.find(c => idOf(c.name) === 'live')?.release?.version?.name, live)
-    const channel = snap.channels.find(c => idOf(c.name) === key)
-    const releases = snap.releases[key]
-    if (!channel?.release?.version || !releases?.length || Date.parse(channel.release.releaseTime) > Date.parse(pr.merged_at)) continue
-    const ids = new Set(releases.map(r => r.version?.name).filter(Boolean).map(idOf))
-    if (!ids.has(idOf(channel.release.version.name))) continue
-    const shared = Object.entries(snap.releases).some(([k,rs]) =>
-      k !== key && rs.some(r => r.version && ids.has(idOf(r.version.name))))
-    if (shared || snap.channels.some(c => c !== channel && c.release?.version && ids.has(idOf(c.release.version.name)))) continue
-    const size = snap.versions.filter(v => ids.has(idOf(v.name))).reduce((sum,v) => sum + bytes(v), 0)
-    if (!size) continue
-    const res = await fetch(base + '/channels/' + key, {method: 'DELETE', headers:{Authorization:'Bearer ' + token()}})
-    if (!res.ok) throw new Error(key + ' deletion failed: ' + res.status)
-    projected -= size
-    console.log('Retired isolated merged preview', key, Math.round(size/1e6), 'MB')
-  }
-  const after = await snapshot()
-  assert.equal(after.channels.find(c => idOf(c.name) === 'live')?.release?.version?.name, live)
-  console.log('Hosting after (MB)', Math.round(used(after)/1e6),'projected', Math.round(projected/1e6))
-}
-if (process.argv[2] === 'retire-merged') await retireMerged()
