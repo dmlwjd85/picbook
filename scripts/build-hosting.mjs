@@ -7,6 +7,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { senses, cases } from '../src/lab/notes.js'
 import { publishDiscovery } from './discovery.mjs'
+import { publishSiteContent } from './site-content.mjs'
 import { attachScreens } from './screens.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -248,3 +249,5 @@ console.log(
     `, films ${films.length}개`,
 )
 void root
+
+await publishSiteContent(out)
