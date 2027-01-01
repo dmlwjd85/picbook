@@ -14,6 +14,7 @@ import { InstallApp } from '../components/InstallApp'
 import { HomeQr } from '../components/HomeQr'
 import { CatchHunter } from '../components/CatchHunter'
 import { LEGACY_PAGES_ORIGIN, OFFICIAL_ORIGIN } from '../lib/hosts'
+import { BICHUM_HOME } from '../lib/cutover'
 import './Together.css'
 
 function Family({ uid }: { uid: string }) {
@@ -219,11 +220,12 @@ export default function TogetherPage() {
   const end = async () => {
     usePlaySessionStore.getState().clearSession()
     await logout()
+    window.location.replace(BICHUM_HOME)
   }
   return (
     <main className={account ? 'together' : 'together tg-guest'}>
       <header>
-        <a href={OFFICIAL_ORIGIN + '/'} aria-label="비춤 연구소 홈" className="tg-brand">
+        <a href={BICHUM_HOME} aria-label="비춤 연구소 홈" className="tg-brand">
           <img alt="비춤" width="118" height="40" src={import.meta.env.BASE_URL + 'bichum-logo.svg'} />
         </a>
         {account && (

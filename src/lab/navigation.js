@@ -1,4 +1,5 @@
 import { apps, siteLink } from './apps.ts'
+import { BICHUM_HOME } from '../lib/cutover.ts'
 import markUrl from './mark.svg'
 import { icons } from './notes.js'
 
@@ -22,7 +23,7 @@ export function labHeader(page = '') {
   const places = [['playground', '놀이터'], ['tools', '도구모음']].map(([id, name]) =>
     `<a class="place-link" href="${siteLink('/' + id + '/')}"${page === id ? ' aria-current="page"' : ''}>${name}</a>`).join('')
   return `<header><div class="wrap head">
-<a href="${home}#home" class="logo" aria-label="비춤 연구소 홈">${logo}</a>
+<a href="${page ? BICHUM_HOME : '#home'}" class="logo" aria-label="비춤 연구소 홈">${logo}</a>
 <nav id="topnav" aria-label="연구소">
   <a href="${home}#light">십색 체험</a>
   ${shortcuts}

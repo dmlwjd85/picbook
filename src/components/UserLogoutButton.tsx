@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { BICHUM_HOME } from '../lib/cutover'
 import { usePlaySessionStore } from '../state/playSessionStore'
 import { useUserAccountStore } from '../state/userAccountStore'
 
@@ -8,7 +8,6 @@ type Props = {
 
 /** 로그아웃 — 계정·서재는 유지, 홈으로 */
 export function UserLogoutButton({ className }: Props) {
-  const navigate = useNavigate()
   const logout = useUserAccountStore((s) => s.logout)
   const clearSession = usePlaySessionStore((s) => s.clearSession)
 
@@ -22,7 +21,7 @@ export function UserLogoutButton({ className }: Props) {
       onClick={() => {
         if (!window.confirm('로그아웃할까요? 서재와 기록은 계정에 남아 있어요.')) return
         clearSession()
-        void logout().then(() => navigate('/', { replace: true }))
+        void logout().then(() => window.location.replace(BICHUM_HOME))
       }}
     >
       로그아웃

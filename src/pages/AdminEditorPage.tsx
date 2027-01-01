@@ -1,6 +1,7 @@
 import { playImageUrl } from '../lib/playImageUrl'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { BICHUM_HOME } from '../lib/cutover'
 import { PanelSentenceEditor } from '../components/admin/PanelSentenceEditor'
 import { PassKeysPanel } from '../components/admin/PassKeysPanel'
 import { getEditableCatalogItems, type PicbookCatalogItem } from '../data/picbookCatalog'
@@ -368,9 +369,9 @@ export default function AdminEditorPage() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <div>
-            <Link to="/" className="text-xs font-semibold text-orange-700 hover:underline">
-              ← 비춤 픽쳐북 홈
-            </Link>
+            <a href={BICHUM_HOME} className="text-xs font-semibold text-orange-700 hover:underline">
+              ← 비춤넷 홈
+            </a>
             <h1 className="text-xl font-bold text-slate-900">픽쳐북 편집 · 검수</h1>
           </div>
           <div className="flex items-center gap-2 text-xs">

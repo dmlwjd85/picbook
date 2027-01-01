@@ -1,4 +1,5 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
+import { BICHUM_HOME } from '../lib/cutover'
 import { isFirebaseEnabled } from '../lib/firebase'
 import { useMasterAuthStore } from '../state/masterAuthStore'
 import { useUserAccountStore } from '../state/userAccountStore'
@@ -29,9 +30,9 @@ export function RequireAdmin({ children }: { children: React.ReactNode }) {
             : 'Firebase가 연결되지 않은 체험 모드입니다. 마스터 로그인으로 들어와 주세요.'}
         </p>
         <div className="mt-6 flex justify-center gap-2">
-          <Link to="/" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700">
+          <a href={BICHUM_HOME} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700">
             홈으로
-          </Link>
+          </a>
           <Link to="/master/login" className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white">
             마스터 로그인
           </Link>

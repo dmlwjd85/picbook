@@ -39,6 +39,10 @@ it('keeps the prompt until a tap, uses it once, and hides the button after insta
     await act(async () => { trigger.click() })
     expect(prompt).toHaveBeenCalledTimes(1)
     expect(guide.open).toBe(true)
+    // In browsers without clipboard support the address must still be usable.
+    await act(async () => { guide.querySelector<HTMLButtonElement>('.bi-action')!.click() })
+    expect(guide.querySelector<HTMLInputElement>('input[aria-label="통합 홈 주소"]')?.value)
+      .toBe('https://bichum.net/')
     act(() => { window.dispatchEvent(new Event('appinstalled')) })
     expect(host.querySelector('button')).toBeNull()
   } finally {

@@ -3,13 +3,13 @@ import { readerLabel } from '../../lib/familyProfile'
 import { openSchool } from '../../school/open'
 import { useState } from 'react'
 import { playgroundReturn } from '../../lib/playgroundEntry'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { BICHUM_HOME } from '../../lib/cutover'
 import { usePlaySessionStore } from '../../state/playSessionStore'
 import { useUserAccountStore } from '../../state/userAccountStore'
 import { useCanEdit } from '../RequireAdmin'
 
 const MENU = [
-  { to: '/together', label: '통합 홈' },
   { to: '/', label: '픽쳐북', end: true },
   { to: '/bookshelf', label: '내 보관함' },
   { to: '/school/', label: '코드 등록' },
@@ -21,7 +21,6 @@ const MENU = [
 export function SiteHeader() {
   const { pathname, search } = useLocation()
   const entry = pathname === '/login' || pathname === '/signup' ? playgroundReturn(search)?.query ?? '' : ''
-  const navigate = useNavigate()
   const account = useUserAccountStore((s) => s.getActiveAccount())
   const logout = useUserAccountStore((s) => s.logout)
   const clearSession = usePlaySessionStore((s) => s.clearSession)
@@ -36,11 +35,14 @@ export function SiteHeader() {
 
   const onLogout = () => {
     clearSession()
-    void logout().then(() => navigate('/', { replace: true }))
+    void logout().then(() => window.location.replace(BICHUM_HOME))
   }
 
   const menu = (
     <>
+      <a href={BICHUM_HOME} className={linkClass({ isActive: false })} onClick={() => setOpen(false)}>
+        통합 홈
+      </a>
       {MENU.map((m) => (
         <NavLink key={m.to} to={m.to} end={m.end} className={linkClass} onClick={() => setOpen(false)}>
           {m.label}

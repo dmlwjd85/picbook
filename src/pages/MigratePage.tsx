@@ -12,6 +12,7 @@ import {
   type GuestMigratePayload,
 } from '../lib/guestMigrate'
 import { isGithubPagesHost, OFFICIAL_ORIGIN } from '../lib/hosts'
+import { BICHUM_HOME } from '../lib/cutover'
 import { useOfficialHome } from '../hooks/useOfficialHome'
 import './MigratePage.css'
 
@@ -122,7 +123,7 @@ export default function MigratePage() {
           <p>회원은 새 주소에서 같은 아이디로 로그인하고 같은 아이를 골라 주세요. 비회원으로 공부한 기록은 아래에서 옮겨 주세요.</p>
           <a href={destination} rel="noreferrer">{keys.length ? '기록을 옮기지 않고 비춤넷으로 이동 →' : '비춤넷으로 이동 →'}</a>
         </section>
-      ) : <p><Link to="/together/">통합 홈으로</Link></p>}
+      ) : <p><a href={BICHUM_HOME}>통합 홈으로</a></p>}
       <h1>비회원 학습 기록 옮기기</h1>
       {payload ? (
         <section className="move-summary" role="status">
@@ -142,7 +143,7 @@ export default function MigratePage() {
               <div className="migrate-actions">
                 {hasWordverse && <a className="move-next" href="/wordverse/?start=1">비춤 어휘 이어서 하기 →</a>}
                 {payload.items['picbook.discoveries.v1.guest'] && <Link className="move-next" to="/">픽쳐북 열기 →</Link>}
-                <Link to="/together/">통합 홈으로</Link>
+                <a href={BICHUM_HOME}>통합 홈으로</a>
               </div>
             </>
           )}

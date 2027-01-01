@@ -46,13 +46,21 @@ import { TRIAL_SENTENCE_COUNT } from '../data/passProducts'
 import { useTypingRecordStore } from '../state/typingRecordStore'
 import { FullscreenButton, FullscreenGuide } from '../components/Fullscreen'
 import { useFullscreen } from '../hooks/useFullscreen'
-import { OFFICIAL_ORIGIN } from '../lib/hosts'
+import { BICHUM_HOME } from '../lib/cutover'
 import { updateReview, type ReviewSheet } from '../lib/reviewBook'
 import { clearReadingPlace, readingPlace, saveReadingPlace } from '../lib/readingPlace'
 import { activeChild, readerKey, readerLabel } from '../lib/familyProfile'
 import { studyPulse } from '../lib/studyPulse'
 import { useUserAccountStore } from '../state/userAccountStore'
 import type { LayerState, ReadingPack } from '../types/pack'
+
+type Exit = { to: string; label: string }
+
+function ExitLink({ exit, className }: { exit: Exit; className: string }) {
+  return exit.to === BICHUM_HOME
+    ? <a href={BICHUM_HOME} className={className}>{exit.label}</a>
+    : <Link to={exit.to} className={className}>{exit.label}</Link>
+}
 
 function PlayActions({
   complete,
@@ -75,8 +83,7 @@ function PlayActions({
   epilogueShown?: boolean
   onShowEpilogue?: () => void
   onDarkStage?: boolean
-  /** 마지막 문장 뒤에 갈 곳 — 무료 체험이면 로그인 안내 */
-  exit: { to: string; label: string; state?: { from: string } }
+  exit: Exit
 }) {
   return (
     <>
@@ -125,13 +132,10 @@ function PlayActions({
           <p className="text-xs text-stone-500">문장을 끝까지 맞게 입력하면 다음으로 갈 수 있어요.</p>
         )}
         {lastSentence && complete ? (
-          <Link
-            to={exit.to}
-            state={exit.state}
+          <ExitLink
+            exit={exit}
             className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50"
-          >
-            {exit.label}
-          </Link>
+          />
         ) : null}
       </div>
     </>
@@ -169,8 +173,8 @@ export function PlayReader({ school, review, screen }: {
   const catalogBook = bookId ? getLibraryBook(bookId) : undefined
   const trial = !catalogBook || !canOpenBook(catalogBook, access)
   const backToBooks = school ? '/school/books' : review ? (access.loggedIn ? '/bookshelf' : '/') : catalogBook ? shelfLink(catalogBook, access.loggedIn && !trial) : '/'
-  const exit: {to:string;label:string;state?:{from:string}} = trial
-    ? { to:'/together/',label:'통합 홈으로' }
+  const exit: Exit = trial
+    ? { to:BICHUM_HOME,label:'통합 홈으로' }
     : { to:backToBooks,label:school?'우리 반 책장으로':'책장으로' }
   const addRecord = useTypingRecordStore((s) => s.addRecord)
   /** 같은 문장에서 엔터를 여러 번 눌러도 기록은 한 번만 */
@@ -569,7 +573,7 @@ export function PlayReader({ school, review, screen }: {
             </Link>
             {trial ? (
               <a
-                href={OFFICIAL_ORIGIN + '/'}
+                href={BICHUM_HOME}
                 title="비춤넷 홈"
                 className="shrink-0 rounded-full bg-orange-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-orange-700"
               >
@@ -666,13 +670,10 @@ export function PlayReader({ school, review, screen }: {
               </p>
             ) : null}
             {lastSentence ? (
-              <Link
-                to={exit.to}
-                state={exit.state}
+              <ExitLink
+                exit={exit}
                 className="flex w-full items-center justify-center rounded-2xl bg-stone-700 py-3.5 text-base font-bold text-white shadow-lg active:scale-[0.98]"
-              >
-                {exit.label}
-              </Link>
+              />
             ) : (
               <button
                 type="button"

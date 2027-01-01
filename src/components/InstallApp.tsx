@@ -1,4 +1,5 @@
 import { useRef, useState, useSyncExternalStore } from 'react'
+import { BICHUM_HOME } from '../lib/cutover'
 import { guideFor, install, installMode, onInstallChange } from '../lib/webInstall'
 import './InstallApp.css'
 
@@ -7,7 +8,7 @@ const guides = {
   android: ['Chrome에서 비춤 통합 홈을 열어요.', '오른쪽 위 ⋮ 메뉴에서 ‘홈 화면에 추가’ 또는 ‘앱 설치’를 골라요.', '화면에 나오는 ‘설치’나 ‘추가’를 눌러요.'],
   safari: ['Safari의 ‘파일’ 메뉴를 열어요.', '‘Dock에 추가’를 고르고 ‘추가’를 눌러요.'],
   desktop: ['Chrome이나 Edge에서 비춤 통합 홈을 열어요.', '주소창의 설치 아이콘을 누르거나, 브라우저 메뉴에서 ‘앱’ 또는 ‘페이지를 앱으로 설치’를 찾아요.', '설치 창에서 ‘설치’를 눌러요.'],
-  embedded: ['아래에서 통합 홈 주소를 복사해요.', '아이폰이나 아이패드는 Safari, 안드로이드는 Chrome에 주소를 붙여 넣어요.', '통합 홈에서 ‘비춤 설치하기’를 다시 눌러요.'],
+  embedded: ['아래에서 통합 홈 주소를 복사해요.', '아이폰이나 아이패드는 Safari, 안드로이드는 Chrome에 주소를 붙여 넣어요.', '비춤넷 아래쪽에서 ‘비춤 설치’를 누르고 안내를 따라 주세요.'],
 }
 export function InstallApp() {
   const mode = useSyncExternalStore(onInstallChange, installMode)
@@ -16,7 +17,6 @@ export function InstallApp() {
   const [busy, setBusy] = useState(false)
   if (mode === 'installed') return null
   const device = guideFor(navigator.userAgent, navigator.maxTouchPoints)
-  const home = new URL(import.meta.env.BASE_URL + 'together/', location.origin).href
   async function requestInstall() {
     if (busy) return
     if (mode === 'prompt') {
@@ -35,7 +35,7 @@ export function InstallApp() {
   }
   async function copyUrl() {
     try {
-      await navigator.clipboard.writeText(home)
+      await navigator.clipboard.writeText(BICHUM_HOME)
       setCopy('copied')
     } catch {
       setCopy('select')
@@ -66,7 +66,7 @@ export function InstallApp() {
               {copy === 'copied' ? '주소를 복사했어요' : '통합 홈 주소 복사'}
             </button>
           )}
-          {copy === 'select' && <input aria-label="통합 홈 주소" readOnly value={home} onFocus={e => e.currentTarget.select()} />}
+          {copy === 'select' && <input aria-label="통합 홈 주소" readOnly value={BICHUM_HOME} onFocus={e => e.currentTarget.select()} />}
           <p className="bi-tip">인터넷에 연결해 열면 자동으로 업데이트돼요.</p>
         </section>
       </dialog>

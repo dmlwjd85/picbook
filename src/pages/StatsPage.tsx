@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { SiteLayout } from '../components/site/SiteHeader'
+import { BICHUM_HOME } from '../lib/cutover'
 import { StatColumns, type Column } from '../components/StatColumns'
 import lessons from '../data/memberLessons.json'
 import { dateText } from '../lib/coinStatement'
@@ -250,7 +251,7 @@ export default function StatsPage() {
       {admin && !uid.startsWith('local:') ? <Stats key={uid} admin={uid} /> : (
         <div className="mm-wrap">
           <h1>마스터 전용 화면이에요</h1>
-          <Link to="/together">통합 홈으로 돌아가기</Link>
+          <a href={BICHUM_HOME}>통합 홈으로 돌아가기</a>
         </div>
       )}
     </SiteLayout>

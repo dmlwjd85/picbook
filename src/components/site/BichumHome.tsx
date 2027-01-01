@@ -1,10 +1,10 @@
-import { OFFICIAL_ORIGIN } from '../../lib/hosts'
+import { BICHUM_HOME } from '../../lib/cutover'
 
 /** 왼쪽 위 비춤 로고. 어느 화면에서 눌러도 비춤넷 첫 화면으로 간다. */
 export function BichumHome({ trial = false }: { trial?: boolean }) {
   return (
     <a
-      href={OFFICIAL_ORIGIN + '/'}
+      href={BICHUM_HOME}
       aria-label="비춤넷 홈"
       title="비춤넷 홈"
       className="flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap focus-visible:outline-amber-200 sm:gap-3"

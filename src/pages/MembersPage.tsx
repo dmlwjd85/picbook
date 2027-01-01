@@ -11,6 +11,7 @@ import { dayLabel, mostAdvanced, reviewReason, shortTime } from '../lib/memberRe
 import { summarizeFunnel } from '../lib/progressFunnel'
 import { liveDay, studying } from '../lib/studyStatus'
 import { SiteLayout } from '../components/site/SiteHeader'
+import { BICHUM_HOME } from '../lib/cutover'
 import { useUserAccountStore } from '../state/userAccountStore'
 import {
   PAGE,
@@ -366,7 +367,7 @@ function Directory({ admin }: { admin: string }) {
     <div className="mm-wrap md-desk">
       <div className="md-heading">
         <div>
-          <a href="/" className="md-back">‹ 비춤 연구소</a>
+          <a href={BICHUM_HOME} className="md-back">‹ 비춤 연구소</a>
           <h1>회원 관리</h1>
         </div>
         <div className="md-status">
@@ -632,7 +633,7 @@ export default function MembersPage() {
       ) : (
         <div className="mm-wrap">
           <h1>관리자 전용 화면이에요</h1>
-          <Link to="/together">통합 홈으로 돌아가기</Link>
+          <a href={BICHUM_HOME}>통합 홈으로 돌아가기</a>
         </div>
       )}
     </SiteLayout>

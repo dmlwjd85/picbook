@@ -1,6 +1,6 @@
 import { useTypingInput } from '../hooks/useTypingInput'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { BICHUM_HOME } from '../lib/cutover'
 import { createSamplePack } from '../data/samplePack'
 import { computeLayerSnapshot } from '../lib/cueEngine'
 import { usePlaybackTyping } from '../hooks/usePlaybackTyping'
@@ -57,9 +57,9 @@ export default function PlayerPage() {
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <Link to="/" className="text-xs font-medium text-indigo-600 hover:underline">
+            <a href={BICHUM_HOME} className="text-xs font-medium text-indigo-600 hover:underline">
               ← 홈
-            </Link>
+            </a>
             <h1 className="mt-1 text-2xl font-bold text-slate-900">사용자 — 팩 실행</h1>
             <p className="mt-1 text-sm text-slate-600">
               팩 JSON 파일을 열거나 샘플로 체험한 뒤, 위 화면이 타이핑에 맞춰 변하는지 확인하세요.
