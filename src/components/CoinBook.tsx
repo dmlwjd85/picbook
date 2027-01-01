@@ -75,7 +75,7 @@ export function CoinBook({ name, balance, log, today = koreaDay, close, familyLi
       <div className="cb-scroll" ref={scroller} tabIndex={0} role="region" aria-label="코인 내역">
         {familyLink && <a className="cb-growth" href={import.meta.env.BASE_URL + 'mypage#growth'}>성장 기록 PDF</a>}
         {!list.length && <div className="cb-empty">{!items.length ?
-          <>아직 적힌 내역이 없어요.<small>매일 첫 접속 2별, 새 어휘 수업 완료 1별, 나의 우주 별 도전 성공 1~3별을 받아요.</small></> :
+          <>아직 적힌 내역이 없어요.<small>매일 첫 접속 2별, 새 어휘 수업 완료 1별, 비춤 우주 별 도전 성공 1~3별을 받아요.</small></> :
           '최근 30일 동안 이 내역이 없어요.'}</div>}
         {list.slice(0, limit).map(({ day: d, clock, delta, title, left, type, kind, spent }, i) =>
           <div key={i}>
