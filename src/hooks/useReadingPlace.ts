@@ -1,12 +1,18 @@
-import { useMemo } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import type { PicbookCatalogItem } from '../data/picbookCatalog'
 import { readerKey } from '../lib/familyProfile'
 import { loadCatalogPack } from '../lib/loadCatalogPack'
 import { readingPlace } from '../lib/readingPlace'
 import { useUserAccountStore } from '../state/userAccountStore'
 
+function onReaderChange(refresh: () => void) {
+  window.addEventListener('bichum:reader-change', refresh)
+  return () => window.removeEventListener('bichum:reader-change', refresh)
+}
+
 export function useReaderKey() {
-  return useUserAccountStore(s => readerKey(s.getActiveAccount()?.uid ?? 'guest'))
+  const uid = useUserAccountStore(s => s.getActiveAccount()?.uid ?? 'guest')
+  return useSyncExternalStore(onReaderChange, () => readerKey(uid))
 }
 
 export function useReadingPlace(book: PicbookCatalogItem, open: boolean) {

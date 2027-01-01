@@ -1,23 +1,20 @@
 import { FullscreenButton } from './Fullscreen'
 import { useFullscreen } from '../hooks/useFullscreen'
-import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { useReaderKey } from '../hooks/useReadingPlace'
-import { useAccessContext } from '../lib/bookAccess'
-import { reviewSheets } from '../lib/reviewBook'
-import { useTypingRecordStore } from '../state/typingRecordStore'
+import { useReviewShelf } from '../hooks/useReviewShelf'
+import { dueDay, reviewDate } from '../lib/reviewState'
 import '../pages/Review.css'
 
 export function ReviewLink({ school }: { school: boolean }) {
   const screen = useFullscreen()
-  const owner = useReaderKey()
-  const access = useAccessContext()
-  const records = useTypingRecordStore(s => s.byUser[owner])
-  const pages = useMemo(() => reviewSheets(owner, records ?? [], access), [owner, records, access])
+  const { retry: pages, due, later, kept } = useReviewShelf()
+  const path = school ? '/school/review' : '/review'
+  const next = later[0] && reviewDate(dueDay(later[0]))
+  const hasHistory = Boolean(kept || due.length || later.length)
   return (
     <>
       <div className="review-tools">
-        <Link className="review-link" to={school ? '/school/review' : '/review'}>
+        <Link className="review-link" to={path}>
           {pages.length ? <img src={pages[0].image} alt="" /> : (
             <svg aria-hidden="true" width="36" height="36" viewBox="0 0 40 40" fill="none">
               <path fill="#ffcc72" d="M4 12q8-2 16 4 8-6 16-4v20q-7-2-16 4-8-6-16-4z"/>
@@ -29,7 +26,21 @@ export function ReviewLink({ school }: { school: boolean }) {
           <span><strong>나만의 복습 그림책</strong>
             <small>{pages.length ? '고쳐 쓴 문장을 다시 만나요' : '고쳐 쓴 문장이 모여요'}</small>
           </span>
-          <b>{pages.length ? pages.length + '문장' : '미리 보기'} →</b>
+          <b>{pages.length ? pages.length + '문장' : hasHistory ? '완료' : '미리 보기'} →</b>
+        </Link>
+        <Link className="memory-link" to={path + '?mode=memory'}>
+          <svg width="38" height="38" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+            <circle cx="22" cy="23" r="13" fill="#9af2e0"/>
+            <path d="M13 32a13 13 0 0 0 21-15q-3 13-21 15" fill="#40bfbc"/>
+            <path d="M9 22C-9 42 52 16 35 14" stroke="#ffdf88" strokeWidth="2.5" strokeLinecap="round"/>
+            <path d="m32 1 1.8 5.2L39 8l-5.2 1.8L32 15l-1.8-5.2L25 8l5.2-1.8z" fill="#ffe38c"/>
+            <circle cx="16" cy="18" r="2" fill="#fff"/>
+          </svg>
+          <span><strong>기억 확인 그림책</strong>
+            <small>{due.length ? '오늘 다시 만날 문장이 있어요' : next ? next + '에 다시 만나요'
+              : kept ? '기억한 문장 ' + kept + '개' : '3일 뒤, 7일 뒤에 만나요'}</small>
+          </span>
+          <b>{due.length ? '오늘 ' + due.length + '개' : next ? '일정' : kept ? '완료' : '미리 보기'} →</b>
         </Link>
         <FullscreenButton screen={screen} />
       </div>

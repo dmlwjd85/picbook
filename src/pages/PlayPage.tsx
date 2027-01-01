@@ -49,7 +49,9 @@ import { useFullscreen } from '../hooks/useFullscreen'
 import { BICHUM_HOME } from '../lib/cutover'
 import { updateReview, type ReviewSheet } from '../lib/reviewBook'
 import { clearReadingPlace, readingPlace, saveReadingPlace } from '../lib/readingPlace'
-import { activeChild, readerKey, readerLabel } from '../lib/familyProfile'
+import { useReaderKey } from '../hooks/useReadingPlace'
+import { useReviewWatch } from '../hooks/useReviewShelf'
+import { activeChild, readerLabel } from '../lib/familyProfile'
 import { studyPulse } from '../lib/studyPulse'
 import { useUserAccountStore } from '../state/userAccountStore'
 import type { LayerState, ReadingPack } from '../types/pack'
@@ -145,6 +147,7 @@ function PlayActions({
 type ReviewStep = {
   page: ReviewSheet
   sample: boolean
+  memory: boolean
   index: number
   total: number
   next: () => void
@@ -152,7 +155,9 @@ type ReviewStep = {
 
 export default function PlayPage({ school = false }: { school?: boolean }) {
   const screen = useFullscreen()
-  return <PlayReader school={school} screen={screen} />
+  const owner = useReaderKey()
+  useReviewWatch(owner)
+  return <PlayReader key={owner} school={school} screen={screen} />
 }
 
 // A review can change source books without exiting fullscreen between pages.
@@ -167,7 +172,7 @@ export function PlayReader({ school, review, screen }: {
   const bookId = sheet?.bookId ?? params.bookId
   const navigate = useNavigate()
   const activeAccount = useUserAccountStore((s) => s.getActiveAccount())
-  const placeOwner = readerKey(activeAccount?.uid ?? 'guest')
+  const placeOwner = useReaderKey()
   const profileName = readerLabel(activeAccount?.uid) ?? activeAccount?.name
   const access = useAccessContext()
   const catalogBook = bookId ? getLibraryBook(bookId) : undefined
@@ -461,7 +466,7 @@ export function PlayReader({ school, review, screen }: {
     const result = peekTypingResult(typingDraft)
     if (pack.typingStyle === 'stacked' && (pack.panelMode || bookId === 'elementary-proverbs')) {
       const previous = useTypingRecordStore.getState().byUser[placeOwner] ?? []
-      updateReview(placeOwner, previous, pack, safeSentenceIndex, result.missed)
+      updateReview(placeOwner, previous, pack, safeSentenceIndex, result.missed, sheet)
     }
     // Practising a page must not advance the original book or post a second score.
     if (sheet) return
@@ -581,7 +586,7 @@ export function PlayReader({ school, review, screen }: {
               </a>
             ) : null}
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-bold text-stone-900 sm:text-lg">{review ? `복습 그림책 · ${review.index + 1}/${review.total}` : pack.title}</h1>
+              <h1 className="truncate text-sm font-bold text-stone-900 sm:text-lg">{review ? `${review.memory ? '기억 확인' : '복습 그림책'} · ${review.index + 1}/${review.total}` : pack.title}</h1>
               <p className="truncate text-[11px] text-stone-500 sm:text-xs">
                 {review ? pack.title : `${profileName ?? '읽는 중'} · ${safeSentenceIndex + 1}/${pack.sentences.length}`}
                 <span className="ml-1.5 font-mono text-stone-600 lg:hidden"> · {progressPct}%</span>
@@ -630,7 +635,7 @@ export function PlayReader({ school, review, screen }: {
       {!keyboard && (review ? (
         <aside className="review-hint" role="status">
           <b>{review.index + 1} / {review.total}쪽</b>
-          {complete ? '한 쪽을 완성했어요!' : sheet?.focus ? '빛나는 낱말에 집중해서 문장을 써 봐요.' : '그림을 보며 한 문장을 써 봐요.'}
+          {complete ? '한 쪽을 완성했어요!' : review.memory ? '기억한 문장을 한 번에 써 봐요.' : sheet?.focus ? '빛나는 낱말에 집중해서 문장을 써 봐요.' : '그림을 보며 한 문장을 써 봐요.'}
         </aside>
       ) : resumed ? (
         <aside className="resume-strip">
