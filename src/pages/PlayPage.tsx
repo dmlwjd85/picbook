@@ -170,7 +170,7 @@ export function PlayReader({ school, review, screen }: {
   const trial = !catalogBook || !canOpenBook(catalogBook, access)
   const backToBooks = school ? '/school/books' : review ? (access.loggedIn ? '/bookshelf' : '/') : catalogBook ? shelfLink(catalogBook, access.loggedIn && !trial) : '/'
   const exit: {to:string;label:string;state?:{from:string}} = trial
-    ? { to:'/together/',label:'나의 우주로' }
+    ? { to:'/together/',label:'통합 홈으로' }
     : { to:backToBooks,label:school?'우리 반 책장으로':'책장으로' }
   const addRecord = useTypingRecordStore((s) => s.addRecord)
   /** 같은 문장에서 엔터를 여러 번 눌러도 기록은 한 번만 */
