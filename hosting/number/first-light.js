@@ -1,6 +1,16 @@
 // A single object keeps its identity from first contact through occlusion.
 // Movement, covering and finding are separate gestures, never timed slides.
 const firstLight = (() => {
+  const prompts = {
+    meet: '빛을 톡 짚어 봐.',
+    follow: '빛을 잡고 옮겨 봐.',
+    cover: '구름 뒤에 숨겨 볼까?',
+    hidden: '빛이 어디 갔지?',
+    found: '찾았다! 하나.',
+    again: '어디로 가도 하나야.',
+  }
+  // The first number word is heard before it is read, and the numeral comes last.
+  const naming = '하나. 일이라고도 읽어.'
   let cleanup
   function mount() {
     const theme = document.querySelector('meta[name="theme-color"]')
@@ -30,7 +40,7 @@ const firstLight = (() => {
               <ellipse class="cloud-ember" fill="url(#cloud-hint)" cx="106" cy="70" rx="68" ry="56"/>
             </svg>
           </span>
-          <span id="light-name" aria-hidden="true">하나<span>1</span></span>
+          <span id="light-name" aria-hidden="true">하나<span>일</span><span>1</span></span>
         </button>
         <span id="night-voice" class="sr" role="status"></span>
         <button id="light-menu" type="button" aria-label="수업 메뉴" aria-expanded="false" aria-controls="night-tools"><svg viewBox="0 0 28 24" aria-hidden="true" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2"/><circle cx="14" cy="12" r="2"/><circle cx="23" cy="12" r="2"/></svg></button>
@@ -41,6 +51,7 @@ const firstLight = (() => {
           <button id="light-words">말과 그림으로 보기</button>
           <button id="light-map">수업 지도</button>
           <button id="light-screen" hidden>전체화면</button>
+          <span id="light-voice"></span>
         </div>
         <button id="light-next" hidden>다음 ${chev(true)}</button>
       </section>`
@@ -53,6 +64,7 @@ const firstLight = (() => {
     const menu = $('#light-menu'),
       panel = $('#night-tools'),
       more = $('#light-next')
+    $('#light-voice').append(voice.switch())
     const motion = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     const clamp = (x, lo, hi) => Math.max(lo, Math.min(x, hi))
     const center = (element) => {
@@ -73,20 +85,15 @@ const firstLight = (() => {
       inset,
       bottom,
       radius,
-      named = false
-    const prompts = {
-      meet: '빛을 톡 짚어 봐.',
-      follow: '손끝으로 빛을 데리고 가 봐.',
-      cover: '구름 뒤에 빛을 숨겨 볼까?',
-      hidden: '아까 그 빛은 어디에 있을까?',
-      found: '찾았다. 하나! 빛을 다른 곳으로 옮겨 봐.',
-      again: '어디로 옮겨도 하나야. 다시 숨겨 볼까?',
-    }
+      named = false,
+      newName = false
     function enter(value, delay = 0) {
       phase = value
       root.dataset.phase = value
       readyAt = performance.now() + delay
       const text = prompts[value]
+      voice.auto(value === 'again' && newName ? naming : text)
+      newName = false
       $('#night-voice').textContent = text
       $('#night-tools p').textContent = text
       sky.setAttribute('aria-label', text)
@@ -158,7 +165,7 @@ const firstLight = (() => {
     }
     function showName() {
       if (!named) {
-        named = true
+        named = newName = true
         root.classList.add('named')
         nextAt = performance.now() + 850
         more.hidden = false
@@ -323,6 +330,7 @@ const firstLight = (() => {
   function leave() {
     cleanup?.()
     cleanup = null
+    voice.stop()
   }
-  return { mount, leave }
+  return { mount, leave, lines: [...Object.values(prompts), naming] }
 })()

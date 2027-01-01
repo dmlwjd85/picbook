@@ -1,5 +1,6 @@
 // In the first encounter, a touch changes an object, never the lesson.
 // The picture, undo history and variables are shared with the spoken lesson.
+// No text is shown, but the child hears a sentence for the picture they made.
 const discovery = (() => {
   const bundles = new Set([21, 22, 25, 26, 27, 30, 60])
   const balances = new Set([41, 44, 45, 47])
@@ -231,6 +232,8 @@ const discovery = (() => {
   // use the very same model callbacks as the optional narrated activity.
   function begin(n, model, p) {
     const { s } = model
+    // Boards from words.js bring their own hand movements.
+    if (model.begin) return model.begin(p)
     if (n >= 41 && n <= 50) return scales(n, model, p)
     if (bundles.has(n)) return regroup(s, p)
     if (n >= 10 && n <= 13) return ten(n, s, p)
@@ -348,7 +351,9 @@ const discovery = (() => {
   }
   // Each path starts on the object to touch. It is a trace, not another
   // counted light. The first change suggests its inverse or a new grouping.
-  function pathFor(n, s, turn) {
+  function pathFor(n, model, turn) {
+    const { s } = model
+    if (model.path) return model.path(turn)
     if (bundles.has(n)) {
       if (s.box) return [350, 160]
       if (s.p === 10) return [83, 51, 500, 153]
@@ -384,13 +389,14 @@ const discovery = (() => {
             : [...s.lights[0], 440, 240]
           : null
       case 3:
-        return s.edges.length ? [350, 65, 478, 252] : [350, 65, 222, 252]
+        return s.edges.length > 1 ? null : s.edges.length ? [350, 65, 478, 252] : [350, 65, 222, 252]
       case 4:
+        // The voice asks for pairs from top to bottom first.
         return !s.edges.length
-          ? [225, 72, 475, 72]
+          ? [225, 72, 225, 248]
           : s.edges.length === 1
-            ? [225, 248, 475, 248]
-            : [225, 72, 475, 248]
+            ? [475, 72, 475, 248]
+            : [225, 72, 475, 72]
       case 5:
         return s.off ? [350, 160, 590, 160] : [110, 160, 230, 160]
       case 6:
@@ -404,7 +410,7 @@ const discovery = (() => {
       case 10:
       case 11:
       case 12:
-        if (s.a < 10) return [535, 128, 328, 175]
+        if (s.a < 10) return [535, n === 10 ? 100 : 128, 328, 175]
         if (n === 11 && !s.sealed && s.focus === 'inside') return [535, 128]
         return s.sealed || n !== 11 ? [205, 145] : [206, 145, 531, 132]
       case 13:
@@ -556,7 +562,7 @@ const discovery = (() => {
       const k = (n === 50 ? 2 : 3) - s.loose
       return each(k, (j) => glow(296 - 43 * j, 30, '#ffaf97', 12) + glow(404 + 43 * j, 30, cool, 12))
     }
-    if (n === 7 && !s.hide) return seg(116, 230, 118, 7, '#52627a', '#52627a', 4)
+    if (n === 7 && s.hide === false) return seg(116, 230, 118, 7, '#52627a', '#52627a', 4)
     if (n === 19 || n === 20) return s.total === 19 ? glow(350, 267, mint, 15) : rim(350, 267, 18, '#546885')
     if (n === 11)
       return (
@@ -612,9 +618,17 @@ const discovery = (() => {
     const onward = document.createElement('button')
     onward.className = 'continue-play'
     onward.innerHTML = chev(true)
-    onward.setAttribute('aria-label', following() ? labelNext() : '수업 지도')
+    // In the first ten lessons the words follow the hands: play, then say, then write.
+    const toWords = n <= 10
+    onward.setAttribute('aria-label', toWords ? '말과 그림으로 이어 가기' : following() ? labelNext() : '수업 지도')
+    const again = document.createElement('button')
+    again.className = 'hear-again'
+    again.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></svg>'
+    again.setAttribute('aria-label', '다시 듣기')
+    again.onclick = () => mathLanguage.hear(touched ? mathLanguage.now() : languageData[n - 1].a)
     $('.lesson-extra').prepend(words)
-    $('.classroom').append(onward)
+    $('.classroom').append(onward, again)
     let playing = false,
       touched = 0,
       gesture,
@@ -628,7 +642,12 @@ const discovery = (() => {
       const portrait = paper.clientHeight > paper.clientWidth
       let box = balance.includes(n) ? '0 0 700 404' : original
       if (balances.has(n)) box = '0 -38 700 429'
-      if (portrait && [3, 4, 6, 9, 16, 37, 38].includes(n)) box = '135 -8 430 336'
+      if (portrait && [3, 4, 6, 16, 37, 38].includes(n)) box = '135 -8 430 336'
+      // Friends stand on the grass, with room below them for the round buttons.
+      if (n >= 7 && n <= 10) {
+        const ground = Math.max(48, (91 * paper.clientHeight) / (paper.clientWidth || 1))
+        box = `0 0 700 ${320 + Math.round(ground)}`
+      } else if ([13, 20, 27].includes(n) && paper.clientWidth > paper.clientHeight * 1.9) box = '0 0 700 360'
       field.setAttribute('viewBox', playing ? box : original)
     }
     const awake = () => {
@@ -639,7 +658,7 @@ const discovery = (() => {
       if (!playing) return
       const s = board.model.s
       const path =
-        selected == null ? pathFor(n, s, touched) : [rackX(selected, pool(n, s)), 9, s.a > s.b ? 534 : 166, 200]
+        selected == null ? pathFor(n, board.model, touched) : [rackX(selected, pool(n, s)), 9, s.a > s.b ? 534 : 166, 200]
       const focus = selected != null && !gesture ? rim(path[0], 9, 23) : ''
       layer.innerHTML = decorations(n, s, gesture) + focus + (gesture ? '' : cue(path, n === 2))
       for (const node of field.querySelectorAll('.objects text')) {
@@ -691,8 +710,10 @@ const discovery = (() => {
       menu.innerHTML = play ? menuDots : originalMenu
       paper.inert = !play && root.classList.contains('drawing')
       resize()
-      if (play) render()
-      else {
+      if (play) {
+        render()
+        voice.auto(languageData[n - 1].a)
+      } else {
         layer.replaceChildren()
         for (const node of field.querySelectorAll('.unspoken')) node.classList.remove('unspoken')
       }
@@ -820,11 +841,15 @@ const discovery = (() => {
       })
     onward.onclick = (e) => {
       if (!playing || !touched || gesture || (e.detail && performance.now() - lastTouch < 600)) return
-      if (following()) next()
+      if (toWords) {
+        mode(false)
+        mathLanguage.resume()
+      } else if (following()) next()
       else openMap()
     }
     words.onclick = () => {
       mode(!playing)
+      if (!playing) mathLanguage.say()
       options.close()
     }
     options.addEventListener(

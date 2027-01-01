@@ -1,0 +1,509 @@
+/* 처음 열 강의 이름표, 식, 말 카드와 수수께끼. 배치의 기준은 classroom.css를 따른다. */
+
+/* 밤 들판. 빛이 놓이는 가운데는 어둡게 두고 그림은 바닥에만 깐다. */
+#stage .language.early .classroom .play-space .paper,
+#stage .language.early #tell-board {
+  background:
+    linear-gradient(#0a1424 20%, #0a142400 62%, #0a14242e),
+    url('/number/art/hill.webp') center bottom / cover no-repeat #0a1424;
+}
+#stage .language.early.sky-lesson .classroom .play-space .paper {
+  background:
+    linear-gradient(#02050c 34%, #02050c00 74%),
+    url('/number/art/hill.webp') center bottom / cover no-repeat #02050c;
+}
+#stage .early .workbench {
+  position: relative;
+}
+/* 처음 읽는 문장은 크게 */
+#stage:has(.early, .answers:is(.pictures, .sayings), .tale) {
+  --headline: clamp(24px, 4.5vmin, 46px);
+}
+#tell-board {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(14px, 2vmin, 26px);
+}
+#stage .early[data-part='tell']:not(.exploring) :is(.paper, .play-history) {
+  visibility: hidden;
+}
+#stage .early[data-part='tell'] .experiment,
+#stage .exploring #tell-board {
+  display: none;
+}
+[data-part] {
+  transition: opacity 0.25s;
+}
+[data-part].dim {
+  opacity: 0.18;
+}
+[data-part].lit {
+  animation: lit 0.65s 2 ease-in-out;
+}
+@keyframes lit {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* 읽어 주는 기기를 위한 글이 화면 아래로 1px 넘쳐 스크롤 막대가 생기지 않게 한다. */
+#stage .touch-story .sr {
+  top: 0;
+  left: 0;
+}
+/* 손으로 놀기에서는 글 없이 소리만 들려준다. 다시 듣기 단추는 다른 단추와 함께 나타난다. */
+.hear-again {
+  display: none;
+}
+#stage .exploring .classroom .hear-again {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 10px;
+  width: 48px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  color: #adc1d6;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+#stage .exploring .hear-again svg {
+  width: 26px;
+  height: 26px;
+}
+#stage .exploring.awake:not(.holding) .classroom .hear-again,
+#stage .exploring .classroom .hear-again:focus-visible {
+  opacity: 0.78;
+  pointer-events: auto;
+}
+
+/* 이름표 · 식 · 기호 */
+#stage #cards:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.6vmin, 18px) clamp(10px, 3vmin, 34px);
+  padding: 4px 0 2px;
+}
+.name-card,
+.sum,
+.sign-card {
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, 0.8vmin, 8px);
+}
+.name-card {
+  padding: 4px 8px 4px 5px;
+  border-radius: 18px;
+  background: #13233ad9;
+  border: 1px solid #33496a;
+}
+#stage .chip-word {
+  min-width: 42px;
+  min-height: 44px;
+  padding: 0 clamp(6px, 1.3vmin, 14px);
+  border-radius: 13px;
+  font-size: clamp(18px, 3vmin, 25px);
+  line-height: 1.1;
+  color: #ffe9b9;
+  background: #22334e;
+}
+#stage .chip-word:active {
+  transform: scale(0.94);
+}
+#stage .chip-word.digit {
+  font-size: clamp(28px, 5.4vmin, 46px);
+  color: #ffdc8f;
+  background: none;
+  min-width: 48px;
+}
+#stage .sum .chip-word {
+  font-size: clamp(27px, 5.2vmin, 46px);
+  background: none;
+  padding: 0 clamp(5px, 1.1vmin, 12px);
+}
+#stage .sum .p0 {
+  color: var(--gold);
+}
+#stage .sum .p1 {
+  color: #8fdcf5;
+}
+#stage .sum .all {
+  color: #a4f0d9;
+}
+#stage .sum .sign {
+  color: #cdbcff;
+  min-width: 36px;
+}
+#stage .chip-word.new {
+  background: #3a3062;
+  box-shadow: 0 0 0 2px #a996ff70;
+  color: #e6dcff;
+}
+.sign-card {
+  color: #d6cbff;
+  text-align: left;
+}
+.sign-card p {
+  font-size: clamp(15px, 2.4vmin, 20px);
+  line-height: 1.3;
+}
+.sign-card b {
+  font-weight: 400;
+  color: #fff3d0;
+}
+#stage .language #say .formula {
+  display: block;
+  color: #ffdf9b;
+  font-size: 1.15em;
+  letter-spacing: 0.02em;
+  margin-top: 0.12em;
+}
+#stage .language #say:has(.formula) {
+  display: block;
+}
+
+/* 말 만들기 */
+#stage .slots {
+  display: inline;
+  line-height: 1.75;
+}
+#stage .slot {
+  display: inline-block;
+  min-width: 2.1em;
+  min-height: 1.6em;
+  padding: 0.05em 0.42em;
+  margin: 0;
+  border-radius: 0.5em;
+  color: #ffe2a2;
+  background: #24344f;
+  border-bottom: 3px solid #4c6488;
+}
+#stage .slot[aria-pressed='true'] {
+  color: #33240a;
+  background: #ffdc92;
+  border-color: #c9984a;
+}
+#stage .slots .stay {
+  white-space: nowrap;
+}
+#stage .slots b {
+  font-weight: 400;
+  color: #a4f0d9;
+}
+#stage #say small {
+  display: block;
+  font-size: var(--body);
+  color: #a9c0da;
+  line-height: 1.2;
+}
+#stage #tell-cards:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 1.1vmin, 10px);
+}
+#stage #tell-cards:is([data-count='2'], [data-count='3']) {
+  grid-template-columns: minmax(0, 1fr);
+}
+#stage .classroom #tell-cards .card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 5px 2px;
+  min-height: clamp(48px, 9.4dvh, 84px);
+  border: 1px solid #3b5271;
+  background: #17273f;
+  font-size: clamp(14px, 2.1vmin, 18px);
+}
+#stage #tell-cards .card b {
+  font-weight: 400;
+  font-size: 1.6em;
+  line-height: 1;
+}
+#stage #tell-cards .card[aria-pressed='true'] {
+  color: #ffeec6;
+  background: #4a3a1c;
+  border-color: #ffd78a;
+}
+#tell-cards img,
+#tell-cards .orb {
+  width: clamp(30px, 6vmin, 48px);
+  height: clamp(30px, 6vmin, 48px);
+  object-fit: contain;
+}
+#tell-cards .orb {
+  border-radius: 50%;
+  scale: 0.55;
+  background: #fffdf4;
+  box-shadow:
+    0 0 0 5px #ffda8c,
+    0 0 26px 12px #ffda8c66;
+}
+.my-voice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+#stage .my-voice button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 22px;
+  font-size: var(--body);
+  color: #ffd9d2;
+  background: #3a2230;
+  border: 1px solid #7c4658;
+}
+#stage .my-voice .replay {
+  color: #c8f5e7;
+  background: #143c3d;
+  border-color: #3f8a80;
+}
+.my-voice .record i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ff7d72;
+}
+.my-voice.recording .record i {
+  border-radius: 3px;
+  animation: lit 0.9s infinite;
+}
+.my-voice p {
+  flex-basis: 100%;
+  font-size: 16px;
+  color: #c9d8ea;
+}
+#stage .language:not([data-part='tell']) #speak {
+  display: none;
+}
+#stage .lesson-extra button[aria-pressed='false'] {
+  color: #90a2bd;
+}
+
+/* 말 · 그림 · 식 수수께끼 */
+#stage .classroom .answers.pictures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 2vmin, 22px);
+  align-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  max-width: none;
+}
+#stage .classroom .answers.pictures button {
+  min-height: 0;
+  height: auto;
+  padding: clamp(6px, 2vmin, 20px);
+  border-radius: clamp(16px, 3vmin, 28px);
+  background: #101e35;
+  border: 2px solid #38506f;
+}
+#stage .answers.pictures svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 40dvh;
+  stroke-width: 0;
+}
+#stage .classroom .answers.sayings {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(7px, 1.8vmin, 18px);
+  padding-top: var(--space);
+}
+.saying {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  border-radius: clamp(14px, 2.4vmin, 22px);
+  background: #172840;
+  border: 1px solid #3c5674;
+}
+#stage .classroom .answers.sayings button {
+  width: 100%;
+  min-height: clamp(54px, 11dvh, 96px);
+  padding: 4px 10px 4px 2px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  font-size: clamp(17px, 3vmin, 28px);
+  line-height: 1.3;
+}
+#stage .classroom .answers.sayings.equation button:not(.hear) {
+  font-size: clamp(22px, 4.6vmin, 40px);
+}
+#stage .classroom .answers.sayings .hear {
+  width: clamp(44px, 7vmin, 60px);
+  padding: 0;
+  color: #9fc3e2;
+}
+.answers .hear svg {
+  width: 24px;
+}
+.saying:has(.off) {
+  opacity: 0.35;
+}
+#stage .classroom .answers.pictures .off {
+  opacity: 0.3;
+}
+#stage:has(.answers.sayings) .response {
+  gap: var(--space);
+}
+#stage .diagram.tale svg {
+  max-height: none;
+}
+#stage :is(.tale, .answers.pictures) svg {
+  overflow: visible;
+}
+
+#first-light #light-name {
+  letter-spacing: 0.02em;
+}
+#light-voice button {
+  display: block;
+  width: 100%;
+}
+
+@media (orientation: portrait) {
+  #stage #tell-cards:not([hidden]) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #stage #tell-cards[data-count='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #stage #tell-cards[data-count='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #stage .classroom .choices:has(#tell-cards:not([hidden])) {
+    grid-column: 1/-1;
+  }
+  /* classroom.css의 세로 화면 규칙이 #drawing을 함께 고르므로 같은 무게로 덮는다. */
+  #stage#stage .classroom .answers.pictures {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+  }
+  #stage#stage .classroom .choices .answers:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #stage .classroom .answers.pictures button {
+    width: min(100%, 420px);
+    padding: 4px 12px;
+  }
+  #stage .answers.pictures svg {
+    max-height: 17dvh;
+  }
+  #stage#stage .classroom .response .answers.sayings {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 520px;
+  }
+  #stage .classroom .answers.sayings button {
+    min-height: clamp(46px, 7dvh, 66px);
+    font-size: clamp(18px, 4.9vw, 25px);
+    padding-right: 44px;
+  }
+}
+@media (orientation: portrait) {
+  #stage:has(.early, .answers:is(.pictures, .sayings), .tale) {
+    --headline: clamp(22px, 6.1vw, 40px);
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #stage:has(.early, .answers:is(.pictures, .sayings), .tale) {
+    --headline: clamp(19px, 3vw, 25px);
+  }
+  #stage .chip-word {
+    min-height: 36px;
+    min-width: 34px;
+    font-size: 16px;
+  }
+  #stage .sum .chip-word,
+  #stage .chip-word.digit {
+    font-size: 24px;
+  }
+  #stage #cards:not([hidden]) {
+    padding: 0;
+    gap: 4px 12px;
+  }
+  .name-card {
+    padding: 1px 6px 1px 2px;
+    border-radius: 13px;
+  }
+  .sign-card p {
+    font-size: 14px;
+  }
+  #stage .classroom #tell-cards .card {
+    min-height: 40px;
+    padding: 2px;
+    gap: 0;
+    font-size: 13px;
+    line-height: 1.1;
+  }
+  #stage #tell-cards:is([data-count='2'], [data-count='3']) .card {
+    flex-direction: row;
+    gap: 6px;
+    font-size: 15px;
+  }
+  #stage .language[data-part='tell'] .response {
+    grid-row: 4;
+    pointer-events: auto;
+    margin: 0;
+  }
+  #stage .language[data-part='tell'] .play-space {
+    grid-row: 2/4;
+  }
+  #stage .my-voice button {
+    min-height: 34px;
+    font-size: 15px;
+  }
+  #stage .language.early[data-part='tell'] .response {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    justify-content: center;
+  }
+}
+@media (orientation: landscape) and (min-height: 521px) {
+  #stage .language[data-part='tell'] .play-space {
+    grid-row: 2/4;
+    padding-bottom: var(--space);
+  }
+  #stage .language.early[data-part='tell'] .response {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px clamp(16px, 4vw, 54px);
+  }
+}
+/* 넓은 화면에서는 세 그림을 위아래로 놓아야 빛이 크게 보인다. */
+@media (orientation: landscape) and (min-height: 600px) {
+  #stage .classroom .answers.pictures {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+    align-content: space-evenly;
+  }
+  #stage .classroom .answers.pictures button {
+    padding: 0 20px;
+  }
+  #stage .answers.pictures svg {
+    height: clamp(120px, 20dvh, 230px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-part].lit {
+    animation: none;
+  }
+}

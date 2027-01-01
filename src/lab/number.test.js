@@ -1,10 +1,11 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
 import { afterEach, expect, it } from 'vitest'
+import { clips, lines, load } from '../../scripts/number-voice/lines.mjs'
 
 const source = (name) => readFileSync(new URL('../../hosting/number/' + name, import.meta.url), 'utf8')
 const lesson = source('index.html').replace(
-  /<script src="\/number\/(balance|touch|language-data|language|first-light|classroom|discovery)\.js(?:\?[^"]*)?"><\/script>/g,
+  /<script src="\/number\/(voice\/clips|voice|words|balance|touch|language-data|language|first-light|classroom|discovery)\.js(?:\?[^"]*)?"><\/script>/g,
   (_, script) => '<script>' + source(script + '.js') + '</script>',
 )
 let dom
@@ -15,6 +16,8 @@ function start(n, prior) {
     runScripts: 'dangerously',
     beforeParse(win) {
       win.scrollTo = () => {}
+      win.HTMLMediaElement.prototype.play = () => Promise.resolve()
+      win.HTMLMediaElement.prototype.pause = () => {}
       if (prior) win.localStorage.setItem('bichum-volume-2-v1', JSON.stringify(prior))
     },
   })
@@ -189,10 +192,10 @@ it('첫 빛을 따라가며 먼저 상상하고 아이가 원할 때 이름을 �
   click('.paper')
   expect(find('.objects .spark')).toBeTruthy()
   click('#advance')
-  expect(find('#symbol').hidden).toBe(true)
+  expect(find('#cards').hidden).toBe(true)
   click('#giveName')
-  expect(find('#symbol').hidden).toBe(false)
-  expect(find('#symbol').textContent).toContain('하나')
+  expect(find('#cards').hidden).toBe(false)
+  expect([...find('#cards').querySelectorAll('button')].map((b) => b.textContent)).toEqual(['1', '하나', '일', '한 개'])
   click('#advance')
   click('#advance')
   expect(JSON.parse(save())).toMatchObject({ n: 2, mode: 'story' })
@@ -245,9 +248,11 @@ it('60강 모두 체험판의 문장과 교구, 예측, 수식과 이야기로 �
      steps[steps.length-3].click()
      if(line()!==info.ask || !stage.querySelector('.drawing'))return n
      steps[steps.length-2].click()
-     if(n!==1&&line()!==info.model)return n
+     // 2~10강의 문장과 식은 지금 그림에서 만들고, 식은 이름표 옆에 따로 놓는다.
+     const sum=[...stage.querySelectorAll('#cards .sum button')].map(b=>b.textContent).join(' ')
+     if(n!==1&&[line(),sum].filter(Boolean).join(' ')!==info.model)return n
      steps[steps.length-1].click()
-     if(line()!==info.make || stage.querySelector('#own').hidden)return n
+     if(!line().startsWith(info.make) || stage.querySelector('#own').hidden)return n
      return 0
    }).filter(Boolean)
  `)
@@ -261,12 +266,12 @@ it('둘을 숨긴 그림을 먼저 만들고 둘만 보이게 할 때, 말과 �
   for (let j = 0; j < 4; j++) paper.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowRight' }))
   click('.paper')
   expect(find('#tip').textContent).toContain('둘이 숨었어')
-  expect(find('#say mark').textContent).toBe('둘을')
+  expect(find('#say mark').textContent).toBe('둘을 숨겨')
   click('#advance')
-  expect(find('#say mark').textContent).toBe('둘만')
-  expect(find('#tip').textContent).toContain('서로 바꾸기')
+  expect(find('#say mark').textContent).toBe('둘만 보여')
+  expect(find('#tip').textContent).toContain('셋이 보여')
   click('.play-tools button')
-  expect(find('#tip').textContent).toContain('둘만 보이네')
+  expect(find('#tip').textContent).toContain('둘만 보여! 셋이 숨었어')
   click('.rewind')
   expect(find('#tip').textContent).toContain('둘이 숨었어')
 })
@@ -487,7 +492,121 @@ it('빛과 그리기는 화면을 돌려도 같은 좌표를 사용하며 단계
   expect(find('.language').classList.contains('overlay')).toBe(true)
   click('#advance')
   expect(find('.language').dataset.part).toBe('read')
-  expect(find('.response #current').hidden).toBe(false)
+  expect(find('.response #cards').hidden).toBe(false)
+})
+
+// ── 말과 소리 ─────────────────────────────────────────────
+it('식과 숫자를 우리말로 읽는다', () => {
+  start(1)
+  const read = (text) => dom.window.eval(`voice.spoken(${JSON.stringify(text)})`)
+  expect(read('1 + 1 = 2')).toBe('일 더하기 일은 이와 같아.')
+  expect(read('9 − 1 = 8')).toBe('구 빼기 일은 팔과 같아.')
+  expect(read('5 = 3 + 2')).toBe('오는 삼 더하기 이와 같아.')
+  expect(read('8 + 4 = 10 + 2 = 12')).toBe('팔 더하기 사는 십 더하기 이와 같고, 십이와도 같아.')
+  expect(read('12 ÷ 2 = 6')).toBe('십이 나누기 이는 육과 같아.')
+  expect(read('빛 20개가 1번째 봉투에')).toBe('빛 스무 개가 첫 번째 봉투에.')
+  expect(dom.window.eval(`[1,2,3,4,5,11,20,21].map(voice.count)`)).toEqual(
+    ['한', '두', '세', '네', '다섯', '열한', '스무', '스물한'],
+  )
+})
+
+it('처음 열 강에서 듣는 문장은 모두 녹음되어 있고 파일도 있다', () => {
+  const app = load()
+  const list = clips()
+  expect(lines(app).filter((line) => !list[line])).toEqual([])
+  const files = new Set(Object.values(list))
+  expect([...files].filter((name) => !existsSync(new URL(`../../hosting/number/voice/${name}.mp3`, import.meta.url)))).toEqual([])
+})
+
+it('말 수수께끼는 답이 하나뿐이고 세 그림이 서로 다르다', () => {
+  const { words } = load()
+  for (let n = 1; n <= 10; n++) {
+    const kinds = new Set()
+    for (let i = 0; i < 24; i++)
+      for (const hard of [false, true]) {
+        const game = words.riddle(n, i, hard)
+        if (!game) continue
+        kinds.add(game.kind)
+        expect(game.options).toHaveLength(3)
+        expect(game.options.filter((o) => o.ok)).toHaveLength(1)
+        expect(game.options.find((o) => o.ok).tale).toEqual(game.item)
+        expect(new Set(game.options.map((o) => words.tale(o.tale))).size).toBe(3)
+        if (game.kind === 'equation') expect(new Set(game.options.map((o) => words.taleEq(o.tale))).size).toBe(3)
+      }
+    // 기호를 소개하기 전에는 식을 고르게 하지 않는다.
+    expect(kinds.has('equation')).toBe(n > 2)
+  }
+})
+
+it('수수께끼에서 그림을 고르면 기록에 남고, 다음 문제로 이어진다', () => {
+  const { find, click, save } = start(3)
+  click('[data-mode="quiz"]')
+  const options = () => [...dom.window.document.querySelectorAll('.answers.pictures button')]
+  expect(options()).toHaveLength(3)
+  const right = dom.window.eval('wordRiddle().options.findIndex(o=>o.ok)')
+  options()[(right + 1) % 3].click()
+  expect(options()[(right + 1) % 3].disabled).toBe(true)
+  expect(find('.note').textContent).toContain('짚어 봐')
+  options()[right].click()
+  expect(JSON.parse(save()).record[3]).toMatchObject({ win: true, assisted: true })
+  expect(find('.note').textContent).toContain('2 + 1 = 3')
+})
+
+it('말 카드를 바꾸면 문장과 식과 그림이 함께 바뀐다', () => {
+  const { find, click } = start(9)
+  click('.language-steps button:last-child')
+  const sentence = () => find('#say .slots').textContent
+  const sum = () => [...find('#cards').querySelectorAll('.sum button')].map((b) => b.textContent).join(' ')
+  const lights = (part) => find(`#tell-board [data-part="${part}"]`).querySelectorAll('circle[fill="#fffdf4"]').length
+  expect(sentence()).toBe('빛 여덟에 하나가 더 오면 아홉이야.')
+  expect([sum(), lights(0), lights(1)]).toEqual(['8 + 1 = 9', 8, 1])
+  click('#say [data-slot="b"]')
+  expect(find('#tell-cards').children).toHaveLength(1)
+  click('#say [data-slot="a"]')
+  find('#tell-cards').children[4].click()
+  click('#say [data-slot="b"]')
+  find('#tell-cards').children[2].click()
+  expect(sentence()).toBe('빛 다섯에 셋이 더 오면 여덟이야.')
+  expect([sum(), lights(0), lights(1)]).toEqual(['5 + 3 = 8', 5, 3])
+  click('#say [data-slot="go"]')
+  find('#tell-cards').children[1].click()
+  expect(sentence()).toBe('빛 다섯에서 셋이 가면 둘이 남아.')
+  expect([sum(), lights(0)]).toEqual(['5 − 3 = 2', 2])
+  click('#say [data-slot="thing"]')
+  find('#tell-cards').children[1].click()
+  expect(sentence()).toBe('도토리 다섯에서 셋이 가면 둘이 남아.')
+  expect(find('#tell-board').innerHTML).toContain('acorn.webp')
+})
+
+it('화면이 바뀌면 문장을 들려주고, 메뉴에서 끄면 저절로는 들려주지 않는다', () => {
+  const { find, click } = start(3)
+  const played = []
+  Object.defineProperty(dom.window.document, 'hidden', { value: false })
+  dom.window.HTMLMediaElement.prototype.play = function () {
+    if (this.src.startsWith('http')) played.push(this.src)
+    return Promise.resolve()
+  }
+  click('#advance')
+  expect(played).toHaveLength(1)
+  expect(played[0]).toMatch(/\/number\/voice\/[0-9a-f]+\.mp3$/)
+  const off = [...dom.window.document.querySelectorAll('.lesson-extra button')].find((b) => b.textContent.startsWith('저절로'))
+  off.click()
+  expect(off.textContent).toBe('저절로 들려주기 꺼짐')
+  click('#advance')
+  expect(played).toHaveLength(1)
+  // 듣기 단추는 언제나 소리를 낸다.
+  click('#talk')
+  expect(played).toHaveLength(2)
+  click('[data-mode="quiz"]')
+  expect(find('.support button[aria-label="문장 듣기"]')).toBeTruthy()
+  expect(played).toHaveLength(2)
+  expect(dom.window.localStorage.getItem('bichum-number-voice')).toBe('off')
+})
+
+it('고른 길과 상관없이 처음 열 강은 차례대로 만난다', () => {
+  start(1)
+  const orders = dom.window.eval(`[0,1,2,3].map(route=>{state.route=route;return block(0).join()})`)
+  expect(new Set(orders)).toEqual(new Set(['1,2,3,4,5,6,7,8,9,10']))
 })
 function encounter(n) {
   const app = start(n)
@@ -569,4 +688,58 @@ it('같은 길을 손동작으로만 다른 단위로 덮고 되짚는다', () =
   expect(find('.objects').innerHTML).not.toBe(full)
   click('.rewind')
   expect(find('.objects').innerHTML).toBe(full)
+})
+
+it('손으로 먼저 놀고, 이어서 같은 강의 말과 그림을 만난다', async () => {
+  const { find, click, drag, save } = encounter(3)
+  expect(find('.exploring')).toBeTruthy()
+  drag(350, 60, 220, 252)
+  expect(dom.window.eval('mathLanguage.now()')).toBe('둘과 하나를 모으면 셋과 같아.')
+  drag(220, 252, 480, 252)
+  expect(dom.window.eval('mathLanguage.now()')).toBe('빛 셋이 모두 이어졌어.')
+  await new Promise((done) => setTimeout(done, 5))
+  dom.window.performance.now = () => 1e6
+  click('.continue-play')
+  // 다음 강이 아니라 같은 강의 첫 문장으로, 새 그림에서 이어진다.
+  expect(JSON.parse(save()).n).toBe(3)
+  expect(find('.exploring')).toBeNull()
+  expect(find('#say').textContent).toBe('빛 둘을 이어 봐.')
+  expect(find('.rewind').disabled).toBe(true)
+})
+
+it('새 놀이판도 손으로 끌고 되돌릴 수 있고, 지금 그림을 우리말로 말한다', () => {
+  const now = () => dom.window.eval('mathLanguage.now()')
+  let app = encounter(6)
+  app.drag(200, 96, 200, 224)
+  expect(now()).toBe('둘씩 한 묶음!')
+  app.drag(200, 96, 500, 96)
+  app.drag(200, 224, 500, 224)
+  expect(now()).toBe('셋씩 두 묶음! 모두 여섯이야.')
+  dom.window.close()
+  app = encounter(8)
+  app.drag(172, 92, 528, 92)
+  expect(now()).toBe('넷과 넷! 양쪽이 똑같아.')
+  app.click('.rewind')
+  app.drag(528, 92, 172, 92)
+  expect(now()).toContain('여우가 더 많아')
+  dom.window.close()
+  app = encounter(9)
+  app.drag(600, 130, 350, 160)
+  expect(now()).toBe('여덟에 하나가 더 오면 아홉이야.')
+  app.drag(454, 56, 620, 100)
+  expect(now()).toBe('아홉에서 하나가 가면 여덟이 남아.')
+})
+
+it('0을 배우기 전에는 0이 답이나 보기로 나오지 않는다', () => {
+  start(1)
+  const zeros = dom.window.eval(`
+    [1,2,3,4,5,6].flatMap(n=>{
+      const [lo,hi]=spec(n), found=[]
+      for(let x=lo;x<=hi;x++)for(const m of [false,true]){
+        const t=task(n,x,false,m)
+        if(t[2]===0||choices(n,x,t[2],m).includes(0)||/영/.test(t.slice(0,5).join('')))found.push(n+':'+x)
+      }
+      return found
+    })`)
+  expect(zeros).toEqual([])
 })

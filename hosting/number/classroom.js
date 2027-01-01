@@ -9,6 +9,7 @@ const classroom = (() => {
     reset: 'M3 5v6h6M3 11a9 9 0 1 1 2 7',
     help: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9 9a3 3 0 1 1 4.6 2.5Q12 12.5 12 14M12 17h.01',
     pen: 'm5 15 11-11q1-1 2 0l2 2q1 1 0 2L9 19l-5 1ZM14 6l4 4',
+    sound: 'M3 9h4l5-5v16l-5-5H3zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14',
   }
   function group(name, ...kids) {
     const el = document.createElement('div')
@@ -69,6 +70,7 @@ const classroom = (() => {
   function arrange() {
     if (stage.querySelector('#first-light')) return
     const view = state.end ? 'end' : state.mode
+    const story = view === 'story'
     stage.dataset.view = view
     const $ = (selector) => stage.querySelector(selector)
     const main = $('.language') || stage
@@ -117,7 +119,11 @@ const classroom = (() => {
       full.textContent = native?.title || '전체화면'
       options.showModal()
     }
-    extra.append(...stage.querySelectorAll('.lablink,.intro-links,#stage > button.text[onclick^="next"]'), full)
+    extra.append(
+      ...stage.querySelectorAll('.lablink,.intro-links,#stage > button.text[onclick^="next"]'),
+      voice.switch(),
+      full,
+    )
     if (view === 'story' || view === 'book') {
       fitSky($('.sky'))
       const guided = view === 'story'
@@ -135,7 +141,7 @@ const classroom = (() => {
         support.append(talk, help)
         board.append($('.workbench'))
         const tip = $('#tip')
-        caption.append(tip, $('#current'), $('#giveName'), $('#symbol'))
+        caption.append(tip, $('#current'), $('#giveName'), $('#cards'), $('#speak'))
         const more = $('#more')
         const hint = popup(main, '도움말', group('task-line'), group('hint-line'), more)
         hint.id = 'help-sheet'
@@ -161,6 +167,7 @@ const classroom = (() => {
         const experiment = $('.experiment')
         if (state.n === 2) extra.append(experiment)
         else actions.append(experiment)
+        actions.append($('#tell-cards'))
         forward.append($('.language-nav'))
       } else {
         board.append($('.touch-story'))
@@ -169,26 +176,69 @@ const classroom = (() => {
         actions.append($('.touch-hint'), $('.experiment'))
         const mask = $('.mask-toggle')
         mask.title = '그림 가리기'
-        support.append(mask)
+        support.append(listen(main), mask)
         forward.append($('.scene-nav'))
       }
     } else {
       const prompt = $('.prompt')
       if (prompt) title.append(prompt)
       title.append($('h1'))
-      board.append($('.diagram'))
+      if ($('.diagram')) board.append($('.diagram'))
       const note = $('.note')
       if (note) caption.append(note)
+      if (view !== 'end') support.append(listen(main))
       const intro = $('.q')
       if (intro) extra.prepend(intro)
       for (const other of stage.querySelectorAll('#stage > .tip')) extra.prepend(other)
       const answers = $('.answers'),
         control = $('.control')
-      if (answers) actions.append(answers)
+      // Pictures to choose from take the board, sentences the wide row below it, numbers the side rail.
+      if (answers?.classList.contains('pictures')) board.append(answers)
+      else if (answers?.classList.contains('sayings')) caption.prepend(answers)
+      else if (answers) actions.append(answers)
       if (control) actions.append(control)
       const nav = $('#stage > .row, #stage > button.text')
       if (nav) forward.append(nav)
     }
+    if (!story) readPage(view)
+  }
+
+  // The picture book, riddles and made-up problems are read aloud as well.
+  function pageText() {
+    const all = (selector) => [...stage.querySelectorAll(selector)].map((el) => el.textContent.trim())
+    const playing = stage.querySelector('.touch-story.playing')
+    return voice.join(
+      ...all(
+        playing
+          ? '.directions .insight, .response .invitation'
+          : '.directions .prompt, .directions h1:not(.insight), .response .note',
+      ),
+    )
+  }
+  function listen(host) {
+    const status = group('voice-status')
+    status.setAttribute('role', 'status')
+    status.hidden = true
+    host.append(status)
+    let timer
+    const report = (text) => {
+      clearTimeout(timer)
+      status.textContent = text
+      status.hidden = !text
+      if (text) timer = setTimeout(() => (status.hidden = true), 4000)
+    }
+    const button = icon('sound', '문장 듣기')
+    button.type = 'button'
+    button.onclick = () => voice.say(stage.dataset.say || pageText(), report)
+    return button
+  }
+  let made
+  function readPage(view) {
+    // A number changed in quick steps should not start a new reading every time.
+    if (view === 'make' && made === state.n && !mine) return
+    made = view === 'make' ? state.n : null
+    const note = view === 'quiz' && stage.querySelector('.response .note')
+    voice.auto(note ? note.textContent : stage.dataset.say || pageText())
   }
   return { leave, arrange }
 })()
