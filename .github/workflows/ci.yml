@@ -120,7 +120,8 @@ jobs:
             grep -q 'rel="canonical"' "dist-store/$page"
             grep -q 'name="description"' "dist-store/$page"
           done
-          grep -q 'https://bichum.net/privacy/' dist-store/index.html
+          grep -q 'href="/privacy/"' dist-store/index.html
+          grep -q 'https://bichum.net/privacy/' dist-store/sitemap.xml
           grep -q 'https://bichum.net/guides/faq/' dist-store/sitemap.xml
           grep -q 'Google AdSense' dist-store/privacy/index.html
           test -f dist-store/picbook/index.html
