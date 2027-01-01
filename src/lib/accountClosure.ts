@@ -75,7 +75,7 @@ export function removeFamilyKeys(store: Storage, uid: string, login: string) {
   for (let i = store.length - 1; i >= 0; i--) {
     const key = store.key(i)
     if (!key) continue
-    let drop = ['malbit:child:', 'malbit:pending:1:', 'picbook.discoveries.v1.', 'bichum:game-draft:2:',
+    let drop = ['malbit:child:', 'malbit:pending:1:', 'picbook.discoveries.v1.', 'picbook.review.v1:', 'picbook.review.v2:', 'bichum:game-draft:2:',
       'malbit:defer:', 'bichum:guest-later:1:'].some(prefix => key.startsWith(prefix) && owns(key.slice(prefix.length)))
     if (key === 'bichum:remember-login:v1') drop = store.getItem(key) === login
     try {

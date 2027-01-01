@@ -21,28 +21,34 @@ type ReaderProps = { shelf: Shelf; memory: boolean; school: boolean }
 function PrintedLine({ page, puzzle }: { page: ReviewSheet; puzzle: boolean }) {
   useSyncExternalStore(subscribeFeed, feedVersion)
   const [revealed, show] = useState(false)
-  const line = readingLine(page.bookId, page.text)
-  if (puzzle && !revealed) {
-    const { start, end } = page.focus ?? { start: 0, end: page.text.length }
-    return <p>{page.text.slice(0, start)}
-      <button type="button" className="memory-blank" onClick={() => show(true)}
+  const original = readingLine(page.bookId, page.text)
+  const hidden = puzzle && !revealed
+  const { start, end } = page.focus ?? { start: 0, end: page.text.length }
+  // Keep the other meaning buttons and colours. The missing answer should
+  // stay out of the visible text and accessibility labels until revealed.
+  const line = hidden && original ? {
+    ...original, terms: original.terms.filter(t => t.at + t.word.length <= start || t.at >= end),
+  } : original
+  const letters = page.text.split('').map((ch, i) => {
+    if (hidden && i >= start && i < end) {
+      if (i !== start) return null
+      return <button type="button" key="blank" className="memory-blank" onClick={() => show(true)}
         aria-label={page.focus ? '빈칸 정답 보기' : '문장 보기'}>
         {page.focus ? '？'.repeat(Math.min(5, end - start)) : '문장 보기'}
-      </button>{page.text.slice(end)}</p>
-  }
-  const letters = page.text.split('').map((ch, i) => (
-    <span key={i} {...starAt(line, i)} style={ink(line?.marks.get(i))}
-      data-review-word={page.focus && i >= page.focus.start && i < page.focus.end ? '' : undefined}>
+      </button>
+    }
+    return <span key={i} {...starAt(line, i)} style={ink(line?.marks.get(i))}
+      data-review-word={page.focus && i >= start && i < end ? '' : undefined}>
       {ch}
     </span>
-  ))
+  })
   return <p>{line ? <MalbitText line={line}>{letters}</MalbitText> : letters}</p>
 }
 
 function SyncNote({ shelf, school, memory }: ReaderProps) {
   const { owner, access, status, reconnect } = shelf
   if (owner === 'guest') return <div className="review-sync">비회원은 이 브라우저에서 기록을 함께 써요.{' '}
-    <Link to="/login" state={{ from: memory ? '/review?mode=memory' : '/review' }}>로그인하고 기기 연결하기</Link>
+    <Link to="/login" state={{ from: memory ? '/review?mode=memory' : '/review' }}>로그인하고 새 기록 동기화하기</Link>
   </div>
   if (status === 'local') return <div className="review-sync">이 기기에만 기록해요.</div>
   const label = readerLabel(owner.split(':')[0]) || '가족 공용'
@@ -96,6 +102,9 @@ function Album({ round, pending, start, screen, ...props }: ReaderProps & {
   const waiting = memory && !pages.length
   const note = sample ? done ? '체험을 마쳤어요. 이제 좋아하는 책에서 시작해 봐요.'
     : memory ? '그림을 보고 빈칸을 떠올려요. 눌러 보면 정답이 보여요.'
+    : due.length ? '복습을 모두 마쳤어요. 오늘 확인할 문장이 있어요.'
+    : scheduled ? '복습을 모두 마쳤어요. ' + scheduled + '에 다시 만나요.'
+    : kept ? '복습을 모두 마쳤어요. 두 쪽으로 더 연습해 볼까요?'
     : '아직 모인 문장이 없어요. 두 쪽으로 먼저 연습해 봐요.'
     : done ? (count ? count + '문장을 한 번에 썼어요! ' : '끝까지 잘 썼어요! ') +
       (memory ? (pages.length > count ? '고쳐 쓴 문장은 복습 그림책에 담았어요.' : '')
@@ -106,14 +115,14 @@ function Album({ round, pending, start, screen, ...props }: ReaderProps & {
     : '고쳐 쓴 문장을 모았어요. 한 번에 맞히면 3일 뒤에 다시 만나요.'
   const showOther = memory ? retry.length > 0 : due.length > 0
   const link = memory ? '복습할 문장 ' + retry.length + '개' : '오늘 기억 확인 ' + due.length + '개'
-  const canStart = !done ? pages.length > 0 : !sample && pending.length > 0
+  const canStart = done ? !sample && pending.length > 0 : pages.length > 0 && !(sample && showOther)
   const loading = sample && !done && shelf.status === 'syncing'
   return (
     <main className="review-album" data-memory={memory || undefined}>
       <div className="review-inner">
         <nav>
           <Link to={back}>← 책장으로</Link>
-          <span>{sample ? '미리 보기' : done ? '완성' : waiting ? '다음 일정' : memory ? '오늘의 기억 확인' : '오늘의 복습'}
+          <span>{sample ? '미리 보기' : done ? '완성' : waiting ? (scheduled ? '다음 일정' : retry.length ? '복습 먼저' : '졸업') : memory ? '오늘의 기억 확인' : '오늘의 복습'}
             {pages.length > 0 && ' · ' + pages.length + '쪽'}</span>
           <FullscreenButton screen={screen} />
         </nav>

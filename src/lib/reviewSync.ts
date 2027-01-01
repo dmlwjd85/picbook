@@ -12,6 +12,7 @@ export function watchReviews(owner: string, read: () => Entry[], notify: (status
   let server: Entry[] | undefined
   let stop: (() => void) | undefined
   let saving = false
+  let initialized = false
   let retry = 0
   let generation = 0
   const path = new FieldPath('picbookReviewV2', child || 'family')
@@ -60,7 +61,8 @@ export function watchReviews(owner: string, read: () => Entry[], notify: (status
     const localRows = read()
     const merged = mergeReviews(cloud, localRows)
     const data = JSON.stringify(merged)
-    if (data !== JSON.stringify(localRows)) cacheReviews(owner, merged)
+    if ((!initialized && merged.length) || data !== JSON.stringify(localRows)) cacheReviews(owner, merged)
+    initialized = true
     if (data !== JSON.stringify(cloud)) void flush()
     else if (!saving) notify('synced')
     else notify('syncing')
@@ -81,6 +83,9 @@ export function watchReviews(owner: string, read: () => Entry[], notify: (status
     stop?.()
     if (!navigator.onLine) return offline()
     notify('syncing')
+    // A cached snapshot may be the only reply on an unreliable connection.
+    // Let the child practise locally, and retry once the network recovers.
+    retry = window.setTimeout(offline, 10_000)
     void getPicbookFirestore().then(db => {
       if (!live || generation !== n) return
       if (!db || !current()) return offline()

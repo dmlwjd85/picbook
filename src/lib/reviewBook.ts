@@ -46,7 +46,17 @@ export function previousReviews(records: TypingRecord[]): Entry[] {
 }
 
 export function readReviews(reader: string, records: TypingRecord[]) {
-  return cachedReviews(reader) ?? previousReviews(records)
+  const saved = cachedReviews(reader)
+  if (!saved) return previousReviews(records)
+  // A legacy proverb had a random id for each browser session. Only recover
+  // from matching printed sentences, never assign its old hits to a guess.
+  const old = saved.filter(e => e.bookId === 'elementary-proverbs' && e.at === 0 &&
+    !e.sentenceId.startsWith('elementary-proverbs-s'))
+  if (!old.length) return saved
+  const others = saved.filter(e => !old.includes(e))
+  const recover = previousReviews(records.filter(row => row.bookId === 'elementary-proverbs'))
+    .filter(row => old.some(e => e.version === row.version))
+  return recover.length === old.length ? mergeReviews(others, recover) : others
 }
 
 export function updateReview(reader: string, records: TypingRecord[], pack: ReadingPack, index: number,

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 import { getCatalogItem, PICBOOK_CATALOG } from '../../data/picbookCatalog'
+import { clearPackCache } from '../packCache'
 import { loadCatalogPack } from '../loadCatalogPack'
 import { createTypingStatsAccumulator, recordDraftDelta } from '../typingStats'
 import { focusAt, previousReviews, reviewSheets, sampleSheets, updateReview } from '../reviewBook'
@@ -86,6 +87,7 @@ it('resolves every published sentence against the original book, with its own ar
       expect(cues[path + '.json'][s.text], book.id + ' ' + s.id).toBeDefined()
       updateReview(book.id, [], source, i, [0])
     }
+    clearPackCache()
     const pages = reviewSheets(book.id, [], { ...access, staff: true })
     expect(pages).toHaveLength(source.sentences.length)
     expect(pages.every(p => Boolean(p.image))).toBe(true)

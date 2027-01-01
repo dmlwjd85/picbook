@@ -53,12 +53,14 @@ it('마스터 본인 인증 후 대상과 일회용 확인 정보만 전송한�
 })
 it('같은 기기의 다른 가족, 비회원 체험, 다른 아이디 힌트를 남겨 둔다', async () => {
   const {removeFamilyKeys}=await import('../accountClosure')
-  const keep = ['malbit:child:abc2','picbook.discoveries.v1.abc2:reader','bichum:guest-save:1:lens','bichum:remember-login:v1']
+  const keep = ['picbook.review.v2:abc2:reader','picbook.review.v2:guest','malbit:child:abc2','picbook.discoveries.v1.abc2:reader','bichum:guest-save:1:lens','bichum:remember-login:v1']
   for(const k of keep) localStorage.setItem(k,'other')
   localStorage.setItem('bichum:guest-save:1:chess',JSON.stringify({owner:'abc'}))
   localStorage.setItem('bichum.hunter.session',JSON.stringify(['abc','reader',0]))
   localStorage.setItem('malbit:pending:1:abc:reader','data')
   localStorage.setItem('bichum:game-draft:2:abc:reader:chess','data')
+  localStorage.setItem('picbook.review.v1:abc','old')
+  localStorage.setItem('picbook.review.v2:abc:reader','school')
   removeFamilyKeys(localStorage,'abc','family1')
   expect(Object.keys(localStorage).sort()).toEqual(keep.sort())
 })

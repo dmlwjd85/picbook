@@ -1,5 +1,6 @@
 .review-tools {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
   align-items: center;
   gap: .6rem;
   margin-bottom: .85rem;
@@ -8,18 +9,19 @@
   min-height: 44px;
   flex: none;
 }
-.review-tools :is(.review-link, .memory-link) { flex: 1; }
-:is(.review-link, .memory-link) {
+:is(.review-link,.memory-link) {
   display: flex;
   align-items: center;
-  gap: .8rem;
-  padding: .65rem 1rem;
+  height: 100%;
+  min-width: 0;
+  gap: .7rem;
+  padding: .6rem 1rem;
   border-radius: 1rem;
   background: linear-gradient(105deg,#172855,#384683);
   border: 1px solid #ffffff24;
   color: #fff;
 }
-:is(.review-link, .memory-link) img {
+:is(.review-link,.memory-link) img {
   width: 4.4rem;
   aspect-ratio: 3/2;
   border: 2px solid #fff4d0;
@@ -27,15 +29,15 @@
   border-radius: .45rem;
   object-fit: cover;
 }
-:is(.review-link, .memory-link) span { display: flex; align-items: baseline; gap: .7rem; }
-:is(.review-link, .memory-link) small { color: #dce7ff; font-weight: 500; }
-:is(.review-link, .memory-link) b {
+:is(.review-link,.memory-link) span { display: block; line-height: 1.45; }
+:is(.review-link,.memory-link) small { display: block; font-size: .8rem; color: #dce7ff; font-weight: 500; }
+:is(.review-link,.memory-link) b {
   flex: none;
   margin-left: auto;
   color: #ffdf83;
   font-size: .9rem;
 }
-:is(.review-link, .memory-link):hover b { text-decoration: underline; text-underline-offset: .25em; }
+:is(.review-link,.memory-link):hover b { text-decoration: underline; text-underline-offset: .25em; }
 .review-album {
   min-height: 100dvh;
   color: #fff;
@@ -157,11 +159,9 @@ html.play-immersive .play-shell header .review-listen {
 }
 .play-shell[data-review] .play-typing-overlay > button:disabled { visibility: hidden; }
 @media (max-width: 740px) {
-  :is(.review-link, .memory-link) { gap: .6rem; padding: .55rem .7rem; }
-  :is(.review-link, .memory-link) span { display: block; line-height: 1.4; font-size: .94rem; }
-  :is(.review-link, .memory-link) small { display: block; font-size: .76rem; }
-  :is(.review-link, .memory-link) b { font-size: .8rem; }
-  :is(.review-link, .memory-link) img { width: 3.5rem; }
+  :is(.review-link,.memory-link) span { display: block; line-height: 1.4; font-size: .94rem; }
+  :is(.review-link,.memory-link) b { font-size: .8rem; }
+  :is(.review-link,.memory-link) img { width: 3.5rem; }
   .review-inner { padding-inline: .85rem; padding-top: max(.55rem, env(safe-area-inset-top)); }
   .review-album header { padding: .4rem 0 1.65rem; }
   .review-album header p { font-size: .95rem; }
@@ -173,10 +173,7 @@ html.play-immersive .play-shell header .review-listen {
   .review-hint { font-size: .81rem; gap: .55rem; }
 }
 @media (max-width: 375px) {
-  :is(.review-link, .memory-link) img { width: 2.8rem; }
-  :is(.review-link, .memory-link) small, :is(.review-link, .memory-link) b { font-size: .7rem; }
-  :is(.review-link, .memory-link) strong { font-size: .86rem; }
-  :is(.review-link, .memory-link) { gap: .45rem; padding: .55rem; }
+  :is(.review-link,.memory-link) strong { font-size: .86rem; }
   html.play-immersive .play-shell header .review-listen { font-size: .74rem; padding: .38rem .44rem; }
 }
 @media (max-height: 510px) { .review-hint { display: none; } }
@@ -188,17 +185,11 @@ html.play-immersive .play-shell header .review-listen {
     font-size: .72rem;
     padding: .5rem .45rem;
   }
-  .review-tools :is(.review-link, .memory-link) img { width: 2.85rem; }
-  .review-tools { gap: .4rem; }
+  .review-tools :is(.review-link,.memory-link) img { width: 2.85rem; }
 }
 @media (max-width: 359px) {
-  .review-tools :is(.review-link, .memory-link) > :is(img, svg) { display: none; }
-  .review-tools :is(.review-link, .memory-link) { gap: .3rem; }
+  .review-tools :is(.review-link,.memory-link) > :is(img, svg) { display: none; }
 }
-.review-tools { display: grid; grid-template-columns: 1fr 1fr auto; }
-.review-tools :is(.review-link,.memory-link) { height: 100%; min-width: 0; padding-block: .6rem; gap: .7rem; }
-.review-tools :is(.review-link,.memory-link) span { display: block; line-height: 1.45; }
-.review-tools :is(.review-link,.memory-link) small { display: block; font-size: .8rem; }
 .review-tools svg { flex: none; }
 .memory-link { background: linear-gradient(115deg,#10354a,#106869); }
 .memory-link small { color: #c9f6ef; }

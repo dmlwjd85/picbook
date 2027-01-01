@@ -68,3 +68,17 @@ it('merges concurrent edits by sentence, keeps graduation and never uploads raw 
   expect(decodeReviews(JSON.stringify([null, { ...kept, hits: ['원문'] }, { ...kept, at: -1 }, kept]))).toEqual([kept])
   expect(readReviews('family', [])).toEqual([])
 })
+
+it('recovers a legacy proverb by its recorded text without inventing a missed word', () => {
+  const proverbs = loadCatalogPack(getCatalogItem('elementary-proverbs')!)
+  localStorage.setItem('picbook.review.v1:' + owner, JSON.stringify([{
+    bookId: proverbs.id, sentenceId: crypto.randomUUID(), version: proverbs.contentVersion,
+    times: 2, hits: { 0: 1 },
+  }]))
+  const records = [{ bookId: proverbs.id, bookTitle: proverbs.title, sentence: proverbs.sentences[5].text,
+    at: new Date().toISOString(), chars: 15, cpm: 110, accuracy: 92 }]
+  expect(readReviews(owner, [])).toEqual([])
+  expect(reviewShelf(owner, records, access).retry[0]).toMatchObject({
+    sentenceId: 'elementary-proverbs-s006', text: records[0].sentence, hits: {},
+  })
+})

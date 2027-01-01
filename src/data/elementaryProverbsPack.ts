@@ -77,7 +77,9 @@ function buildElementaryProverbsPack(): ReadingPack {
       createLieRiceCakeProverbSentence(),
       createLieSpitProverbSentence(),
       createSweetBitterProverbSentence(),
-    ],
+    // Generated layers stay local. Bookmarks and reviews need the same
+    // sentence ids after a reload and on every device for this edition.
+    ].map((line, index) => ({ ...line, id: BOOK_ID + '-s' + String(index + 1).padStart(3, '0') })),
   }
 }
 
