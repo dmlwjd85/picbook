@@ -7,15 +7,18 @@ import { senses } from '../src/lab/notes.js'
 const base = 'https://bichum.net'
 const root = new URL('../', import.meta.url)
 
-// 사이트와 저장소에 이미 공개된 값만 넣는다. 나머지는 운영자가 채울 빈칸으로 표시한다.
+// 개인정보 처리방침과 이용약관의 공통 시행일. 배포 전에 실제 배포일로 바꾼다.
+export const legalEffectiveDate = '2027년 1월 ○일'
+
+// 운영자가 확인한 사업자 정보. 사업장 주소, 전화, 전자우편은 확인 중이다.
 export const business = {
   상호: '쨈 쌤의 스마트 문방구',
-  대표자: '[대표자 확인 필요]',
+  대표자: '정의정',
   '사업장 주소': '[사업장 주소 확인 필요]',
   전화: '[전화번호 확인 필요]',
   전자우편: '[문의 이메일 확인 필요]',
-  사업자등록번호: '[사업자번호 확인 필요]',
-  '통신판매업 신고번호': '[통신판매업 신고번호 확인 필요]',
+  사업자등록번호: '799-40-01541',
+  '통신판매업 신고번호': '2026-충남서산-0315 (충청남도 서산시)',
   '호스팅 서비스 제공자': 'Google Firebase Hosting',
 }
 
@@ -132,7 +135,7 @@ export async function renderMarkdown(md) {
     while (i < lines.length && !isBreak(lines[i])) { para.push(lines[i].trim()); i++ }
     out.push('<p>' + inline(para.join(' ')) + '</p>')
   }
-  return out.join('\n').replaceAll('{{email}}', escapeHtml(business.전자우편))
+  return out.join('\n').replaceAll('{{email}}', escapeHtml(business.전자우편)).replaceAll('{{effectiveDate}}', escapeHtml(legalEffectiveDate))
 }
 
 function parseFrontMatter(text, file) {
@@ -171,10 +174,12 @@ const style = [
   'a{color:#4943ae}',
   'blockquote{border-left:4px solid #968afa;margin:18px 0;padding:4px 0 4px 18px;font-size:18px;background:#f6f5ff;border-radius:0 12px 12px 0}',
   'blockquote p{margin:4px 0}blockquote footer{margin-top:6px;font-size:14px;color:#555f80}',
-  '.table-wrap{overflow-x:auto;margin:16px 0}',
-  'table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.6}',
-  'th,td{border:1px solid #d9deed;padding:9px 11px;text-align:left;vertical-align:top}th{background:#f1f0ff}',
-  'table.business th{width:34%;white-space:nowrap}',
+  '.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}',
+  'table{border-collapse:collapse;width:100%;min-width:620px;font-size:16px;line-height:1.6}',
+  'th,td{border:1px solid #d9deed;padding:9px 11px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:break-word}th{background:#f1f0ff;white-space:nowrap}',
+  'td{min-width:5.5em}',
+  'table.business{min-width:0}',
+  'table.business th{width:34%;white-space:normal}',
   '.guide-list{list-style:none;padding:0}.guide-list li{padding:12px 0;border-bottom:1px solid #e6e9f5}',
   '.guide-list a{font-weight:750;font-size:18px}.guide-list p{margin:4px 0 0;color:#3b4566}',
   '.related{margin-top:34px;padding-top:16px;border-top:1px solid #d9deed}.related ul{padding-left:20px}',
