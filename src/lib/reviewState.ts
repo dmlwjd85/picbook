@@ -8,6 +8,12 @@ export type Entry = {
   hits: Record<string, number>
   stage: 'review' | 'first' | 'final' | 'kept'
   at: number
+  // Only needed when practising again after the first graduation.
+  earnedAt?: number
+}
+
+export function earnedTime(entry: Entry) {
+  return entry.earnedAt ?? (entry.stage === 'kept' ? entry.at : undefined)
 }
 
 const day = 86_400_000
@@ -48,7 +54,10 @@ export function decodeReviews(raw: unknown, legacy = false): Entry[] {
         || !Number.isSafeInteger(times) || times < 1 || !hits || typeof hits !== 'object'
         || Array.isArray(hits) || !Object.entries(hits).every(([k,n]) =>
           /^\d{1,4}$/.test(k) && typeof n === 'number' && Number.isSafeInteger(n) && n > 0)) continue
-      clean.push({ bookId, sentenceId, version, times, hits, stage, at })
+      const row: Entry = { bookId, sentenceId, version, times, hits, stage, at }
+      if (!legacy && Number.isSafeInteger(item.earnedAt) && item.earnedAt > 0 && item.earnedAt <= at)
+        row.earnedAt = item.earnedAt
+      clean.push(row)
     }
     return clean
   } catch { return [] }
@@ -60,8 +69,13 @@ export function mergeReviews(a: Entry[], b: Entry[]) {
   for (const entry of [...a, ...b]) {
     const key = JSON.stringify([entry.bookId, entry.sentenceId, entry.version])
     const old = chosen.get(key)
-    if (!old || entry.at > old.at ||
-        (entry.at === old.at && JSON.stringify(entry) > JSON.stringify(old))) chosen.set(key, entry)
+    if (!old) { chosen.set(key, entry); continue }
+    // The latest practice and the earliest graduation are independent.
+    // A stale device can contribute either one, never a second star.
+    const tie = (row: Entry) => JSON.stringify([row.stage, row.times, row.hits])
+    const latest = entry.at > old.at || (entry.at === old.at && tie(entry) > tie(old)) ? entry : old
+    const first = Math.min(earnedTime(old) ?? Infinity, earnedTime(entry) ?? Infinity)
+    chosen.set(key, first < Infinity && first !== earnedTime(latest) ? { ...latest, earnedAt: first } : latest)
   }
   return [...chosen.values()].sort((x,y) => y.at - x.at ||
     (JSON.stringify(x) < JSON.stringify(y) ? -1 : 1)).slice(0, MAX_SAVED)

@@ -1,66 +1,19 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { MalbitText } from '../components/MalbitText'
 import { useReviewShelf } from '../hooks/useReviewShelf'
-import { readerLabel } from '../lib/familyProfile'
-import { ink, readingLine, starAt } from '../lib/malbit'
-import { stopWelcome } from '../lib/picbookWelcome'
 import { REVIEW_SIZE, sampleSheets, type ReviewSheet } from '../lib/reviewBook'
 import { dueDay, reviewDate, sameLine } from '../lib/reviewState'
-import { createWordVoice } from '../lib/wordVoice'
-import { subscribeFeed, feedVersion } from '../malbitFeed'
+import { starSubject } from '../lib/memoryStars'
 import { PlayReader } from './PlayPage'
 import { FullscreenButton } from '../components/Fullscreen'
 import { useFullscreen } from '../hooks/useFullscreen'
+import { useLineVoice } from '../hooks/useLineVoice'
+import { PrintedLine, SyncNote, type Shelf } from './ReviewParts'
+import { StarPage } from './StarPage'
 import './Review.css'
 
-type Shelf = ReturnType<typeof useReviewShelf>
 type Round = { pages: ReviewSheet[]; index: number; sample: boolean }
 type ReaderProps = { shelf: Shelf; memory: boolean; school: boolean }
-
-function PrintedLine({ page, puzzle }: { page: ReviewSheet; puzzle: boolean }) {
-  useSyncExternalStore(subscribeFeed, feedVersion)
-  const [revealed, show] = useState(false)
-  const original = readingLine(page.bookId, page.text)
-  const hidden = puzzle && !revealed
-  const { start, end } = page.focus ?? { start: 0, end: page.text.length }
-  // Keep the other meaning buttons and colours. The missing answer should
-  // stay out of the visible text and accessibility labels until revealed.
-  const line = hidden && original ? {
-    ...original, terms: original.terms.filter(t => t.at + t.word.length <= start || t.at >= end),
-  } : original
-  const letters = page.text.split('').map((ch, i) => {
-    if (hidden && i >= start && i < end) {
-      if (i !== start) return null
-      return <button type="button" key="blank" className="memory-blank" onClick={() => show(true)}
-        aria-label={page.focus ? '빈칸 정답 보기' : '문장 보기'}>
-        {page.focus ? '？'.repeat(Math.min(5, end - start)) : '문장 보기'}
-      </button>
-    }
-    return <span key={i} {...starAt(line, i)} style={ink(line?.marks.get(i))}
-      data-review-word={page.focus && i >= start && i < end ? '' : undefined}>
-      {ch}
-    </span>
-  })
-  return <p>{line ? <MalbitText line={line}>{letters}</MalbitText> : letters}</p>
-}
-
-function SyncNote({ shelf, school, memory }: ReaderProps) {
-  const { owner, access, status, reconnect } = shelf
-  if (owner === 'guest') return <div className="review-sync">비회원은 이 브라우저에서 기록을 함께 써요.{' '}
-    <Link to="/login" state={{ from: memory ? '/review?mode=memory' : '/review' }}>로그인하고 새 기록 동기화하기</Link>
-  </div>
-  if (status === 'local') return <div className="review-sync">이 기기에만 기록해요.</div>
-  const label = readerLabel(owner.split(':')[0]) || '가족 공용'
-  return <div className="review-sync" data-sync={status}>
-    <span role="status">{label} · {status === 'synced' ? '동기화 완료'
-      : status === 'syncing' ? '기록을 맞추고 있어요…' : '연결되면 다시 맞출게요.'}</span>
-    {status === 'offline' && <button type="button" onClick={reconnect}>다시 연결</button>}
-    {!school && (access.classroom && !owner.includes(':')
-      ? <Link to={'/school/review' + (memory ? '?mode=memory' : '')}>학교 프로필로 열기</Link>
-      : <Link to="/family">프로필 선택</Link>)}
-  </div>
-}
 
 function Album({ round, pending, start, screen, ...props }: ReaderProps & {
   screen: ReturnType<typeof useFullscreen>
@@ -73,29 +26,10 @@ function Album({ round, pending, start, screen, ...props }: ReaderProps & {
   const back = school ? '/school/books' : access.loggedIn ? '/bookshelf' : '/'
   const path = school ? '/school/review' : '/review'
   const other = memory ? path : path + '?mode=memory'
-  const player = useRef<{ id: string; voice: ReturnType<typeof createWordVoice> } | undefined>(undefined)
-  const [error, setError] = useState(false)
-  useEffect(() => {
-    const hide = () => { if (document.hidden) player.current?.voice.stop() }
-    document.addEventListener('visibilitychange', hide)
-    return () => {
-      document.removeEventListener('visibilitychange', hide)
-      player.current?.voice.dispose()
-      player.current = undefined
-    }
-  }, [])
-  function listen(id: string, text: string) {
-    stopWelcome()
-    setError(false)
-    if (player.current?.id !== id) {
-      player.current?.voice.dispose()
-      player.current = { id, voice: createWordVoice(id, () => setError(true)) }
-    }
-    const { voice } = player.current
-    voice.stop()
-    voice.unlock()
-    voice.narrate(text)
-  }
+  const { listen, error } = useLineVoice()
+  const earned = done && memory && !sample ? pages.filter(page =>
+    page.stage === 'final' && !page.earnedAt && shelf.stars.some(star => sameLine(star, page))) : []
+  const subject = earned.length ? starSubject(earned[earned.length - 1]) : undefined
   const retained = (page: ReviewSheet) => retry.some(p => sameLine(p, page))
   const count = pages.filter(p => !retained(p)).length
   const scheduled = later[0] && reviewDate(dueDay(later[0]))
@@ -139,7 +73,12 @@ function Album({ round, pending, start, screen, ...props }: ReaderProps & {
               : sample ? '두 쪽 체험하기' : memory ? '기억 확인 시작하기' : '복습 시작하기'} →
           </button> : showOther ? <Link className="review-start" to={other}>{link} →</Link>
             : <Link className="review-start" to={back}>다른 그림책 고르기 →</Link>}
-          <SyncNote {...props} />
+          <div className="review-to-stars">
+            <Link to={path + '?mode=stars' + (subject ? '&subject=' + subject : '')}>
+              {earned.length > 0 && '★ 별 ' + earned.length + '개를 모았어요! '}나만의 기억 별자리 →
+            </Link>
+          </div>
+          <SyncNote {...props} mode={memory ? 'memory' : ''} />
           {error && <p role="status">소리를 불러오지 못했어요. 다시 눌러 보세요.</p>}
         </header>
         {!loading && <ol className="review-cards">
@@ -213,5 +152,7 @@ export default function ReviewPage({ school = false }: { school?: boolean }) {
   const shelf = useReviewShelf()
   const [params] = useSearchParams()
   const memory = params.get('mode') === 'memory'
+  if (params.get('mode') === 'stars') return <StarPage key={JSON.stringify([shelf.owner, shelf.access, school])}
+    shelf={shelf} school={school} />
   return <ReviewReader key={JSON.stringify([shelf.owner, shelf.access, memory])} shelf={shelf} school={school} memory={memory} />
 }

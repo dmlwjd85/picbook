@@ -3,11 +3,13 @@ import { useFullscreen } from '../hooks/useFullscreen'
 import { Link } from 'react-router-dom'
 import { useReviewShelf } from '../hooks/useReviewShelf'
 import { dueDay, reviewDate } from '../lib/reviewState'
+import { constellations } from '../lib/memoryStars'
 import '../pages/Review.css'
 
 export function ReviewLink({ school }: { school: boolean }) {
   const screen = useFullscreen()
-  const { retry: pages, due, later, kept } = useReviewShelf()
+  const { retry: pages, due, later, kept, stars } = useReviewShelf()
+  const { total, completed } = constellations(stars)
   const path = school ? '/school/review' : '/review'
   const next = later[0] && reviewDate(dueDay(later[0]))
   const hasHistory = Boolean(kept || due.length || later.length)
@@ -41,6 +43,17 @@ export function ReviewLink({ school }: { school: boolean }) {
               : kept ? '기억한 문장 ' + kept + '개' : '3일 뒤, 7일 뒤에 만나요'}</small>
           </span>
           <b>{due.length ? '오늘 ' + due.length + '개' : next ? '일정' : kept ? '완료' : '미리 보기'} →</b>
+        </Link>
+        <Link className="stars-link" to={path + '?mode=stars'}>
+          <svg width="38" height="38" viewBox="0 0 44 44" aria-hidden="true" fill="#ffdf83">
+            <path d="m6 28 12-16 14 22 6-24" stroke="#f7e4fe" strokeWidth="2" fill="none"/>
+            <circle cx="6" cy="28" r="3.5"/><circle cx="32" cy="34" r="4"/>
+            <path d="m18 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3zM38 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+          </svg>
+          <span><strong>나만의 기억 별자리</strong>
+            <small>{total ? '별 ' + total + '개 · 별자리 ' + completed + '개 완성' : '졸업한 문장이 별이 돼요'}</small>
+          </span>
+          <b>보기 →</b>
         </Link>
         <FullscreenButton screen={screen} />
       </div>

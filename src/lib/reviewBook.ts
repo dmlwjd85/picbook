@@ -1,4 +1,4 @@
-import { cachedReviews, cacheReviews, dueDay, mergeReviews, reviewChange, reviewDay, sameLine, type Entry } from './reviewState'
+import { cachedReviews, cacheReviews, dueDay, earnedTime, mergeReviews, reviewChange, reviewDay, sameLine, type Entry } from './reviewState'
 import { getCatalogItem } from '../data/picbookCatalog'
 import { canOpenBook, type AccessContext } from './bookAccess'
 import { extractPanelUrlsFromSentence } from './extractPanelUrls'
@@ -10,7 +10,7 @@ import type { ReadingPack } from '../types/pack'
 export const REVIEW_SIZE = 3
 
 type Focus = { start: number; end: number }
-export type ReviewSheet = Entry & { text: string; title: string; image: string; focus?: Focus }
+export type ReviewSheet = Entry & { text: string; title: string; image: string; focus?: Focus; challenge?: boolean }
 
 // A space belongs to the gap between two words. Show both sides in that case.
 export function focusAt(text: string, at: number): Focus | undefined {
@@ -68,7 +68,9 @@ export function updateReview(reader: string, records: TypingRecord[], pack: Read
     times: 1, hits: {}, stage: 'review', at: now }
   const previous = items.find(i => sameLine(i, entry) && i.version === entry.version)
   // A second open book can become stale while the other device finishes.
-  if (page && (!previous || page.at !== previous.at || page.stage !== previous.stage)) return
+  if (page && (!sameLine(page, entry) || page.version !== entry.version)) return
+  if (page?.challenge && previous) return
+  if (page && !page.challenge && (!previous || page.at !== previous.at || page.stage !== previous.stage)) return
   if (previous) entry.at = Math.max(now, previous.at + 1)
   if (missed.length) {
     if (previous && previous.stage !== 'kept') {
@@ -81,6 +83,8 @@ export function updateReview(reader: string, records: TypingRecord[], pack: Read
       const point = /\s/.test(sentence.text[i]) ? i : word.start
       entry.hits[point] = (entry.hits[point] ?? 0) + 1
     }
+  } else if (page?.challenge) {
+    entry.stage = 'first'
   } else {
     if (!previous || previous.stage === 'kept') return
     if (previous.stage !== 'review' && (!page || reviewDay(now) < dueDay(previous))) return
@@ -95,6 +99,7 @@ export function updateReview(reader: string, records: TypingRecord[], pack: Read
 export function reviewShelf(reader: string, records: TypingRecord[], access: AccessContext, today = reviewDay()) {
   const packs = new Map<string, ReadingPack>()
   const sheets: ReviewSheet[] = []
+  const stars: ReviewSheet[] = []
   let kept = 0
   for (const entry of readReviews(reader, records)) {
     const book = getCatalogItem(entry.bookId)
@@ -106,13 +111,15 @@ export function reviewShelf(reader: string, records: TypingRecord[], access: Acc
     }
     const line = pack.sentences.find(s => s.id === entry.sentenceId)
     if (!line || pack.typingStyle !== 'stacked') continue
-    if (entry.stage === 'kept') { kept++; continue }
     const best = Object.entries(entry.hits).sort((a,b) => b[1] - a[1])[0]
-    sheets.push({
+    const sheet = {
       ...entry, text: line.text, title: book.title,
-      focus: best ? focusAt(line.text, Number(best[0])) : undefined,
+      focus: best ? focusAt(line.text, Number(best[0])) : entry.stage !== 'review' ? focusAt(line.text, 0) : undefined,
       image: playImageUrl(extractPanelUrlsFromSentence(line)[0] || book.coverImage),
-    })
+    }
+    if (earnedTime(entry) !== undefined) stars.push(sheet)
+    if (entry.stage === 'kept') kept++
+    else sheets.push(sheet)
   }
   // Stable sort keeps recent attempts first on ties.
   const weight = (e: Entry) => Math.max(0, ...Object.values(e.hits))
@@ -121,7 +128,7 @@ export function reviewShelf(reader: string, records: TypingRecord[], access: Acc
   const scheduled = sheets.filter(s => s.stage !== 'review').sort((a,b) => dueDay(a) - dueDay(b))
   const due = scheduled.filter(s => dueDay(s) <= today)
   const later = scheduled.slice(due.length)
-  return { retry, due, later, kept, today }
+  return { retry, due, later, kept, today, stars }
 }
 
 export function reviewSheets(reader: string, records: TypingRecord[], access: AccessContext) {

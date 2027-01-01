@@ -586,7 +586,7 @@ export function PlayReader({ school, review, screen }: {
               </a>
             ) : null}
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-bold text-stone-900 sm:text-lg">{review ? `${review.memory ? '기억 확인' : '복습 그림책'} · ${review.index + 1}/${review.total}` : pack.title}</h1>
+              <h1 className="truncate text-sm font-bold text-stone-900 sm:text-lg">{review ? `${sheet?.challenge ? '별 문장 도전' : review.memory ? '기억 확인' : '복습 그림책'} · ${review.index + 1}/${review.total}` : pack.title}</h1>
               <p className="truncate text-[11px] text-stone-500 sm:text-xs">
                 {review ? pack.title : `${profileName ?? '읽는 중'} · ${safeSentenceIndex + 1}/${pack.sentences.length}`}
                 <span className="ml-1.5 font-mono text-stone-600 lg:hidden"> · {progressPct}%</span>
