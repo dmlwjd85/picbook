@@ -92,6 +92,37 @@ async function clearRows(db, collection) {
     await batch.commit()
   }
 }
+// A sealed account can't publish or vote. Keep each cleanup atomic across
+// retries and never trust a slot alone to identify another family's post.
+async function clearGallery(db, family) {
+  for (const name of ['spaceSlotsV1', 'spaceHeartsV1']) {
+    for (;;) {
+      const page = await family.collection(name).limit(40).get()
+      if (page.empty) break
+      for (const row of page.docs) await db.runTransaction(async tx => {
+        const entry = await tx.get(row.ref)
+        if (!entry.exists) return
+        const slot = name === 'spaceSlotsV1'
+        const id = slot ? entry.get('ride') : entry.id
+        if (/^[A-Za-z0-9]{20}$/.test(id)) {
+          const ride = db.collection('spaceRidesV1').doc(id)
+          if (slot) {
+            const author = await tx.get(db.collection('spaceAuthorsV1').doc(id))
+            if (author.get('uid') === family.id) {
+              tx.delete(ride)
+              tx.set(author.ref, {retired:true})
+            }
+          } else {
+            const count = (await tx.get(ride)).get('likes')
+            if (Number.isSafeInteger(count) && count > 0) tx.update(ride, {likes:count-1})
+          }
+        }
+        tx.delete(row.ref)
+      })
+    }
+  }
+}
+
 async function releaseSeat(db, target) {
   await db.runTransaction(async tx => {
     const student = await tx.get(db.collection('school_members').doc(target))
@@ -117,6 +148,7 @@ export async function finishClosure(db, auth, target) {
   await authStep(() => auth.revokeRefreshTokens(target))
   const family = db.collection('users').doc(target)
   await releaseSeat(db,target)
+  await clearGallery(db,family)
   await clearRows(db, family.collection('jamDiaryV1'))
   await clearRows(db, family.collection('records'))
   await clearRows(db, family.collection('passes'))

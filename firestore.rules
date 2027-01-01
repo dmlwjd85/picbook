@@ -6,6 +6,105 @@ rules_version = '2';
 // at (server timestamp). Optional joined is a one-time signup timestamp.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // BEGIN spaceRidesV1
+    // Member gallery. Only fixed numeric scene codes, preset plot, creation time
+    // and the atomic heart total are shared. Family and child ids stay private.
+    // spaceAuthorsV1/{auto}: uid, child (32 hex), slot ('0'..'2') or permanent
+    // anonymous tombstone. users/{uid}/spaceSlotsV1/{child+slot}: ride id.
+    // users/{uid}/spaceHeartsV1/{auto}: immutable server timestamp.
+    function rideMember() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && !exists(/databases/$(database)/documents/_accountClosures/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function ridePath(r) {
+      return /databases/$(database)/documents/spaceRidesV1/$(r);
+    }
+    function authorPath(r) {
+      return /databases/$(database)/documents/spaceAuthorsV1/$(r);
+    }
+    function slotPath(s) {
+      return /databases/$(database)/documents/users/$(request.auth.uid)/spaceSlotsV1/$(s);
+    }
+    function heartPath(r) {
+      return /databases/$(database)/documents/users/$(request.auth.uid)/spaceHeartsV1/$(r);
+    }
+    function rideId(r) {
+      return r is string && r.size() == 20 && r.matches('^[a-zA-Z0-9]{20}$');
+    }
+    function rideScene(a,i) {
+      return i >= a.size() || (a[i] is int && a[i] >= 0 && a[i] < 42949672960 && a[i] % 10 < 9);
+    }
+    function validRide(d) {
+      let a = d.stops;
+      return d.keys().hasOnly(['stops','plot','at','likes'])
+        && d.at is timestamp && d.plot is int && d.plot >= 0 && d.plot <= 2
+        && d.likes is int && d.likes >= 0 && d.likes <= 100000000
+        && a is list && a.size() >= 1 && a.size() <= 8
+        && rideScene(a,0) && rideScene(a,1) && rideScene(a,2) && rideScene(a,3)
+        && rideScene(a,4) && rideScene(a,5) && rideScene(a,6) && rideScene(a,7);
+    }
+    function validAuthor(d) {
+      return d.keys().hasOnly(['uid','child','slot']) && d.uid == request.auth.uid
+        && d.child is string && d.child.size() == 32 && d.child.matches('^[a-f0-9]{32}$')
+        && d.slot in ['0','1','2']
+        && d.child in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.wordverseV1;
+    }
+    function validSlot(s,d) {
+      let a = getAfter(authorPath(d.ride)).data;
+      return d.keys().hasOnly(['ride']) && rideId(d.ride) && a.uid == request.auth.uid
+        && a.child + a.slot == s && existsAfter(ridePath(d.ride));
+    }
+    function validRetirement(r,d) {
+      return d == {'retired':true} && resource.data.uid == request.auth.uid
+        && !existsAfter(ridePath(r)) && !existsAfter(slotPath(resource.data.child + resource.data.slot));
+    }
+    function validHeart(d) {
+      return d.keys().hasOnly(['at']) && d.at == request.time;
+    }
+    function counterChanged(r,delta) {
+      return getAfter(ridePath(r)).data.likes == get(ridePath(r)).data.likes + delta;
+    }
+    function heartChanged(r) {
+      let h = heartPath(r);
+      let delta = request.resource.data.likes - resource.data.likes;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+        && get(authorPath(r)).data.uid != request.auth.uid
+        && ((delta == 1 && !exists(h) && existsAfter(h))
+          || (delta == -1 && exists(h) && !existsAfter(h)));
+    }
+    match /spaceRidesV1/{r} {
+      allow get: if rideMember();
+      allow list: if rideMember() && request.query.limit <= 20;
+      allow create: if rideMember() && rideId(r) && validRide(request.resource.data)
+        && request.resource.data.likes == 0 && request.resource.data.at == request.time
+        && !exists(authorPath(r)) && getAfter(authorPath(r)).data.uid == request.auth.uid;
+      allow update: if rideMember() && validRide(request.resource.data) && heartChanged(r);
+      allow delete: if rideMember() && get(authorPath(r)).data.uid == request.auth.uid
+        && getAfter(authorPath(r)).data.retired == true;
+    }
+    match /spaceAuthorsV1/{r} {
+      allow read, delete: if false;
+      allow create: if rideMember() && rideId(r) && validAuthor(request.resource.data)
+        && getAfter(slotPath(request.resource.data.child + request.resource.data.slot)).data.ride == r
+        && !exists(ridePath(r)) && existsAfter(ridePath(r));
+      allow update: if rideMember() && validRetirement(r,request.resource.data);
+    }
+    match /users/{uid}/spaceSlotsV1/{s} {
+      allow read: if rideMember() && uid == request.auth.uid;
+      allow create: if rideMember() && uid == request.auth.uid && validSlot(s,request.resource.data);
+      allow update: if false;
+      allow delete: if rideMember() && uid == request.auth.uid && !existsAfter(ridePath(resource.data.ride));
+    }
+    match /users/{uid}/spaceHeartsV1/{r} {
+      allow get: if rideMember() && uid == request.auth.uid && exists(ridePath(r));
+      allow create: if rideMember() && uid == request.auth.uid && validHeart(request.resource.data)
+        && counterChanged(r,1);
+      allow delete: if rideMember() && uid == request.auth.uid && counterChanged(r,-1);
+      allow list, update: if false;
+    }
+    // END spaceRidesV1
+
     // An accepted closure seals this UID even for an ID token issued before
     // the Auth user was disabled. Clients cannot write either server collection.
     function openAccount(uid) {

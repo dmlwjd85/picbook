@@ -1,4 +1,4 @@
-"""Publish exactly the reviewed visit metrics match to the Bichum default database."""
+"""Add the reviewed visit metrics match, or only the gallery block with --gallery."""
 from pathlib import Path
 import re
 import sys
@@ -65,6 +65,27 @@ def merge(live):
     return live[:pos] + "\n" + guest + "\n" + live[pos:]
 
 
+def merge_gallery(live):
+    local = (Path(__file__).resolve().parents[1] / "firestore.rules").read_text(encoding="utf8")
+    matches = re.findall(r"^    // BEGIN spaceRidesV1$.*?^    // END spaceRidesV1$", local, re.M | re.S)
+    if len(matches) != 1:
+        stop("광장 규칙 범위를 확인하지 못했어요.")
+    gallery = matches[0]
+    if live.count(gallery) == 1 and live.count("match /spaceRidesV1/") == 1:
+        return live
+    code = re.sub(r"//[^\n]*", "", live)
+    scopes = list(SCOPE.finditer(live))
+    if (len(scopes) != 1 or re.search(r"=\s*\*\*", code)
+            or not re.search(r"service\s+cloud\.firestore\s*\{", code)
+            or "match /admins/{uid}" not in code or "match /users/{uid}" not in code
+            or any(name in live for name in ("spaceRidesV1", "spaceAuthorsV1", "spaceSlotsV1", "spaceHeartsV1"))
+            or any(re.search(r"function\s+" + f + r"\s*\(", code)
+                   for f in re.findall(r"function\s+(\w+)", gallery))):
+        stop("기존 규칙과 겹치거나 구조가 달라요. 운영 규칙을 유지했어요.")
+    pos = scopes[0].end()
+    return live[:pos] + "\n" + gallery + "\n" + live[pos:]
+
+
 def google_request():
     # In Google Cloud Shell use the signed-in user's Application Default Credentials.
     # Only contact the Google Firebase Rules API. No IAM changes or Firestore data calls.
@@ -102,13 +123,14 @@ def source(call, ruleset):
     return files[0]
 
 
-def apply(call):
+def apply(call, gallery=False):
+    label = '어트랙션 광장' if gallery else '유입 통계'
     original = call("GET", RELEASE)
     before = original["rulesetName"]
     old = source(call, before)
-    merged = merge(old["content"])
+    merged = (merge_gallery if gallery else merge)(old["content"])
     if merged == old["content"]:
-        return "이미 적용된 유입 통계 규칙을 확인했어요."
+        return f"이미 적용된 {label} 규칙을 확인했어요."
     print("이전 규칙 버전", before, flush=True)
     file = {"name": old["name"], "content": merged}
     created = call("POST", RULESETS, {"source": {"files": [file]}})["name"]
@@ -123,16 +145,20 @@ def apply(call):
             time.sleep(delay)
         check = call("GET", RELEASE)["rulesetName"]
         if check == created and source(call, check)["content"] == merged:
-            return "유입 통계 규칙 적용 완료 · 운영 규칙 재확인 성공"
+            return f"{label} 규칙 적용 완료 · 운영 규칙 재확인 성공"
         if check != before:
             break
     stop("게시 후 운영 버전을 확인하지 못했어요. 중복 변경은 시도하지 않았어요.")
 
 
 if __name__ == "__main__":
-    print("비춤넷 · picbook-app-f0ce0 · 유입 통계 규칙만 추가합니다.", flush=True)
+    if sys.argv[1:] not in ([], ["--gallery"]):
+        sys.exit("사용법: python3 scripts/apply-sources.py [--gallery]")
+    gallery = sys.argv[1:] == ["--gallery"]
+    label = "어트랙션 광장" if gallery else "유입 통계"
+    print(f"비춤넷 · picbook-app-f0ce0 · {label} 규칙만 추가합니다.", flush=True)
     try:
-        print(apply(google_request()))
+        print(apply(google_request(), gallery))
     except RuntimeError as error:
         sys.exit(str(error))
     except Exception as error:

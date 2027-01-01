@@ -1,6 +1,6 @@
 // Firestore 규칙 시험 본문 — scripts/run-rules-test.mjs가 에뮬레이터 안에서 실행한다 (npm run test:rules)
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import { where, query, Timestamp, Bytes, doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
+import { where, query, orderBy, limit, Timestamp, Bytes, doc, getDoc, setDoc, updateDoc, getDocs, collection, deleteDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
 import { getPicbookAuth, getPicbookFirestore } from '../src/lib/firebase'
 import { createCloudUser, fetchCloudUser, pushCloudUser, fetchIsAdmin } from '../src/lib/accountCloudSync'
 import { createPassKey, fetchPasses, listPassKeys, redeemPassKey, normalizePassKey } from '../src/lib/passes'
@@ -188,10 +188,83 @@ await denied('코드 분류 바꾸기 거부', updateDoc(doc(db, 'pass_keys', no
 await denied('남의 이용권 읽기 거부', getDocs(collection(db, 'users', b.uid, 'passes')))
 await denied('이용권 삭제 거부', deleteDoc(doc(db, 'users', a.uid, 'passes', 'proverb')))
 
+// Gallery is a snapshot. Its owner's private course, identifiers and story stay private.
+const rides = collection(db,'spaceRidesV1')
+const profile='a'.repeat(32)
+const shelf=doc(db,'users',a.uid,'spaceSlotsV1',profile+'0')
+const publicRide=doc(rides)
+const authorTicket=doc(db,'spaceAuthorsV1',publicRide.id)
+const ticket={stops:[11,22,33,44,55,66,77,88],plot:1,likes:0,at:serverTimestamp()}
+const by={uid:a.uid,child:profile,slot:'0'}
+const heartOf=(uid:string)=>doc(db,'users',uid,'spaceHeartsV1',publicRide.id)
+const publishRide=(patch:Record<string,unknown>={},maker=by)=>{
+  const tx=writeBatch(db)
+  tx.set(authorTicket,maker)
+  tx.set(shelf,{ride:publicRide.id})
+  tx.set(publicRide,{...ticket,...patch})
+  return tx.commit()
+}
+const voteFor=(uid:string,n:number,add=true)=>{
+  const tx=writeBatch(db)
+  if(add)tx.set(heartOf(uid),{at:serverTimestamp()})
+  else tx.delete(heartOf(uid))
+  tx.update(publicRide,{likes:n})
+  return tx.commit()
+}
+const retireRide=()=>{
+  const tx=writeBatch(db)
+  tx.delete(publicRide)
+  tx.delete(shelf)
+  tx.set(authorTicket,{retired:true})
+  return tx.commit()
+}
+await denied('미등록 아이 차단',publishRide())
+await updateDoc(doc(db,'users',a.uid),{wordverseV1:{[profile]:{name:'앵두'}}})
+await denied('소유권 없는 공개 글 거부',setDoc(publicRide,ticket))
+await denied('타인 명의 등록 거부',publishRide({},{...by,uid:b.uid}))
+for(const bad of [{title:'직접 쓴 글'},{isAdmin:true},{at:new Date(0)},{likes:5},{plot:3},{stops:[1,'이름']},{stops:[19]},{stops:[...ticket.stops,1]},{stops:[]}]){
+  await denied('어트랙션 공개 형식 거부',publishRide(bad))
+}
+await publishRide()
+ok('아이별 등록 수첩',(await getDocs(collection(db,'users',a.uid,'spaceSlotsV1'))).size===1)
+await denied('한 칸에 중복 등록 차단',publishRide())
+await denied('자기 코스 좋아요 금지',voteFor(a.uid,1))
+await denied('등록 코스 내용 교체 금지',updateDoc(publicRide,{plot:0}))
+await denied('공개 코스만 삭제 금지',deleteDoc(publicRide))
+await signOut(auth)
+await denied('비회원 광장 차단',getDocs(query(rides,limit(12))))
+
 // --- 회원 C: 다 쓴 1회용 코드
 await signOut(auth)
 const c = (await createUserWithEmailAndPassword(auth, loginIdToEmail('carol01'), 'password1')).user
 await createCloudUser(c.uid, { loginId: 'carol01', nickname: '캐럴', createdAt: now })
+ok('최신 및 인기 목록 조회',(await getDocs(query(rides,orderBy('at','desc'),limit(12)))).size===1 && (await getDocs(query(rides,orderBy('likes','desc'),limit(12)))).size===1)
+await denied('무제한 조회 거부',getDocs(rides))
+await denied('등록자 개인 정보 보호',getDoc(authorTicket))
+await denied('타인 등록 수첩 보호',getDoc(shelf))
+await denied('타인 좋아요 내역 보호',getDoc(heartOf(a.uid)))
+await denied('총계만 임의 수정 거부',updateDoc(publicRide,{likes:1}))
+await denied('총계 없이 좋아요 거부',setDoc(heartOf(c.uid),{at:serverTimestamp()}))
+await denied('한꺼번에 2표 거부',voteFor(c.uid,2))
+await denied('남의 코스 등록 취소 거부',retireRide())
+await voteFor(c.uid,1)
+ok('다른 회원 좋아요',(await getDoc(publicRide)).get('likes')===1)
+await denied('중복 좋아요 차단',voteFor(c.uid,2))
+await denied('총계만 취소 불가',updateDoc(publicRide,{likes:0}))
+await voteFor(c.uid,0,false)
+ok('좋아요 취소',(await getDoc(publicRide)).get('likes')===0)
+await denied('중복 취소 차단',voteFor(c.uid,-1,false))
+await voteFor(c.uid,1)
+await signOut(auth)
+await signInWithEmailAndPassword(auth,loginIdToEmail('alice01'),'password1')
+await retireRide()
+ok('공개 취소 후 사라짐',!(await getDoc(publicRide)).exists() && !(await getDoc(shelf)).exists())
+await denied('기존 표가 남은 번호 재사용 금지',publishRide())
+await signOut(auth)
+await signInWithEmailAndPassword(auth,loginIdToEmail('carol01'),'password1')
+await denied('사라진 어트랙션 투표 금지',voteFor(c.uid,0,false))
+await denied('사라진 어트랙션 하트 조회 금지',getDoc(heartOf(c.uid)))
+
 ok('다른 회원은 별도 발견 목록', Object.keys(await syncCollection(c.uid)).length === 0)
 await updateDoc(doc(db, 'users', c.uid), { malbitDiscoveries: { [rare.key]: rare } })
 ok('다른 기기에서 발견한 뜻은 알림 생략', (await discover(c.uid, [rare])).length === 0)
@@ -251,6 +324,7 @@ await denied('회원 직접 삭제 확인서 생성 거부', setDoc(doc(db,'_clo
 await adminRest(seal, { state:{stringValue:'pending'} })
 await denied('탈퇴 계정 수첩 차단',getDocs(collection(db,'users',removed,'jamDiaryV1')))
 await denied('기존 로그인으로 탈퇴 잠금 해제 거부', deleteDoc(doc(db,seal)))
+await denied('탈퇴 계정 광장 차단',getDocs(query(rides,limit(12))))
 await denied('기존 로그인으로 학습 정보 변경 거부', updateDoc(doc(db,'users',removed),{nickname:'다시'}))
 await denied('기존 로그인으로 기록 열람 거부', getDoc(doc(db,'users',removed)))
 await denied('기존 로그인으로 타자 기록 복원 거부', setDoc(doc(db,'users',removed,'records','after'),{cpm:12,accuracy:100}))
