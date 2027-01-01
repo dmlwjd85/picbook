@@ -45,3 +45,26 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
       - name: Add only the gallery block and verify the live ruleset
         run: python3 scripts/apply-sources.py --gallery
+      - name: Report missing gallery permissions without reading the IAM policy
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import sys, subprocess
+          sdk = subprocess.check_output(["gcloud", "info", "--format=value(installation.sdk_root)"], text=True).strip()
+          sys.path.append(sdk + "/lib/third_party")
+          import google.auth
+          from google.auth.transport.requests import AuthorizedSession
+          creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+          need = ["firebaserules.releases.get", "firebaserules.releases.update",
+                  "firebaserules.rulesets.create", "firebaserules.rulesets.get"]
+          policy = ["resourcemanager.projects.getIamPolicy", "resourcemanager.projects.setIamPolicy"]
+          res = AuthorizedSession(creds).post(
+              "https://cloudresourcemanager.googleapis.com/v1/projects/picbook-app-f0ce0:testIamPermissions",
+              json={"permissions": need + policy}, timeout=30, allow_redirects=False)
+          if res.ok:
+              granted = set(res.json().get("permissions", []))
+              print("Missing Rules permissions:", [key for key in need if key not in granted])
+              print("Can manage project IAM:", set(policy) <= granted)
+          else:
+              print("Project permission check unavailable:", res.status_code)
+          PY
