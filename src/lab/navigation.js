@@ -19,7 +19,7 @@ export function labHeader(page = '') {
   <a href="${pb}">${apps.picbook.name} ${mark('go')}</a>
   <a href="${siteLink(apps.number.href)}">${apps.number.name} ${mark('go')}</a>
   <a href="${home}#dictionary">${apps.dictionary.name} ${mark('search')}</a>`
-  const places = [['playground', '놀이터'], ['tools', '도구모음']].map(([id, name]) =>
+  const places = [['stories', '이야기'], ['playground', '놀이터'], ['tools', '도구모음']].map(([id, name]) =>
     `<a class="place-link" href="${siteLink('/' + id + '/')}"${page === id ? ' aria-current="page"' : ''}>${name}</a>`).join('')
   return `<header><div class="wrap head">
 <a href="${home}#home" class="logo" aria-label="비춤 연구소 홈">${logo}</a>

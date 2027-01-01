@@ -3074,7 +3074,7 @@ body.aurora {
   .news-try {font-size: 15px}
 }
 
-/* The same navigation is used in the lab, the playground and the toolbox. */
+/* The same navigation is used in the lab, the story board, the playground and the toolbox. */
 .aurora .place-link[aria-current] {
   color: var(--accent);
   font-weight: 800;
@@ -3095,8 +3095,10 @@ body.aurora {
     background: linear-gradient(100deg, #5797fb, #9162dc, #f18595);
   }
 }
-/* Nine menu names need the room on a landscape tablet, so the ticket keeps only its picture. */
-@media (min-width: 961px) and (max-width: 1100px) {
+/* Extra place links need the room, so the ticket keeps only its picture until the header is wide. */
+@media (min-width: 961px) and (max-width: 1320px) {
+  .head nav { gap: 12px; font-size: 15px; }
+  .head .logo { font-size: 22px; }
   .head .links .ticket { font-size: 0; gap: 0; padding: 11px 6px; }
   .head .links .ticket .icon { width: 20px; height: 20px; }
 }

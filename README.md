@@ -154,6 +154,10 @@ sessionStorage: 마스터 로그인 여부(탭 단위).
 - 등록은 이미 배포된 앱으로 가는 길을 추가합니다. 새 웹앱의 호스팅이 필요하면 해당 프로젝트에서 먼저 배포하고, 통합 사이트 경로를 쓰는 경우 `scripts/build-hosting.mjs`에도 반영합니다.
 - 배포 전 `npx vitest run src/lab/apps.test.ts`를 실행합니다. 배포 후 휴대폰과 태블릿에서 연구소 카드와 게임 시작 버튼을 열고 QR로 같은 게임이 열리는지 확인합니다.
 
+## 비춤 연구소 이야기 추가하기
+
+연구소 글은 [src/lab/stories/posts.ts](src/lab/stories/posts.ts)에 추가합니다. 본문 원고는 같은 폴더의 Markdown으로 두고, 그림은 `public/lab/bichum-story/`에 넣습니다. 새 글 주소는 `/stories/<slug>/`이며, `scripts/build-hosting.mjs`가 해당 경로의 HTML을 만듭니다.
+
 ## 나만의 복습 그림책
 
 - 일반 책장과 내 보관함의 `/review`, 학교 책장의 `/school/review`에서 엽니다. 복습 목록이 비어 있으면 두 쪽짜리 체험을 제공합니다.
