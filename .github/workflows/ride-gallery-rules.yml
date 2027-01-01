@@ -1,0 +1,47 @@
+name: Publish Bichum ride gallery rules
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ride-gallery-rules.yml']
+permissions:
+  contents: read
+concurrency: guest-study-rules
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npm run test:rules
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: firebase-hosting-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/apply-sources.py
+            firestore.rules
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PICBOOK }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Add only the gallery block and verify the live ruleset
+        run: python3 scripts/apply-sources.py --gallery
