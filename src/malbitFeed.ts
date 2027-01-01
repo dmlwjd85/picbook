@@ -29,7 +29,7 @@ function valid(data: Snapshot) {
     data.entries && typeof data.entries === 'object' && !Array.isArray(data.entries) &&
     Object.entries(data.entries).every(([key, v]) =>
       /^[가-힣][㐀-䶿一-鿿]$/.test(key) && typeof v?.hun === 'string' &&
-      /^[가-힣 ·]{1,36}$/.test(v.hun) && /[가-힣]/.test(v.hun) && Number.isInteger(v.grade) &&
+      /^(?=.{1,36}$)[가-힣 ·]*[가-힣][가-힣 ·]*(?:\([가-힣 ·]*[가-힣][가-힣 ·]*\))?$/.test(v.hun) && /[가-힣]/.test(v.hun) && Number.isInteger(v.grade) &&
       v.grade >= 1 && v.grade <= 10 && palette[v.grade - 1] === v.color);
 }
 let pending = false;
