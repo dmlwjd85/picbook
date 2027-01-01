@@ -51,7 +51,7 @@ it('installs a new snapshot in one request and reuses it on offline launches', a
     expect(feed.approved('수', '水')?.hun).toBe(expected === 4 ? undefined : '물');
   }
   expect(fetch).toHaveBeenCalledTimes(3);
-  expect(fetch.mock.calls[0][0]).toMatch(/current\.json\?since=1$/);
+  expect(fetch.mock.calls[0][0]).toMatch(/current\.json\?since=2$/);
   expect(fetch.mock.calls[2][0]).toMatch(/current\.json\?since=3$/);
   expect(JSON.parse(stored).version).toBe(4);
 });
@@ -70,6 +70,6 @@ it('shows the bundled approved colours on first paint, even with a stale cache a
   expect(line.marks.has(2)).toBe(false);
   expect(line.terms[0].parts[1]?.meaning).toBe('공');
   await started;
-  expect(feed.feedVersion()).toBe(1);
+  expect(feed.feedVersion()).toBe(2);
   expect(malbitLine('science-6', text)).toEqual(line);
 });
