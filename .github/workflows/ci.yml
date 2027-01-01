@@ -106,8 +106,23 @@ jobs:
           test -f dist-store/index.html
           test -f dist-store/ads.txt
           test "$(cat dist-store/ads.txt)" = "google.com, pub-4596820159935939, DIRECT, f08c47fec0942fa0"
-          grep -q 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4596820159935939' dist-store/index.html
-          grep -q 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4596820159935939' dist-store/apps/index.html
+          # 광고 코드는 공개 학습 가이드 글에만 둔다. 첫 화면, 앱 모음, 로그인·결제·게임 화면에는 두지 않는다.
+          for guide in dist-store/guides/*/index.html; do
+            grep -q 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4596820159935939' "$guide"
+            grep -q 'requestNonPersonalizedAds=1' "$guide"
+          done
+          test -f dist-store/guides/index.html
+          for page in index.html apps/index.html guides/index.html about/index.html contact/index.html privacy/index.html terms/index.html picbook/index.html wordverse/index.html playground/index.html catchhunter/index.html picbook/checkout/index.html picbook/passes/index.html 404.html; do
+            if grep -q 'adsbygoogle\|googlesyndication' "dist-store/$page"; then echo "광고 코드가 있으면 안 되는 페이지: $page"; exit 1; fi
+          done
+          for page in guides/index.html about/index.html contact/index.html privacy/index.html terms/index.html guides/faq/index.html; do
+            grep -q 'id="bichum-site-footer"' "dist-store/$page"
+            grep -q 'rel="canonical"' "dist-store/$page"
+            grep -q 'name="description"' "dist-store/$page"
+          done
+          grep -q 'https://bichum.net/privacy/' dist-store/index.html
+          grep -q 'https://bichum.net/guides/faq/' dist-store/sitemap.xml
+          grep -q 'Google AdSense' dist-store/privacy/index.html
           test -f dist-store/picbook/index.html
           test -f dist-store/picbook/together/index.html
           test -f dist-store/picbook/release.json
