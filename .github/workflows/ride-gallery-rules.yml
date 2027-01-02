@@ -30,6 +30,9 @@ jobs:
   publish:
     needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     environment: firebase-hosting-production
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +44,8 @@ jobs:
           persist-credentials: false
       - uses: google-github-actions/auth@v2
         with:
-          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PICBOOK }}
+          workload_identity_provider: projects/147099916012/locations/global/workloadIdentityPools/github/providers/picbook
+          service_account: firebase-rules-deployer@picbook-app-f0ce0.iam.gserviceaccount.com
       - uses: google-github-actions/setup-gcloud@v2
       - name: Add only the gallery block and verify the live ruleset
         run: python3 scripts/apply-sources.py --gallery
